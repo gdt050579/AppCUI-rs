@@ -1,32 +1,35 @@
 mod benchmark;
-mod tests;
+mod scenarios;
 mod utils;
 mod params;
 
 use params::Params;
-use benchmark::BenchmarkList;
+use benchmark::TestsList;
 
-fn init_benchmark_list() -> BenchmarkList {
-    let mut benchmark_list = BenchmarkList::new();
-    benchmark_list.expand(tests::surface::test_list());
-    benchmark_list.expand(tests::desktop::test_list());
-    benchmark_list.expand(tests::overlapping_windows::test_list());
-    benchmark_list.expand(tests::nested_panels::test_list());
+fn init_benchmark_list() -> TestsList {
+    let mut benchmark_list = TestsList::new();
+    benchmark_list.add(scenarios::surface_write_char::create(), None);
+    benchmark_list.add(scenarios::surface_write_transparent_char::create(), None);
+    benchmark_list.add(scenarios::sprite::create(), None);
+    benchmark_list.add(scenarios::desktop::create(), None);
+    benchmark_list.add(scenarios::nested_panels::create(), None);
+    benchmark_list.add(scenarios::overlapping_windows::create(), None);
     benchmark_list
 }
-fn list_benchmarks(params: &Params, lst: &BenchmarkList) {
-    for benchmark in lst.list() {
-        if benchmark.name().to_lowercase().contains(&params.filter) {
-            println!("{:20} - {}", benchmark.name(), benchmark.description());
+fn list_benchmarks(params: &Params, lst: &TestsList) {
+    for test in lst.list() {
+        if test.scenario.name().to_lowercase().contains(&params.filter) {
+            println!("{:20} - {}", test.scenario.name(), test.scenario.description());
         }
     }
 }
-fn run_benchmark(params: &Params, lst: &mut BenchmarkList) {
+fn run_benchmark(params: &Params, lst: &mut TestsList) {
     let mut results = Vec::new();
-    for benchmark in lst.list_mut() {
-        if benchmark.name().to_lowercase().contains(&params.filter) {
-            println!("* Running benchmark: {} ({} times)", benchmark.name(), params.times);
-            benchmark.evaluate(params, &mut results);
+    for test in lst.list_mut() {
+        if test.scenario.name().to_lowercase().contains(&params.filter) {
+            println!("* Running benchmark: {} ({} times)", test.scenario.name(), params.times);
+            let p = test.params.as_ref().unwrap_or(params);
+            test.scenario.evaluate(p, &mut results);
         }
     }
     benchmark::print_results(&results, params);

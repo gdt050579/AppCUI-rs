@@ -22,23 +22,24 @@ pub(crate) trait Benchmark {
         ));
     }
 }
-pub(crate) struct BenchmarkList {
-    list: Vec<Box<dyn Benchmark>>,
+pub(crate) struct Test {
+    pub(crate) scenario: Box<dyn Benchmark>,
+    pub(crate) params: Option<Params>,
 }
-impl BenchmarkList {
+pub(crate) struct TestsList {
+    list: Vec<Test>,
+}
+impl TestsList {
     pub(crate) fn new() -> Self {
         Self { list: Vec::new() }
     }
-    pub(crate) fn add(&mut self, benchmark: Box<dyn Benchmark>) {
-        self.list.push(benchmark);
+    pub(crate) fn add(&mut self, benchmark: Box<dyn Benchmark>, params: Option<Params>) {
+        self.list.push(Test { scenario: benchmark, params });
     }
-    pub(crate) fn expand(&mut self, lst: BenchmarkList) {
-        self.list.extend(lst.list);
-    }
-    pub(crate) fn list(&self) -> &[Box<dyn Benchmark>] {
+    pub(crate) fn list(&self) -> &[Test] {
         &self.list
     }
-    pub(crate) fn list_mut(&mut self) -> &mut [Box<dyn Benchmark>] {
+    pub(crate) fn list_mut(&mut self) -> &mut [Test] {
         &mut self.list
     }    
 }

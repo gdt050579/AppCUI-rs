@@ -1,4 +1,4 @@
-use crate::benchmark::{Benchmark, BenchmarkList, BenchmarkResult};
+use crate::benchmark::{Benchmark, TestsList, BenchmarkResult};
 use crate::params::Params;
 use crate::utils;
 use appcui::prelude::*;
@@ -51,8 +51,6 @@ impl Benchmark for TestNestedPanels {
     }
 }
 
-pub(crate) fn test_list() -> BenchmarkList {
-    let mut benchmark_list = BenchmarkList::new();
-    benchmark_list.add(Box::new(TestNestedPanels { size: Size::new(1, 1) }));
-    benchmark_list
+pub(crate) fn create() -> Box<dyn Benchmark> {
+    Box::new(TestNestedPanels { size: Size::new(1, 1) })
 }

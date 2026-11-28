@@ -1,7 +1,7 @@
 use appcui::prelude::*;
 use crate::params::Params;
 use crate::utils;
-use crate::benchmark::{Benchmark, BenchmarkList, BenchmarkResult};
+use crate::benchmark::{Benchmark, TestsList, BenchmarkResult};
 
 struct TestEmptyDesktop {
     size: Size,
@@ -25,8 +25,6 @@ impl Benchmark for TestEmptyDesktop {
     }
 }
 
-pub(crate) fn test_list() -> BenchmarkList {
-    let mut benchmark_list = BenchmarkList::new();
-    benchmark_list.add(Box::new(TestEmptyDesktop { size: Size::new(1, 1) }));
-    benchmark_list
+pub(crate) fn create() -> Box<dyn Benchmark> {
+    Box::new(TestEmptyDesktop { size: Size::new(1, 1) })
 }
