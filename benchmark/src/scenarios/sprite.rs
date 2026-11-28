@@ -1,5 +1,5 @@
 use crate::{
-    benchmark::{Benchmark, TestsList},
+    benchmark::Benchmark,
     params::Params,
 };
 use appcui::prelude::*;
@@ -20,7 +20,7 @@ impl Benchmark for TestSpriteWriteChar {
         }
     }
     fn name(&self) -> &'static str {
-        "Sprite::set"
+        "Sprite::Fill"
     }
     fn description(&self) -> &'static str {
         "Fill a sprite with a character"

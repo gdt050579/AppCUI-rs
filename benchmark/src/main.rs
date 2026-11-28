@@ -3,6 +3,7 @@ mod scenarios;
 mod utils;
 mod params;
 
+use appcui::graphics::Size;
 use params::Params;
 use benchmark::TestsList;
 
@@ -17,11 +18,15 @@ fn init_benchmark_list() -> TestsList {
     benchmark_list
 }
 fn list_benchmarks(params: &Params, lst: &TestsList) {
+    println!("Available benchmarks:");
     for test in lst.list() {
         if test.scenario.name().to_lowercase().contains(&params.filter) {
-            println!("{:20} - {}", test.scenario.name(), test.scenario.description());
+            println!("* {:30} - {}", test.scenario.name(), test.scenario.description());
         }
     }
+    println!();
+    println!("Available suites:");
+    println!("* full-screen - Screen size: 200x60, average elements per app: 50")
 }
 fn run_benchmark(params: &Params, lst: &mut TestsList) {
     let mut results = Vec::new();
@@ -34,12 +39,32 @@ fn run_benchmark(params: &Params, lst: &mut TestsList) {
     }
     benchmark::print_results(&results, params);
 }
+fn run_full_screen_suite() {
+    let mut benchmark_list = init_benchmark_list();
+    let params = Params {
+        times: 1000,
+        filter: String::new(),
+        screen_size: Size::new(200, 60),
+        show_screen: false,
+        elements_count: 50,
+    };
+    run_benchmark(&params, &mut benchmark_list);
+}
+fn run_suite(name: &str) {
+    match name {
+        "full-screen" => run_full_screen_suite(),
+        _ => {
+            println!("Error: unknown suite: {}", name);
+        }
+    }
+}
 fn show_help() {
     println!("Usage: benchmark command [arguments]");
     println!("Where command is one of the following:");
-    println!("  help - Show this help message");
-    println!("  list - List all available benchmarks");
-    println!("  run  - Run a benchmark");
+    println!("  help            - Show this help message");
+    println!("  list [options]  - List all available benchmarks");
+    println!("  run [options]   - Run a benchmark");
+    println!("  suite <name>    - Run a predefined suite of benchmarks");
     println!();
     println!("Arguments:");
     println!("  --filter <text>                 - a text to filter the list of benchmarks");
@@ -58,6 +83,14 @@ fn main() {
         show_help();
         return;
     }
+    if args[0] == "suite" {
+        if args.len() < 2 {
+            println!("Error: suite name is required");
+            return;
+        }
+        run_suite(&args[1]);
+        return;
+    }
     let params = match Params::new(&args) {
         Ok(params) => params,
         Err(error) => {
@@ -70,6 +103,8 @@ fn main() {
         "help" => show_help(),
         "list" => list_benchmarks(&params, &benchmark_list),
         "run" => run_benchmark(&params, &mut benchmark_list),
-        _ => show_help(),
+        _ => {
+            println!("Error: unknown command: {}", args[0]);
+        }
     }
 }   

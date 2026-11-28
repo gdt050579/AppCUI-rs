@@ -20,7 +20,7 @@ impl Benchmark for TestSurfaceWriteTransparentChar {
         "Surface::WriteTransparentChar"
     }
     fn description(&self) -> &'static str {
-        "Write 1M transparent chars to a surface"
+        "Write transparent chars to a surface"
     }
     fn size(&self) -> Size {
         self.surface.size()

@@ -1,5 +1,6 @@
 use appcui::graphics::Size;
 
+#[derive(Clone)]
 pub(crate) struct Params {
     pub(crate) times: u32,
     pub(crate) filter: String,

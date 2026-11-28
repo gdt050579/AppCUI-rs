@@ -1,4 +1,4 @@
-use crate::benchmark::{Benchmark, TestsList, BenchmarkResult};
+use crate::benchmark::{Benchmark, BenchmarkResult};
 use crate::params::Params;
 use crate::utils;
 use appcui::prelude::*;

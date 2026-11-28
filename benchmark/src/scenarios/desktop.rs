@@ -1,7 +1,7 @@
 use appcui::prelude::*;
 use crate::params::Params;
 use crate::utils;
-use crate::benchmark::{Benchmark, TestsList, BenchmarkResult};
+use crate::benchmark::{Benchmark, BenchmarkResult};
 
 struct TestEmptyDesktop {
     size: Size,
