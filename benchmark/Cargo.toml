@@ -6,6 +6,7 @@ edition = "2021"
 
 [dependencies]
 appcui = { path = "../appcui", features = ["BENCHMARKS"] }
+chrono = "0.4"
 
 [lints]
 workspace = true
