@@ -18,6 +18,7 @@ fn init_benchmark_list() -> TestsList {
     benchmark_list.add(scenarios::window_and_controls::create(), None);
     benchmark_list.add(scenarios::textfield::create(), None);
     benchmark_list.add(scenarios::window_drag::create(), None);
+    benchmark_list.add(scenarios::button_tab::create(), None);
     benchmark_list
 }
 fn list_benchmarks(params: &Params, lst: &TestsList) {
