@@ -30,8 +30,9 @@ fn list_benchmarks(params: &Params, lst: &TestsList) {
     }
     println!();
     println!("Available suites:");
-    println!("* full-screen - Screen size: 200x60 , average elements per app: 50");
-    println!("* complex     - Screen size: 300x100, average elements per app: 250");
+    println!("* full-screen - Screen size: 200x60   , average elements per app: 50");
+    println!("* complex     - Screen size: 300x100  , average elements per app: 250");
+    println!("* extreme     - Screen size: 1000x1000, average elements per app: 1000");
 }
 fn run_benchmark(params: &Params, lst: &mut TestsList) {
     let mut results = Vec::new();
@@ -66,10 +67,22 @@ fn run_complex_suite() {
     };
     run_benchmark(&params, &mut benchmark_list);
 }
+fn run_extreme_suite() {
+    let mut benchmark_list = init_benchmark_list();
+    let params = Params {
+        times: 1000,
+        filter: String::new(),
+        screen_size: Size::new(1000, 1000),
+        show_screen: false,
+        elements_count: 1000,
+    };
+    run_benchmark(&params, &mut benchmark_list);
+}
 fn run_suite(name: &str) {
     match name {
         "full-screen" => run_full_screen_suite(),
         "complex" => run_complex_suite(),
+        "extreme" => run_extreme_suite(),
         _ => {
             println!("Error: unknown suite: {}", name);
         }
