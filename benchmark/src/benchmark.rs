@@ -42,13 +42,6 @@ impl TestsList {
     pub(crate) fn list_mut(&mut self) -> &mut [Test] {
         &mut self.list
     }  
-    pub(crate) fn apply_params(&mut self, params: &Params) {
-        for test in self.list_mut() {
-            if test.params.is_none() {
-                test.params = Some(params.clone());
-            }
-        }
-    }
 }
 #[derive(Debug, Clone)]
 pub(crate) struct BenchmarkResult {
