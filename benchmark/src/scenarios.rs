@@ -8,3 +8,4 @@ pub(crate) mod window_and_controls;
 pub(crate) mod textfield;
 pub(crate) mod window_drag;
 pub(crate) mod button_tab;
+pub(crate) mod term_all_changes;
