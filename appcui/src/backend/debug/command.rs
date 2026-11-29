@@ -48,7 +48,7 @@ pub(super) enum Command {
     KeyTypeText(KeyTypeTextCommand),
     ClipboardSetText(ClipboardSetTextCommand),
     ClipboardClear(ClipboardClearCommand),
-    CheckClipboardText(CheckClipboardTextCommand),
+    ClipboardAssert(CheckClipboardTextCommand),
     DisableChecks(DisableChecks),
     ForceRepaint(ForceRepaint),
 }
@@ -108,9 +108,9 @@ impl Command {
                 let variant = CheckCursorCommand::new(&cp)?;
                 Ok(Command::CheckCursor(variant))
             }
-            "CheckClipboardText" => {
+            "Clipboard.Assert" => {
                 let variant = CheckClipboardTextCommand::new(&cp)?;
-                Ok(Command::CheckClipboardText(variant))
+                Ok(Command::ClipboardAssert(variant))
             }            
             "Error.Disable" => {
                 let variant = ErrorDisableCommand::new(&cp)?;
@@ -167,7 +167,7 @@ impl Command {
             Command::ErrorDisable(_) => {}
             Command::CheckHash(_) => {}
             Command::CheckCursor(_) => {},
-            Command::CheckClipboardText(_) => {},
+            Command::ClipboardAssert(_) => {},
             Command::ClipboardSetText(_) => {},
             Command::ClipboardClear(_) => {},
             

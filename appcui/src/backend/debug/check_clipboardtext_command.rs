@@ -7,7 +7,7 @@ pub(super) struct CheckClipboardTextCommand {
 impl CheckClipboardTextCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 1 {
-            return Err(ParserError::new("CheckClipboardText command must have one parameter !"));
+            return Err(ParserError::new("Clipboard.Assert command must have one parameter !"));
         }
 
         Ok(Self {

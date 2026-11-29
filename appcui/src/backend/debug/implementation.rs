@@ -417,7 +417,7 @@ impl Backend for DebugTerminal {
                     self.set_clipboard_text("");
                     return None;
                 }
-                Command::CheckClipboardText(obj) => {
+                Command::ClipboardAssert(obj) => {
                     if self.checks_are_enabled && obj.get_text() != self.clipboard_text {
                         if self.errors_disabled {
                             println!(

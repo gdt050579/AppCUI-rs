@@ -351,7 +351,7 @@ fn check_navigation_copy() {
         Key.Pressed(Ctrl+C)
         Paint('4. Character copied')   
         CheckHash(0xB319CD11C2DD3B65) 
-        CheckClipboardText('G') 
+        Clipboard.Assert('G') 
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8");

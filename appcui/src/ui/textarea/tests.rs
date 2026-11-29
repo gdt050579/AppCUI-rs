@@ -251,7 +251,7 @@ fn check_select_all() {
         CheckHash(0x6B8761F8A495FFD3)
         CheckCursor(21, 1)
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Unit Test Select All\\n')
+        Clipboard.Assert('Unit Test Select All\\n')
     ";
 
     let text_print = "Unit Test Select All";
@@ -281,7 +281,7 @@ fn check_selection_4_copy() {
         CheckCursor(2, 1)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('ni')
+        Clipboard.Assert('ni')
     ";
 
     let text_print = "Unit Test Selection 4";    
@@ -454,7 +454,7 @@ fn check_selection_shift_3() {
         CheckHash(0x2983C948E70A1252)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Test')
+        Clipboard.Assert('Test')
 
         CheckCursor(10, 1)
     ";
@@ -511,7 +511,7 @@ fn check_paste_1() {
         CheckCursor(2, 1)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('ni')
+        Clipboard.Assert('ni')
     ";
 
     let text_print = "Unit Test Selection 4";    
@@ -1108,7 +1108,7 @@ fn check_mouse_drag_1() {
         Mouse.Release(6,1,left)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Tes')
+        Clipboard.Assert('Tes')
 
         CheckHash(0xD5F8DC8568E16C25)
         CheckCursor(6, 1)
@@ -1137,7 +1137,7 @@ fn check_mouse_drag_2() {
         Paint('Mouse Drag')
 
         // Key.Pressed(Ctrl+C)
-        // CheckClipboardText('t\\nMou')
+        // Clipboard.Assert('t\\nMou')
 
         CheckHash(0xA02D97F65F1989C9)
         CheckCursor(9, 1)
@@ -1230,7 +1230,7 @@ fn check_selection_down_left_2() {
         Paint('After Shift+Down')
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('ud')
+        Clipboard.Assert('ud')
 
         CheckHash(0x7EAD0B31C0DDA26E)
         CheckCursor(3, 4)
@@ -1261,7 +1261,7 @@ fn check_selection_down_left_3() {
         Paint('After Shift+Down')
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Cargo et Rust')
+        Clipboard.Assert('Cargo et Rust')
 
         CheckHash(0xA3B9684803AAD769)
         CheckCursor(19, 5)
@@ -1476,7 +1476,7 @@ fn check_selection_copy_unicode() {
         CheckCursor(11, 2)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('♡ love ♡')
+        Clipboard.Assert('♡ love ♡')
     ";
 
     let text_print = "Unit Test Selection.\nI ♡ love ♡ Unicode";    
@@ -1647,7 +1647,7 @@ fn ctrl_shift_right() {
         CheckCursor(10, 1)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Unit Test')
+        Clipboard.Assert('Unit Test')
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1676,7 +1676,7 @@ fn ctrl_shift_right_shift_left() {
         CheckCursor(6, 1)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Unit ')
+        Clipboard.Assert('Unit ')
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1705,7 +1705,7 @@ fn ctrl_right_shift_left() {
         CheckCursor(6, 1)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Test')
+        Clipboard.Assert('Test')
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1738,7 +1738,7 @@ fn ctrl_shift_left_shift_right() {
         CheckCursor(6, 1)
 
         Key.Pressed(Ctrl+C)
-        CheckClipboardText('Test')
+        Clipboard.Assert('Test')
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    

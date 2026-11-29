@@ -1206,14 +1206,14 @@ fn check_copy_cut() {
         Paint('2. Same text but `I ❤ Rust` is selected')   
         CheckHash(0xF417AC2E90B028C3)
         CheckCursor(29,3)
-        CheckClipboardText('I ❤️ Rust')
+        Clipboard.Assert('I ❤️ Rust')
         Key.Pressed('Home')
         Key.Pressed(Shift+Right,5)
         Key.Pressed('Ctrl+X')
         Paint('3. , I ❤️ Rust Language :)')   
         CheckHash(0x6A2C27777CF8CA71)
         CheckCursor(13,3)
-        CheckClipboardText('Hello')
+        Clipboard.Assert('Hello')
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);

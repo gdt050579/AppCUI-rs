@@ -86,7 +86,7 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 | `CheckHash(hash)`          | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
 | `CheckCursor(x,y)`         | checks if the cursor (caret) is at a specific position                                                                                                              |
 | `CheckCursor(hidden)`      | checks if the cursor (caret) is hidden (not visible). You can also check this by using `false` instead of `hidden`.                                                 |
-| `CheckClipboardText(text)` | checks whether the clipboard contains specific text. This method is used to validate whether the `Copy`/`Cut` to clipboard command from a control worked properly.  |
+| `Clipboard.Assert(text)` | checks whether the clipboard contains specific text. This method is used to validate whether the `Copy`/`Cut` to clipboard command from a control worked properly.  |
 | `Error.Disable(value)`     | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
 
 ## Example
