@@ -7,6 +7,7 @@ pub(crate) struct Params {
     pub(crate) screen_size: Size,
     pub(crate) show_screen: bool,
     pub(crate) elements_count: u32,
+    pub(crate) output_file: Option<String>,
 }
 impl Params {
     pub(crate) fn new(args: &[String]) -> Result<Self, String> {
@@ -16,6 +17,7 @@ impl Params {
             screen_size: Size::new(180, 60),
             show_screen: false,
             elements_count: 50,
+            output_file: None,
         };
         let mut index = 1; // first argument is the command
         while index < args.len() {
@@ -39,6 +41,10 @@ impl Params {
                 }
                 "--elements-count" => {
                     me.elements_count = Self::parse_elements_count(args, index + 1)?;
+                    index += 2;
+                }
+                "--output-file" => {
+                    me.output_file = Some(Self::parse_output_file(args, index + 1)?);
                     index += 2;
                 }
                 _ => {
@@ -90,5 +96,11 @@ impl Params {
             return Err("Elements count must be greater than 0".to_string());
         }
         Ok(value)
+    }
+    fn parse_output_file(arg: &[String], index: usize) -> Result<String, String> {
+        if index >= arg.len() {
+            return Err("Missing argument for --output-file".to_string());
+        }
+        Ok(arg[index].clone())
     }
 }

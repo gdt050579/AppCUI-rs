@@ -1,3 +1,4 @@
+use std::fmt::Write;
 use crate::params::Params;
 use appcui::prelude::*;
 pub(crate) trait Benchmark {
@@ -63,16 +64,22 @@ impl BenchmarkResult {
     }
 }
 
-pub(crate) fn print_results(result: &[BenchmarkResult], _params: &Params) {
-    print_text_results(result);
+pub(crate) fn print_results(result: &[BenchmarkResult], params: &Params) {
+    let output = print_text_results(result);
+    if let Some(output_file) = params.output_file.as_ref() {
+        std::fs::write(output_file, output).unwrap();
+    } else {
+        println!("{}", output);
+    }
 }
 
-fn print_text_results(result: &[BenchmarkResult]) {
-    println!();
-    println!("Benchmark Results:");
-    println!(" +--------------------------------+-------------+-----------+----------------------------------------------");
-    println!(" | Test Name                      |  Duration   | Scr. Size | Description ");
-    println!(" +--------------------------------+-------------+-----------+----------------------------------------------");
+fn print_text_results(result: &[BenchmarkResult]) -> String {
+    let mut output = String::new();
+    let _ = writeln!(&mut output);
+    let _ = writeln!(&mut output, "Benchmark outputs:");
+    let _ = writeln!(&mut output, " +--------------------------------+-------------+-----------+----------------------------------------------");
+    let _ = writeln!(&mut output, " | Test Name                      |  Duration   | Scr. Size | Description ");
+    let _ = writeln!(&mut output, " +--------------------------------+-------------+-----------+----------------------------------------------");
     for r in result {
         let t = r.duration as f64 / r.times as f64;
         let size = format!("{}x{}", r.size.width, r.size.height);
@@ -81,7 +88,8 @@ fn print_text_results(result: &[BenchmarkResult]) {
         } else {
             r.name.to_string()
         };
-        println!(" | {:30} | {:8.2} ms | {:9} | {}", name, t, size, r.description);
+        let _ = writeln!(&mut output, " | {:30} | {:8.2} ms | {:9} | {}", name, t, size, r.description);
     }
-    println!(" +--------------------------------+-------------+-----------+----------------------------------------------");
+    let _ = writeln!(&mut output, " +--------------------------------+-------------+-----------+----------------------------------------------");
+    output
 }

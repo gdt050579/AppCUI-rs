@@ -1,13 +1,13 @@
 mod benchmark;
+mod params;
 mod scenarios;
 mod utils;
-mod params;
 
 use appcui::graphics::Size;
-use params::Params;
 use benchmark::TestsList;
+use params::Params;
 
-fn init_benchmark_list() -> TestsList {
+fn init_benchmark_list(all: bool) -> TestsList {
     let mut benchmark_list = TestsList::new();
     benchmark_list.add(scenarios::surface_write_char::create(), None);
     benchmark_list.add(scenarios::surface_write_transparent_char::create(), None);
@@ -19,7 +19,9 @@ fn init_benchmark_list() -> TestsList {
     benchmark_list.add(scenarios::textfield::create(), None);
     benchmark_list.add(scenarios::window_drag::create(), None);
     benchmark_list.add(scenarios::button_tab::create(), None);
-    benchmark_list.add(scenarios::term_all_changes::create(), None);
+    if all {
+        benchmark_list.add(scenarios::term_all_changes::create(), None);
+    }
     benchmark_list
 }
 fn list_benchmarks(params: &Params, lst: &TestsList) {
@@ -47,35 +49,38 @@ fn run_benchmark(params: &Params, lst: &mut TestsList) {
     benchmark::print_results(&results, params);
 }
 fn run_full_screen_suite() {
-    let mut benchmark_list = init_benchmark_list();
+    let mut benchmark_list = init_benchmark_list(false);
     let params = Params {
         times: 1000,
         filter: String::new(),
         screen_size: Size::new(200, 60),
         show_screen: false,
         elements_count: 50,
+        output_file: None,
     };
     run_benchmark(&params, &mut benchmark_list);
 }
 fn run_complex_suite() {
-    let mut benchmark_list = init_benchmark_list();
+    let mut benchmark_list = init_benchmark_list(false);
     let params = Params {
         times: 1000,
         filter: String::new(),
         screen_size: Size::new(300, 100),
         show_screen: false,
         elements_count: 250,
+        output_file: None,
     };
     run_benchmark(&params, &mut benchmark_list);
 }
 fn run_extreme_suite() {
-    let mut benchmark_list = init_benchmark_list();
+    let mut benchmark_list = init_benchmark_list(false);
     let params = Params {
         times: 1000,
         filter: String::new(),
         screen_size: Size::new(1000, 1000),
         show_screen: false,
         elements_count: 1000,
+        output_file: None,
     };
     run_benchmark(&params, &mut benchmark_list);
 }
@@ -129,7 +134,7 @@ fn main() {
             return;
         }
     };
-    let mut benchmark_list = init_benchmark_list();
+    let mut benchmark_list = init_benchmark_list(true);
     match args[0].as_str() {
         "help" => show_help(),
         "list" => list_benchmarks(&params, &benchmark_list),
@@ -138,4 +143,4 @@ fn main() {
             println!("Error: unknown command: {}", args[0]);
         }
     }
-}   
+}
