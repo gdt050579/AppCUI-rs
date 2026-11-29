@@ -263,7 +263,7 @@ fn check_colorpicker_window_move() {
         Mouse.Click(10,9,left)
         Paint('Re-opened on top')
         CheckHash(0xCD1E85F61C0DD1F5)
-        Mouse.Hold(1,7,left)
+        Mouse.Press(1,7,left)
         Paint('Click on window (colorpicker is closed)')
         CheckHash(0x21C93A3BEEFA875F)
     ";

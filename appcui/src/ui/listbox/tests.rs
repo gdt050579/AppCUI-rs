@@ -328,7 +328,7 @@ fn check_resize() {
         Paint('99+ matches, filter contains: ual item')
         CheckHash(0x1AAEFD071EA0A6AC)
         CheckCursor(19,8)    
-        Mouse.Hold(54,10,left)    
+        Mouse.Press(54,10,left)    
         Mouse.Move(53,10)
         Paint('1. resize -1')
         CheckHash(0x62CCB6C4ADF7A944)

@@ -245,16 +245,16 @@ fn check_mouse_move_errors() {
 #[test]
 fn check_mouse_hold_errors() {
     // invalid number of parameters
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(1)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(1,2)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(1,2,3,4)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold()").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(1)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(1,2)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(1,2,3,4)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press()").unwrap()).is_err());
     // invalid numeric values
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(x,0,left)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(0,y,right)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(x,y,center)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(x,0,left)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(0,y,right)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(x,y,center)").unwrap()).is_err());
     // invalid button
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Hold(0,0,blablbbla)").unwrap()).is_err());
+    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(0,0,blablbbla)").unwrap()).is_err());
 }
 
 #[test]

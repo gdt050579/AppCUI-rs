@@ -146,7 +146,7 @@ fn check_mouse_drag() {
         Mouse.Move(10,15)
         Paint('2. Hover over splitter')   
         CheckHash(0xDD8DB62E8EE34896)
-        Mouse.Hold(10,15,left)
+        Mouse.Press(10,15,left)
         Paint('3. Press mouse over the splitter')   
         CheckHash(0xEF2B96EADD67B66)
         Mouse.Move(10,11)

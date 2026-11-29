@@ -56,7 +56,7 @@ impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
         let cp = CommandParser::new(text)?;
         match cp.get_command() {
-            "Mouse.Hold" => {
+            "Mouse.Press" => {
                 let variant = MouseHoldCommand::new(&cp)?;
                 Ok(Command::MouseHold(variant))
             }

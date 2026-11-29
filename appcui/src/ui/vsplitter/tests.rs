@@ -154,7 +154,7 @@ fn check_mouse_movement() {
         Mouse.Drag(30,5,25,5)
         Paint('5. Splitter bar moved')   
         CheckHash(0xE4252AD91821669D)
-        Mouse.Hold(25,5,left)
+        Mouse.Press(25,5,left)
         Paint('6. Splitter bar pressed')   
         CheckHash(0xC2F66E9DABD4BB05)
         Mouse.Move(35,5)

@@ -503,7 +503,7 @@ fn check_mouse_up_down_buttons() {
         Mouse.Move(17,2)
         Paint('Hovered over Up Button (Mazda,Mercedes,Ford,[Ferrari])')   
         CheckHash(0x19079C5374C7B9FD)
-        Mouse.Hold(16,2,left)
+        Mouse.Press(16,2,left)
         Paint('Pressed Up Button (Mazda,Mercedes,[Ford],Ferrari)')   
         CheckHash(0x59696BB058528C5F)
         Mouse.Release(16,2,left)

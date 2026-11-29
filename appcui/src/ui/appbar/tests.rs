@@ -1625,7 +1625,7 @@ fn check_button_with_menu_opened() {
         Mouse.Move(14,0)             
         Paint('7. Hover over > , tooltip is shown')
         CheckHash(0x7E584097D7F321D6)  
-        Mouse.Hold(14,0,left)             
+        Mouse.Press(14,0,left)             
         Paint('8. Press over > , tooltip is hidden, status is < 2/5 >')
         CheckHash(0x19ACF49C9D7F43DF)  
         Mouse.Release(14,0,left)             

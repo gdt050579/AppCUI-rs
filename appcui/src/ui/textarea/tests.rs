@@ -1096,7 +1096,7 @@ fn check_mouse_drag_1() {
         
         // Paint.Enable(false)
 
-        Mouse.Hold(9,1,left)
+        Mouse.Press(9,1,left)
         Mouse.Move(3,2)
 
         Paint('Mouse Drag 1')
@@ -1430,7 +1430,7 @@ fn check_mouse_drag_4() {
         
         // Paint.Enable(false)
 
-        Mouse.Hold(6, 2, left)
+        Mouse.Press(6, 2, left)
         Mouse.Move(19, 5)
 
         Paint('Mouse Drag 1')

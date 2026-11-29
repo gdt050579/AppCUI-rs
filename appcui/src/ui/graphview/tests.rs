@@ -1555,7 +1555,7 @@ fn multiselect_ctrl_click_three_nodes_then_ctrl_arrow_move_check_hash() {
 
 /// Starts from an **empty** graph; [`GraphView`] raises `on_request_new_node` for **Ctrl+click on empty canvas**
 /// (`Key.Modifier(Ctrl)` + `Mouse.Click(..., left)`), matching `GraphView` mouse handling.
-/// Then **right-button drag** from node to node (`Mouse.Hold` / `Mouse.Move` / `Mouse.Release`) raises `on_request_new_edge`.
+/// Then **right-button drag** from node to node (`Mouse.Press` / `Mouse.Move` / `Mouse.Release`) raises `on_request_new_edge`.
 ///
 /// The debug script uses **left** for placement because empty-area node creation is wired to the primary button with Ctrl held,
 /// not the secondary mouse button (right opens edge-drag when pressed on a node).
@@ -1622,13 +1622,13 @@ fn ctrl_click_empty_add_three_nodes_then_right_drag_edges_check_hash() {
         Paint('4. Third node')
         CheckHash(0xDF7079A5B7D1D42C)
 
-        Mouse.Hold(12,6,right)
+        Mouse.Press(12,6,right)
         Mouse.Move(40,6)
         Mouse.Release(40,6,right)
         Paint('5. Edge 0 -> 1')
         CheckHash(0x72AD618F506F168C)
 
-        Mouse.Hold(40,6,right)
+        Mouse.Press(40,6,right)
         Mouse.Move(26,14)
         Mouse.Release(26,14,right)
         Paint('6. Edge 1 -> 2')
@@ -1711,13 +1711,13 @@ fn ctrl_click_empty_double_border_three_nodes_ctrl_a_right_drag_edges_check_hash
         Paint('5. Ctrl+A — all visible selected')
         CheckHash(0x18408BC9E55C5721)
 
-        Mouse.Hold(12,6,right)
+        Mouse.Press(12,6,right)
         Mouse.Move(40,6)
         Mouse.Release(40,6,right)
         Paint('6. Edge 0 -> 1')
         CheckHash(0xADDA35FE288D4D91)
 
-        Mouse.Hold(40,6,right)
+        Mouse.Press(40,6,right)
         Mouse.Move(26,14)
         Mouse.Release(26,14,right)
         Paint('7. Edge 1 -> 2')
