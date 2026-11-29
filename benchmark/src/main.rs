@@ -57,6 +57,7 @@ fn run_full_screen_suite() {
         show_screen: false,
         elements_count: 50,
         output_file: None,
+        backend: None,
     };
     run_benchmark(&params, &mut benchmark_list);
 }
@@ -69,6 +70,7 @@ fn run_complex_suite() {
         show_screen: false,
         elements_count: 250,
         output_file: None,
+        backend: None,
     };
     run_benchmark(&params, &mut benchmark_list);
 }
@@ -81,6 +83,7 @@ fn run_extreme_suite() {
         show_screen: false,
         elements_count: 1000,
         output_file: None,
+        backend: None,
     };
     run_benchmark(&params, &mut benchmark_list);
 }
@@ -108,6 +111,8 @@ fn show_help() {
     println!("  --screen-size <width>x<height>  - The size of the screen (default: 180x60)");
     println!("  --show-screen                   - shows the output of the debug script");
     println!("  --elements-count <count>        - The number of elements (e.g. buttons, labels, etc.) to create (default: 50)");
+    println!("  --output-file <file>            - The file to write the results to");
+    println!("  --backend <backend name>         - The backend to use for the benchmark (e.g. windows-console, windows-vt, termios, ncurses, crossterm)");
 }
 fn main() {
     let mut args = std::env::args().collect::<Vec<String>>();

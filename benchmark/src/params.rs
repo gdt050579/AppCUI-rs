@@ -8,6 +8,7 @@ pub(crate) struct Params {
     pub(crate) show_screen: bool,
     pub(crate) elements_count: u32,
     pub(crate) output_file: Option<String>,
+    pub(crate) backend: Option<appcui::backend::Type>,
 }
 impl Params {
     pub(crate) fn new(args: &[String]) -> Result<Self, String> {
@@ -18,6 +19,7 @@ impl Params {
             show_screen: false,
             elements_count: 50,
             output_file: None,
+            backend: None,
         };
         let mut index = 1; // first argument is the command
         while index < args.len() {
@@ -45,6 +47,10 @@ impl Params {
                 }
                 "--output-file" => {
                     me.output_file = Some(Self::parse_output_file(args, index + 1)?);
+                    index += 2;
+                }
+                "--backend" => {
+                    me.backend = Some(Self::parse_backend(args, index + 1)?);
                     index += 2;
                 }
                 _ => {
@@ -102,5 +108,22 @@ impl Params {
             return Err("Missing argument for --output-file".to_string());
         }
         Ok(arg[index].clone())
+    }
+    fn parse_backend(arg: &[String], index: usize) -> Result<appcui::backend::Type, String> {
+        if index >= arg.len() {
+            return Err("Missing argument for --backend".to_string());
+        }
+        match arg[index].as_str() {
+            #[cfg(target_os = "windows")]
+            "windows-console" => Ok(appcui::backend::Type::WindowsConsole),
+            #[cfg(target_os = "windows")]
+            "windows-vt" => Ok(appcui::backend::Type::WindowsVT),
+            #[cfg(target_os = "unix")]
+            "termios" => Ok(appcui::backend::Type::Termios),
+            // #[cfg(target_os = "linux")]
+            // "ncurses" => Ok(appcui::backend::Type::Ncurses),
+            "crossterm" => Ok(appcui::backend::Type::Crossterm),
+            _ => Err(format!("Unknown backend: {}", arg[index])),
+        }
     }
 }
