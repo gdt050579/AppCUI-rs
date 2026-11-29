@@ -259,6 +259,7 @@ impl RuntimeManager {
     pub(crate) fn save_statistics(&self) {
         if let Ok(mut stats) = BENCHMARK_STATISTICS.lock() {
             *stats = self.statistics;
+            stats.terminal_size = self.backend.size();
         }
     }
     pub(crate) fn terminal_size(&self) -> Size {
