@@ -8,14 +8,14 @@ use crate::{
 
 use super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct MouseWheelCommand {
+pub(super) struct MouseScrollCommand {
     x: i32,
     y: i32,
     direction: MouseWheelDirection,
     times: u32,
 }
 
-impl MouseWheelCommand {
+impl MouseScrollCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 4 {
             return Err(ParserError::new("Mouse.Scroll command requires 4 parameters"));

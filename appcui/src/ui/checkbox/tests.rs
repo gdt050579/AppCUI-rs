@@ -5,7 +5,7 @@ fn check_checkbox_creation() {
     let script = "
         Paint.Enable(false)
         Paint('some checkboxes')   
-        CheckHash(0x9F68D7DDA0CF6014)  
+        Screen.Assert(0x9F68D7DDA0CF6014)  
         CheckCursor(13,5) 
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -70,32 +70,32 @@ fn check_checkbox_events() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')   
-        CheckHash(0xC20CC4F5C86E807C)  
+        Screen.Assert(0xC20CC4F5C86E807C)  
         CheckCursor(14,6) 
         Key.Pressed(Tab)
         Key.Pressed(Space)
         // the label should say: Checkbox 1 check status: true
         Paint('1st checkbox checked')
-        CheckHash(0x4C5E4A9F456071D)  
+        Screen.Assert(0x4C5E4A9F456071D)  
         CheckCursor(14,4) 
         Key.Pressed(Alt+M)
         // the label should say:  Checkbox 3 check status: false
         Paint('3st checkbox un-checked')
-        CheckHash(0x627909865CF67619)  
+        Screen.Assert(0x627909865CF67619)  
         CheckCursor(14,6) 
         Key.Pressed(Tab,2)
         Key.Pressed(Enter)
         // the label should say: Checkbox 3 check status: true
         Paint('3st checkbox checked')
-        CheckHash(0x85943026144CC0B3)  
+        Screen.Assert(0x85943026144CC0B3)  
         CheckCursor(14,6) 
         Key.Pressed(Alt+S)
         Mouse.Move(20,6)
         Paint('Hover on 3rd checkbox')
-        CheckHash(0x9C2A13455CBA7587)  
+        Screen.Assert(0x9C2A13455CBA7587)  
         Mouse.Click(20,6,left)
         Paint('3rd checkbox clicked')
-        CheckHash(0x55B82C4FACD71F83)  
+        Screen.Assert(0x55B82C4FACD71F83)  
         CheckCursor(14,6) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -133,15 +133,15 @@ fn check_checkbox_set_checked() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state')   
-        CheckHash(0x4AAF8B869A8E1A2A)
+        Screen.Assert(0x4AAF8B869A8E1A2A)
         Key.Pressed(Tab)
         Key.Pressed(Space)
         Paint('now checked')  
-        CheckHash(0x1450786DA8CA5E16) 
+        Screen.Assert(0x1450786DA8CA5E16) 
         Mouse.Move(30,5)
         Mouse.Click(30,5,left)
         Paint('now un-checked')  
-        CheckHash(0x4AAF8B869A8E1A2A) 
+        Screen.Assert(0x4AAF8B869A8E1A2A) 
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap(); 
 }
@@ -151,14 +151,14 @@ fn check_checkbox_mouse_click() {
     let script = "
         Paint.Enable(false)
         Paint('some checkboxes')   
-        CheckHash(0x2B9842F2F866679D)  
+        Screen.Assert(0x2B9842F2F866679D)  
         CheckCursor(13,3) 
         Mouse.Click(20,3,left)
         Paint('checkbox-1 checked')  
-        CheckHash(0x361D0DE3AC431283)   
+        Screen.Assert(0x361D0DE3AC431283)   
         Mouse.Click(20,3,left)
         Paint('checkbox-1 un-checked')  
-        CheckHash(0x2B9842F2F866679D) 
+        Screen.Assert(0x2B9842F2F866679D) 
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -173,13 +173,13 @@ fn check_checkbox_key_pressed() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')   
-        CheckHash(0x26DF8C4F9A5A4F70)  
+        Screen.Assert(0x26DF8C4F9A5A4F70)  
         Key.Pressed(Space)
         Paint('checkbox-1 un-checked')  
-        CheckHash(0x46C11E31F0B114B6)  
+        Screen.Assert(0x46C11E31F0B114B6)  
         Key.Pressed(Space)
         Paint('checkbox-1 checked') 
-        CheckHash(0x26DF8C4F9A5A4F70)  
+        Screen.Assert(0x26DF8C4F9A5A4F70)  
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:11");
@@ -194,7 +194,7 @@ fn check_checkbox_ascii_mode() {
     let script = "
         Paint.Enable(false)
         Paint('Ascii mode checkbox')   
-        CheckHash(0x3CF0289824E21CFA)  
+        Screen.Assert(0x3CF0289824E21CFA)  
         CheckCursor(8,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -212,7 +212,7 @@ fn check_checkbox_checkmark_mode() {
     let script = "
         Paint.Enable(false)
         Paint('Ascii mode CheckMark')   
-        CheckHash(0xE6E31959367231E6)  
+        Screen.Assert(0xE6E31959367231E6)  
         CheckCursor(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -230,7 +230,7 @@ fn check_checkbox_checkbox_mode() {
     let script = "
         Paint.Enable(false)
         Paint('Ascii mode CheckBox')   
-        CheckHash(0x408A0B79E00F07F0)  
+        Screen.Assert(0x408A0B79E00F07F0)  
         CheckCursor(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -248,7 +248,7 @@ fn check_checkbox_fillbox_mode() {
     let script = "
         Paint.Enable(false)
         Paint('Ascii mode FilledBox')   
-        CheckHash(0xA693D954DF65A44C)  
+        Screen.Assert(0xA693D954DF65A44C)  
         CheckCursor(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -266,7 +266,7 @@ fn check_checkbox_yesno_mode() {
     let script = "
         Paint.Enable(false)
         Paint('Ascii mode YesNo')   
-        CheckHash(0xE46BB51248D63FCA)  
+        Screen.Assert(0xE46BB51248D63FCA)  
         CheckCursor(8,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -284,7 +284,7 @@ fn check_checkbox_plusminux_mode() {
     let script = "
         Paint.Enable(false)
         Paint('Ascii mode PlusMinus')   
-        CheckHash(0xFA6744A14E4DCA0C)  
+        Screen.Assert(0xFA6744A14E4DCA0C)  
         CheckCursor(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -302,7 +302,7 @@ fn check_checkbox_caption() {
     let script = "
         Paint.Enable(false)
         Paint('Caption test')   
-        CheckHash(0x4BA9B547CD3BD93F)  
+        Screen.Assert(0x4BA9B547CD3BD93F)  
         CheckCursor(8,3)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {

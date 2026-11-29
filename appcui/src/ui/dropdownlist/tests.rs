@@ -23,14 +23,14 @@ fn check_symbol_paint() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state (closed)')   
-        CheckHash(0x2A53E5A0DF2E4049) 
+        Screen.Assert(0x2A53E5A0DF2E4049) 
         Key.Pressed(Space)
         Paint('Opened')   
-        CheckHash(0x40CE2546F1948D43) 
+        Screen.Assert(0x40CE2546F1948D43) 
         Key.Pressed(Down)
         Key.Pressed(Enter)
         Paint('Sum selected')   
-        CheckHash(0xFE59E5136C4A00BD) 
+        Screen.Assert(0xFE59E5136C4A00BD) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:56,h:7");
@@ -50,14 +50,14 @@ fn check_create_with_macro() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state (closed)')   
-        CheckHash(0x2A53E5A0DF2E4049) 
+        Screen.Assert(0x2A53E5A0DF2E4049) 
         Key.Pressed(Space)
         Paint('Opened')   
-        CheckHash(0x40CE2546F1948D43) 
+        Screen.Assert(0x40CE2546F1948D43) 
         Key.Pressed(Down)
         Key.Pressed(Enter)
         Paint('Sum selected')   
-        CheckHash(0xFE59E5136C4A00BD) 
+        Screen.Assert(0xFE59E5136C4A00BD) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:56,h:7");
@@ -77,10 +77,10 @@ fn check_no_symbols() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state (closed)')   
-        CheckHash(0x2A53E5A0DF2E4049) 
+        Screen.Assert(0x2A53E5A0DF2E4049) 
         Key.Pressed(Space)
         Paint('Opened')   
-        CheckHash(0x1CFE19F59CB0D41A) 
+        Screen.Assert(0x1CFE19F59CB0D41A) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:56,h:7");
@@ -100,10 +100,10 @@ fn check_allow_none() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state (should be None)')   
-        CheckHash(0xC716BFA675C55B4B) 
+        Screen.Assert(0xC716BFA675C55B4B) 
         Key.Pressed(Space)
         Paint('Opened - None should be selected')   
-        CheckHash(0xAA1D368EE131B77B) 
+        Screen.Assert(0xAA1D368EE131B77B) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:56,h:7");
@@ -121,10 +121,10 @@ fn check_none_with_different_name() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state (should be Select Something)')   
-        CheckHash(0x6A430F7BD6933C21) 
+        Screen.Assert(0x6A430F7BD6933C21) 
         Key.Pressed(Space)
         Paint('Opened - Select Something should be selected')   
-        CheckHash(0xF30519060AA60813) 
+        Screen.Assert(0xF30519060AA60813) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:56,h:7");
@@ -171,16 +171,16 @@ fn check_events() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state (closed)')   
-        CheckHash(0x2A53E5A0DF2E4049) 
+        Screen.Assert(0x2A53E5A0DF2E4049) 
         Key.Pressed(Space)
         Paint('Opened')   
-        CheckHash(0x40CE2546F1948D43) 
+        Screen.Assert(0x40CE2546F1948D43) 
         Key.Pressed(Down)
         Paint('Sum selected (on title window)')   
-        CheckHash(0x277171A9375683CA) 
+        Screen.Assert(0x277171A9375683CA) 
         Key.Pressed(Down)
         Paint('Product selected (on title window)')   
-        CheckHash(0x7035C003A73ED604) 
+        Screen.Assert(0x7035C003A73ED604) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(MyWindow::new).run().unwrap();
 }
@@ -224,24 +224,24 @@ fn check_selected_item_and_index_methods() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state - no selection')   
-        CheckHash(0xAC537C8AB81C7B1A)
+        Screen.Assert(0xAC537C8AB81C7B1A)
         Key.Pressed(Down)
         Paint('First item selected')   
-        CheckHash(0xB70E672AA50C7A89)
+        Screen.Assert(0xB70E672AA50C7A89)
         Key.Pressed(F1)
         Paint('First item modified')   
-        CheckHash(0x2DBD0CE963E6B2A)
+        Screen.Assert(0x2DBD0CE963E6B2A)
         Key.Pressed(Space)
         Key.Pressed(Down,2)
         Key.Pressed(Enter)
         Paint('Third item selected')   
-        CheckHash(0xEA821AAC0F94116A)
+        Screen.Assert(0xEA821AAC0F94116A)
         Key.Pressed(F2)
         Paint('Set back to first item')   
-        CheckHash(0x2DBD0CE963E6B2A)
+        Screen.Assert(0x2DBD0CE963E6B2A)
         Key.Pressed(F3)
         Paint('No items, no selection')   
-        CheckHash(0xAC537C8AB81C7B1A)
+        Screen.Assert(0xAC537C8AB81C7B1A)
     ";
 
     #[Window(events=CommandBarEvents+DropDownListEvents<TestItem>,commands:A+B+C, internal:true)]
@@ -399,28 +399,28 @@ fn check_has_selection_and_count_with_mouse() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state - no selection')   
-        CheckHash(0xE5D46AEA90B3EC9F)
+        Screen.Assert(0xE5D46AEA90B3EC9F)
         Mouse.Click(30,3,left)
         Paint('Dropdown expanded')   
-        CheckHash(0xACCC1F715B85846D)
+        Screen.Assert(0xACCC1F715B85846D)
         Mouse.Click(10,5,left)
         Paint('Item 1 selected')   
-        CheckHash(0x7E0444B15FFEC84E)
+        Screen.Assert(0x7E0444B15FFEC84E)
         Key.Pressed(F1)
         Paint('Added new item (Item One remains selected)')   
-        CheckHash(0xCBC37D4886B91F11)
+        Screen.Assert(0xCBC37D4886B91F11)
         Key.Pressed(F2)
         Paint('Removed one item (two remains - no selection)')   
-        CheckHash(0xEE6F6E2D1DA04DA)
+        Screen.Assert(0xEE6F6E2D1DA04DA)
         Mouse.Click(30,3,left)
         Paint('Dropdown expanded with fewer items')   
-        CheckHash(0xEB2C3C4A89F5E259)
+        Screen.Assert(0xEB2C3C4A89F5E259)
         Mouse.Click(10,6,left)
         Paint('Selected the last item (Item Three)')   
-        CheckHash(0xCA37DC16E4F0F96D)
+        Screen.Assert(0xCA37DC16E4F0F96D)
         Key.Pressed(F3)
         Paint('Cleared all items - no selection')   
-        CheckHash(0x72980CD7C579ADDC)
+        Screen.Assert(0x72980CD7C579ADDC)
     ";
 
     #[Window(events=CommandBarEvents+DropDownListEvents<CountItem>,commands:A+B+C, internal:true)]
@@ -581,22 +581,22 @@ fn check_item_and_item_mut_methods() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state with 3 items')   
-        CheckHash(0x601857CCB7559B9)
+        Screen.Assert(0x601857CCB7559B9)
         Key.Pressed(F1)
         Paint('First item modified directly (no items selected)')   
-        CheckHash(0xB911AC31F37A6CB)
+        Screen.Assert(0xB911AC31F37A6CB)
         Key.Pressed(F2)
         Paint('Items examined by index')   
-        CheckHash(0xC6E3DA636E6EDD9D)
+        Screen.Assert(0xC6E3DA636E6EDD9D)
         Key.Pressed(F3)
         Paint('Access to out-of-bounds items attempted')   
-        CheckHash(0x125A2A04C6663246)
+        Screen.Assert(0x125A2A04C6663246)
         Key.Pressed(F4)
         Paint('Clear all items')   
-        CheckHash(0x45F14B7717A22EF8)
+        Screen.Assert(0x45F14B7717A22EF8)
         Key.Pressed(F5)
         Paint('Try to access items from empty list')   
-        CheckHash(0x6D4AE24F419E4FE1)
+        Screen.Assert(0x6D4AE24F419E4FE1)
     ";
     
     #[Window(events=CommandBarEvents,commands:A+B+C+D+E, internal:true)]

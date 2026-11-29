@@ -346,7 +346,7 @@ macro_rules! impl_terminal_builder_methods {
         /// * `Resize(width,height)` simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters
         ///
         /// **Validation commands**
-        /// * `CheckHash(hash)` checks if the hash computer over the current virtual screen is as expected. If not it will panic. This is useful for unit testing.
+        /// * `Screen.Assert(hash)` checks if the hash computer over the current virtual screen is as expected. If not it will panic. This is useful for unit testing.
         ///
         /// # Examples
         ///

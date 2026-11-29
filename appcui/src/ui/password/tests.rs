@@ -5,30 +5,30 @@ fn check_behavior() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')   
-        CheckHash(0x7E4294B3BDFB617F)
+        Screen.Assert(0x7E4294B3BDFB617F)
         CheckCursor(13,3)
         Key.TypeText(mypass)
         Paint('mypass password typed')
-        CheckHash(0x1D678EBEA102AF7F)
+        Screen.Assert(0x1D678EBEA102AF7F)
         CheckCursor(19,3)
         Mouse.Move(20,3)
         Paint('mouse hover - tooltip visible')
-        CheckHash(0xB170FB8F3BA64841)
+        Screen.Assert(0xB170FB8F3BA64841)
         Mouse.Press(20,3,left)
         Paint('Show password, no tooltip')
-        CheckHash(0x7FBDE9790EAFF51C)
+        Screen.Assert(0x7FBDE9790EAFF51C)
         Mouse.Release(20,3,left)
         Paint('Pass is hidden again, no tooltip')
-        CheckHash(0x1D678EBEA102AF7F)
+        Screen.Assert(0x1D678EBEA102AF7F)
         Key.Pressed(Backspace,3)
         Paint('delete last 3 chars')
-        CheckHash(0x4DDE3EBA59D1D595)
+        Screen.Assert(0x4DDE3EBA59D1D595)
         Mouse.Press(20,3,left)
         Paint('Show password (myp), no tooltip')
-        CheckHash(0x2205012F056CA905)
+        Screen.Assert(0x2205012F056CA905)
         Mouse.Release(20,3,left)
         Paint('Hide password')
-        CheckHash(0x4DDE3EBA59D1D595)
+        Screen.Assert(0x4DDE3EBA59D1D595)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -42,15 +42,15 @@ fn check_macro() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')   
-        CheckHash(0xA761B1792C262886)
+        Screen.Assert(0xA761B1792C262886)
         CheckCursor(16,5)
         Mouse.Move(20,5)
         Mouse.Press(20,5,left)
         Paint('Pass: abc visible')
-        CheckHash(0xBA3DB90189C89092)
+        Screen.Assert(0xBA3DB90189C89092)
         Mouse.Release(20,5,left)
         Paint('pass hidden')
-        CheckHash(0xA761B1792C262886)
+        Screen.Assert(0xA761B1792C262886)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -113,17 +113,17 @@ fn check_events() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0xEAA261A438D9EC3D)
+        Screen.Assert(0xEAA261A438D9EC3D)
         Key.TypeText(admin1234)
         Paint('password written')
-        CheckHash(0x2DCA169E5EAD70E7)
+        Screen.Assert(0x2DCA169E5EAD70E7)
         CheckCursor(19,5)
         Key.Pressed(Enter)
         Paint('Accepted')
-        CheckHash(0xD99A474066933448)
+        Screen.Assert(0xD99A474066933448)
         Key.Pressed(Escape)
         Paint('Cancel and empty password')
-        CheckHash(0x205EBB9FC7AB10A0)
+        Screen.Assert(0x205EBB9FC7AB10A0)
         CheckCursor(10,5)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -134,22 +134,22 @@ fn check_enter_leave_control() {
     let script = "
         Paint.Enable(false)
         Paint('1. initial state')   
-        CheckHash(0xE7D1F03B892A5765)
+        Screen.Assert(0xE7D1F03B892A5765)
         Mouse.Move(27,5)
         Paint('2. Mouse over - tooltip visible')   
-        CheckHash(0x68C60E61C9E69834)
+        Screen.Assert(0x68C60E61C9E69834)
         Mouse.Move(27,3)
         Paint('3. Mouse left - tooltip in-visible')   
-        CheckHash(0xE7D1F03B892A5765)
+        Screen.Assert(0xE7D1F03B892A5765)
         Mouse.Scroll(27,5,left,1)
         Paint('4. Mouse wheel - nothing happen (same hash as step 2)')   
-        CheckHash(0x68C60E61C9E69834)
+        Screen.Assert(0x68C60E61C9E69834)
         Mouse.DoubleClick(27,5,left)
         Paint('5. Mouse double-click - tooltip in-visible')   
-        CheckHash(0xE7D1F03B892A5765)        
+        Screen.Assert(0xE7D1F03B892A5765)        
         Mouse.Drag(27,5,30,5)
         Paint('6. Mouse drag - nothing happen (same hash as step 5)')   
-        CheckHash(0xE7D1F03B892A5765)        
+        Screen.Assert(0xE7D1F03B892A5765)        
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -163,10 +163,10 @@ fn check_invalid_keys() {
     let script = "
         Paint.Enable(false)
         Paint('1. initial state')   
-        CheckHash(0x4EEF18715284B1DF)  
+        Screen.Assert(0x4EEF18715284B1DF)  
         Key.Pressed(F10)
         Paint('2. F10 pressed - nothing happen')   
-        CheckHash(0x4EEF18715284B1DF)  
+        Screen.Assert(0x4EEF18715284B1DF)  
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -214,13 +214,13 @@ fn check_no_events_implementation() {
     let script = "
         Paint.Enable(false)
         Paint('1. initial state')   
-        CheckHash(0xE7D1F03B892A5765)
+        Screen.Assert(0xE7D1F03B892A5765)
         Key.Pressed(Enter)
         Paint('2. Enter pressed - nothing happen (the on_enter event is not implemented)')    
-        CheckHash(0xE7D1F03B892A5765)
+        Screen.Assert(0xE7D1F03B892A5765)
         Key.Pressed(Escape)
         Paint('3. Escape pressed - nothing happen (the on_cancel event is not implemented)')    
-        CheckHash(0xE7D1F03B892A5765)
+        Screen.Assert(0xE7D1F03B892A5765)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);

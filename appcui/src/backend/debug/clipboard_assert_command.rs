@@ -1,10 +1,10 @@
 use super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct CheckClipboardTextCommand {
+pub(super) struct ClipboardAssertCommand {
     text: String,
 }
 
-impl CheckClipboardTextCommand {
+impl ClipboardAssertCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 1 {
             return Err(ParserError::new("Clipboard.Assert command must have one parameter !"));

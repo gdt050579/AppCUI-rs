@@ -55,7 +55,7 @@ enum Command {
     MouseClick(MouseClick),
     MouseDrag(MouseDrag),
     Paint(PaintCommand),
-    CheckHash(u64),
+    Screen.Assert(u64),
 }
 impl Display for Command {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
@@ -82,7 +82,7 @@ impl Display for Command {
                 }
             }
             Command::Paint(cmd) => write!(f, "Paint('{}')\n", cmd.state_name),
-            Command::CheckHash(hash) => write!(f, "CheckHash(0x{:x})\n", hash),
+            Command::Screen.Assert(hash) => write!(f, "Screen.Assert(0x{:x})\n", hash),
         };
         var_name
     }
@@ -109,7 +109,7 @@ impl EventRecorder {
         for cmd in &self.commands {
             step += cmd.to_string().as_str();
             match cmd {
-                Command::CheckHash(_) => {
+                Command::Screen.Assert(_) => {
                     // we need at least one check hash
                     content += step.as_str();
                     step.clear();
@@ -150,7 +150,7 @@ impl EventRecorder {
             self.commands.push(Command::Paint(PaintCommand {
                 state_name: format!("State_{}", state_id),
             }));
-            self.commands.push(Command::CheckHash(hash));
+            self.commands.push(Command::Screen.Assert(hash));
         }
     }
     fn compute_surface_hash(surface: &Surface) -> u64 {
@@ -370,7 +370,7 @@ impl EventRecorder {
                         key!("Enter") => {
                             self.state_id += 1;
                             self.commands.push(Command::Paint(PaintCommand { state_name }));
-                            self.commands.push(Command::CheckHash(EventRecorder::compute_surface_hash(surface)));
+                            self.commands.push(Command::Screen.Assert(EventRecorder::compute_surface_hash(surface)));
                             return;
                         }
                         key!("F8") => {

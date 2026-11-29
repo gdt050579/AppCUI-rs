@@ -479,7 +479,7 @@ where
 fn check_paint_number_format() {
     let script = "
         Paint('1. Y-axis labels and the zero line use one decimal place')
-        CheckHash(0x86694B47E9B6E2AD)
+        Screen.Assert(0x86694B47E9B6E2AD)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::ShowZeroLineOnYAxis);
@@ -493,7 +493,7 @@ fn check_paint_number_format() {
 fn check_paint_empty_chart() {
     let script = "
         Paint('1. Empty chart - only the Y axis and grid')
-        CheckHash(0x4ADAAC3790E474DD)
+        Screen.Assert(0x4ADAAC3790E474DD)
     ";
     run_paint_test(script, Size::new(40, 12), || LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None));
 }
@@ -502,7 +502,7 @@ fn check_paint_empty_chart() {
 fn check_paint_single_series_from_zero() {
     let script = "
         Paint('1. One series, FromZero scale, no X axis')
-        CheckHash(0xAB9FDCFB45E9FD26)
+        Screen.Assert(0xAB9FDCFB45E9FD26)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -515,7 +515,7 @@ fn check_paint_single_series_from_zero() {
 fn check_paint_fit_data_with_index_labels() {
     let script = "
         Paint('1. FitData scale with negative values and index labels')
-        CheckHash(0xC32CA9F078C4F11F)
+        Screen.Assert(0xC32CA9F078C4F11F)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -530,7 +530,7 @@ fn check_paint_fit_data_with_index_labels() {
 fn check_paint_multiple_series_xaxis_labels() {
     let script = "
         Paint('1. Three series of different lengths, X-axis labels set on the chart')
-        CheckHash(0x9099A52F3E2A7F75)
+        Screen.Assert(0x9099A52F3E2A7F75)
     ";
     run_paint_test(script, Size::new(44, 14), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -549,7 +549,7 @@ fn check_paint_multiple_series_xaxis_labels() {
 fn check_paint_framed_markers_fixed_scale() {
     let script = "
         Paint('1. Framed markers, one point overridden with a small red marker, Fixed 0..50 (100 clamped to the top)')
-        CheckHash(0x23841D1A4896ADA)
+        Screen.Assert(0x23841D1A4896ADA)
     ";
     run_paint_test(script, Size::new(44, 14), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -571,7 +571,7 @@ fn check_paint_framed_markers_fixed_scale() {
 fn check_paint_custom_spans_and_zero_line() {
     let script = "
         Paint('1. Custom spans (Q1, Q2) and the zero line')
-        CheckHash(0x5357B05D6C46B0A3)
+        Screen.Assert(0x5357B05D6C46B0A3)
     ";
     run_paint_test(script, Size::new(44, 14), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::ShowZeroLineOnYAxis);
@@ -587,7 +587,7 @@ fn check_paint_custom_spans_and_zero_line() {
 fn check_paint_no_yaxis_no_grid_spacing_marker_fallback() {
     let script = "
         Paint('1. Y axis and grid hidden, spacing 4, a Fill draw mode falls back to the default marker')
-        CheckHash(0x712B05D6CB525D50)
+        Screen.Assert(0x712B05D6CB525D50)
     ";
     run_paint_test(script, Size::new(40, 10), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -605,7 +605,7 @@ fn check_paint_no_yaxis_no_grid_spacing_marker_fallback() {
 fn check_paint_equal_values_fit_data() {
     let script = "
         Paint('1. All values equal with FitData -> drawn in the middle')
-        CheckHash(0x6D3A63551C6F553A)
+        Screen.Assert(0x6D3A63551C6F553A)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -619,7 +619,7 @@ fn check_paint_equal_values_fit_data() {
 fn check_paint_disabled() {
     let script = "
         Paint('1. Disabled chart is drawn with the inactive color')
-        CheckHash(0x1B891A0C20F4C2)
+        Screen.Assert(0x1B891A0C20F4C2)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -633,10 +633,10 @@ fn check_paint_disabled() {
 fn check_paint_overflow_and_resize() {
     let script = "
         Paint('1. More points than fit - drawing stops at the right edge')
-        CheckHash(0x9C11B031F492D8CF)
+        Screen.Assert(0x9C11B031F492D8CF)
         Resize(60,12)
         Paint('2. After resize more points are visible')
-        CheckHash(0x584A99CE4DB48950)
+        Screen.Assert(0x584A99CE4DB48950)
     ";
     run_paint_test(script, Size::new(30, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -660,7 +660,7 @@ fn chart_with_line(line: LineMode) -> LineChart<i32> {
 fn check_paint_line_single() {
     let script = "
         Paint('1. LineMode::Line(Single)')
-        CheckHash(0x9C0A0F72DC093657)
+        Screen.Assert(0x9C0A0F72DC093657)
     ";
     run_paint_test(script, Size::new(50, 14), || chart_with_line(LineMode::Line(LineType::Single)));
 }
@@ -669,7 +669,7 @@ fn check_paint_line_single() {
 fn check_paint_line_double() {
     let script = "
         Paint('1. LineMode::Line(Double)')
-        CheckHash(0xBE5B7C7C634F9B1D)
+        Screen.Assert(0xBE5B7C7C634F9B1D)
     ";
     run_paint_test(script, Size::new(50, 14), || chart_with_line(LineMode::Line(LineType::Double)));
 }
@@ -678,7 +678,7 @@ fn check_paint_line_double() {
 fn check_paint_line_ascii() {
     let script = "
         Paint('1. LineMode::Line(Ascii)')
-        CheckHash(0xBEE31A7DA29C3BB6)
+        Screen.Assert(0xBEE31A7DA29C3BB6)
     ";
     run_paint_test(script, Size::new(50, 14), || chart_with_line(LineMode::Line(LineType::Ascii)));
 }
@@ -687,7 +687,7 @@ fn check_paint_line_ascii() {
 fn check_paint_line_braille() {
     let script = "
         Paint('1. LineMode::Braille')
-        CheckHash(0xA9393F6C0FDC9AEF)
+        Screen.Assert(0xA9393F6C0FDC9AEF)
     ";
     run_paint_test(script, Size::new(50, 14), || chart_with_line(LineMode::Braille));
 }
@@ -696,7 +696,7 @@ fn check_paint_line_braille() {
 fn check_paint_line_orthogonal() {
     let script = "
         Paint('1. LineMode::Orthogonal(Single, HorizontalUntilMiddle) - step chart')
-        CheckHash(0xD7D08BF25DCAAD65)
+        Screen.Assert(0xD7D08BF25DCAAD65)
     ";
     run_paint_test(script, Size::new(50, 14), || {
         chart_with_line(LineMode::Orthogonal(LineType::Single, OrthogonalDirection::HorizontalUntilMiddle))
@@ -707,7 +707,7 @@ fn check_paint_line_orthogonal() {
 fn check_paint_line_orthogonal_rounded_horizontal_first() {
     let script = "
         Paint('1. LineMode::Orthogonal(SingleRound, HorizontalFirst)')
-        CheckHash(0xC73A5114BD664963)
+        Screen.Assert(0xC73A5114BD664963)
     ";
     run_paint_test(script, Size::new(50, 14), || {
         chart_with_line(LineMode::Orthogonal(LineType::SingleRound, OrthogonalDirection::HorizontalFirst))
@@ -718,7 +718,7 @@ fn check_paint_line_orthogonal_rounded_horizontal_first() {
 fn check_paint_line_none_scatter() {
     let script = "
         Paint('1. LineMode::None - markers only (scatter)')
-        CheckHash(0xD21052872FB2C4CB)
+        Screen.Assert(0xD21052872FB2C4CB)
     ";
     run_paint_test(script, Size::new(50, 14), || chart_with_line(LineMode::None));
 }
@@ -727,7 +727,7 @@ fn check_paint_line_none_scatter() {
 fn check_paint_lines_without_markers() {
     let script = "
         Paint('1. Marker::None - only the Braille line is visible')
-        CheckHash(0x9D6407092B2B6EA4)
+        Screen.Assert(0x9D6407092B2B6EA4)
     ";
     run_paint_test(script, Size::new(50, 14), || {
         let mut c = chart_with_line(LineMode::Braille);
@@ -740,7 +740,7 @@ fn check_paint_lines_without_markers() {
 fn check_paint_mixed_series_lines() {
     let script = "
         Paint('1. Per-series line modes and colors, lines below every marker')
-        CheckHash(0xFFBABC08B763249B)
+        Screen.Assert(0xFFBABC08B763249B)
     ";
     run_paint_test(script, Size::new(56, 16), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -767,7 +767,7 @@ fn check_paint_mixed_series_lines() {
 fn check_paint_lines_framed_markers() {
     let script = "
         Paint('1. Lines are attached to the middle of the sides of framed markers, with junctions')
-        CheckHash(0xBD2E31174AAC19E1)
+        Screen.Assert(0xBD2E31174AAC19E1)
     ";
     run_paint_test(script, Size::new(50, 16), || {
         let mut c = chart_with_line(LineMode::Line(LineType::Single));
@@ -781,10 +781,10 @@ fn check_paint_lines_framed_markers() {
 fn check_paint_lines_clipped_and_resize() {
     let script = "
         Paint('1. The last visible segment goes out of the plot area and is clipped')
-        CheckHash(0x145A693FDE4E9F18)
+        Screen.Assert(0x145A693FDE4E9F18)
         Resize(60,14)
         Paint('2. Wider - more segments are visible')
-        CheckHash(0x5068AD751B88EAB5)
+        Screen.Assert(0x5068AD751B88EAB5)
     ";
     run_paint_test(script, Size::new(32, 14), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -938,22 +938,22 @@ fn scroll_chart() -> LineChart<i32> {
 fn check_scroll_keys() {
     let script = "
         Paint('1. Initial state - focused, the scroll bar is visible')
-        CheckHash(0x7CC8E40FC08C4D3)
+        Screen.Assert(0x7CC8E40FC08C4D3)
         Key.Pressed(Right,5)
         Paint('2. Scrolled 5 cells to the right')
-        CheckHash(0x94D52E9D5E262DB)
+        Screen.Assert(0x94D52E9D5E262DB)
         Key.Pressed(Left,2)
         Paint('3. Back 2 cells')
-        CheckHash(0x9E83D75CB1963E2F)
+        Screen.Assert(0x9E83D75CB1963E2F)
         Key.Pressed(End)
         Paint('4. End - last point is visible')
-        CheckHash(0x2DA20FD275F9A994)
+        Screen.Assert(0x2DA20FD275F9A994)
         Key.Pressed(Right)
         Paint('5. Right at the end does nothing')
-        CheckHash(0x2DA20FD275F9A994)
+        Screen.Assert(0x2DA20FD275F9A994)
         Key.Pressed(Home)
         Paint('6. Home - back to the first point')
-        CheckHash(0x7CC8E40FC08C4D3)
+        Screen.Assert(0x7CC8E40FC08C4D3)
     ";
     run_paint_test(script, Size::new(40, 12), scroll_chart);
 }
@@ -962,19 +962,19 @@ fn check_scroll_keys() {
 fn check_scroll_ctrl_arrows() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0x7CC8E40FC08C4D3)
+        Screen.Assert(0x7CC8E40FC08C4D3)
         Key.Pressed(Ctrl+Right,3)
         Paint('2. Three points to the right (point 3 is the first one)')
-        CheckHash(0xFD3E5C68A8170FF6)
+        Screen.Assert(0xFD3E5C68A8170FF6)
         Key.Pressed(Right)
         Paint('3. One more cell - no longer aligned to point 3')
-        CheckHash(0x518617DB521B53F5)
+        Screen.Assert(0x518617DB521B53F5)
         Key.Pressed(Ctrl+Left)
         Paint('4. Ctrl+Left aligns point 3 again')
-        CheckHash(0xFD3E5C68A8170FF6)
+        Screen.Assert(0xFD3E5C68A8170FF6)
         Key.Pressed(Ctrl+Left)
         Paint('5. Ctrl+Left goes to point 2')
-        CheckHash(0x62DD95D0C1F4C38A)
+        Screen.Assert(0x62DD95D0C1F4C38A)
     ";
     run_paint_test(script, Size::new(40, 12), scroll_chart);
 }
@@ -983,13 +983,13 @@ fn check_scroll_ctrl_arrows() {
 fn check_scroll_mouse_wheel() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0x7CC8E40FC08C4D3)
+        Screen.Assert(0x7CC8E40FC08C4D3)
         Mouse.Scroll(20,5,down,6)
         Paint('2. Wheel down/right - 6 cells')
-        CheckHash(0x75A2840F1EF3E2AB)
+        Screen.Assert(0x75A2840F1EF3E2AB)
         Mouse.Scroll(20,5,up,2)
         Paint('3. Wheel up/left - 2 cells')
-        CheckHash(0xCB1C915A35F0EBD4)
+        Screen.Assert(0xCB1C915A35F0EBD4)
     ";
     run_paint_test(script, Size::new(40, 12), scroll_chart);
 }
@@ -998,13 +998,13 @@ fn check_scroll_mouse_wheel() {
 fn check_scroll_mouse_drag_scrollbar() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0x7CC8E40FC08C4D3)
+        Screen.Assert(0x7CC8E40FC08C4D3)
         Mouse.Drag(2,11,25,11)
         Paint('2. Scroll bar dragged to the right')
-        CheckHash(0x1CE91EBF0688A664)
+        Screen.Assert(0x1CE91EBF0688A664)
         Mouse.Drag(25,11,10,11)
         Paint('3. Scroll bar dragged back')
-        CheckHash(0xC5196E89CEBDBD59)
+        Screen.Assert(0xC5196E89CEBDBD59)
     ";
     run_paint_test(script, Size::new(40, 12), scroll_chart);
 }
@@ -1013,10 +1013,10 @@ fn check_scroll_mouse_drag_scrollbar() {
 fn check_scroll_without_scrollbars_flag() {
     let script = "
         Paint('1. No ScrollBars flag - no scroll bar, the bottom margin is not used')
-        CheckHash(0x83B104EC8A2615D)
+        Screen.Assert(0x83B104EC8A2615D)
         Key.Pressed(Right,4)
         Paint('2. Still scrolls with the keyboard')
-        CheckHash(0x293017EDA399A92E)
+        Screen.Assert(0x293017EDA399A92E)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::None);
@@ -1031,13 +1031,13 @@ fn check_scroll_without_scrollbars_flag() {
 fn check_scroll_custom_spans_and_resize() {
     let script = "
         Paint('1. Custom spans')
-        CheckHash(0x19BD1F64CC06CB53)
+        Screen.Assert(0x19BD1F64CC06CB53)
         Key.Pressed(Right,10)
         Paint('2. Scrolled - the first span is partially hidden')
-        CheckHash(0x70678DB95B5289D9)
+        Screen.Assert(0x70678DB95B5289D9)
         Resize(80,12)
         Paint('3. Everything fits after resize - scroll goes back to 0')
-        CheckHash(0x37E915FBA8C5DF76)
+        Screen.Assert(0x37E915FBA8C5DF76)
     ";
     run_paint_test(script, Size::new(40, 12), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::ScrollBars);
@@ -1205,25 +1205,25 @@ fn check_point_at_framed_markers() {
 fn check_hover_point_tooltip() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0xAE1B20625165EBED)
+        Screen.Assert(0xAE1B20625165EBED)
         Mouse.Move(13,7)
         Paint('2. On CPU/Jan: CPU, Jan: 35')
-        CheckHash(0xE103AA87C014F15B)
+        Screen.Assert(0xE103AA87C014F15B)
         Mouse.Move(13,8)
         Paint('3. One row below - still CPU/Jan')
-        CheckHash(0xE103AA87C014F15B)
+        Screen.Assert(0xE103AA87C014F15B)
         Mouse.Move(13,9)
         Paint('4. Two rows away from every marker - no tooltip')
-        CheckHash(0xAE1B20625165EBED)
+        Screen.Assert(0xAE1B20625165EBED)
         Mouse.Move(13,11)
         Paint('5. On RAM/Jan - RAM, Jan: 20')
-        CheckHash(0xB3FA0029AAB18A3B)
+        Screen.Assert(0xB3FA0029AAB18A3B)
         Mouse.Move(13,15)
         Paint('6. Unnamed series - only Jan: 5')
-        CheckHash(0xD66C0031112C86A6)
+        Screen.Assert(0xD66C0031112C86A6)
         Mouse.Move(28,2)
         Paint('7. On CPU/Apr - CPU, Apr: 55 and its note (peak)')
-        CheckHash(0x1F32DA6A770ADF7C)
+        Screen.Assert(0x1F32DA6A770ADF7C)
     ";
     run_paint_test(script, Size::new(46, 20), || hover_chart(linechart::Flags::ScrollBars));
 }
@@ -1232,22 +1232,22 @@ fn check_hover_point_tooltip() {
 fn check_hover_group_tooltip_and_highlight() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0xAE1B20625165EBED)
+        Screen.Assert(0xAE1B20625165EBED)
         Mouse.Move(13,6)
         Paint('2. Group hover on Jan: highlighted column, label, CPU, RAM and the unnamed series')
-        CheckHash(0x5E3379651839428D)
+        Screen.Assert(0x5E3379651839428D)
         Mouse.Move(16,6)
         Paint('3. Between two points - the nearest one (Feb)')
-        CheckHash(0x9F04CE742CF22598)
+        Screen.Assert(0x9F04CE742CF22598)
         Mouse.Move(28,2)
         Paint('4. Apr - CPU shows its note (peak), the third series has no point here')
-        CheckHash(0x3C5C5E419771706D)
+        Screen.Assert(0x3C5C5E419771706D)
         Mouse.Move(38,9)
         Paint('5. Point 6 - only RAM, no label')
-        CheckHash(0x7545196A4034462)
+        Screen.Assert(0x7545196A4034462)
         Mouse.Move(5,6)
         Paint('6. Over the Y axis labels - no tooltip, no highlight')
-        CheckHash(0xAE1B20625165EBED)
+        Screen.Assert(0xAE1B20625165EBED)
     ";
     run_paint_test(script, Size::new(46, 20), || hover_chart(linechart::Flags::ScrollBars | linechart::Flags::GroupHover));
 }
@@ -1256,16 +1256,16 @@ fn check_hover_group_tooltip_and_highlight() {
 fn check_hover_hidden_on_scroll() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0xE6D3D1C59FD0CC8D)
+        Screen.Assert(0xE6D3D1C59FD0CC8D)
         Mouse.Move(18,6)
         Paint('2. Group hover on Feb')
-        CheckHash(0x75246F8B9BB06D94)
+        Screen.Assert(0x75246F8B9BB06D94)
         Key.Pressed(Right,2)
         Paint('3. Scrolling hides the tooltip and the highlight')
-        CheckHash(0x4B72229E48E5B586)
+        Screen.Assert(0x4B72229E48E5B586)
         Mouse.Move(19,6)
         Paint('4. Moving the mouse shows it again')
-        CheckHash(0x39E7D07D258F972)
+        Screen.Assert(0x39E7D07D258F972)
     ";
     run_paint_test(script, Size::new(40, 20), || hover_chart(linechart::Flags::ScrollBars | linechart::Flags::GroupHover));
 }
@@ -1365,40 +1365,40 @@ fn check_selection_events() {
     }
     let script = "
         Paint('1. No selection')
-        CheckHash(0x216EB2B84EB445E9)
+        Screen.Assert(0x216EB2B84EB445E9)
         Mouse.Click(13,5,left)
         Paint('2. Click on CPU/Jan -> CPU #0 = 35')
-        CheckHash(0x770DCC419FCDB2D5)
+        Screen.Assert(0x770DCC419FCDB2D5)
         Key.Pressed(Right)
         Paint('3. Right -> CPU #1 = 42')
-        CheckHash(0xC49F7666A9EC8FA8)
+        Screen.Assert(0xC49F7666A9EC8FA8)
         Key.Pressed(Down)
         Paint('4. Down -> RAM #1 = 22')
-        CheckHash(0x1C4EA3F8654265C6)
+        Screen.Assert(0x1C4EA3F8654265C6)
         Key.Pressed(Right,2)
         Paint('5. Right x2 -> RAM #3 = 24')
-        CheckHash(0x47B0B11A9FD570E4)
+        Screen.Assert(0x47B0B11A9FD570E4)
         Key.Pressed(Up)
         Paint('6. Up - CPU has no point #3 - nothing changes')
-        CheckHash(0x47B0B11A9FD570E4)
+        Screen.Assert(0x47B0B11A9FD570E4)
         Key.Pressed(Right)
         Paint('7. Right on the last RAM point - nothing changes')
-        CheckHash(0x47B0B11A9FD570E4)
+        Screen.Assert(0x47B0B11A9FD570E4)
         Key.Pressed(Left)
         Paint('8. Left -> RAM #2 = 25')
-        CheckHash(0xB5940221BAEB0A2)
+        Screen.Assert(0xB5940221BAEB0A2)
         Key.Pressed(Up)
         Paint('9. Up -> CPU #2 = 38')
-        CheckHash(0xCE2E3E9874C330C1)
+        Screen.Assert(0xCE2E3E9874C330C1)
         Key.Pressed(Escape)
         Paint('10. Escape clears the selection')
-        CheckHash(0x216EB2B84EB445E9)
+        Screen.Assert(0x216EB2B84EB445E9)
         Mouse.Click(13,8,left)
         Paint('11. Click on RAM/Jan -> RAM #0 = 20')
-        CheckHash(0x2791C9864E3A534F)
+        Screen.Assert(0x2791C9864E3A534F)
         Mouse.Click(13,11,left)
         Paint('12. Click far from every marker clears the selection')
-        CheckHash(0x216EB2B84EB445E9)
+        Screen.Assert(0x216EB2B84EB445E9)
     ";
     App::new().size(Size::new(46, 16)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1419,13 +1419,13 @@ fn selection_chart(flags: linechart::Flags) -> LineChart<i32> {
 fn check_selection_frame() {
     let script = "
         Paint('1. No selection')
-        CheckHash(0x8E2C4525A477BAB)
+        Screen.Assert(0x8E2C4525A477BAB)
         Mouse.Click(24,5,left)
         Paint('2. RAM point 2 selected - only its marker is framed')
-        CheckHash(0xBDD46EDAED66D1E)
+        Screen.Assert(0xBDD46EDAED66D1E)
         Mouse.Click(51,5,left)
         Paint('3. The framed RAM point 5 selected')
-        CheckHash(0xF181A28BDB2C5B03)
+        Screen.Assert(0xF181A28BDB2C5B03)
     ";
     run_paint_test(script, Size::new(70, 14), || selection_chart(linechart::Flags::None));
 }
@@ -1434,13 +1434,13 @@ fn check_selection_frame() {
 fn check_selection_dim_points() {
     let script = "
         Paint('1. No selection - nothing is dimmed')
-        CheckHash(0x8E2C4525A477BAB)
+        Screen.Assert(0x8E2C4525A477BAB)
         Mouse.Click(42,3,left)
         Paint('2. CPU point 4 selected - everything else (RAM included) is dimmed')
-        CheckHash(0x9008D1B8A60746CF)
+        Screen.Assert(0x9008D1B8A60746CF)
         Key.Pressed(Escape)
         Paint('3. Escape - back to normal')
-        CheckHash(0x8E2C4525A477BAB)
+        Screen.Assert(0x8E2C4525A477BAB)
     ";
     run_paint_test(script, Size::new(70, 14), || selection_chart(linechart::Flags::DimPointsOnSelection));
 }
@@ -1449,16 +1449,16 @@ fn check_selection_dim_points() {
 fn check_selection_keyboard_scrolls_into_view() {
     let script = "
         Paint('1. Initial state')
-        CheckHash(0x8204DE6F8A55998D)
+        Screen.Assert(0x8204DE6F8A55998D)
         Mouse.Click(13,10,left)
         Paint('2. Point 0 selected')
-        CheckHash(0x70050F4378B5B036)
+        Screen.Assert(0x70050F4378B5B036)
         Key.Pressed(Right,8)
         Paint('3. Point 8 selected - the chart scrolled to show it')
-        CheckHash(0x204DB2CCF00F9C9)
+        Screen.Assert(0x204DB2CCF00F9C9)
         Key.Pressed(Home)
         Paint('4. Home still scrolls (the selection stays on point 8, out of view)')
-        CheckHash(0x570FBB86E248BC12)
+        Screen.Assert(0x570FBB86E248BC12)
     ";
     run_paint_test(script, Size::new(40, 14), || {
         let mut c = LineChart::<i32>::new(layout!("d:f"), linechart::Flags::ScrollBars | linechart::Flags::DimPointsOnSelection);
@@ -1535,7 +1535,7 @@ fn check_macro_paint_labels() {
     let script = "
         Paint.Enable(false)
         Paint('1. Two series, month labels')
-        CheckHash(0x1184D4D5A640B8CC)
+        Screen.Assert(0x1184D4D5A640B8CC)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -1561,7 +1561,7 @@ fn check_macro_paint_framed_index_axis() {
     let script = "
         Paint.Enable(false)
         Paint('1. Framed markers, index axis, no grid')
-        CheckHash(0xADC73CE38F58DD75)
+        Screen.Assert(0xADC73CE38F58DD75)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -1583,7 +1583,7 @@ fn check_macro_paint_spans_no_yaxis() {
     let script = "
         Paint.Enable(false)
         Paint('1. Span labels, no Y axis')
-        CheckHash(0xE63F6C2E899700F9)
+        Screen.Assert(0xE63F6C2E899700F9)
     ";
     App::new()
         .size(Size::new(60, 15))

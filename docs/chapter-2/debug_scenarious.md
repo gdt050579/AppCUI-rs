@@ -83,7 +83,7 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 | Command                    | Purpose                                                                                                                                                             |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CheckHash(hash)`          | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
+| `Screen.Assert(hash)`          | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
 | `CheckCursor(x,y)`         | checks if the cursor (caret) is at a specific position                                                                                                              |
 | `CheckCursor(hidden)`      | checks if the cursor (caret) is hidden (not visible). You can also check this by using `false` instead of `hidden`.                                                 |
 | `Clipboard.Assert(text)` | checks whether the clipboard contains specific text. This method is used to validate whether the `Copy`/`Cut` to clipboard command from a control worked properly.  |
@@ -98,10 +98,10 @@ Let's consider a scenario where we want to test if moving a window with a mouse 
 fn check_if_window_can_be_moved() {
     let script = "
         Paint('initial state')
-        CheckHash(0xB1471A30B30F5C6C)
+        Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)
         Paint('window was moved')
-        CheckHash(0x419533D4BBEFE538)
+        Screen.Assert(0x419533D4BBEFE538)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -137,7 +137,7 @@ Let's break the event script in pieces and see exactly what is supposed to happe
 ```
 We can inspect whether the position of the window is correct. We can also see the hash computed for the entire virtual screen: `0xB1471A30B30F5C6C` (this can help us perform further checks).
 
-2. `CheckHash(0xB1471A30B30F5C6C)` - this computes the hash for the entire virtual screen and then checks it against the expected one. The usual scenario here is that we first apply a `Paint` command, validate it, and then write the `CheckHash` command with the hash obtained from the `Paint` command. This way, if something changes in the logic or code of the program, the new hash will be different. **If the hash for the virtual screen is not as expected, the application will panic**. If used in a test, this behavior will fail the test.
+2. `Screen.Assert(0xB1471A30B30F5C6C)` - this computes the hash for the entire virtual screen and then checks it against the expected one. The usual scenario here is that we first apply a `Paint` command, validate it, and then write the `Screen.Assert` command with the hash obtained from the `Paint` command. This way, if something changes in the logic or code of the program, the new hash will be different. **If the hash for the virtual screen is not as expected, the application will panic**. If used in a test, this behavior will fail the test.
 
 3. `Mouse.Drag(30,3,35,5)` this command does the following:
     - moves the mouse to the **(30,3)** coordinate (over the title of the window)
@@ -169,7 +169,7 @@ We can inspect whether the position of the window is correct. We can also see th
     | -------------------------------------------------------------- |
 ```
 
-5. `CheckHash(0x419533D4BBEFE538)` - finally we check the new hash to see if it matches the one we expect.
+5. `Screen.Assert(0x419533D4BBEFE538)` - finally we check the new hash to see if it matches the one we expect.
 
 **Remark:** Using unit tests (while it works with the `Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add another command at the beginning of the script: `Paint.Enable(false)`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
 
@@ -181,10 +181,10 @@ fn check_if_window_can_be_moved() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0xB1471A30B30F5C6C)
+        Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)
         Paint('window was moved')
-        CheckHash(0x419533D4BBEFE538)
+        Screen.Assert(0x419533D4BBEFE538)
     ";
     App::new()
         .size(Size::new(60, 10))

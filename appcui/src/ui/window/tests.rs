@@ -11,7 +11,7 @@ fn check_window_just_title() {
         Paint.Enable(false)
         // expect: ╔═════ 123456 ═════╗
         Paint('123456 centered')
-        CheckHash(0x87AACF295BE859E6)
+        Screen.Assert(0x87AACF295BE859E6)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -26,7 +26,7 @@ fn check_window_pos() {
     let script = "
         Paint.Enable(false)
         Paint('Centered')
-        CheckHash(0x361C1A2F695D024B)
+        Screen.Assert(0x361C1A2F695D024B)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -41,7 +41,7 @@ fn check_window_pos_using_layout_builder() {
     let script = "
         Paint.Enable(false)
         Paint('Centered')
-        CheckHash(0x361C1A2F695D024B)
+        Screen.Assert(0x361C1A2F695D024B)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -62,7 +62,7 @@ fn check_window_left_aligned_title() {
     let script = "
         Paint.Enable(false)
         Paint('borderless title starts at the left')
-        CheckHash(0x83A4065E30EE721A)
+        Screen.Assert(0x83A4065E30EE721A)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -86,7 +86,7 @@ fn check_window_just_large_title() {
         Paint.Enable(false)
         //expect: ╔═ 0123456789ABCD ═╗
         Paint('0123456789ABCD centered')
-        CheckHash(0x21339488E2980718)
+        Screen.Assert(0x21339488E2980718)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -101,7 +101,7 @@ fn check_window_just_oversized_title() {
         Paint.Enable(false)
         //expect: ╔═ 01234...CDEFGH ═╗
         Paint('012345...BCDEFGH')
-        CheckHash(0x8AD5C306676ACF04)
+        Screen.Assert(0x8AD5C306676ACF04)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -116,7 +116,7 @@ fn check_window_title() {
         Paint.Enable(false)
         //expect:  ╔════ Title ════[x]╗
         Paint('title')
-        CheckHash(0xA0CFD68A45B1786C)
+        Screen.Assert(0xA0CFD68A45B1786C)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -131,7 +131,7 @@ fn check_window_full_title_1() {
         Paint.Enable(false)
         // expect:  ╔═ 1234567890A ═[x]╗
         Paint('full title')
-        CheckHash(0xF410B9650F4ADF18)
+        Screen.Assert(0xF410B9650F4ADF18)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -146,7 +146,7 @@ fn check_window_full_title_2() {
         Paint.Enable(false)
         //expect: ╔════ Title ════[x]╗
         Paint('full title')
-        CheckHash(0xA0CFD68A45B1786C)
+        Screen.Assert(0xA0CFD68A45B1786C)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -161,7 +161,7 @@ fn check_window_full_title_3() {
         Paint.Enable(false)
         //expect: ╔═ ABC ═[x]╗
         Paint('full title')
-        CheckHash(0xEEBF652BB26E9C4C)
+        Screen.Assert(0xEEBF652BB26E9C4C)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -176,7 +176,7 @@ fn check_window_title_close_button_and_minimize_button() {
         Paint.Enable(false)
         //expect: ╔[↑]══ 123456 ══[x]╗
         Paint('full title')
-        CheckHash(0xEF7A5C3AFD21BD32)
+        Screen.Assert(0xEF7A5C3AFD21BD32)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -191,7 +191,7 @@ fn check_window_minimize_title_1() {
         Paint.Enable(false)
         //expect: ╔═ ABCD...IJKL ═[x]╗
         Paint('Title = ABCD...IJKL')
-        CheckHash(0x671DB3CA4AD392AE)
+        Screen.Assert(0x671DB3CA4AD392AE)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -206,7 +206,7 @@ fn check_window_minimize_title_2() {
         Paint.Enable(false)
         //expect: ╔═ AB...KL ═[x]╗
         Paint('Title = AB...KL')
-        CheckHash(0x7F7F1F564130F50E)
+        Screen.Assert(0x7F7F1F564130F50E)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -221,7 +221,7 @@ fn check_window_minimize_title_3() {
         Paint.Enable(false)
         //expect: ╔═ A...L ═[x]
         Paint('Title = A...L')
-        CheckHash(0x6CB0EAB5DDA0E087)
+        Screen.Assert(0x6CB0EAB5DDA0E087)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -236,7 +236,7 @@ fn check_window_minimize_title_4() {
         Paint.Enable(false)
         //expect: ╔═ A…L ═[x]╗
         Paint('Short title')
-        CheckHash(0x3A1C142AE9968A2F)
+        Screen.Assert(0x3A1C142AE9968A2F)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -253,7 +253,7 @@ fn check_multiple_items_top_bar() {
     //expect on top   : ╔[↑]═[F1]═[ABC]═[Lb-1|Lb-2]═[Single]═══ Title ═══[AB]═[Lb-2|Lb-1]═[x]╗
     //expect on bottom: ╚[Lb-1|Lb-2]═[Single]══════════════════════════════[AB]═[Lb-2|Lb-1]═─┘
     Paint('Multiple items on top and bottom bar')
-    //CheckHash(0x3F0441B8433D629B)
+    //Screen.Assert(0x3F0441B8433D629B)
     ";
     App::new()
         .size(Size::new(80, 10))
@@ -294,7 +294,7 @@ fn check_window_tag_1() {
         Paint.Enable(false)
         //expect: ╔[AB]══ Title ══[x]╗
         Paint('Tag=AB + Title')
-        CheckHash(0x3A2846E4BAE2A1A1)
+        Screen.Assert(0x3A2846E4BAE2A1A1)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -313,7 +313,7 @@ fn check_window_tag_2() {
         Paint.Enable(false)
         //expect: ╔[ABCD]═ Title ═[x]╗
         Paint('title should be visible')
-        CheckHash(0xE2CB87CCC6FD9E4A)
+        Screen.Assert(0xE2CB87CCC6FD9E4A)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -332,7 +332,7 @@ fn check_window_tag_and_split_title_1() {
         Paint.Enable(false)
         // expect: ╔[ABCDE]═ T…le ═[x]╗
         Paint('title split with 3 special chars')
-        CheckHash(0x34902E0B6D58F035)
+        Screen.Assert(0x34902E0B6D58F035)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -351,7 +351,7 @@ fn check_window_tag_and_split_title_2() {
         Paint.Enable(false)
         //expect: ╔[ABCDEF]═ T…e ═[x]╗
         Paint('╔[ABCDEF]═ T…e ═[x]╗')
-        CheckHash(0xA52995587B045766)
+        Screen.Assert(0xA52995587B045766)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -370,7 +370,7 @@ fn check_window_tag_and_title_first_letter() {
         Paint.Enable(false)
         //expect: ╔[ABCDEFG]═ T… ═[x]╗
         Paint('title first letter and special char with 3 points')
-        CheckHash(0x6F914F802B3B7B5D)
+        Screen.Assert(0x6F914F802B3B7B5D)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -389,7 +389,7 @@ fn check_window_tag_and_title_not_visible() {
         Paint.Enable(false)
         //expect: ╔[ABCDEFGH]═════[x]╗
         Paint('title not visible')
-        CheckHash(0xA2C91CB6A1484009)
+        Screen.Assert(0xA2C91CB6A1484009)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -440,11 +440,11 @@ fn check_window_toolbar_title_pos_recompute() {
         // expect on top:    ╔[?]══════ 12345678 ══════[x]╗
         // expect on bottom: ╚[Change Info Size]══════════╝ 
         Paint('initial state')
-        CheckHash(0xB64C88B7BC1DE1B2)
+        Screen.Assert(0xB64C88B7BC1DE1B2)
         Mouse.Click(20,8,left)
         // expect on top: ╔[ABCDEFGHI]══ 12345678 ══[x]╗
         Paint('after click on button --> title move to right (MOUSE is OVER)')
-        CheckHash(0x2524C7C64CAF6368)
+        Screen.Assert(0x2524C7C64CAF6368)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -455,7 +455,7 @@ fn check_window_hotkey_1() {
         Paint.Enable(false)
         //expect: ╔[F1]══ Title ══[x]╗
         Paint('hotkey')
-        CheckHash(0x4454159FD9AA73E9)
+        Screen.Assert(0x4454159FD9AA73E9)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -474,7 +474,7 @@ fn check_window_hotkey_2() {
         Paint.Enable(false)
         //expect: ╔[Enter]═ T…le ═[x]╗
         Paint('hotkey')
-        CheckHash(0xC9D2F0E450475385)
+        Screen.Assert(0xC9D2F0E450475385)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -494,7 +494,7 @@ fn check_window_hotkey_and_tag() {
         Paint.Enable(false)
         //expect: ╔[1]═[XYZ]═ T… ═[x]╗
         Paint('hotkey & tag')
-        CheckHash(0x8F6D9DF3500A2D7A)
+        Screen.Assert(0x8F6D9DF3500A2D7A)
     ";
     App::new()
         .size(Size::new(20, 10))
@@ -514,26 +514,26 @@ fn check_window_resize() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0x4BA8D83661491642)
+        Screen.Assert(0x4BA8D83661491642)
         Mouse.Move(39,7)
         Paint('over the resize handler')
-        CheckHash(0x4104D1AD861DF6F6)
+        Screen.Assert(0x4104D1AD861DF6F6)
         Mouse.Press(39,7,left)
         Paint('click on resize handler')
-        CheckHash(0x20EFD3353E8B662E)
+        Screen.Assert(0x20EFD3353E8B662E)
         Mouse.Move(41,8)
         Paint('resized')
-        CheckHash(0xF03C109AE54A7CC2)
+        Screen.Assert(0xF03C109AE54A7CC2)
         Mouse.Move(51,8)
         Paint('even bigger')
-        CheckHash(0x33208E261BC024C6)
+        Screen.Assert(0x33208E261BC024C6)
         Mouse.Move(47,6)
         Paint('smaller')
-        CheckHash(0x1DEAE376D9FCDF6)
+        Screen.Assert(0x1DEAE376D9FCDF6)
         Mouse.Release(47,6,left)
         Paint('after release of left button')
         // since mouse is still over the window corner, the window corner should be selected after the left button is released
-        CheckHash(0x24D38D8CA6584432)
+        Screen.Assert(0x24D38D8CA6584432)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -549,19 +549,19 @@ fn check_window_move() {
         Paint.Enable(false)
         Mouse.Move(30,3)
         Paint('over the title')
-        CheckHash(0xB13AACDBDB5FD18C)
+        Screen.Assert(0xB13AACDBDB5FD18C)
         Mouse.Press(30,3,left)
         Paint('press on window title')
-        CheckHash(0xA1C4D2F2B8B883A8)
+        Screen.Assert(0xA1C4D2F2B8B883A8)
         Mouse.Move(15,1)
         Paint('window moved')
-        CheckHash(0x67671A5381A27E24)
+        Screen.Assert(0x67671A5381A27E24)
         Mouse.Move(1,1)
         Paint('window moved outside')
-        CheckHash(0x31A5BA52AA70667B)
+        Screen.Assert(0x31A5BA52AA70667B)
         Mouse.Release(1,1,left)
         Paint('after release of left mouse button')
-        CheckHash(0x22B329EC1888AB5E)
+        Screen.Assert(0x22B329EC1888AB5E)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -576,10 +576,10 @@ fn check_window_move_2() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0xB1471A30B30F5C6C)
+        Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)
         Paint('window was moved')
-        CheckHash(0x419533D4BBEFE538)
+        Screen.Assert(0x419533D4BBEFE538)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -636,19 +636,19 @@ fn check_window_on_layout_changed() {
     let script = "
         Paint.Enable(false)
         Paint('initial (pos=10,2 with 40x7)')
-        CheckHash(0x303678F286D0D033)
+        Screen.Assert(0x303678F286D0D033)
         Mouse.Move(49,8)
         Mouse.Press(49,8,left)
         Mouse.Move(51,9)
         Mouse.Release(51,9,left)
         Paint('Resize to 51x9')
-        CheckHash(0xEA3976FE4B283B6E)
+        Screen.Assert(0xEA3976FE4B283B6E)
         Mouse.Move(28,2)
         Mouse.Press(28,2,left)
         Mouse.Move(26,1)
         Mouse.Release(26,1,left)
         Paint('Move to 8,1 with 42x8 size')
-        CheckHash(0xA79AF7FBE4808C6A)
+        Screen.Assert(0xA79AF7FBE4808C6A)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -688,13 +688,13 @@ fn check_window_on_activate_deactivate() {
     let script = "
         Paint.Enable(false)
         Paint('initial state (left=no-state,right=activated)')
-        CheckHash(0x28340BCAB3DD9C4E)
+        Screen.Assert(0x28340BCAB3DD9C4E)
         Mouse.Click(10,1,left)
         Paint('left=activated, right=deactivated')
-        CheckHash(0x9D3DA7A748B1F238)
+        Screen.Assert(0x9D3DA7A748B1F238)
         Mouse.Click(40,1,left)
         Paint('left=deactivated, right=activated')
-        CheckHash(0xBFA2B90246E3753C)
+        Screen.Assert(0xBFA2B90246E3753C)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -711,7 +711,7 @@ fn check_window_toolbar_label() {
         Paint.Enable(false)
         //expect on bottom: ╚[Label 1|Label 2]════════════[Label 3]╝
         Paint('multiple label')
-        CheckHash(0xDF61C8FA80CF037F)
+        Screen.Assert(0xDF61C8FA80CF037F)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -737,10 +737,10 @@ fn check_window_toolbar_label_tooltip() {
         Paint.Enable(false)
         Mouse.Move(12,8)
         Paint('Tooltip shown for the first label')
-        CheckHash(0xAA0FA9F4B624EF51)
+        Screen.Assert(0xAA0FA9F4B624EF51)
         Mouse.Move(22,8)
         Paint('Tooltip shown for the second label')
-        CheckHash(0x1983A71F1BB817BD)
+        Screen.Assert(0x1983A71F1BB817BD)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -765,16 +765,16 @@ fn check_window_toolbar_button() {
         Paint.Enable(false)
         // expect on bottom: ╚[Start|Stop]════════════════════[Exit]╝
         Paint('buttons')
-        CheckHash(0xDF332807DB1EA7F9)
+        Screen.Assert(0xDF332807DB1EA7F9)
         Mouse.Move(16,8)
         Paint('Mouse on button start')
-        CheckHash(0x393CEF7541C6CAC3)
+        Screen.Assert(0x393CEF7541C6CAC3)
         Mouse.Move(21,8)
         Paint('Mouse on button stop')
-        CheckHash(0x79F3F04E3DCFA549)
+        Screen.Assert(0x79F3F04E3DCFA549)
         Mouse.Press(21,8,left)
         Paint('Mouse press over stop button')
-        CheckHash(0x1128DAD41B3E99B9)
+        Screen.Assert(0x1128DAD41B3E99B9)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -839,17 +839,17 @@ fn check_window_toolbar_button_click() {
     let script = "
         Paint.Enable(false)
         Paint('value = 10')
-        CheckHash(0x93866D3CDC262038)
+        Screen.Assert(0x93866D3CDC262038)
         Mouse.Move(47,7)
         Paint('Mouse over increase button')
-        CheckHash(0x578BA3778B17CB87)
+        Screen.Assert(0x578BA3778B17CB87)
         Mouse.Click(47,7,left)
         Mouse.Click(47,7,left)
         Paint('value = 12')
-        CheckHash(0x532FBC16FB8C9B08)
+        Screen.Assert(0x532FBC16FB8C9B08)
         Mouse.Click(45,7,left)
         Paint('value = 11')
-        CheckHash(0xD5FB8878CC6A03E3)
+        Screen.Assert(0xD5FB8878CC6A03E3)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -909,30 +909,30 @@ fn check_window_toolbar_button_events() {
         Paint.Enable(false)
         // expect on bottom: ╚[Run|Stop|Exit]═══════════════════════╝
         Paint('initial state (no button pressed)')
-        CheckHash(0xBA8D94B2CED24515)
+        Screen.Assert(0xBA8D94B2CED24515)
         Mouse.Click(14,8,left)
         Paint('Run button pressed')
-        CheckHash(0x635616EB62F477C2)
+        Screen.Assert(0x635616EB62F477C2)
         Mouse.Click(18,8,left)
         Paint('Stop button pressed')
-        CheckHash(0x9D7A9FFD20295CDE)
+        Screen.Assert(0x9D7A9FFD20295CDE)
         Mouse.Click(22,8,left)
         Paint('Exit button pressed')
-        CheckHash(0x3573E5B4967E93C6)
+        Screen.Assert(0x3573E5B4967E93C6)
         Key.Pressed(Alt+R)
         Paint('Run button pressed (with hotkey) - mouse over Exit button')
-        CheckHash(0x3FE5987F9A9BDD40)
+        Screen.Assert(0x3FE5987F9A9BDD40)
         Mouse.Move(22,9)
         Key.Pressed(Alt+S)
         Paint('Stop button pressed (with hotkey) - mouse inside window')
-        CheckHash(0x6A94FBA39DD0582)
+        Screen.Assert(0x6A94FBA39DD0582)
         Mouse.Move(22,8)
         Paint('Mouse over exit button')
-        CheckHash(0xC09C0468269358E)
+        Screen.Assert(0xC09C0468269358E)
         Mouse.Move(0,0)
         Key.Pressed(Alt+R)
         Paint('Run button pressed (with hotkey) - mouse outside window')
-        CheckHash(0xAED6AA2070247D44)
+        Screen.Assert(0xAED6AA2070247D44)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -943,16 +943,16 @@ fn check_window_toolbar_checkbox() {
         Paint.Enable(false)
         //expect: ╚[√ Task 1|  Task 2]═════[  Enable All]╝
         Paint('Task1 is checkes, Task2 + Enable all are not')
-        CheckHash(0xF3733435595ED5E4)
+        Screen.Assert(0xF3733435595ED5E4)
         Mouse.Move(16,8)
         Paint('Mouse over Task 1')
-        CheckHash(0x9262823526914F49)
+        Screen.Assert(0x9262823526914F49)
         Mouse.Move(23,8)
         Paint('Mouse over Task 2')
-        CheckHash(0xD7B160520844D260)
+        Screen.Assert(0xD7B160520844D260)
         Mouse.Click(23,8,left)
         Paint('Task 2 checked')
-        //CheckHash(0x11C054FAECF9D51F)
+        //Screen.Assert(0x11C054FAECF9D51F)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1008,24 +1008,24 @@ fn check_window_toolbar_checkbox_events() {
         Paint.Enable(false)
         //expect: ╔[  No State]══════════════ Win ══════════════[x]╗
         Paint('checbox = <No State>, NOT hovered')
-        CheckHash(0x20443FB3C98F025C)
+        Screen.Assert(0x20443FB3C98F025C)
         Mouse.Click(12,2,left)
         //expect: ╔[√ Checked]═══════════════ Win ══════════════[x]╗
         Paint('checkbox = Checked (Mouse is OVER)')
-        CheckHash(0x30D2AC3FDE47AB74)
+        Screen.Assert(0x30D2AC3FDE47AB74)
         Mouse.Click(12,2,left)
         //expect: ╔[  Not checked]═════════════ Win ════════════[x]╗
         Paint('checkbox = Not checked (Mouse is OVER)')
-        CheckHash(0x3E2001B74B24EE81)
+        Screen.Assert(0x3E2001B74B24EE81)
         Key.Pressed(Alt+N)
         //expect: ╔[√ Checked]═══════════════ Win ══════════════[x]╗
         Paint('Checkbox is checked again (via Alt+N) (Mouse is OVER)')
-        CheckHash(0x30D2AC3FDE47AB74)
+        Screen.Assert(0x30D2AC3FDE47AB74)
         Mouse.Move(0,0)
         Key.Pressed(Alt+N)
         //expect: ╔[  Not checked]═════════════ Win ════════════[x]╗
         Paint('checkbox = Not checked (via Alt+N), NOT hovered')
-        CheckHash(0x4BEB73AE53479ABF)
+        Screen.Assert(0x4BEB73AE53479ABF)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1036,22 +1036,22 @@ fn check_window_toolbar_single_choice() {
         Paint.Enable(false)
         //expect on bottom: ╚[Opt 1|Opt 2|Opt 3]══════════════════[Opt C|Opt B|Opt A]╝
         Paint('2 groupse of options (opt 1,2,3) and (opt A,B,C)')
-        CheckHash(0x9A4788CCD67E31CC)
+        Screen.Assert(0x9A4788CCD67E31CC)
         Mouse.Move(5,8)
         Paint('Mouse over Opt 1')
-        CheckHash(0x68D92FF00A40FDEE)
+        Screen.Assert(0x68D92FF00A40FDEE)
         Mouse.Move(40,8)
         Paint('Mouse over Opt C')
-        CheckHash(0xCEE59E5E54543176)
+        Screen.Assert(0xCEE59E5E54543176)
         Mouse.Move(11,8)
         Paint('Mouse over Opt 2')
-        CheckHash(0x30F92AB21E82C25E)
+        Screen.Assert(0x30F92AB21E82C25E)
         Mouse.Click(11,8,left)
         Paint('Opt 2 selected')
-        CheckHash(0x94FB8F617FAAD206)
+        Screen.Assert(0x94FB8F617FAAD206)
         Mouse.Click(6,8,left)
         Paint('Opt 1 selected')
-        CheckHash(0x55454B312AB9A1A6)
+        Screen.Assert(0x55454B312AB9A1A6)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1129,16 +1129,16 @@ fn check_window_toolbar_singlechoice_events() {
         Paint.Enable(false)
         // expect: ╚[Opt 1|Opt 2|Opt 3]══════════════════[Opt C|Opt B|Opt A]╝
         Paint('original status - nothing set up')
-        CheckHash(0x5922FFDD9B712DD4)
+        Screen.Assert(0x5922FFDD9B712DD4)
         Mouse.Move(5,8)
         Paint('Mouse over Opt 1')
-        CheckHash(0x29A6F76CEBDB98B6)
+        Screen.Assert(0x29A6F76CEBDB98B6)
         Mouse.Click(5,8,left)
         Paint('Opt 1 selected => Opt A selected as a result')
-        CheckHash(0x8C79B1ADB4DAA4EC)
+        Screen.Assert(0x8C79B1ADB4DAA4EC)
         Mouse.Click(10,8,left)
         Paint('Opt 2 selected => Opt B selected as a result')
-        CheckHash(0xDD22A81F2349BD90)
+        Screen.Assert(0xDD22A81F2349BD90)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1149,19 +1149,19 @@ fn check_window_toolbar_maximize_restore() {
         Paint.Enable(false)
         //expect on top: ╔[↑]═════════════ Title ════════════[x]╗▒
         Paint('initial state')
-        CheckHash(0x85955D7DF379551A)
+        Screen.Assert(0x85955D7DF379551A)
         Mouse.Click(12,1,left)
         Paint('Now it should be maximized')
-        CheckHash(0x5EFE0CAA67490E16)
+        Screen.Assert(0x5EFE0CAA67490E16)
         Mouse.Move(2,0)
         Paint('Mouse over Minimize Restore button')
         // expect: ╔[↕]═══════════════════════ Title ══════════════════════[x]╗
         // expect: ║ ↑                                                        ║
         // expect:  Press to maximize or restore                              ║
-        CheckHash(0xBAA8B69A66EBB8ED)
+        Screen.Assert(0xBAA8B69A66EBB8ED)
         Mouse.Click(2,0,left)
         Paint('Now it should be restored')
-        CheckHash(0x85955D7DF379551A)
+        Screen.Assert(0x85955D7DF379551A)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1254,45 +1254,45 @@ fn check_window_toolbar_item_visibility() {
         //expect on top    : ╔════════ My Win ═══════[Bin:11000]═[x]╗
         //expect on bottom : ╚[Dec:24|Hex:18]═══════════════════════╝
         Paint('initial state')
-        CheckHash(0x26CBACC61695381B)
+        Screen.Assert(0x26CBACC61695381B)
         Mouse.Click(17,4,left)
         Mouse.Click(17,4,left)
         //expect on top    : ╔════════ My Win ═══════[Bin:11010]═[x]╗
         //expect on bottom : ╚[Dec:26|Hex:1A]═══════════════════════╝
         Paint('Number is 26')
-        CheckHash(0x5093F71409CDB401)
+        Screen.Assert(0x5093F71409CDB401)
         Mouse.Click(36,4,left)
         //expect on top    : ╔════════ My Win ═══════[Bin:11010]═[x]╗
         //expect on bottom : ╚[Hex:1A]══════════════════════════════╝
         Paint('Decimal is missing')
-        CheckHash(0x6E330F6FF7C5A9E9)
+        Screen.Assert(0x6E330F6FF7C5A9E9)
         Mouse.Click(36,6,left)
         //expect on top    : ╔══════════════ My Win ═════════════[x]╗
         //expect on bottom : ╚[Hex:1A]══════════════════════════════╝
         Paint('Bin & Dec are missing')
-        CheckHash(0x553722D16D8569A8)
+        Screen.Assert(0x553722D16D8569A8)
         Mouse.Click(17,4,left)
         //expect on top    : ╔══════════════ My Win ═════════════[x]╗
         //expect on bottom : ╚[Hex:1B]══════════════════════════════╝
         Paint('Number if nou 27')
-        CheckHash(0x5DF422977AF47E13)
+        Screen.Assert(0x5DF422977AF47E13)
         Mouse.Click(36,5,left)
         //expect on top    : ╔══════════════ My Win ═════════════[x]╗
         //expect on bottom : ╚══════════════════════════════════════╝
         Paint('All are hidden')
-        CheckHash(0x7E23A72AB78B3DA3)
+        Screen.Assert(0x7E23A72AB78B3DA3)
         Mouse.Click(17,4,left)
         Mouse.Click(36,4,left)
         //expect on top    : ╔══════════════ My Win ═════════════[x]╗
         //expect on bottom : ╚[Dec:28]══════════════════════════════╝
         Paint('Dec is visible, number is 28')
-        CheckHash(0x89AB3F6209F291DD)
+        Screen.Assert(0x89AB3F6209F291DD)
         Mouse.Click(36,5,left)
         Mouse.Click(36,6,left)
         //expect on top    : ╔════════ My Win ═══════[Bin:11100]═[x]╗
         //expect on bottom : ╚[Dec:28|Hex:1C]═══════════════════════╝
         Paint('All are visible')
-        CheckHash(0x38A45512A58B0DE5)
+        Screen.Assert(0x38A45512A58B0DE5)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1302,22 +1302,22 @@ fn check_window_move_and_resize_via_keys() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0x85955D7DF379551A)
+        Screen.Assert(0x85955D7DF379551A)
         Key.Pressed(Ctrl+Alt+M)
         Paint('moving state')
-        CheckHash(0xDC4029B447A8AA86)
+        Screen.Assert(0xDC4029B447A8AA86)
         Key.Pressed(Left)
         Paint('Moved to left')
-        CheckHash(0xF7D7B25914F7C796)
+        Screen.Assert(0xF7D7B25914F7C796)
         Key.Pressed(Down)
         Paint('Moved down')
-        CheckHash(0x30767E399BB306F6)
+        Screen.Assert(0x30767E399BB306F6)
         Key.Pressed(Ctrl+Right,3)
         Paint('Increase with by 3')
-        CheckHash(0x923F6BE5676D333E)
+        Screen.Assert(0x923F6BE5676D333E)
         Key.Pressed(Escape)
         Paint('Exit resize mode')
-        CheckHash(0x477535899976906A)
+        Screen.Assert(0x477535899976906A)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1421,45 +1421,45 @@ fn check_modal_window() {
     let script = "
     Paint.Enable(false)
     Paint('initial state (no window)')
-    CheckHash(0x172AA26FB2F2488C)
+    Screen.Assert(0x172AA26FB2F2488C)
     Key.Pressed(F1);    
     // we should see a window with Title '1' and Exit Button seleected
     Paint('One Window, nothing on command bar')
-    CheckHash(0x7240CD633AEAD74C)
+    Screen.Assert(0x7240CD633AEAD74C)
     Mouse.Click(30,10,left)
     Paint('Counter = 2')
-    CheckHash(0xF657C3966674A472)
+    Screen.Assert(0xF657C3966674A472)
     Mouse.Click(30,8,left)
     Mouse.Drag(30,6,20,1)
     // we have two windows, second with title = 3
     Paint('2 windows')
-    CheckHash(0xBDB15B3066946AFE)       
+    Screen.Assert(0xBDB15B3066946AFE)       
     Mouse.Click(20,5,left)
     Mouse.Click(20,3,left)
     Mouse.Drag(30,6,40,0)
     // we have the 3rd window created with Counter=5
     Paint('New window created')
-    CheckHash(0x8EAEAD312FC57319)
+    Screen.Assert(0x8EAEAD312FC57319)
     Key.Pressed(Tab,2)
     Key.Pressed(Enter,2)
     Paint('Press enter on 1st button')
     // now we should have window 5 with counter = 7 and focus button on Counter button
-    CheckHash(0xD0AD1B5F86BCD962)
+    Screen.Assert(0xD0AD1B5F86BCD962)
     Key.Pressed(Tab)
     Key.Pressed(Enter)
     // the 3rd window is closed, the message received on the second window should be:
     // Reponse from modal window: 14 
     Paint('3rd window closed')
-    CheckHash(0xD17830D3177DAA48)
+    Screen.Assert(0xD17830D3177DAA48)
     Key.Pressed(Escape)
     Paint('2rd window closed')
     // the 2nd window is closed, the message received on the first window should be None:
     // Exit with None from modal window !
-    CheckHash(0x10E7726F51F0AA03)
+    Screen.Assert(0x10E7726F51F0AA03)
     Mouse.Click(30,13,left)
     // we should expect the same desktop as with the initial state
     Paint('1rd window closed')
-    CheckHash(0x172AA26FB2F2488C)
+    Screen.Assert(0x172AA26FB2F2488C)
     ";
     App::new()
         .size(Size::new(60, 20))
@@ -1475,13 +1475,13 @@ fn check_window_fixed_pos() {
     let script = "
         Paint.Enable(false)
         Paint('centered window')
-        CheckHash(0x47625E4DA1A7B38F)
+        Screen.Assert(0x47625E4DA1A7B38F)
         Mouse.Drag(12,1,10,0)
         Paint('Moveable window moved')
-        CheckHash(0xC3DDD1ED3F648A7)
+        Screen.Assert(0xC3DDD1ED3F648A7)
         Mouse.Drag(40,1,30,2)
         Paint('Non-Moveable window not-moved, just focused')
-        CheckHash(0x9A7FCF55DCA77E9F)
+        Screen.Assert(0x9A7FCF55DCA77E9F)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1497,7 +1497,7 @@ fn check_window_macro() {
     let script = "
         Paint.Enable(false)
         Paint('two windows')
-        CheckHash(0x88E8AE83D20D73A7)
+        Screen.Assert(0x88E8AE83D20D73A7)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1513,35 +1513,35 @@ fn check_window_resize_mode_keys() {
     let script = "
         Paint.Enable(false)
         Paint('centered window')
-        CheckHash(0x7062D4CC2F7219DA)
+        Screen.Assert(0x7062D4CC2F7219DA)
         Key.Pressed(Ctrl+Alt+M)
         Paint('Resize mode')
-        CheckHash(0x609DD7B9237DC346)
+        Screen.Assert(0x609DD7B9237DC346)
         Key.Pressed(Left,4)
         Key.Pressed(Down,2)
         Paint('After moving')
-        CheckHash(0x2BB68415887137A6)
+        Screen.Assert(0x2BB68415887137A6)
         Key.Pressed(Ctrl+Right,5)
         Key.Pressed(Ctrl+Up,1)
         Paint('After Resizing')
-        CheckHash(0x7B2E82058CE2E560)
+        Screen.Assert(0x7B2E82058CE2E560)
         Key.Pressed(M)
         Paint('Maximizing')
-        CheckHash(0x34CC388C72DC662)
+        Screen.Assert(0x34CC388C72DC662)
         Key.Pressed(R)
         Paint('Restored')
-        CheckHash(0x7B2E82058CE2E560)
+        Screen.Assert(0x7B2E82058CE2E560)
         Key.Pressed(Alt+Up)
         Key.Pressed(Alt+Right)
         Paint('Align to TopRight')
-        CheckHash(0x4DECC8DF7632F5EC)
+        Screen.Assert(0x4DECC8DF7632F5EC)
         Key.Pressed(Alt+Left)
         Key.Pressed(Alt+Down)
         Paint('Align to BottomRight')
-        CheckHash(0x9166F8D445C80E10)
+        Screen.Assert(0x9166F8D445C80E10)
         Key.Pressed(Escape)
         Paint('Exit from resize mode')
-        CheckHash(0x1D6AFE13EB1B0934)
+        Screen.Assert(0x1D6AFE13EB1B0934)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1559,25 +1559,25 @@ fn check_window_move_when_larger_than_terminal() {
     let script = "
         Paint.Enable(false)
         Paint('1. Normal window enabled')
-        CheckHash(0x8A08E884EB4DC7F7)
+        Screen.Assert(0x8A08E884EB4DC7F7)
         Key.Pressed(Ctrl+Alt+M)
         Paint('2. Resize mode enabled')
-        CheckHash(0x82668CAE1725EBFC)
+        Screen.Assert(0x82668CAE1725EBFC)
         Key.Pressed(Alt+Left)
         Paint('3. Window moved to left')
-        CheckHash(0x82668CAE1725EBFC)
+        Screen.Assert(0x82668CAE1725EBFC)
         Key.Pressed(Alt+Right)
         Paint('4. Window moved to right')
-        CheckHash(0x82668CAE1725EBFC)
+        Screen.Assert(0x82668CAE1725EBFC)
         Key.Pressed(Alt+Up)
         Paint('5. Window moved to top')
-        CheckHash(0x82668CAE1725EBFC)
+        Screen.Assert(0x82668CAE1725EBFC)
         Key.Pressed(Alt+Down)
         Paint('6. Window moved to bottom')
-        CheckHash(0x82668CAE1725EBFC)
+        Screen.Assert(0x82668CAE1725EBFC)
         Key.Pressed(Escape)
         Paint('7. Resize mode disabled')
-        CheckHash(0x8A08E884EB4DC7F7)
+        Screen.Assert(0x8A08E884EB4DC7F7)
     ";
     App::new()
         .size(Size::new(80, 24))
@@ -1593,16 +1593,16 @@ fn check_window_background() {
         Paint.Enable(false)
         Mouse.Click(10,2,left)
         Paint('Normal window enabled')
-        CheckHash(0xCB2510920C66FDB)
+        Screen.Assert(0xCB2510920C66FDB)
         Mouse.Click(40,2,left)
         Paint('Error window enabled')
-        CheckHash(0x1E3C6A9A4F7E2ED7)
+        Screen.Assert(0x1E3C6A9A4F7E2ED7)
         Mouse.Click(10,7,left)
         Paint('Notify window enabled')
-        CheckHash(0x6A9C490B34C3AA7B)
+        Screen.Assert(0x6A9C490B34C3AA7B)
         Mouse.Click(40,7,left)
         Paint('Warning window enabled')
-        CheckHash(0x8786A6E5A142320F)
+        Screen.Assert(0x8786A6E5A142320F)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1655,16 +1655,16 @@ fn check_window_on_cancel_callback() {
     let script = "
         Paint.Enable(false)
         Paint('tries: 4')
-        CheckHash(0x37BC6BC2CBE19B06)
+        Screen.Assert(0x37BC6BC2CBE19B06)
         Mouse.Click(42,2,left)
         Paint('tries: 3')
-        CheckHash(0x2E1FABC21167ED70)
+        Screen.Assert(0x2E1FABC21167ED70)
         Key.Pressed(Escape,2)
         Paint('tries: 1')
-        CheckHash(0xC745411D9CC128DE)
+        Screen.Assert(0xC745411D9CC128DE)
         Mouse.Click(42,2,left)
         Paint('Windows is closed')
-        CheckHash(0x734FECAF52FDE955)
+        Screen.Assert(0x734FECAF52FDE955)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1691,17 +1691,17 @@ fn check_window_enter_resize_mode() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0x4CAC2CA20D555971)
+        Screen.Assert(0x4CAC2CA20D555971)
         Key.Pressed(Enter)
         Paint('Windows in resize mode')
-        CheckHash(0xA09BD0005E903DE4)
+        Screen.Assert(0xA09BD0005E903DE4)
         Key.Pressed(Left,4)
         Key.Pressed(Up,2)
         Paint('Windows move')
-        CheckHash(0x2A18B451961FA2A4)
+        Screen.Assert(0x2A18B451961FA2A4)
         Key.Pressed(Escape)
         Paint('Normal mode again')
-        CheckHash(0xC394FEBC8D729121)
+        Screen.Assert(0xC394FEBC8D729121)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1771,23 +1771,23 @@ fn check_window_keybeforechildren() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0xB78356C77DB102B1)
+        Screen.Assert(0xB78356C77DB102B1)
         Key.Pressed(Left)
         Paint('Key = Left')
-        CheckHash(0xF64D6BBF7331F0F0)
+        Screen.Assert(0xF64D6BBF7331F0F0)
         Key.Pressed(Enter)
         Paint('Key = Enter, Go to resize mode')
-        CheckHash(0x55A350BD025BC27A)
+        Screen.Assert(0x55A350BD025BC27A)
         Key.Pressed(Left,4)
         Paint('Key = Enter, Window is moved')
-        CheckHash(0x5E72A50367CD6A1A)
+        Screen.Assert(0x5E72A50367CD6A1A)
         Key.Pressed(Escape)
         Paint('Window is normal now (Key = Enter)')
-        CheckHash(0x4713697F6B3E4713)
+        Screen.Assert(0x4713697F6B3E4713)
         // starting from this point, the keys are process by child and not by the window
         Key.Pressed(Left)
         Paint('Key = Left')
-        CheckHash(0x8A6D6218FD2656D0)
+        Screen.Assert(0x8A6D6218FD2656D0)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1797,16 +1797,16 @@ fn check_window_on_close_default() {
     let script = "
         Paint.Enable(false)
         Paint('Two windows')
-        CheckHash(0x782B90B5A3044A22)
+        Screen.Assert(0x782B90B5A3044A22)
         Mouse.Click(57,0,left)
         Paint('Win-2 is closed (only Win-1 exists)')
-        // CheckHash(0x1E3C6A9A4F7E2ED7)
+        // Screen.Assert(0x1E3C6A9A4F7E2ED7)
         // Mouse.Click(10,7,left)
         // Paint('Notify window enabled')
-        // CheckHash(0x6A9C490B34C3AA7B)
+        // Screen.Assert(0x6A9C490B34C3AA7B)
         // Mouse.Click(40,7,left)
         // Paint('Warning window enabled')
-        // CheckHash(0x8786A6E5A142320F)
+        // Screen.Assert(0x8786A6E5A142320F)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1840,10 +1840,10 @@ fn check_window_close() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0x9E8F35BB0431A941)
+        Screen.Assert(0x9E8F35BB0431A941)
         Mouse.Click(30,4,left)
         Paint('window is closed - empty desktop')
-        CheckHash(0x734FECAF52FDE955)
+        Screen.Assert(0x734FECAF52FDE955)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1904,19 +1904,19 @@ fn check_modal_window_close() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0xF724A64E6A51AC9E)
+        Screen.Assert(0xF724A64E6A51AC9E)
         Mouse.Click(30,4,left)
         Paint('Modal with close button')
-        CheckHash(0xC1F4302009EB0D63)
+        Screen.Assert(0xC1F4302009EB0D63)
         Key.Pressed(Enter)
         Paint('back initial state')
-        CheckHash(0xF724A64E6A51AC9E)
+        Screen.Assert(0xF724A64E6A51AC9E)
         Key.Pressed(Enter)
         Paint('Modal with exit button')
-        CheckHash(0xD2F95351BFDDC8A1)
+        Screen.Assert(0xD2F95351BFDDC8A1)
         Key.Pressed(Enter)
         Paint('back initial state')
-        CheckHash(0xF724A64E6A51AC9E)
+        Screen.Assert(0xF724A64E6A51AC9E)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -1958,12 +1958,12 @@ fn check_window_close_with_commandbar_and_menu() {
     let script = "
         Paint.Enable(false)
         Paint('initial state (F1 Do something is visible, File menu is visible)')
-        CheckHash(0x3BC0083FFBDD10CF)
+        Screen.Assert(0x3BC0083FFBDD10CF)
         Key.Pressed(Escape)
         Paint('window is closed - empty desktop & empty command bar, no menus')
         // we should NOT see any command visible on the command bar
         // we should NOT see any menu in the app bar
-        CheckHash(0x75E8571FB3005265)
+        Screen.Assert(0x75E8571FB3005265)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -1981,7 +1981,7 @@ fn check_procmacro_tag() {
         Paint.Enable(false)
         // ╔[myWin]══════ Test ══════[x]╗
         Paint('has myWin tag')
-        CheckHash(0x68F0A3E0FB3C4F91)
+        Screen.Assert(0x68F0A3E0FB3C4F91)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1997,7 +1997,7 @@ fn check_procmacro_hotkey() {
         Paint.Enable(false)
         // ┌[3]──────── Test ────────[x]┐╔[F10]═══════ Test ═══════[x]╗
         Paint('hot keys')
-        CheckHash(0xD9C42D40B16A6F46)
+        Screen.Assert(0xD9C42D40B16A6F46)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -2014,10 +2014,10 @@ fn check_procmacro_auto_hotkey() {
         Paint.Enable(false)
         // ┌[1]─── Test ───[x]┐┌[2]─── Test ───[x]┐┌[3]─── Test ───[x]┐╔[4]═══ Test ═══[x]╗
         Paint('hot keys (1 to 4) - 4th window selected')
-        CheckHash(0x293B1966B54D22E6)
+        Screen.Assert(0x293B1966B54D22E6)
         Key.Pressed(Alt+2)
         Paint('hot keys (1 to 4) - 2nd window selected')
-        CheckHash(0x2FB120200251AD9E)
+        Screen.Assert(0x2FB120200251AD9E)
     ";
     App::new()
         .size(Size::new(80, 10))
@@ -2035,7 +2035,7 @@ fn check_single_window() {
     let script = "
         Paint.Enable(false)
         Paint('initial state (full-screen)')
-        CheckHash(0x70DB7F5F830E5A25)
+        Screen.Assert(0x70DB7F5F830E5A25)
     ";
     //App::main_window(|| window!("Test,x:0,y:1,w:10,h:8,hotkey:auto"))
     App::main_window(MainWindow::new)
@@ -2050,7 +2050,7 @@ fn check_single_window_with_commandbar() {
     let script = "
         Paint.Enable(false)
         Paint('initial state (full-screen,command bar visible)')
-        CheckHash(0x73B4E6B5DCDC4925)
+        Screen.Assert(0x73B4E6B5DCDC4925)
     ";
     //App::main_window(|| window!("Test,x:0,y:1,w:10,h:8,hotkey:auto"))
     App::main_window(MainWindow::new)
@@ -2066,7 +2066,7 @@ fn check_single_window_with_menubar() {
     let script = "
         Paint.Enable(false)
         Paint('initial state (full-screen,app bar visible)')
-        CheckHash(0x2CDFEAD5181F4925)
+        Screen.Assert(0x2CDFEAD5181F4925)
     ";
     //App::main_window(|| window!("Test,x:0,y:1,w:10,h:8,hotkey:auto"))
     App::main_window(MainWindow::new)
@@ -2082,7 +2082,7 @@ fn check_single_window_with_menu_and_command_bar() {
     let script = "
         Paint.Enable(false)
         Paint('initial state (full-screen,menu and command bar visible)')
-        CheckHash(0x2FB9522B71ED3825)
+        Screen.Assert(0x2FB9522B71ED3825)
     ";
     //App::main_window(|| window!("Test,x:0,y:1,w:10,h:8,hotkey:auto"))
     App::main_window(MainWindow::new)
@@ -2099,16 +2099,16 @@ fn check_multiple_windows_focus() {
     let script = "
         Paint.Enable(false)
         Paint('initial state')
-        CheckHash(0x97D61849202889DF)
+        Screen.Assert(0x97D61849202889DF)
         Mouse.Click(18,4,left)
         Paint('Win2 on top & focus')
-        CheckHash(0xFB56BEF5838FD80C)
+        Screen.Assert(0xFB56BEF5838FD80C)
         Mouse.Click(10,1,left)
         Paint('Win1 on top & focus')
-        CheckHash(0x53405223F149E9D)
+        Screen.Assert(0x53405223F149E9D)
         Mouse.Click(35,6,left)
         Paint('Win3 on top & focus')
-        CheckHash(0x97D61849202889DF)
+        Screen.Assert(0x97D61849202889DF)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -2126,7 +2126,7 @@ fn check_window_toolbar_single_choice_caption() {
         Paint.Enable(false)
         //expect on bottom: ╚[Option 1|Option 2]═══════════════════════╝
         Paint('Initial state - Option 1 selected')
-        CheckHash(0x6A43F6EA0169CF5B)
+        Screen.Assert(0x6A43F6EA0169CF5B)
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -2156,31 +2156,31 @@ fn check_resize_mode_keys() {
     let script = "
         Paint.Enable(false)
         Paint('1. Initial state')
-        CheckHash(0xFB90C0EC876B3F5)
+        Screen.Assert(0xFB90C0EC876B3F5)
         Mouse.Click(12,3,left)
         Paint('2. Maximized')
-        CheckHash(0xA4905A9581B29981)
+        Screen.Assert(0xA4905A9581B29981)
         Mouse.Click(3,0,left)
         Paint('3. Restore initial size')
-        CheckHash(0xFB90C0EC876B3F5)
+        Screen.Assert(0xFB90C0EC876B3F5)
         Key.Pressed(Ctrl+Alt+R)
         Paint('4. Enter in resize mode')
-        CheckHash(0x9D898E4DE3BD8DE8)
+        Screen.Assert(0x9D898E4DE3BD8DE8)
         Key.Pressed(Right,10)
         Paint('5. Move to Right 10 characters')
-        CheckHash(0x7EE9041F0A3176B8)
+        Screen.Assert(0x7EE9041F0A3176B8)
         Key.Pressed(C)
         Paint('6. Center the window')
-        CheckHash(0x9D898E4DE3BD8DE8)
+        Screen.Assert(0x9D898E4DE3BD8DE8)
         Key.Pressed(Alt+F1)
         Paint('7. Nothing happens')
-        CheckHash(0x9D898E4DE3BD8DE8)      
+        Screen.Assert(0x9D898E4DE3BD8DE8)      
         Key.Pressed(Ctrl+Down)
         Paint('8. Increase height')
-        CheckHash(0x8344EF1CD0DB1C08)   
+        Screen.Assert(0x8344EF1CD0DB1C08)   
         Key.Pressed(Ctrl+Left)
         Paint('9. Decrease Width')
-        CheckHash(0xE0A5BFC25FE43E2E)   
+        Screen.Assert(0xE0A5BFC25FE43E2E)   
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -2201,16 +2201,16 @@ fn check_window_type_classic() {
     let script = "
         Paint.Enable(false)
         Paint('1. Initial state')
-        CheckHash(0x40447F81353AA2DB)
+        Screen.Assert(0x40447F81353AA2DB)
         Mouse.Move(38,1)
         Paint('2. Hover over close button (regular window)')
-        CheckHash(0x658766613B99AB73)
+        Screen.Assert(0x658766613B99AB73)
         Mouse.Move(82,1)
         Paint('3. Hover over close button (focus window)')
-        CheckHash(0x4E82FB1773BD5A64)
+        Screen.Assert(0x4E82FB1773BD5A64)
         Mouse.Click(3,1,left)
         Paint('4. Maximize window')
-        CheckHash(0x8F35BA5DC274A881)        
+        Screen.Assert(0x8F35BA5DC274A881)        
     ";
     App::new()
         .size(Size::new(90, 15))
@@ -2236,16 +2236,16 @@ fn check_window_type_rounded() {
     let script = "
         Paint.Enable(false)
         Paint('1. Initial state')
-        CheckHash(0x880DD092C6551CA)
+        Screen.Assert(0x880DD092C6551CA)
         Mouse.Move(38,1)
         Paint('2. Hover over close button (regular window)')
-        CheckHash(0x90E1D9A24DF1C5A5)
+        Screen.Assert(0x90E1D9A24DF1C5A5)
         Mouse.Move(82,1)
         Paint('3. Hover over close button (focus window)')
-        CheckHash(0x9E640FEAEFE7640A)
+        Screen.Assert(0x9E640FEAEFE7640A)
         Mouse.Click(3,1,left)
         Paint('4. Maximize window')
-        CheckHash(0xAB292A0B70116754)        
+        Screen.Assert(0xAB292A0B70116754)        
     ";
     App::new()
         .size(Size::new(90, 15))
@@ -2271,16 +2271,16 @@ fn check_window_type_panel() {
     let script = "
         Paint.Enable(false)
         Paint('1. Initial state')
-        CheckHash(0x54E4E9E4F80D4578)
+        Screen.Assert(0x54E4E9E4F80D4578)
         Mouse.Move(38,1)
         Paint('2. Hover over close button (regular window)')
-        CheckHash(0x2F0F74FB3663475E)
+        Screen.Assert(0x2F0F74FB3663475E)
         Mouse.Move(82,1)
         Paint('3. Hover over close button (focus window)')
-        CheckHash(0x5D91D3F269A11613)
+        Screen.Assert(0x5D91D3F269A11613)
         Mouse.Click(35,1,left)
         Paint('4. Maximize window')
-        CheckHash(0xDF6AC55C98FAF6D3)        
+        Screen.Assert(0xDF6AC55C98FAF6D3)        
     ";
     App::new()
         .size(Size::new(90, 15))
@@ -2306,16 +2306,16 @@ fn check_window_type_panel_background_error() {
     let script = "
         Paint.Enable(false)
         Paint('1. Initial state')
-        CheckHash(0x2F512DBD8B02E368)
+        Screen.Assert(0x2F512DBD8B02E368)
         Mouse.Move(38,1)
         Paint('2. Hover over close button (regular window)')
-        CheckHash(0x41C35C3570BD2D15)
+        Screen.Assert(0x41C35C3570BD2D15)
         Mouse.Move(82,1)
         Paint('3. Hover over close button (focus window)')
-        CheckHash(0xFA8F1379BD40FA94)
+        Screen.Assert(0xFA8F1379BD40FA94)
         Mouse.Click(35,1,left)
         Paint('4. Maximize window')
-        CheckHash(0xCF070970950091A3)        
+        Screen.Assert(0xCF070970950091A3)        
     ";
     App::new()
         .size(Size::new(90, 15))
@@ -2341,7 +2341,7 @@ fn check_borderless_window_flags_none() {
     let script = "
         Paint.Enable(false)
         Paint('Borderless: Flags = None')
-        CheckHash(0xD97439E9F2EF20D1)
+        Screen.Assert(0xD97439E9F2EF20D1)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -2364,7 +2364,7 @@ fn check_borderless_window_flags_sizeable() {
     let script = "
         Paint.Enable(false)
         Paint('Borderless: Flags = Sizeable')
-        CheckHash(0x11F1929DD34CA9D6)
+        Screen.Assert(0x11F1929DD34CA9D6)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -2387,7 +2387,7 @@ fn check_borderless_window_flags_all() {
     let script = "
         Paint.Enable(false)
         Paint('Borderless: Flags = Sizeable')
-        CheckHash(0x5A5D19B3DB3D214E)
+        Screen.Assert(0x5A5D19B3DB3D214E)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -2414,7 +2414,7 @@ fn check_borderless_window_flags_no_title() {
     let script = "
         Paint.Enable(false)
         Paint('Borderless: Flags = NoTitle')
-        CheckHash(0xADA07D7741AA6CAE)
+        Screen.Assert(0xADA07D7741AA6CAE)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -2437,7 +2437,7 @@ fn check_classic_window_flags_no_title() {
     let script = "
         Paint.Enable(false)
         Paint('Classic: Flags = NoTitle')
-        CheckHash(0x601AC56F34270AAB)
+        Screen.Assert(0x601AC56F34270AAB)
     ";
     App::new()
         .size(Size::new(60, 14))
@@ -2460,10 +2460,10 @@ fn check_borderless_window_flags_no_title_no_close_button() {
     let script = "
         Paint.Enable(false)
         Paint('1. Borderless: Flags = NoTitle + NoCloseButton')
-        CheckHash(0xF7AD33F1B77AE5D5)
+        Screen.Assert(0xF7AD33F1B77AE5D5)
         Mouse.Drag(30,8,20,4)
         Paint('2. Drag window')
-        CheckHash(0xF521F4F098FA9DE9)
+        Screen.Assert(0xF521F4F098FA9DE9)
     ";
     App::new()
         .size(Size::new(60, 14))

@@ -429,7 +429,7 @@ fn check_fill_with() {
     let script = "
         Paint.Enable(false)
         Paint('fill_with')
-        CheckHash(0x5E35E9574F918DC7)
+        Screen.Assert(0x5E35E9574F918DC7)
     ";
     App::new()
         .size(Size::new(40, 8))
@@ -484,7 +484,7 @@ fn check_clear_default_fill() {
     let script = "
         Paint.Enable(false)
         Paint('clear default fill')
-        CheckHash(0xB6E0E51E9AAC0912)
+        Screen.Assert(0xB6E0E51E9AAC0912)
     ";
     App::new()
         .size(Size::new(40, 12))
@@ -529,13 +529,13 @@ fn hover_script(title: &str, moves: &[(i32, i32, &str)], hashes: &[u64]) -> Stri
         "
         Paint.Enable(false)
         Paint('{title}')
-        CheckHash(0x{idle:X})
+        Screen.Assert(0x{idle:X})
     ",
         idle = hashes[0]
     );
     for (index, (x, y, name)) in moves.iter().enumerate() {
         script.push_str(&format!(
-            "        Mouse.Move({x},{y})\n        Paint('{title}: {name}')\n        CheckHash(0x{hash:X})\n",
+            "        Mouse.Move({x},{y})\n        Paint('{title}: {name}')\n        Screen.Assert(0x{hash:X})\n",
             hash = hashes[index + 1]
         ));
     }
@@ -687,13 +687,13 @@ fn paint_selection(title: &str, flags: heatmap::Flags, height: u32, y: i32, left
         "
         Paint.Enable(false)
         Paint('{title}')
-        CheckHash(0x{idle:X})
+        Screen.Assert(0x{idle:X})
         Mouse.Click({left_x},{y},left)
         Paint('{title} left')
-        CheckHash(0x{left:X})
+        Screen.Assert(0x{left:X})
         Mouse.Click({right_x},{y},left)
         Paint('{title} right')
-        CheckHash(0x{right:X})
+        Screen.Assert(0x{right:X})
         ",
         idle = hashes[0],
         left = hashes[1],
@@ -753,13 +753,13 @@ fn step_script(steps: &[(&str, &str)], hashes: &[u64]) -> String {
         "
         Paint.Enable(false)
         Paint('start')
-        CheckHash(0x{idle:X})
+        Screen.Assert(0x{idle:X})
     ",
         idle = hashes[0]
     );
     for (index, (command, name)) in steps.iter().enumerate() {
         script.push_str(&format!(
-            "        {command}\n        Paint('{name}')\n        CheckHash(0x{hash:X})\n",
+            "        {command}\n        Paint('{name}')\n        Screen.Assert(0x{hash:X})\n",
             hash = hashes[index + 1]
         ));
     }
@@ -851,7 +851,7 @@ fn paint_ramp(title: &str, hash: u64, setup: impl Fn(&mut HeatMap<i32>) + 'stati
         "
         Paint.Enable(false)
         Paint('{title}')
-        CheckHash(0x{hash:X})
+        Screen.Assert(0x{hash:X})
     "
     );
     App::new()

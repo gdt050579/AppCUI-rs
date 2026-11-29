@@ -5,7 +5,7 @@ fn check_label_position() {
     let script = "
         Paint.Enable(false)
         Paint('nine labels across al corners and center')   
-        CheckHash(0xF7D704CAB062ED5C)   
+        Screen.Assert(0xF7D704CAB062ED5C)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -26,7 +26,7 @@ fn check_label_multiline() {
     let script = "
         Paint.Enable(false)
         Paint('a multi-line label')   
-        CheckHash(0xD4FE75C904BD13F9)   
+        Screen.Assert(0xD4FE75C904BD13F9)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -39,7 +39,7 @@ fn check_label_with_hotkey() {
     let script = "
         Paint.Enable(false)
         Paint('label with a hot key')   
-        CheckHash(0xEC4CCF3D77022900)   
+        Screen.Assert(0xEC4CCF3D77022900)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -53,7 +53,7 @@ fn check_label_with_nacro() {
     let script = "
         Paint.Enable(false)
         Paint('label with a macro')   
-        CheckHash(0x9AC98702D1913E96)   
+        Screen.Assert(0x9AC98702D1913E96)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:9");
@@ -68,7 +68,7 @@ fn check_label_caption() {
     let script = "
         Paint.Enable(false)
         Paint('Initial state')   
-        CheckHash(0xC4C7983EC13953E2)   
+        Screen.Assert(0xC4C7983EC13953E2)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);

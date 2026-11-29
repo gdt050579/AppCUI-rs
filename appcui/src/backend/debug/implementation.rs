@@ -366,13 +366,13 @@ impl Backend for DebugTerminal {
                 }
             }
             match cmd {
-                Command::MouseHold(_)
+                Command::MousePress(_)
                 | Command::MouseRelease(_)
                 | Command::MouseClick(_)
                 | Command::MouseDoubleClick(_)
                 | Command::MouseMove(_)
                 | Command::MouseDrag(_)
-                | Command::MouseWheel(_)
+                | Command::MouseScroll(_)
                 | Command::Paint(_)
                 | Command::Resize(_)
                 | Command::KeyPresed(_)
@@ -396,7 +396,7 @@ impl Backend for DebugTerminal {
                     self.errors_disabled = obj.is_error_disabled();
                     return None;
                 }
-                Command::CheckHash(obj) => {
+                Command::ScreenAssert(obj) => {
                     self.paint = false; // I don't want to paint anything --> just store the hash
                     self.hash_to_test = Some(obj.get_hash()); // next time I paint --> I will check it
                     RuntimeManager::get().request_repaint();

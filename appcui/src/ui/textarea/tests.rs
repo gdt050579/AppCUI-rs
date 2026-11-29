@@ -5,14 +5,14 @@ fn check_move_left_right_1() {
     let script = "
         Paint.Enable(false)        
         Paint('Initial State')
-        CheckHash(0xA7E1DBC20D842008)
+        Screen.Assert(0xA7E1DBC20D842008)
         CheckCursor(1, 1)
 
         // pressed Right arrow 4 times
         Key.Pressed(Right, 4)
 
         Paint('Cursor on space')
-        CheckHash(0xA7E1DBC20D842008)
+        Screen.Assert(0xA7E1DBC20D842008)
         CheckCursor(5, 1)
     ";
 
@@ -41,7 +41,7 @@ fn check_move_left_right_2() {
         Key.Pressed(Right, 4)
 
         Paint('Cursor on space')
-        CheckHash(0x4F5508D58B910808)
+        Screen.Assert(0x4F5508D58B910808)
         CheckCursor(9, 1)
     ";
 
@@ -75,7 +75,7 @@ fn check_move_left_right_3() {
         Key.Pressed(Right, 2)
 
         Paint('Cursor on t')
-        CheckHash(0x4114051D9BA975C9)
+        Screen.Assert(0x4114051D9BA975C9)
         CheckCursor(8,0)
     ";
 
@@ -100,7 +100,7 @@ fn check_newline_parsing_move_right_next_line() {
         Key.Pressed(Right, 12)
 
         Paint('Text with newlines, cursor on N')
-        CheckHash(0x27515333FFC2FBA2)
+        Screen.Assert(0x27515333FFC2FBA2)
         CheckCursor(5, 1)
     ";
 
@@ -122,7 +122,7 @@ fn check_newline_parsing() {
         Paint.Enable(false)
 
         Paint('Text with newlines')
-        CheckHash(0x27515333FFC2FBA2)
+        Screen.Assert(0x27515333FFC2FBA2)
     ";
 
     let text_print = "Unit Test 4\nNewline test";    
@@ -148,7 +148,7 @@ fn check_newline_parsing_move_right_next_line_left_move_back() {
         Key.Pressed(Left, 4)
 
         Paint('Text with newlines, cursor on t')
-        CheckHash(0x27515333FFC2FBA2)
+        Screen.Assert(0x27515333FFC2FBA2)
         CheckCursor(13, 0)
     ";
 
@@ -172,7 +172,7 @@ fn check_selection_1() {
         Key.Pressed(Shift+Right, 4)
 
         Paint('Selection 1')
-        CheckHash(0x9B960662CA00857C)
+        Screen.Assert(0x9B960662CA00857C)
         CheckCursor(5, 1)
     ";
 
@@ -199,7 +199,7 @@ fn check_selection_2() {
         Key.Pressed(Shift+Left, 3)
 
         Paint('Selection 2')
-        CheckHash(0xA0DC8380AD0B4EA3)
+        Screen.Assert(0xA0DC8380AD0B4EA3)
         CheckCursor(7, 1)
     ";
 
@@ -226,7 +226,7 @@ fn check_selection_3() {
         Key.Pressed(Shift+Left, 8)
 
         Paint('Selection 3')
-        CheckHash(0xF020E9F24E406958)
+        Screen.Assert(0xF020E9F24E406958)
         CheckCursor(2, 1)
     ";
 
@@ -248,7 +248,7 @@ fn check_select_all() {
         Key.Pressed(Right, 5)
         Key.Pressed(Ctrl+A)
         Paint('Select All')
-        CheckHash(0x6B8761F8A495FFD3)
+        Screen.Assert(0x6B8761F8A495FFD3)
         CheckCursor(21, 1)
         Key.Pressed(Ctrl+C)
         Clipboard.Assert('Unit Test Select All\\n')
@@ -277,7 +277,7 @@ fn check_selection_4_copy() {
         Key.Pressed(Shift+Left, 8)
 
         Paint('Selection 4')
-        CheckHash(0xA72E33B3E94A4838)
+        Screen.Assert(0xA72E33B3E94A4838)
         CheckCursor(2, 1)
 
         Key.Pressed(Ctrl+C)
@@ -307,7 +307,7 @@ fn check_selection_5_delete() {
         Key.Pressed(Backspace)
 
         Paint('Selection 5')
-        CheckHash(0x77162F75F8756D8)
+        Screen.Assert(0x77162F75F8756D8)
         CheckCursor(5, 1)
     ";
 
@@ -334,7 +334,7 @@ fn check_selection_7_mouse_backspace() {
         Key.Pressed(Backspace)
         Paint('After Backspace')
 
-        CheckHash(0x92C8C8286CABDAB0)
+        Screen.Assert(0x92C8C8286CABDAB0)
         CheckCursor(11, 1)
     ";
 
@@ -358,7 +358,7 @@ fn check_selection_8_mouse() {
         Mouse.Drag(11,1,3,2)
 
         Paint('Selection 8')
-        CheckHash(0x2CCE8D8E09989690)
+        Screen.Assert(0x2CCE8D8E09989690)
         CheckCursor(3, 2)
     ";
 
@@ -385,7 +385,7 @@ fn check_selection_shift_1() {
         Key.Pressed(Shift+Left, 1)
 
         Paint('Selection 8')
-        CheckHash(0xF993DA08BB70241D)
+        Screen.Assert(0xF993DA08BB70241D)
         CheckCursor(3, 3)
     ";
 
@@ -420,7 +420,7 @@ fn check_selection_shift_2() {
         Key.Pressed(Shift+Up, 1)
         Paint('Selection After Shift+Up')
 
-        CheckHash(0x67306E884E6584E6)
+        Screen.Assert(0x67306E884E6584E6)
         CheckCursor(15, 2)
     ";
 
@@ -451,7 +451,7 @@ fn check_selection_shift_3() {
         Key.Pressed(Shift+Up, 2)
 
         Paint('Selection Shift 3.2')
-        CheckHash(0x2983C948E70A1252)
+        Screen.Assert(0x2983C948E70A1252)
 
         Key.Pressed(Ctrl+C)
         Clipboard.Assert('Test')
@@ -480,7 +480,7 @@ fn check_selection_multi_line() {
         Key.Pressed(Shift+Right, 24)
 
         Paint('Selection Multi-Line')
-        CheckHash(0x8D7285F22873A690)
+        Screen.Assert(0x8D7285F22873A690)
         CheckCursor(10, 2)
     ";
 
@@ -507,7 +507,7 @@ fn check_paste_1() {
         Key.Pressed(Shift+Left, 8)
 
         Paint('Selection 4')
-        CheckHash(0xA72E33B3E94A4838)
+        Screen.Assert(0xA72E33B3E94A4838)
         CheckCursor(2, 1)
 
         Key.Pressed(Ctrl+C)
@@ -538,7 +538,7 @@ fn check_paste_2() {
         Key.Pressed(Ctrl+V)
 
         Paint('Paste 2')
-        CheckHash(0x122326FBF473D824)
+        Screen.Assert(0x122326FBF473D824)
         CheckCursor(7, 2)
     ";
 
@@ -567,7 +567,7 @@ fn check_paste_3() {
         Key.Pressed(Ctrl+V)
 
         Paint('Paste Test No Newline')
-        CheckHash(0x7637BD61981C32F3)
+        Screen.Assert(0x7637BD61981C32F3)
         CheckCursor(16, 1)
     ";
 
@@ -592,7 +592,7 @@ fn check_scrolling_1() {
         Key.Pressed(Right, 65)
 
         Paint('Scrolling 1')
-        CheckHash(0x895AF80E2463D0D0)
+        Screen.Assert(0x895AF80E2463D0D0)
         CheckCursor(58, 1)
     ";
 
@@ -617,7 +617,7 @@ fn check_scrolling_2() {
         Key.Pressed(Left, 10)
 
         Paint('Scrolling 2')
-        CheckHash(0xA26661F3D512433)
+        Screen.Assert(0xA26661F3D512433)
         CheckCursor(48, 1)
     ";
 
@@ -647,7 +647,7 @@ fn check_scrolling_3() {
         Key.Pressed(Left, 1)
         Paint('After Left Move')
 
-        CheckHash(0x487B386668755E06)
+        Screen.Assert(0x487B386668755E06)
         CheckCursor(43, 2)
     ";
 
@@ -674,7 +674,7 @@ fn check_scrolling_4() {
         Key.Pressed(Left, 70)
 
         Paint('Scrolling 4')
-        CheckHash(0x50C85D3044D20B5C)
+        Screen.Assert(0x50C85D3044D20B5C)
         CheckCursor(1, 1)
     ";
 
@@ -699,7 +699,7 @@ fn check_scrolling_enter_1() {
         Key.Pressed(Enter, 1)
 
         Paint('Unit Test Enter Key')
-        CheckHash(0x15DF1159B8CBC33C)
+        Screen.Assert(0x15DF1159B8CBC33C)
         CheckCursor(1, 2)
     ";
 
@@ -725,7 +725,7 @@ fn check_scrolling_backspace_1() {
         Key.Pressed(Backspace, 1)
 
         Paint('Unit Test Enter Key')
-        CheckHash(0x8B7F8B1872D06ADC)
+        Screen.Assert(0x8B7F8B1872D06ADC)
         CheckCursor(10, 1)
     ";
 
@@ -751,7 +751,7 @@ fn check_scrolling_backspace_2() {
         Key.Pressed(Backspace, 2)
 
         Paint('Unit Test Enter Key')
-        CheckHash(0x8B7F8B1872D06ADC)
+        Screen.Assert(0x8B7F8B1872D06ADC)
         CheckCursor(10, 1)
     ";
 
@@ -777,7 +777,7 @@ fn check_scrolling_delete_1() {
         Key.Pressed(Delete, 2)
         Paint('Unit Test Delete newline')
         
-        CheckHash(0x2BFA0D26576AE2D4)
+        Screen.Assert(0x2BFA0D26576AE2D4)
         CheckCursor(10, 1)
     ";
 
@@ -803,7 +803,7 @@ fn check_scrolling_delete_2() {
         Key.Pressed(Delete, 2)
         Paint('Unit Test Delete newline')
         
-        CheckHash(0x53FFA5BFCB0C00F0)
+        Screen.Assert(0x53FFA5BFCB0C00F0)
         CheckCursor(10, 1)
     ";
 
@@ -826,7 +826,7 @@ fn check_line_number_1() {
         Paint.Enable(false)
 
         Paint('Text with newlines and line numbers, cursor on U')
-        CheckHash(0x30F87B74D74AE698)
+        Screen.Assert(0x30F87B74D74AE698)
         CheckCursor(3, 1)
     ";
 
@@ -850,7 +850,7 @@ fn check_move_up_down_1() {
         Key.Pressed(Down, 10)
 
         Paint('Cursor on Scrolling')
-        CheckHash(0xE697965D60DC9F74)
+        Screen.Assert(0xE697965D60DC9F74)
         CheckCursor(1, 9)
     ";
 
@@ -875,7 +875,7 @@ fn check_move_up_down_2() {
         Key.Pressed(Up, 5)
 
         Paint('Cursor on Test')
-        CheckHash(0xE697965D60DC9F74)
+        Screen.Assert(0xE697965D60DC9F74)
         CheckCursor(1, 4)
     ";
 
@@ -900,7 +900,7 @@ fn check_move_up_down_3() {
         Key.Pressed(Up, 10)
 
         Paint('Cursor on Test')
-        CheckHash(0x26DEF31B780D274C)
+        Screen.Assert(0x26DEF31B780D274C)
         CheckCursor(1, 1)
     ";
 
@@ -925,7 +925,7 @@ fn check_move_up_down_4() {
         Key.Pressed(PageDown, 1)
 
         Paint('Cursor on Scrolling')
-        CheckHash(0xE697965D60DC9F74)
+        Screen.Assert(0xE697965D60DC9F74)
         CheckCursor(1, 9)
     ";
 
@@ -949,7 +949,7 @@ fn check_move_up_down_5() {
         Key.Pressed(PageDown, 2)
 
         Paint('Cursor on Down')
-        CheckHash(0x2AFAEA882ADB0DD0)
+        Screen.Assert(0x2AFAEA882ADB0DD0)
         CheckCursor(1, 9)
     ";
 
@@ -973,13 +973,13 @@ fn check_move_up_down_6() {
         Key.Pressed(PageDown, 2)
 
         Paint('Cursor on Down')
-        CheckHash(0xF931EEE2A34103F8)
+        Screen.Assert(0xF931EEE2A34103F8)
 
         Key.Pressed(Up, 2)
         Key.Pressed(PageUp, 1)
 
         Paint('Cursor on Test')
-        CheckHash(0x26DEF31B780D274C)
+        Screen.Assert(0x26DEF31B780D274C)
 
         CheckCursor(1, 1)
     ";
@@ -1005,13 +1005,13 @@ fn check_move_up_down_7() {
         Key.Pressed(PageDown, 3)
 
         Paint('Cursor on Down')
-        CheckHash(0xF931EEE2A34103F8)
+        Screen.Assert(0xF931EEE2A34103F8)
 
         Key.Pressed(Up, 2)
         Key.Pressed(PageUp, 3)
 
         Paint('Cursor on Unit')
-        CheckHash(0x4453FC08BE22CFE7)
+        Screen.Assert(0x4453FC08BE22CFE7)
 
         CheckCursor(1, 1)
     ";
@@ -1047,7 +1047,7 @@ fn check_write_1() {
         Key.Pressed(E)
 
         Paint('Text Write')
-        CheckHash(0x27E9105FE0C5638)
+        Screen.Assert(0x27E9105FE0C5638)
         CheckCursor(6, 2)
     ";
 
@@ -1075,7 +1075,7 @@ fn check_write_2() {
         Key.TypeText('Write')
 
         Paint('Text Write')
-        CheckHash(0xC40F747070F53B2A)
+        Screen.Assert(0xC40F747070F53B2A)
         CheckCursor(6, 2)
     ";
 
@@ -1110,7 +1110,7 @@ fn check_mouse_drag_1() {
         Key.Pressed(Ctrl+C)
         Clipboard.Assert('Tes')
 
-        CheckHash(0xD5F8DC8568E16C25)
+        Screen.Assert(0xD5F8DC8568E16C25)
         CheckCursor(6, 1)
     ";
 
@@ -1139,7 +1139,7 @@ fn check_mouse_drag_2() {
         // Key.Pressed(Ctrl+C)
         // Clipboard.Assert('t\\nMou')
 
-        CheckHash(0xA02D97F65F1989C9)
+        Screen.Assert(0xA02D97F65F1989C9)
         CheckCursor(9, 1)
     ";
 
@@ -1166,7 +1166,7 @@ fn check_mouse_drag_3() {
         Key.Pressed(Delete)
         Paint('After Delete')
 
-        CheckHash(0xAB1C34EA8C6AA8F8)
+        Screen.Assert(0xAB1C34EA8C6AA8F8)
         CheckCursor(1, 1)
     ";
 
@@ -1198,7 +1198,7 @@ fn check_selection_down_left_1() {
         Key.Pressed(Shift+Down, 3)        
         Paint('After Shift+Down')
 
-        CheckHash(0x8637EADB203A8AFA)
+        Screen.Assert(0x8637EADB203A8AFA)
         CheckCursor(8, 5)
     ";
 
@@ -1232,7 +1232,7 @@ fn check_selection_down_left_2() {
         Key.Pressed(Ctrl+C)
         Clipboard.Assert('ud')
 
-        CheckHash(0x7EAD0B31C0DDA26E)
+        Screen.Assert(0x7EAD0B31C0DDA26E)
         CheckCursor(3, 4)
     ";
   
@@ -1263,7 +1263,7 @@ fn check_selection_down_left_3() {
         Key.Pressed(Ctrl+C)
         Clipboard.Assert('Cargo et Rust')
 
-        CheckHash(0xA3B9684803AAD769)
+        Screen.Assert(0xA3B9684803AAD769)
         CheckCursor(19, 5)
     ";
 
@@ -1290,14 +1290,14 @@ fn test_scrollbar_1() {
 
         Paint('View After 1 Click Down')
 
-        CheckHash(0x7B432D113EA7EFF4)
+        Screen.Assert(0x7B432D113EA7EFF4)
         CheckCursor(1, 1)
 
         Mouse.Click(59, 1, left)
 
         Paint('View After 1 Click Up')
 
-        CheckHash(0xA83691DB58C957EC)
+        Screen.Assert(0xA83691DB58C957EC)
         CheckCursor(1, 2)
     ";
 
@@ -1327,7 +1327,7 @@ fn test_scrollbar_2() {
 
         Paint('View After 3 Clicks Right')
 
-        CheckHash(0x41F9155618775A5B)
+        Screen.Assert(0x41F9155618775A5B)
         CheckCursor(1, 1)
 
         Mouse.Click(1, 10, left)
@@ -1335,7 +1335,7 @@ fn test_scrollbar_2() {
 
         Paint('View After 2 Clicks Left')
 
-        CheckHash(0x97613F6F9E73A50)
+        Screen.Assert(0x97613F6F9E73A50)
         CheckCursor(3, 1)
     ";
 
@@ -1371,7 +1371,7 @@ fn test_scrollbar_3() {
 
         Paint('View After 4 Click Rights')
 
-        CheckHash(0xDB65790755BAFE5)
+        Screen.Assert(0xDB65790755BAFE5)
         CheckCursor(54, 2)
 
         Mouse.Click(1, 10, left)
@@ -1379,7 +1379,7 @@ fn test_scrollbar_3() {
 
         Paint('View After 2 Clicks Left')
 
-        CheckHash(0xE1C77CA3A506A0EA)
+        Screen.Assert(0xE1C77CA3A506A0EA)
         CheckCursor(56, 2)
     ";
 
@@ -1409,7 +1409,7 @@ fn check_mouse_drag_delete() {
 
         Paint('After Backspace')
 
-        CheckHash(0xF670818DB593C749)
+        Screen.Assert(0xF670818DB593C749)
         CheckCursor(5, 1)
     ";
 
@@ -1446,7 +1446,7 @@ fn check_mouse_drag_4() {
 
         Paint('After Backspace')
 
-        CheckHash(0xCDA423FD5EBA7168)
+        Screen.Assert(0xCDA423FD5EBA7168)
         CheckCursor(4, 2)
     ";
 
@@ -1472,7 +1472,7 @@ fn check_selection_copy_unicode() {
         Key.Pressed(Shift+Right, 8)
 
         Paint('Selection Unicode')
-        CheckHash(0x4CFC4AF356572440)
+        Screen.Assert(0x4CFC4AF356572440)
         CheckCursor(11, 2)
 
         Key.Pressed(Ctrl+C)
@@ -1504,7 +1504,7 @@ fn check_selection_7_mouse_backspace_2() {
         Key.Pressed(Backspace)
         Paint('After Backspace')
 
-        CheckHash(0xEE8927570D0DE206)
+        Screen.Assert(0xEE8927570D0DE206)
         CheckCursor(13, 1)
     ";
 
@@ -1525,7 +1525,7 @@ fn show_line_number_increase() {
         // Paint.Enable(false)
 
         Paint('Initial State')
-        CheckHash(0x4E9A5E71C0DB16C1)
+        Screen.Assert(0x4E9A5E71C0DB16C1)
         CheckCursor(3, 1)
 
         Key.Pressed(Right, 4)
@@ -1536,7 +1536,7 @@ fn show_line_number_increase() {
         Key.Pressed(Enter)
 
         Paint('Cursor on space, new line')
-        CheckHash(0xA96EF9168B8DFBB7)
+        Screen.Assert(0xA96EF9168B8DFBB7)
         CheckCursor(4, 2)
     ";
 
@@ -1557,7 +1557,7 @@ fn show_line_number_decrease() {
         // Paint.Enable(false)
 
         Paint('Initial State')
-        CheckHash(0x601AF9C95E6A93B7)
+        Screen.Assert(0x601AF9C95E6A93B7)
         CheckCursor(4, 1)
 
         Key.Pressed(Down, 1)
@@ -1567,7 +1567,7 @@ fn show_line_number_decrease() {
         Key.Pressed(Backspace)
 
         Paint('Cursor at the end of the line')
-        CheckHash(0x4E9A5E71C0DB16C1)
+        Screen.Assert(0x4E9A5E71C0DB16C1)
         CheckCursor(12, 1)
     ";
 
@@ -1592,7 +1592,7 @@ fn ctrl_right() {
 
         Paint('After Move to end of Test')
 
-        CheckHash(0x57840FC2539DCB6E)
+        Screen.Assert(0x57840FC2539DCB6E)
         CheckCursor(10, 1)
     ";
 
@@ -1618,7 +1618,7 @@ fn ctrl_right_left() {
 
         Paint('After Move to beginning of Test')
 
-        CheckHash(0x57840FC2539DCB6E)
+        Screen.Assert(0x57840FC2539DCB6E)
         CheckCursor(6, 1)
     ";
 
@@ -1643,7 +1643,7 @@ fn ctrl_shift_right() {
 
         Paint('After Move to end of Test')
 
-        CheckHash(0xC20834940D3C8385)
+        Screen.Assert(0xC20834940D3C8385)
         CheckCursor(10, 1)
 
         Key.Pressed(Ctrl+C)
@@ -1672,7 +1672,7 @@ fn ctrl_shift_right_shift_left() {
 
         Paint('After Move to beginning of Test')
 
-        CheckHash(0xA4F9F46A799AAF21)
+        Screen.Assert(0xA4F9F46A799AAF21)
         CheckCursor(6, 1)
 
         Key.Pressed(Ctrl+C)
@@ -1701,7 +1701,7 @@ fn ctrl_right_shift_left() {
 
         Paint('After Move to beginning of Test')
 
-        CheckHash(0x5567B86FCDC7C972)
+        Screen.Assert(0x5567B86FCDC7C972)
         CheckCursor(6, 1)
 
         Key.Pressed(Ctrl+C)
@@ -1734,7 +1734,7 @@ fn ctrl_shift_left_shift_right() {
 
         Paint('After Move to beginning of Test')
 
-        CheckHash(0x5567B86FCDC7C972)
+        Screen.Assert(0x5567B86FCDC7C972)
         CheckCursor(6, 1)
 
         Key.Pressed(Ctrl+C)
@@ -1762,7 +1762,7 @@ fn ctrl_delete() {
 
         Paint('After Delete')
 
-        CheckHash(0xAB1C34EA8C6AA8F8)
+        Screen.Assert(0xAB1C34EA8C6AA8F8)
         CheckCursor(1, 1)
     ";
 
@@ -1788,7 +1788,7 @@ fn ctrl_right_ctrl_delete_1() {
 
         Paint('After Delete')
 
-        CheckHash(0xAB1C34EA8C6AA8F8)
+        Screen.Assert(0xAB1C34EA8C6AA8F8)
         CheckCursor(1, 1)
     ";
 
@@ -1814,7 +1814,7 @@ fn ctrl_right_ctrl_delete_2() {
 
         Paint('After Delete')
 
-        CheckHash(0xAB1C34EA8C6AA8F8)
+        Screen.Assert(0xAB1C34EA8C6AA8F8)
         CheckCursor(1, 1)
     ";
 
@@ -1840,7 +1840,7 @@ fn ctrl_backspace() {
 
         Paint('After Delete')
 
-        CheckHash(0xAB1C34EA8C6AA8F8)
+        Screen.Assert(0xAB1C34EA8C6AA8F8)
         CheckCursor(1, 1)
     ";
 
@@ -1868,7 +1868,7 @@ fn ctrl_right_ctrl_backspace_1() {
 
         Paint('After Delete')
 
-        CheckHash(0xAB1C34EA8C6AA8F8)
+        Screen.Assert(0xAB1C34EA8C6AA8F8)
         CheckCursor(1, 1)
     ";
 
@@ -1893,13 +1893,13 @@ fn ctrl_selection_unicode_1() {
         Key.Pressed(Ctrl+Shift+Right, 1)
 
         Paint('Before Delete')
-        CheckHash(0x7CEB5463C45970B4)
+        Screen.Assert(0x7CEB5463C45970B4)
 
         Key.Pressed(Backspace, 1)
 
         Paint('After Delete')
 
-        CheckHash(0x2ECEFCF1AAE2C608)
+        Screen.Assert(0x2ECEFCF1AAE2C608)
         CheckCursor(6, 1)
     ";
 
@@ -1924,13 +1924,13 @@ fn ctrl_selection_unicode_2() {
         Key.Pressed(Ctrl+Shift+Left, 1)
 
         Paint('Before Delete')
-        CheckHash(0x7CEB5463C45970B4)
+        Screen.Assert(0x7CEB5463C45970B4)
 
         Key.Pressed(Backspace, 1)
 
         Paint('After Delete')
 
-        CheckHash(0x2ECEFCF1AAE2C608)
+        Screen.Assert(0x2ECEFCF1AAE2C608)
         CheckCursor(6, 1)
     ";
 
@@ -1955,13 +1955,13 @@ fn ctrl_selection_unicode_3() {
         Key.Pressed(Ctrl+Shift+Right, 1)
 
         Paint('Before Delete')
-        CheckHash(0xD8BDA97726B8B7A7)
+        Screen.Assert(0xD8BDA97726B8B7A7)
 
         Key.Pressed(Backspace, 1)
 
         Paint('After Delete')
 
-        CheckHash(0x2ECEFCF1AAE2C608)
+        Screen.Assert(0x2ECEFCF1AAE2C608)
         CheckCursor(6, 1)
     ";
 
@@ -1986,13 +1986,13 @@ fn ctrl_selection_unicode_4() {
         Key.Pressed(Ctrl+Shift+Left, 1)
 
         Paint('Before Delete')
-        CheckHash(0xD8BDA97726B8B7A7)
+        Screen.Assert(0xD8BDA97726B8B7A7)
 
         Key.Pressed(Backspace, 1)
 
         Paint('After Delete')
 
-        CheckHash(0x2ECEFCF1AAE2C608)
+        Screen.Assert(0x2ECEFCF1AAE2C608)
         CheckCursor(6, 1)
     ";
 
@@ -2017,13 +2017,13 @@ fn ctrl_selection_unicode_5() {
         Key.Pressed(Ctrl+Shift+Right, 1)
 
         Paint('Before Delete')
-        CheckHash(0x14830EC1D7487311)
+        Screen.Assert(0x14830EC1D7487311)
 
         Key.Pressed(Backspace, 1)
 
         Paint('After Delete')
 
-        CheckHash(0x2ECEFCF1AAE2C608)
+        Screen.Assert(0x2ECEFCF1AAE2C608)
         CheckCursor(6, 1)
     ";
 
@@ -2048,13 +2048,13 @@ fn ctrl_selection_unicode_6() {
         Key.Pressed(Ctrl+Shift+Left, 1)
 
         Paint('Before Delete')
-        CheckHash(0x14830EC1D7487311)
+        Screen.Assert(0x14830EC1D7487311)
 
         Key.Pressed(Backspace, 1)
 
         Paint('After Delete')
 
-        CheckHash(0x2ECEFCF1AAE2C608)
+        Screen.Assert(0x2ECEFCF1AAE2C608)
         CheckCursor(6, 1)
     ";
 
@@ -2078,13 +2078,13 @@ fn ctrl_right_last_word() {
         Key.Pressed(Right, 15)
 
         Paint('Before Ctrl+Right')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(16, 1)
 
         Key.Pressed(Ctrl+Right, 3)
 
         Paint('After Ctrl+Right')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(19, 1)
     ";
 
@@ -2108,13 +2108,13 @@ fn move_up_first_row() {
         Key.Pressed(Right, 15)
 
         Paint('Before Up')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(16, 1)
 
         Key.Pressed(Up)
 
         Paint('After Up')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(1, 1)
     ";
 
@@ -2138,13 +2138,13 @@ fn move_down_last_row() {
         Key.Pressed(Right, 15)
 
         Paint('Before Down')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(16, 1)
 
         Key.Pressed(Down)
 
         Paint('After Down')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(19, 1)
     ";
 
@@ -2168,13 +2168,13 @@ fn move_right_new_row_1() {
         Key.Pressed(Right, 18)
 
         Paint('Before Right')
-        CheckHash(0x167D2194D362A3F4)
+        Screen.Assert(0x167D2194D362A3F4)
         CheckCursor(18, 1)
 
         Key.Pressed(Right, 2)
 
         Paint('After Right')
-        CheckHash(0xC9B3FE9E35DFC75A)
+        Screen.Assert(0xC9B3FE9E35DFC75A)
         CheckCursor(1, 2)
     ";
 
@@ -2199,13 +2199,13 @@ fn move_right_new_row_2() {
         Key.Pressed(Right, 18)
 
         Paint('Before Right')
-        CheckHash(0x167D2194D362A3F4)
+        Screen.Assert(0x167D2194D362A3F4)
         CheckCursor(18, 9)
 
         Key.Pressed(Right, 7)
 
         Paint('After Right')
-        CheckHash(0x6C1FC2EDFEA2CCAA)
+        Screen.Assert(0x6C1FC2EDFEA2CCAA)
         CheckCursor(1, 9)
     ";
 
@@ -2241,7 +2241,7 @@ fn enter_text_longer_line() {
         Key.TypeText('Nulla bug nec error plene.')
 
         Paint('After Write')
-        CheckHash(0xA21DBA7AFD486D8A)
+        Screen.Assert(0xA21DBA7AFD486D8A)
         CheckCursor(27, 4)
     ";
 
@@ -2267,7 +2267,7 @@ fn delete_last_char() {
         Key.Pressed(Delete, 10)
 
         Paint('After Delete')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(19, 1)
     ";
 
@@ -2291,7 +2291,7 @@ fn backspace_first_char() {
         Key.Pressed(Backspace, 10)
 
         Paint('After Delete')
-        CheckHash(0x5E5CD4BA23ACAD98)
+        Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(1, 1)
     ";
 
@@ -2316,7 +2316,7 @@ fn out_ouf_bounds_mouse_click() {
         Mouse.Click(5, 5, left)
 
         Paint('After Click')
-        CheckHash(0xAFD43010ED21E34F)
+        Screen.Assert(0xAFD43010ED21E34F)
         CheckCursor(19, 1)
     ";
 
@@ -2342,7 +2342,7 @@ fn test_empty_file() {
 
         Paint('After movement')
 
-        CheckHash(0x8E9825D0A94B134)
+        Screen.Assert(0x8E9825D0A94B134)
         CheckCursor(1, 1)
     ";
 
@@ -2368,7 +2368,7 @@ fn test_paste_ascii_art() {
 
         Paint('After Paste')
 
-        CheckHash(0xDBB8C89D945A64C8)
+        Screen.Assert(0xDBB8C89D945A64C8)
         CheckCursor(25, 6)
     ";
 
@@ -2394,7 +2394,7 @@ fn test_paste_ascii_art_crlf() {
 
         Paint('After Paste')
 
-        CheckHash(0xDBB8C89D945A64C8)
+        Screen.Assert(0xDBB8C89D945A64C8)
         CheckCursor(25, 6)
     ";
 
@@ -2424,7 +2424,7 @@ fn test_paste_ascii_art_crlf_ctrl_back() {
 
         Key.Pressed(Right, 5)
 
-        CheckHash(0x8E9825D0A94B134)
+        Screen.Assert(0x8E9825D0A94B134)
         CheckCursor(1, 1)
     ";
 
@@ -2445,12 +2445,12 @@ fn scroll_with_scrollbars_and_linenumbers() {
         // Paint.Enable(false)
 
         Paint('Before moving')
-        CheckHash(0x90B478864909CDF8)
+        Screen.Assert(0x90B478864909CDF8)
 
         Key.Pressed(Right, 57)
 
         Paint('After moving')
-        CheckHash(0x3BD6EA5E0E57E262)
+        Screen.Assert(0x3BD6EA5E0E57E262)
         CheckCursor(58, 1)
     ";
 
@@ -2471,7 +2471,7 @@ fn pub_fn_set_text() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x5DC89E2D2B797708)
+        Screen.Assert(0x5DC89E2D2B797708)
     ";
 
     let text_print = "Old text, new line\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -2492,11 +2492,11 @@ fn pub_fn_insert_text() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xA550C252F17F191B)
+        Screen.Assert(0xA550C252F17F191B)
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
-        CheckHash(0x4526D8FF8DB231D2)
+        Screen.Assert(0x4526D8FF8DB231D2)
     ";
 
     #[Window(events=ButtonEvents, internal=true)]
@@ -2543,7 +2543,7 @@ fn pub_fn_move_set_cursor_position() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xFC9B1C739735A9E6)
+        Screen.Assert(0xFC9B1C739735A9E6)
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
@@ -2593,7 +2593,7 @@ fn pub_fn_move_set_cursor_position_2() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xFC9B1C739735A9E6)
+        Screen.Assert(0xFC9B1C739735A9E6)
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
@@ -2643,12 +2643,12 @@ fn pub_fn_remove_text() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xF4EC8573C7C30737)
+        Screen.Assert(0xF4EC8573C7C30737)
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
         CheckCursor(23, 1)
-        CheckHash(0xE9B4911842E8EC73)
+        Screen.Assert(0xE9B4911842E8EC73)
     ";
 
     #[Window(events=ButtonEvents, internal=true)]
@@ -2689,7 +2689,7 @@ fn pub_fn_select_text() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x9D189F8C9F4DBDE9)
+        Screen.Assert(0x9D189F8C9F4DBDE9)
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
@@ -2739,12 +2739,12 @@ fn pub_fn_delete_selection() {
         let script = "
         // Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x6A2E29CB3FD2E685)
+        Screen.Assert(0x6A2E29CB3FD2E685)
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
         CheckCursor(23, 1)
-        CheckHash(0xE9B4911842E8EC73)
+        Screen.Assert(0xE9B4911842E8EC73)
     ";
 
     #[Window(events=ButtonEvents, internal=true)]
@@ -2789,11 +2789,11 @@ fn display_text_with_tabs_script_no_panic() {
     let script = "
         Paint.Enable(false)
         Paint('Initial: line1 tab line2 tab - X and Y aligned')
-        CheckHash(0xCDEAC84662E26DB7)
+        Screen.Assert(0xCDEAC84662E26DB7)
         Key.Pressed(Right, 8)
         Paint('After 8 Right')
         CheckCursor(13, 1)
-        CheckHash(0xCDEAC84662E26DB7)
+        Screen.Assert(0xCDEAC84662E26DB7)
     ";
 
     let textarea = TextArea::new("line1\tX\nline2\tY", layout!("d:f"), textarea::Flags::None);
@@ -2881,10 +2881,10 @@ fn crash_fix_mouse_on_minimal_size_textarea() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x5058F7764C72DA17)
+        Screen.Assert(0x5058F7764C72DA17)
         Mouse.Click(0, 0, left)
         Paint('After Click - the same hash')
-        CheckHash(0x5058F7764C72DA17)
+        Screen.Assert(0x5058F7764C72DA17)
     ";
     let textarea = TextArea::new("x\n", layout!("x:0,y:0,w:1,h:1"), textarea::Flags::None);
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -2899,10 +2899,10 @@ fn check_mouse_click_outside_text() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x1A541DA4FA3CA577)
+        Screen.Assert(0x1A541DA4FA3CA577)
         Mouse.Click(10, 5, left)
         Paint('Cursor at the end of the text')
-        CheckHash(0x1F061AF79FD979F6)
+        Screen.Assert(0x1F061AF79FD979F6)
         CheckCursor(16, 4)
     ";
 
@@ -2931,7 +2931,7 @@ fn delete_selection_after_multibyte_cursor_column() {
         Key.Pressed(Backspace)
         Paint('After deleting hello')
         CheckCursor(3, 1)
-        CheckHash(0x6E10362D92DE705B)
+        Screen.Assert(0x6E10362D92DE705B)
     ";
 
     let textarea = TextArea::new("ééhello", layout!("d:f"), textarea::Flags::None);
@@ -2952,7 +2952,7 @@ fn delete_selection_after_cjk_cursor_column() {
         Key.Pressed(Delete)
         Paint('After deleting xx')
         CheckCursor(3, 1)
-        CheckHash(0x147C2B824033A0FF)
+        Screen.Assert(0x147C2B824033A0FF)
     ";
 
     let textarea = TextArea::new("你你xx", layout!("d:f"), textarea::Flags::None);
@@ -2972,7 +2972,7 @@ fn paint_horizontal_scroll_multibyte_uses_char_columns() {
         Key.Pressed(Right, 20)
         Paint('Scrolled past window over CJK')
         CheckCursor(18, 1)
-        CheckHash(0x9D9531C91F91044)
+        Screen.Assert(0x9D9531C91F91044)
     ";
 
     let text_print = "你".repeat(40);

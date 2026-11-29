@@ -1,6 +1,6 @@
-use crate::backend::debug::check_clipboardtext_command::CheckClipboardTextCommand;
+use crate::backend::debug::clipboard_assert_command::ClipboardAssertCommand;
 use crate::backend::debug::check_cursor_command::CheckCursorCommand;
-use crate::backend::debug::check_hash_command::CheckHashCommand;
+use crate::backend::debug::screen_assert_command::ScreenAssertCommand;
 use crate::backend::debug::clipboard_clear_command::ClipboardClearCommand;
 use crate::backend::debug::clipboard_settext_command::ClipboardSetTextCommand;
 use crate::backend::debug::error_disable_command::ErrorDisableCommand;
@@ -10,10 +10,10 @@ use crate::backend::debug::keytypetext_command::KeyTypeTextCommand;
 use crate::backend::debug::mouse_click_command::MouseClickCommand;
 use crate::backend::debug::mouse_doubleclick_command::MouseDoubleClickCommand;
 use crate::backend::debug::mouse_drag_command::MouseDragCommand;
-use crate::backend::debug::mouse_hold_command::MouseHoldCommand;
+use crate::backend::debug::mouse_press_command::MousePressCommand;
 use crate::backend::debug::mouse_move_command::MouseMoveCommand;
 use crate::backend::debug::mouse_release_command::MouseReleaseCommand;
-use crate::backend::debug::mouse_wheel_command::MouseWheelCommand;
+use crate::backend::debug::mouse_scroll_command::MouseScrollCommand;
 use crate::backend::debug::paint_enable_command::PaintEnableCommand;
 
 use super::command_parser::CommandParser;
@@ -199,19 +199,19 @@ fn check_paint_enable_errors() {
 #[test]
 fn check_mouse_wheel_errors() {
     // invalid number of parameters
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(1)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(1,2)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(1,2,3)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll()").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(1)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(1,2)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(1,2,3)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll()").unwrap()).is_err());
     // invalid numeric values
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(x,0,left,1)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(0,y,up,1)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(x,0,left,1)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(0,y,up,1)").unwrap()).is_err());
     // invalid direction
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(0,0,blablbbla,1)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(0,0,blablbbla,1)").unwrap()).is_err());
     //  invalid time value
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(0,0,down,blablabla)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(-10,-10,right,-5)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(10,10,left,0)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(0,0,down,blablabla)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(-10,-10,right,-5)").unwrap()).is_err());
+    assert!(MouseScrollCommand::new(&CommandParser::new("Mouse.Scroll(10,10,left,0)").unwrap()).is_err());
 }
 
 #[test]
@@ -245,16 +245,16 @@ fn check_mouse_move_errors() {
 #[test]
 fn check_mouse_hold_errors() {
     // invalid number of parameters
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(1)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(1,2)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(1,2,3,4)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press()").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(1)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(1,2)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(1,2,3,4)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press()").unwrap()).is_err());
     // invalid numeric values
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(x,0,left)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(0,y,right)").unwrap()).is_err());
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(x,y,center)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(x,0,left)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(0,y,right)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(x,y,center)").unwrap()).is_err());
     // invalid button
-    assert!(MouseHoldCommand::new(&CommandParser::new("Mouse.Press(0,0,blablbbla)").unwrap()).is_err());
+    assert!(MousePressCommand::new(&CommandParser::new("Mouse.Press(0,0,blablbbla)").unwrap()).is_err());
 }
 
 #[test]
@@ -367,21 +367,21 @@ fn check_clipboard_clear_errors() {
 #[test]
 fn check_checkclipboardtext_errors() {
     // invalid number of parameters
-    assert!(CheckClipboardTextCommand::new(&CommandParser::new("CheckClipboatfText(1,2,3,4)").unwrap()).is_err());
-    assert!(CheckClipboardTextCommand::new(&CommandParser::new("CheckClipboatfText(1,2,3)").unwrap()).is_err());
-    assert!(CheckClipboardTextCommand::new(&CommandParser::new("CheckClipboatfText(1,2)").unwrap()).is_err());
-    assert!(CheckClipboardTextCommand::new(&CommandParser::new("CheckClipboatfText()").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText(1,2,3,4)").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText(1,2,3)").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText(1,2)").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText()").unwrap()).is_err());
 }
 
 #[test]
 fn check_checkhash_errors() {
     // invalid number of parameters
-    assert!(CheckHashCommand::new(&CommandParser::new("CheckHash(1,2,3,4)").unwrap()).is_err());
-    assert!(CheckHashCommand::new(&CommandParser::new("CheckHash(1,2,3)").unwrap()).is_err());
-    assert!(CheckHashCommand::new(&CommandParser::new("CheckHash(1,2)").unwrap()).is_err());
-    assert!(CheckHashCommand::new(&CommandParser::new("CheckHash()").unwrap()).is_err());
+    assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert(1,2,3,4)").unwrap()).is_err());
+    assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert(1,2,3)").unwrap()).is_err());
+    assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert(1,2)").unwrap()).is_err());
+    assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert()").unwrap()).is_err());
     // ivalid hash value
-    assert!(CheckHashCommand::new(&CommandParser::new("CheckHash(blablabla)").unwrap()).is_err());
+    assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert(blablabla)").unwrap()).is_err());
 }
 
 #[test]

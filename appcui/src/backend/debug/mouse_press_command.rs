@@ -8,13 +8,13 @@ use crate::{
 
 use super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct MouseHoldCommand {
+pub(super) struct MousePressCommand {
     x: i32,
     y: i32,
     button: MouseButton,
 }
 
-impl MouseHoldCommand {
+impl MousePressCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 3 {
             return Err(ParserError::new("Mouse.Press command requires 3 parameters"));

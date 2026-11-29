@@ -1,18 +1,18 @@
 use super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct CheckHashCommand {
+pub(super) struct ScreenAssertCommand {
     value: u64,
 }
 
-impl CheckHashCommand {
+impl ScreenAssertCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 1 {
-            return Err(ParserError::new("CheckHash command has one parameters !"));
+            return Err(ParserError::new("Screen.Assert command has one parameters !"));
         }
         if let Some(hash) = parser.get_hash(0) {
             Ok(Self { value: hash })
         } else {
-            Err(ParserError::new("CheckHash (invalid hash) --> use a hexadecimal format 0x...."))
+            Err(ParserError::new("Screen.Assert (invalid hash) --> use a hexadecimal format 0x...."))
         }
     }
     pub(super) fn get_hash(&self) -> u64 {

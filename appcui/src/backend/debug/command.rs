@@ -6,10 +6,10 @@ use crate::input::KeyModifier;
 
 use super::{
     check_cursor_command::CheckCursorCommand, 
-    check_hash_command::CheckHashCommand, 
+    screen_assert_command::ScreenAssertCommand, 
     clipboard_clear_command::ClipboardClearCommand, 
     clipboard_settext_command::ClipboardSetTextCommand, 
-    check_clipboardtext_command::CheckClipboardTextCommand,
+    clipboard_assert_command::ClipboardAssertCommand,
     command_parser::{CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
     keypress_command::KeyPressedCommand, 
@@ -17,10 +17,10 @@ use super::{
     mouse_click_command::MouseClickCommand, 
     mouse_doubleclick_command::MouseDoubleClickCommand, 
     mouse_drag_command::MouseDragCommand, 
-    mouse_hold_command::MouseHoldCommand, 
+    mouse_press_command::MousePressCommand, 
     mouse_move_command::MouseMoveCommand, 
     mouse_release_command::MouseReleaseCommand, 
-    mouse_wheel_command::MouseWheelCommand, 
+    mouse_scroll_command::MouseScrollCommand, 
     paint_command::PaintCommand, 
     paint_enable_command::PaintEnableCommand, 
     resize_command::ResizeCommand,
@@ -30,17 +30,17 @@ use super::{
 };
 
 pub(super) enum Command {
-    MouseHold(MouseHoldCommand),
+    MousePress(MousePressCommand),
     MouseRelease(MouseReleaseCommand),
     MouseClick(MouseClickCommand),
     MouseDoubleClick(MouseDoubleClickCommand),
     MouseMove(MouseMoveCommand),
     MouseDrag(MouseDragCommand),
-    MouseWheel(MouseWheelCommand),
+    MouseScroll(MouseScrollCommand),
     Paint(PaintCommand),
     PaintEnable(PaintEnableCommand),
     ErrorDisable(ErrorDisableCommand),
-    CheckHash(CheckHashCommand),
+    ScreenAssert(ScreenAssertCommand),
     CheckCursor(CheckCursorCommand),
     Resize(ResizeCommand),
     KeyPresed(KeyPressedCommand),
@@ -48,7 +48,7 @@ pub(super) enum Command {
     KeyTypeText(KeyTypeTextCommand),
     ClipboardSetText(ClipboardSetTextCommand),
     ClipboardClear(ClipboardClearCommand),
-    ClipboardAssert(CheckClipboardTextCommand),
+    ClipboardAssert(ClipboardAssertCommand),
     DisableChecks(DisableChecks),
     ForceRepaint(ForceRepaint),
 }
@@ -57,8 +57,8 @@ impl Command {
         let cp = CommandParser::new(text)?;
         match cp.get_command() {
             "Mouse.Press" => {
-                let variant = MouseHoldCommand::new(&cp)?;
-                Ok(Command::MouseHold(variant))
+                let variant = MousePressCommand::new(&cp)?;
+                Ok(Command::MousePress(variant))
             }
             "Mouse.Release" => {
                 let variant = MouseReleaseCommand::new(&cp)?;
@@ -81,8 +81,8 @@ impl Command {
                 Ok(Command::MouseDrag(variant))
             }
             "Mouse.Scroll" => {
-                let variant = MouseWheelCommand::new(&cp)?;
-                Ok(Command::MouseWheel(variant))
+                let variant = MouseScrollCommand::new(&cp)?;
+                Ok(Command::MouseScroll(variant))
             }
             "Paint" => {
                 let variant = PaintCommand::new(&cp)?;
@@ -100,16 +100,16 @@ impl Command {
                 let variant = ForceRepaint::new(&cp)?;
                 Ok(Command::ForceRepaint(variant))
             }
-            "CheckHash" => {
-                let variant = CheckHashCommand::new(&cp)?;
-                Ok(Command::CheckHash(variant))
+            "Screen.Assert" => {
+                let variant = ScreenAssertCommand::new(&cp)?;
+                Ok(Command::ScreenAssert(variant))
             }
             "CheckCursor" => {
                 let variant = CheckCursorCommand::new(&cp)?;
                 Ok(Command::CheckCursor(variant))
             }
             "Clipboard.Assert" => {
-                let variant = CheckClipboardTextCommand::new(&cp)?;
+                let variant = ClipboardAssertCommand::new(&cp)?;
                 Ok(Command::ClipboardAssert(variant))
             }            
             "Error.Disable" => {
@@ -149,13 +149,13 @@ impl Command {
     }
     pub(super) fn generate_event(&self, mouse_pos: Point, key_modifier_state: KeyModifier, sys_events: &mut VecDeque<SystemEvent>) {
         match self {
-            Command::MouseHold(cmd) => cmd.generate_event(mouse_pos, sys_events),
+            Command::MousePress(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::MouseRelease(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::MouseClick(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::MouseDoubleClick(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::MouseMove(cmd) => cmd.generate_event(sys_events),
             Command::MouseDrag(cmd) => cmd.generate_event(sys_events),
-            Command::MouseWheel(cmd) => cmd.generate_event(mouse_pos, sys_events),
+            Command::MouseScroll(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::Resize(cmd) => cmd.generate_event(sys_events),
             Command::KeyPresed(cmd) => cmd.generate_event(sys_events),
             Command::KeyTypeText(cmd) => cmd.generate_event(sys_events),
@@ -165,7 +165,7 @@ impl Command {
             Command::DisableChecks(_) => {}
             Command::ForceRepaint(_) => {}
             Command::ErrorDisable(_) => {}
-            Command::CheckHash(_) => {}
+            Command::ScreenAssert(_) => {}
             Command::CheckCursor(_) => {},
             Command::ClipboardAssert(_) => {},
             Command::ClipboardSetText(_) => {},

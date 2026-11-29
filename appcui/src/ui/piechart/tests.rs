@@ -130,7 +130,7 @@ fn run_set_label_and_attr(hash: &str, changed: bool) {
         "
         Paint.Enable(false)
         Paint('labels and colors')
-        CheckHash({hash})
+        Screen.Assert({hash})
     "
     );
     App::new()
@@ -383,7 +383,7 @@ fn check_surface_paint() {
     let script = "
         Paint.Enable(false)
         Paint('pie with 1/3 and 2/3 drawn on the chart background')
-        CheckHash(0xD8E8A7FF19EBA5CE)
+        Screen.Assert(0xD8E8A7FF19EBA5CE)
     ";
     App::new()
         .size(Size::new(40, 12))
@@ -439,7 +439,7 @@ fn check_render(name: &str, values: &'static [u64], w: u32, h: u32, hash: u64) {
         "
         Paint.Enable(false)
         Paint('{name}')
-        CheckHash(0x{hash:X})
+        Screen.Assert(0x{hash:X})
     "
     );
     App::new()
@@ -510,7 +510,7 @@ fn check_explicit_color() {
     let script = "
         Paint.Enable(false)
         Paint('red and green halves')
-        CheckHash(0x1FF0F62AA7C23C99)
+        Screen.Assert(0x1FF0F62AA7C23C99)
     ";
     App::new()
         .size(Size::new(44, 16))
@@ -574,7 +574,7 @@ fn check_render_disabled() {
     let script = "
         Paint.Enable(false)
         Paint('disabled: gray silhouette')
-        CheckHash(0xC2B786151B233A29)
+        Screen.Assert(0xC2B786151B233A29)
     ";
     App::new()
         .size(Size::new(44, 16))
@@ -597,7 +597,7 @@ fn check_render_after_set_value() {
     let script = "
         Paint.Enable(false)
         Paint('after set_value: 1/4 and 3/4')
-        CheckHash(0x6E8CB6E15B0ECAAD)
+        Screen.Assert(0x6E8CB6E15B0ECAAD)
     ";
     App::new()
         .size(Size::new(44, 16))
@@ -626,7 +626,7 @@ fn check_render_with(name: &str, values: &'static [u64], w: u32, h: u32, setup: 
         "
         Paint.Enable(false)
         Paint('{name}')
-        CheckHash(0x{hash:X})
+        Screen.Assert(0x{hash:X})
     "
     );
     App::new()
@@ -1138,10 +1138,10 @@ fn check_tooltip_stays_on_the_slice_center() {
         Paint.Enable(false)
         Mouse.Move(23,5)
         Paint('tooltip from one cell of slice A')
-        CheckHash(0x583A561B6F4B4CFC)
+        Screen.Assert(0x583A561B6F4B4CFC)
         Mouse.Move(26,9)
         Paint('tooltip from another cell of slice A')
-        CheckHash(0x583A561B6F4B4CFC)
+        Screen.Assert(0x583A561B6F4B4CFC)
     ";
     App::new()
         .size(Size::new(44, 18))
@@ -1291,10 +1291,10 @@ fn check_selection_on_click() {
     let script = "
         Paint.Enable(false)
         Paint('nothing selected')
-        CheckHash(0xDCE4A95EE1BA5A62)
+        Screen.Assert(0xDCE4A95EE1BA5A62)
         Mouse.Click(23,10,left)
         Paint('slice A (right half) selected: the other slices are dimmed')
-        CheckHash(0x9E0559F0415963FC)
+        Screen.Assert(0x9E0559F0415963FC)
     ";
     App::new()
         .size(Size::new(44, 18))
@@ -1360,7 +1360,7 @@ fn check_set_selected_slice_paints_like_a_click() {
     let script = "
         Paint.Enable(false)
         Paint('slice A (right half) selected: the other slices are dimmed')
-        CheckHash(0x9E0559F0415963FC)
+        Screen.Assert(0x9E0559F0415963FC)
     ";
     App::new()
         .size(Size::new(44, 18))
@@ -1426,7 +1426,7 @@ fn check_labels_outside_percentage() {
     let script = "
         Paint.Enable(false)
         Paint('outside labels with percentages')
-        CheckHash(0xD4540A40CAA2C4D0)
+        Screen.Assert(0xD4540A40CAA2C4D0)
     ";
     App::new()
         .size(Size::new(64, 22))
@@ -1580,7 +1580,7 @@ fn check_label_screen(name: &str, values: &'static [(u64, &'static str)], w: u32
         "
         Paint.Enable(false)
         Paint('{name}')
-        CheckHash(0x{hash:X})
+        Screen.Assert(0x{hash:X})
     "
     );
     App::new()
@@ -2269,7 +2269,7 @@ fn check_labels_outside_counter_clockwise() {
     let script = "
         Paint.Enable(false)
         Paint('outside labels, from 270 degrees, counter-clockwise')
-        CheckHash(0x1A86168CF262E606)
+        Screen.Assert(0x1A86168CF262E606)
     ";
     App::new()
         .size(Size::new(64, 22))
@@ -2388,43 +2388,43 @@ fn check_keyboard_selection() {
     let script = "
         Paint.Enable(false)
         Paint('0. nothing selected')
-        CheckHash(0xD7152921A069E9F5)
+        Screen.Assert(0xD7152921A069E9F5)
         Key.Pressed(Right)
         Paint('1. Right: A selected')
-        CheckHash(0x4316EC6A23A1E407)
+        Screen.Assert(0x4316EC6A23A1E407)
         Key.Pressed(Right)
         Paint('2. Right: B selected')
-        CheckHash(0x69135ED817D1CC83)
+        Screen.Assert(0x69135ED817D1CC83)
         Key.Pressed(Right)
         Paint('3. Right: C selected (the empty slice is skipped)')
-        CheckHash(0x241F36AB4F6D9203)
+        Screen.Assert(0x241F36AB4F6D9203)
         Key.Pressed(Right)
         Paint('4. Right: D selected')
-        CheckHash(0xDF4F4FB740AE25B9)
+        Screen.Assert(0xDF4F4FB740AE25B9)
         Key.Pressed(Right)
         Paint('5. Right: A selected (wraps around)')
-        CheckHash(0x4316EC6A23A1E407)
+        Screen.Assert(0x4316EC6A23A1E407)
         Key.Pressed(Left)
         Paint('6. Left: D selected (wraps around)')
-        CheckHash(0xDF4F4FB740AE25B9)
+        Screen.Assert(0xDF4F4FB740AE25B9)
         Key.Pressed(Up)
         Paint('7. Up: C selected')
-        CheckHash(0x241F36AB4F6D9203)
+        Screen.Assert(0x241F36AB4F6D9203)
         Key.Pressed(Down)
         Paint('8. Down: D selected')
-        CheckHash(0xDF4F4FB740AE25B9)
+        Screen.Assert(0xDF4F4FB740AE25B9)
         Key.Pressed(Home)
         Paint('9. Home: A selected')
-        CheckHash(0x4316EC6A23A1E407)
+        Screen.Assert(0x4316EC6A23A1E407)
         Key.Pressed(Home)
         Paint('10. Home: A still selected')
-        CheckHash(0x4316EC6A23A1E407)
+        Screen.Assert(0x4316EC6A23A1E407)
         Key.Pressed(End)
         Paint('11. End: D selected')
-        CheckHash(0xDF4F4FB740AE25B9)
+        Screen.Assert(0xDF4F4FB740AE25B9)
         Key.Pressed(Escape)
         Paint('12. Escape: nothing selected')
-        CheckHash(0xD7152921A069E9F5)
+        Screen.Assert(0xD7152921A069E9F5)
     ";
     App::new().size(Size::new(44, 18)).debug_script(script).window(MyWin::new).run().unwrap();
     let events = KEY_EVENTS.lock().unwrap().clone();
@@ -2457,10 +2457,10 @@ fn check_keyboard_selection_paints_like_a_click() {
         Paint.Enable(false)
         Key.Pressed(Right)
         Paint('slice A selected with the keyboard: the other slices are dimmed')
-        CheckHash(0x9E0559F0415963FC)
+        Screen.Assert(0x9E0559F0415963FC)
         Key.Pressed(Escape)
         Paint('selection cleared: nothing selected')
-        CheckHash(0xDCE4A95EE1BA5A62)
+        Screen.Assert(0xDCE4A95EE1BA5A62)
     ";
     App::new()
         .size(Size::new(44, 18))
@@ -2631,7 +2631,7 @@ fn check_macro_paint() {
     let script = "
         Paint.Enable(false)
         Paint('macro chart')
-        CheckHash(0x8C751E486EB42E43)
+        Screen.Assert(0x8C751E486EB42E43)
     ";
     App::new()
         .size(Size::new(60, 20))

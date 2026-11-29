@@ -7,7 +7,7 @@ fn check_create() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xC5491A50D5507086)
+        Screen.Assert(0xC5491A50D5507086)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
@@ -23,7 +23,7 @@ fn check_title_too_large() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x50E2B35DE67D69AB)
+        Screen.Assert(0x50E2B35DE67D69AB)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
@@ -39,7 +39,7 @@ fn check_title_with_line_too_small() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x9E92EA6BBE2344EA)
+        Screen.Assert(0x9E92EA6BBE2344EA)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
@@ -54,7 +54,7 @@ fn check_create_procmacro() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xC5491A50D5507086)
+        Screen.Assert(0xC5491A50D5507086)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
@@ -70,7 +70,7 @@ fn check_apis() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0xC5491A50D5507086)
+        Screen.Assert(0xC5491A50D5507086)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
@@ -89,7 +89,7 @@ fn check_merge_borders() {
     let script = "
         Paint.Enable(false)
         Paint('Initial State')
-        CheckHash(0x5E3EBF28EA9681D8)
+        Screen.Assert(0x5E3EBF28EA9681D8)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
