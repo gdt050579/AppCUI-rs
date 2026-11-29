@@ -63,13 +63,14 @@ impl Benchmark for TestEntireScreenUpdate {
     fn evaluate(&mut self, params: &Params, results: &mut Vec<BenchmarkResult>) {
         self.size = params.screen_size;
         let mut app = App::new().desktop(FullRenderDeskop::new(params.times as u64));
-        if !params.use_console_screen_size {
+        if !params.use_terminal_screen_size {
             app = app.size(params.screen_size);
         }
         if let Some(backend) = params.backend {
             app = app.backend(backend);
         }
         let _ = app.run();
+        self.size = App::statistics().terminal_size;
         utils::update_times_for_runtime_execution(self, params.times, results);
     }
     fn name(&self) -> &'static str {
