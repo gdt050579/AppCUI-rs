@@ -33,6 +33,7 @@ fn list_benchmarks(params: &Params, lst: &TestsList) {
     }
     println!();
     println!("Available suites:");
+    println!("* normal      - Screen size: 120x30   , average elements per app: 20");    
     println!("* full-screen - Screen size: 200x60   , average elements per app: 50");
     println!("* complex     - Screen size: 300x100  , average elements per app: 250");
     println!("* extreme     - Screen size: 1000x1000, average elements per app: 1000");
@@ -47,6 +48,20 @@ fn run_benchmark(params: &Params, lst: &mut TestsList) {
         }
     }
     benchmark::print_results(&results, params);
+}
+fn run_normal_suite() {
+    let mut benchmark_list = init_benchmark_list(false);
+    let params = Params {
+        times: 1000,
+        filter: String::new(),
+        screen_size: Size::new(120, 30),
+        show_screen: false,
+        elements_count: 20,
+        output_file: None,
+        backend: None,
+        use_terminal_screen_size: false,
+    };
+    run_benchmark(&params, &mut benchmark_list);
 }
 fn run_full_screen_suite() {
     let mut benchmark_list = init_benchmark_list(false);
@@ -95,6 +110,7 @@ fn run_suite(name: &str) {
         "full-screen" => run_full_screen_suite(),
         "complex" => run_complex_suite(),
         "extreme" => run_extreme_suite(),
+        "normal" => run_normal_suite(),
         _ => {
             println!("Error: unknown suite: {}", name);
         }
