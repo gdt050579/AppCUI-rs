@@ -461,7 +461,7 @@ fn check_mouse_wheel_and_doubleclicked() {
         // ┌─ Right ────────────┐
         Paint('1. Initial state')   
         CheckHash(0xD1DEEDEB85046D1)
-        Mouse.Wheel(30,8,left,1)
+        Mouse.Scroll(30,8,left,1)
         Paint('2. Nothing changes')   
         CheckHash(0x7DAA05CFF05C4721)
         Mouse.DoubleClick(30,8,left)

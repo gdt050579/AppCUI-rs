@@ -651,7 +651,7 @@ fn check_tab_mouse_events() {
         Mouse.DoubleClick(12,3,left)
         Paint('Double click on first tab (second tab is selected, first tab is hovered)')
         CheckHash(0x8497EC7EABF633E8)
-        Mouse.Wheel(22,3,left,1)
+        Mouse.Scroll(22,3,left,1)
         Paint('Mouse wheel on second tab (no hover as we are over the second tab)')
         CheckHash(0x8809C1E94AAD75C)
         Mouse.Move(60,1)

@@ -199,19 +199,19 @@ fn check_paint_enable_errors() {
 #[test]
 fn check_mouse_wheel_errors() {
     // invalid number of parameters
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(1)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(1,2)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(1,2,3)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel()").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(1)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(1,2)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(1,2,3)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll()").unwrap()).is_err());
     // invalid numeric values
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(x,0,left,1)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(0,y,up,1)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(x,0,left,1)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(0,y,up,1)").unwrap()).is_err());
     // invalid direction
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(0,0,blablbbla,1)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(0,0,blablbbla,1)").unwrap()).is_err());
     //  invalid time value
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(0,0,down,blablabla)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(-10,-10,right,-5)").unwrap()).is_err());
-    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Wheel(10,10,left,0)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(0,0,down,blablabla)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(-10,-10,right,-5)").unwrap()).is_err());
+    assert!(MouseWheelCommand::new(&CommandParser::new("Mouse.Scroll(10,10,left,0)").unwrap()).is_err());
 }
 
 #[test]

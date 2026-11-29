@@ -984,10 +984,10 @@ fn check_scroll_mouse_wheel() {
     let script = "
         Paint('1. Initial state')
         CheckHash(0x7CC8E40FC08C4D3)
-        Mouse.Wheel(20,5,down,6)
+        Mouse.Scroll(20,5,down,6)
         Paint('2. Wheel down/right - 6 cells')
         CheckHash(0x75A2840F1EF3E2AB)
-        Mouse.Wheel(20,5,up,2)
+        Mouse.Scroll(20,5,up,2)
         Paint('3. Wheel up/left - 2 cells')
         CheckHash(0xCB1C915A35F0EBD4)
     ";

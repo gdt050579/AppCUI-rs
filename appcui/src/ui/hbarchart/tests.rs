@@ -1656,10 +1656,10 @@ fn check_mouse_wheel_scroll() {
         Paint.Enable(false)
         Paint('1. Initial state')
         CheckHash(0x5C52049822B6E068)
-        Mouse.Wheel(4,6,down,8)
+        Mouse.Scroll(4,6,down,8)
         Paint('2. Scrolled down')
         CheckHash(0xCDC0F384ECCAB732)
-        Mouse.Wheel(4,6,up,4)
+        Mouse.Scroll(4,6,up,4)
         Paint('3. Scrolled up')
         CheckHash(0x60AB981015982D62)
     ";

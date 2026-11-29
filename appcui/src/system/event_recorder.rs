@@ -76,9 +76,9 @@ impl Display for Command {
 
             Command::MouseWheel(cmd) => {
                 if cmd.times > 1 {
-                    write!(f, "Mouse.Wheel({},{},{},{})\n", cmd.x, cmd.y, cmd.dir.name(), cmd.times)
+                    write!(f, "Mouse.Scroll({},{},{},{})\n", cmd.x, cmd.y, cmd.dir.name(), cmd.times)
                 } else {
-                    write!(f, "Mouse.Wheel({},{},{})\n", cmd.x, cmd.y, cmd.dir.name())
+                    write!(f, "Mouse.Scroll({},{},{})\n", cmd.x, cmd.y, cmd.dir.name())
                 }
             }
             Command::Paint(cmd) => write!(f, "Paint('{}')\n", cmd.state_name),

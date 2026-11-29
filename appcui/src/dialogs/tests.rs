@@ -1006,7 +1006,7 @@ fn check_folder_select_dialog_mouse_usage() {
         Paint('1. Initial State')   
         CheckHash(0xDC27AD6BE7A637F4)
         Key.Pressed(Enter)
-        Mouse.Wheel(40,15,up,2)
+        Mouse.Scroll(40,15,up,2)
         Paint('2. Folder Select Dialog shown')   
         CheckHash(0xDE086D26B8B708B7)
         Mouse.Click(9,9,left)

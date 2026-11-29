@@ -6100,16 +6100,16 @@ fn check_wheel_keeps_the_selection() {
 fn check_hash_wheel_scroll() {
     let script = "
         Paint.Enable(false)
-        Mouse.Wheel(20,5,right,6)
+        Mouse.Scroll(20,5,right,6)
         Paint('1. Scrolled 6 columns right')
         CheckHash(0xF83982E663488AFE)
-        Mouse.Wheel(20,5,left,2)
+        Mouse.Scroll(20,5,left,2)
         Paint('2. Back 2 columns')
         CheckHash(0x3A32375D47137823)
-        Mouse.Wheel(20,5,down,100)
+        Mouse.Scroll(20,5,down,100)
         Paint('3. Scrolled to the end')
         CheckHash(0x40044F5048424A19)
-        Mouse.Wheel(20,5,up,100)
+        Mouse.Scroll(20,5,up,100)
         Paint('4. Scrolled to the start')
         CheckHash(0xC7699FA889F036D0)
     ";

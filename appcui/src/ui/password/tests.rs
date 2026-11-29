@@ -141,7 +141,7 @@ fn check_enter_leave_control() {
         Mouse.Move(27,3)
         Paint('3. Mouse left - tooltip in-visible')   
         CheckHash(0xE7D1F03B892A5765)
-        Mouse.Wheel(27,5,left,1)
+        Mouse.Scroll(27,5,left,1)
         Paint('4. Mouse wheel - nothing happen (same hash as step 2)')   
         CheckHash(0x68C60E61C9E69834)
         Mouse.DoubleClick(27,5,left)

@@ -820,14 +820,14 @@ fn check_supported_keys() {
 #[test]
 fn check_mouse_wheel() {
     let steps = [
-        ("Mouse.Wheel(2,2,right,1)", "right"),
-        ("Mouse.Wheel(2,2,down,1)", "down"),
-        ("Mouse.Wheel(2,2,right,2)", "right twice"),
-        ("Mouse.Wheel(2,2,down,2)", "down twice"),
-        ("Mouse.Wheel(2,2,left,1)", "left"),
-        ("Mouse.Wheel(2,2,up,1)", "up"),
-        ("Mouse.Wheel(2,2,left,10)", "left to the start"),
-        ("Mouse.Wheel(2,2,up,10)", "up to the start"),
+        ("Mouse.Scroll(2,2,right,1)", "right"),
+        ("Mouse.Scroll(2,2,down,1)", "down"),
+        ("Mouse.Scroll(2,2,right,2)", "right twice"),
+        ("Mouse.Scroll(2,2,down,2)", "down twice"),
+        ("Mouse.Scroll(2,2,left,1)", "left"),
+        ("Mouse.Scroll(2,2,up,1)", "up"),
+        ("Mouse.Scroll(2,2,left,10)", "left to the start"),
+        ("Mouse.Scroll(2,2,up,10)", "up to the start"),
     ];
     show_scrollable(&step_script(
         &steps,

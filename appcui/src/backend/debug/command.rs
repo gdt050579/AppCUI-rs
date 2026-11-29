@@ -80,7 +80,7 @@ impl Command {
                 let variant = MouseDragCommand::new(&cp)?;
                 Ok(Command::MouseDrag(variant))
             }
-            "Mouse.Wheel" => {
+            "Mouse.Scroll" => {
                 let variant = MouseWheelCommand::new(&cp)?;
                 Ok(Command::MouseWheel(variant))
             }
