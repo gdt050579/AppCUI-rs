@@ -5,12 +5,12 @@ use appcui::prelude::*;
 use std::time::Duration;
 
 #[Desktop(events    = [DesktopEvents, TimerEvents], overwrite = OnPaint)]
-struct GlobeDesktop {
+struct FullRenderDeskop {
     idx: u64,
     limit: u64,
 }
 
-impl GlobeDesktop {
+impl FullRenderDeskop {
     fn new(limit: u64) -> Self {
         Self {
             base: Desktop::new(),
@@ -20,7 +20,7 @@ impl GlobeDesktop {
     }
 }
 
-impl OnPaint for GlobeDesktop {
+impl OnPaint for FullRenderDeskop {
     fn on_paint(&self, surface: &mut Surface, _: &Theme) {
         let w = surface.size().width as i32;
         let h = surface.size().height as i32;
@@ -36,7 +36,7 @@ impl OnPaint for GlobeDesktop {
     }
 }
 
-impl DesktopEvents for GlobeDesktop {
+impl DesktopEvents for FullRenderDeskop {
     fn on_start(&mut self) {
         if let Some(timer) = self.timer() {
             timer.start(Duration::from_millis(1));
@@ -44,7 +44,7 @@ impl DesktopEvents for GlobeDesktop {
     }
 }
 
-impl TimerEvents for GlobeDesktop {
+impl TimerEvents for FullRenderDeskop {
     fn on_update(&mut self, ticks: u64) -> EventProcessStatus {
         self.idx = ticks;
         if ticks>self.limit {
@@ -62,7 +62,10 @@ struct TestEntireScreenUpdate {
 impl Benchmark for TestEntireScreenUpdate {
     fn evaluate(&mut self, params: &Params, results: &mut Vec<BenchmarkResult>) {
         self.size = params.screen_size;
-        let mut app = App::new().desktop(GlobeDesktop::new(params.times as u64)).size(params.screen_size);
+        let mut app = App::new().desktop(FullRenderDeskop::new(params.times as u64));
+        if !params.use_console_screen_size {
+            app = app.size(params.screen_size);
+        }
         if let Some(backend) = params.backend {
             app = app.backend(backend);
         }

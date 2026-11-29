@@ -9,6 +9,7 @@ pub(crate) struct Params {
     pub(crate) elements_count: u32,
     pub(crate) output_file: Option<String>,
     pub(crate) backend: Option<appcui::backend::Type>,
+    pub(crate) use_console_screen_size: bool,
 }
 impl Params {
     pub(crate) fn new(args: &[String]) -> Result<Self, String> {
@@ -20,6 +21,7 @@ impl Params {
             elements_count: 50,
             output_file: None,
             backend: None,
+            use_console_screen_size: false,
         };
         let mut index = 1; // first argument is the command
         while index < args.len() {
@@ -52,6 +54,10 @@ impl Params {
                 "--backend" => {
                     me.backend = Some(Self::parse_backend(args, index + 1)?);
                     index += 2;
+                }
+                "--use-console-screen-size" => {
+                    me.use_console_screen_size = true;
+                    index += 1;
                 }
                 _ => {
                     return Err(format!("Unknown argument: {}", arg));
