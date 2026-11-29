@@ -62,7 +62,11 @@ struct TestEntireScreenUpdate {
 impl Benchmark for TestEntireScreenUpdate {
     fn evaluate(&mut self, params: &Params, results: &mut Vec<BenchmarkResult>) {
         self.size = params.screen_size;
-        let _ = App::new().desktop(GlobeDesktop::new(params.times as u64)).size(params.screen_size).run();
+        let mut app = App::new().desktop(GlobeDesktop::new(params.times as u64)).size(params.screen_size);
+        if let Some(backend) = params.backend {
+            app = app.backend(backend);
+        }
+        let _ = app.run();
         utils::update_times_for_runtime_execution(self, params.times, results);
     }
     fn name(&self) -> &'static str {

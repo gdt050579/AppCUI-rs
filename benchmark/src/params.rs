@@ -118,7 +118,7 @@ impl Params {
             "windows-console" => Ok(appcui::backend::Type::WindowsConsole),
             #[cfg(target_os = "windows")]
             "windows-vt" => Ok(appcui::backend::Type::WindowsVT),
-            #[cfg(target_os = "unix")]
+            #[cfg(target_family = "unix")]
             "termios" => Ok(appcui::backend::Type::Termios),
             // #[cfg(target_os = "linux")]
             // "ncurses" => Ok(appcui::backend::Type::Ncurses),
