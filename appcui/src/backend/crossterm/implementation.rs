@@ -91,9 +91,10 @@ impl CrossTerm {
             restorer: None,
         };
         
-        for _n in 0..(width * height) {
-          term.screen_chars.push(Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None));
-        }
+        let len = width as usize * height as usize;
+        let ch = Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None);    
+        term.screen_chars.resize(len, ch);
+        term.screen_chars.fill(ch);
 
         if let Some(sz) = builder.size {
             term.size = sz;
@@ -217,7 +218,7 @@ impl Backend for CrossTerm {
                     flags = ch.flags;
                 }
                 if ! position_changed {
-                    queue!(stdout, MoveTo(x as u16, y as u16)).unwrap();
+                    queue!(stdout, MoveTo(x, y as u16)).unwrap();
                     position_changed = true;
                 }
                 if ! ch.code.is_ascii() {
@@ -250,11 +251,11 @@ impl Backend for CrossTerm {
     }
 
     fn on_resize(&mut self, new_size: Size) {
+        let new_len = new_size.width as usize * new_size.height as usize;
+        let ch = Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None);
         self.size = new_size;
-        self.screen_chars = Vec::new();
-        for _n in 0..(self.size.width * self.size.height) {
-          self.screen_chars.push(Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None));
-        }
+        self.screen_chars.resize(new_len, ch);
+        self.screen_chars.fill(ch);
     }
 
     fn size(&self) -> Size {

@@ -25,6 +25,8 @@ use super::{
     paint_enable_command::PaintEnableCommand, 
     resize_command::ResizeCommand,
     keymodifier_command::KeyModifierCommand,
+    disable_checks_command::DisableChecks,
+    force_repaint_command::ForceRepaint,
 };
 
 pub(super) enum Command {
@@ -47,6 +49,8 @@ pub(super) enum Command {
     ClipboardSetText(ClipboardSetTextCommand),
     ClipboardClear(ClipboardClearCommand),
     CheckClipboardText(CheckClipboardTextCommand),
+    DisableChecks(DisableChecks),
+    ForceRepaint(ForceRepaint),
 }
 impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
@@ -87,6 +91,14 @@ impl Command {
             "Paint.Enable" => {
                 let variant = PaintEnableCommand::new(&cp)?;
                 Ok(Command::PaintEnable(variant))
+            }
+            "DisableChecks" => {
+                let variant = DisableChecks::new(&cp)?;
+                Ok(Command::DisableChecks(variant))
+            }
+            "ForceRepaint" => {
+                let variant = ForceRepaint::new(&cp)?;
+                Ok(Command::ForceRepaint(variant))
             }
             "CheckHash" => {
                 let variant = CheckHashCommand::new(&cp)?;
@@ -150,6 +162,8 @@ impl Command {
             Command::KeyModifier(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::Paint(_) => {}
             Command::PaintEnable(_) => {}
+            Command::DisableChecks(_) => {}
+            Command::ForceRepaint(_) => {}
             Command::ErrorDisable(_) => {}
             Command::CheckHash(_) => {}
             Command::CheckCursor(_) => {},

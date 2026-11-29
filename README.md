@@ -327,6 +327,13 @@ fn main() -> Result<(), appcui::system::Error> {
 }
 ```
 
+## 📊 Benchmarks
+
+AppCUI-rs is fast. You can see the benchmarks [here](https://gdt050579.github.io/AppCUI-rs/benchmarks/benchmarks.html).
+- `~1 nano second` per cell to build a frame (a 200x60 screen repaints in `0.1 milli seconds or less`)
+- `95-97%` of a frame's time is the terminal, not AppCUI
+- The backend matters, and so does the terminal it runs in
+
 ## 🛣️ Roadmap
 
 - [x] Basic set of widgets and support for Windows, Linux, and macOS

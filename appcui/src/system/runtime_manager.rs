@@ -1,5 +1,7 @@
 use std::cell::RefCell;
 use std::sync::mpsc::{Receiver, Sender};
+#[cfg(feature = "BENCHMARKS")]
+use std::sync::Mutex;
 
 use self::layout::ControlLayout;
 use self::menu::events::MousePressedMenuResult;
@@ -96,10 +98,15 @@ pub(crate) struct RuntimeManager {
     event_sender: Sender<SystemEvent>,
     #[cfg(feature = "EVENT_RECORDER")]
     event_recorder: super::event_recorder::EventRecorder,
+    #[cfg(feature = "BENCHMARKS")]
+    statistics: super::statistics::Statistics,
 }
 
 #[cfg(feature = "GLOBAL_RUNTIME")]
 static mut RUNTIME_MANAGER: Option<RuntimeManager> = None;
+
+#[cfg(feature = "BENCHMARKS")]
+static BENCHMARK_STATISTICS: Mutex<super::statistics::Statistics> = Mutex::new(super::statistics::Statistics::new());
 
 #[cfg(not(feature = "GLOBAL_RUNTIME"))]
 thread_local! {
@@ -167,6 +174,8 @@ impl RuntimeManager {
             appbar: if builder.has_app_bar { Some(AppBar::new(term_sz.width)) } else { None },
             #[cfg(feature = "EVENT_RECORDER")]
             event_recorder: super::event_recorder::EventRecorder::new(),
+            #[cfg(feature = "BENCHMARKS")]
+            statistics: super::statistics::Statistics::new(),
         };
         let mut desktop = if manager.main_window {
             // first check if a desktop was provided - if so panic
@@ -220,6 +229,38 @@ impl RuntimeManager {
             let mut_ref = binding.as_mut().expect("RuntimeManager is not initialized");
             unsafe { &mut *(mut_ref as *mut RuntimeManager) }
         })
+    }
+    #[cfg(feature = "BENCHMARKS")]
+    pub(crate) fn update_statistics<F>(callback: F)
+    where
+        F: FnOnce(&mut super::statistics::Statistics),
+    {
+        if Self::is_instantiated() {
+            callback(&mut Self::get().statistics);
+        } else {
+            if let Ok(mut stats) = BENCHMARK_STATISTICS.lock() {
+                callback(&mut stats);
+            }
+        }
+    }
+    #[cfg(feature = "BENCHMARKS")]
+    pub(crate) fn clone_statistics() -> super::statistics::Statistics {
+        if Self::is_instantiated() {
+            Self::get().statistics
+        } else {
+            if let Ok(stats) = BENCHMARK_STATISTICS.lock() {
+                *stats
+            } else {
+                super::statistics::Statistics::new()
+            }
+        }
+    }
+    #[cfg(feature = "BENCHMARKS")]
+    pub(crate) fn save_statistics(&self) {
+        if let Ok(mut stats) = BENCHMARK_STATISTICS.lock() {
+            *stats = self.statistics;
+            stats.terminal_size = self.backend.size();
+        }
     }
     pub(crate) fn terminal_size(&self) -> Size {
         self.backend.size()
@@ -1132,7 +1173,7 @@ impl RuntimeManager {
         if let Some(control) = controls.get_mut(handle) {
             let base = control.base_mut();
             for (i, handle) in base.children.iter().enumerate().take(base.children.len()) {
-            //for i in 0..base.children.len() {
+                //for i in 0..base.children.len() {
                 //let child_handle = base.children[i];
                 let child_handle = *handle;
                 if let Some(child) = unsafe { (*self.controls).get_mut(child_handle) } {
@@ -1327,7 +1368,14 @@ impl PaintMethods for RuntimeManager {
             self.surface.reset_clip_and_origin();
             self.paint_menu(self.opened_menu_handle, true);
         }
+        #[cfg(feature = "BENCHMARKS")]
+        let start = std::time::Instant::now();
         self.backend.update_screen(&self.surface);
+        #[cfg(feature = "BENCHMARKS")]
+        {
+            self.statistics.update_screen_time += start.elapsed();
+            self.statistics.update_screen_count += 1;
+        }
     }
     fn paint_control(&mut self, handle: Handle<()>) {
         let controls = unsafe { &mut *self.controls };
