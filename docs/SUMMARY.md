@@ -155,3 +155,4 @@
     - [Background tasks](chapter-7/background_tasks.md)
 
 - [Gallery](gallery/screenshots.md)
+- [Benchmarks](benchmarks/benchmarks.md)
