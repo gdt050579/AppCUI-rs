@@ -217,7 +217,7 @@ impl Backend for CrossTerm {
                     flags = ch.flags;
                 }
                 if ! position_changed {
-                    queue!(stdout, MoveTo(x as u16, y as u16)).unwrap();
+                    queue!(stdout, MoveTo(x, y as u16)).unwrap();
                     position_changed = true;
                 }
                 if ! ch.code.is_ascii() {

@@ -122,7 +122,7 @@ impl Params {
             "termios" => Ok(appcui::backend::Type::Termios),
             // #[cfg(target_os = "linux")]
             // "ncurses" => Ok(appcui::backend::Type::Ncurses),
-            "crossterm" => Ok(appcui::backend::Type::Crossterm),
+            "crossterm" => Ok(appcui::backend::Type::CrossTerm),
             _ => Err(format!("Unknown backend: {}", arg[index])),
         }
     }
