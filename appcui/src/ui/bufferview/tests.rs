@@ -3582,7 +3582,6 @@ fn check_bufferview_mouse_hover_header_panels() {
 fn check_bufferview_mouse_leave_when_moving_to_button() {
     let script = "
         { screen.visible = false }
-        Error.Disable(true)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x66450A3D1F767CA6)
         Mouse.Move(52,4)
