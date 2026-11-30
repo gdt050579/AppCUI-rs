@@ -3482,7 +3482,7 @@ fn check_bufferview_resize_window() {
         Paint.Enable(false)
         Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
-        Resize(50,10)
+        Terminal.Resize(50,10)
         Paint('2. Smaller window')
         Screen.Assert(0x4E726C2EA666518F)
     ";

@@ -634,7 +634,7 @@ fn check_paint_overflow_and_resize() {
     let script = "
         Paint('1. More points than fit - drawing stops at the right edge')
         Screen.Assert(0x9C11B031F492D8CF)
-        Resize(60,12)
+        Terminal.Resize(60,12)
         Paint('2. After resize more points are visible')
         Screen.Assert(0x584A99CE4DB48950)
     ";
@@ -782,7 +782,7 @@ fn check_paint_lines_clipped_and_resize() {
     let script = "
         Paint('1. The last visible segment goes out of the plot area and is clipped')
         Screen.Assert(0x145A693FDE4E9F18)
-        Resize(60,14)
+        Terminal.Resize(60,14)
         Paint('2. Wider - more segments are visible')
         Screen.Assert(0x5068AD751B88EAB5)
     ";
@@ -1035,7 +1035,7 @@ fn check_scroll_custom_spans_and_resize() {
         Keyboard.Press(Right,10)
         Paint('2. Scrolled - the first span is partially hidden')
         Screen.Assert(0x70678DB95B5289D9)
-        Resize(80,12)
+        Terminal.Resize(80,12)
         Paint('3. Everything fits after resize - scroll goes back to 0')
         Screen.Assert(0x37E915FBA8C5DF76)
     ";

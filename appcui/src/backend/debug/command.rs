@@ -114,7 +114,7 @@ impl Command {
                 let variant = ErrorDisableCommand::new(&cp)?;
                 Ok(Command::ErrorDisable(variant))
             }
-            "Resize" => {
+            "Terminal.Resize" => {
                 let variant = TerminalResizeCommand::new(&cp)?;
                 Ok(Command::TerminalResize(variant))
             }

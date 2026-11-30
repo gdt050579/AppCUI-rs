@@ -105,7 +105,7 @@ fn check_on_resize_for_desktop() {
         Paint.Enable(false)
         Paint('Initial state (30x10)')
         Screen.Assert(0x8608DBE8396759BC)
-        Resize(40,5)
+        Terminal.Resize(40,5)
         Paint('Old: 30x10, New: 40x5')
         Screen.Assert(0x6CDE4060C8AB8E26)
     ";

@@ -4158,10 +4158,10 @@ fn check_hash_scroll_resized() {
         Keyboard.Press(End)
         Paint('1. End')
         Screen.Assert(0x40044F5048424A19)
-        Resize(80,16)
+        Terminal.Resize(80,16)
         Paint('2. Wider terminal')
         Screen.Assert(0x1B158929D18E3847)
-        Resize(30,12)
+        Terminal.Resize(30,12)
         Paint('3. Narrower terminal')
         Screen.Assert(0x78095E1AF82D5AF9)
     ";

@@ -229,7 +229,7 @@ fn check_buttons(){
 fn check_packed_keys(){
     let script = "
     Paint.Enable(false)
-    Resize(60,25)
+    Terminal.Resize(60,25)
     Paint('State_1')
     Screen.Assert(0x1100da21cab3453)
     Paint('State_3')
@@ -433,7 +433,7 @@ fn check_packed_keys(){
 fn check_expanded_keys(){
     let script = "
     Paint.Enable(false)
-    Resize(60,25)
+    Terminal.Resize(60,25)
     Mouse.Move(29,9)
     Mouse.Drag(29,9,29,3)
     Paint('State_1')

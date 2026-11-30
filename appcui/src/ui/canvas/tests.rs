@@ -453,7 +453,7 @@ From: https://en.wikipedia.org/wiki/Rust_(programming_language)
 ";
     let script = "
 Paint.Enable(false)
-Resize(60,20)
+Terminal.Resize(60,20)
 Paint('Initial state')
 Screen.Assert(0xc9196f52d863ff88)
 Keyboard.Press(PageDown)
