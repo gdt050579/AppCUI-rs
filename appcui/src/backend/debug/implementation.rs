@@ -344,16 +344,18 @@ impl Backend for DebugTerminal {
     }
 
     fn update_screen(&mut self, surface: &Surface) {
-        let mut surface_hash = 0u64;
+        let mut surface_hash: Option<u64> = None;
         if self.settings.assert_policy != AssertPolicy::Ignore {
-            surface_hash = self.check_screen(surface);
+            surface_hash = Some(self.check_screen(surface));
             self.hash_to_test = None;
             self.cursor_point_to_check = None;
         }
         // only paint if requested
         if self.paint {
             self.paint = false;
-            self.print_screen(surface, surface_hash);
+            // if the hash was not computed (assertions are ignored) --> compute it now, so that the printed hash is always correct
+            let hash = surface_hash.unwrap_or_else(|| DebugTerminal::compute_surface_hash(surface));
+            self.print_screen(surface, hash);
         }
     }
 

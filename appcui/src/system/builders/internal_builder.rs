@@ -340,7 +340,7 @@ macro_rules! impl_terminal_builder_methods {
         ///
         /// **Mouse related commands**
         /// * `Mouse.Press(x,y,button)` simulates an event where the mouse button is being pressed while the mouse is located at a specific position on screen. The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center`
-        /// * `Mouse.Release(x,y)` simulates the release of all mouse buttons while the mouse is located at a specific screen position.
+        /// * `Mouse.Release(x,y,button)` simulates the release of a mouse button while the mouse is located at a specific screen position. The parameter `button` is one of `left`, `right` or `center`
         /// * `Mouse.Click(x,y,button)` simulates a click (hold an release)
         /// * `Mouse.Move(x,y)` simulates the movement of a mouse to coordonates (x,y). No mouse button are being pressed.
         /// * `Mouse.Drag(x1,y1,x2,y2)` simulates the movement of a mouse from (x1,y1) to (x2,y2) while the left button is being pressed
