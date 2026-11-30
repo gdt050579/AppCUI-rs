@@ -25,7 +25,6 @@ use super::{
     mouse_commands::MouseScrollCommand, 
     
     {CommandParser, ParserError}, 
-    error_disable_command::ErrorDisableCommand, 
 };
 
 pub(super) enum Command {
@@ -48,7 +47,6 @@ pub(super) enum Command {
     ClipboardClear(ClipboardClearCommand),
     ClipboardAssert(ClipboardAssertCommand),
 
-    ErrorDisable(ErrorDisableCommand),
 }
 impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
@@ -98,10 +96,6 @@ impl Command {
                 let variant = CursorAssertCommand::new(&cp)?;
                 Ok(Command::CursorAssert(variant))
             }          
-            "Error.Disable" => {
-                let variant = ErrorDisableCommand::new(&cp)?;
-                Ok(Command::ErrorDisable(variant))
-            }
             "Terminal.Resize" => {
                 let variant = TerminalResizeCommand::new(&cp)?;
                 Ok(Command::TerminalResize(variant))
@@ -152,7 +146,6 @@ impl Command {
             Command::KeyboardSetModifiers(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::ScreenPaint(_) => {}
             Command::ScreenRepaint(_) => {}
-            Command::ErrorDisable(_) => {}
             Command::ScreenAssert(_) => {}
             Command::CursorAssert(_) => {},
             Command::ClipboardAssert(_) => {},

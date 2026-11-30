@@ -56,6 +56,7 @@ impl<'a> CommandParser<'a> {
         }
         Some(self.params[index])
     }
+    #[cfg(test)]
     pub(super) fn get_bool(&self, index: usize) -> Option<bool> {
         self.parameter_to_type(index, &[
             ("true",  true),

@@ -5,7 +5,6 @@ use crate::backend::debug::cursor_commands::CursorAssertCommand;
 use crate::backend::debug::screen_commands::ScreenAssertCommand;
 use crate::backend::debug::screen_commands::ScreenPaintCommand;
 use crate::backend::debug::screen_commands::ScreenRepaintCommand;
-use crate::backend::debug::error_disable_command::ErrorDisableCommand;
 use crate::backend::debug::keyboard_commands::KeyboardSetModifiersCommand;
 use crate::backend::debug::keyboard_commands::KeyboardPressCommand;
 use crate::backend::debug::keyboard_commands::KeyboardTypeTextCommand;
@@ -326,17 +325,6 @@ fn check_key_modifier_errors() {
     assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers()").unwrap()).is_err());
     // ivalid modifiers
     assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers(blablabla)").unwrap()).is_err());
-}
-
-#[test]
-fn check_error_disable_errors() {
-    // invalid number of parameters
-    assert!(ErrorDisableCommand::new(&CommandParser::new("Error.Disable(1,2,3,4)").unwrap()).is_err());
-    assert!(ErrorDisableCommand::new(&CommandParser::new("Error.Disable(1,2,3)").unwrap()).is_err());
-    assert!(ErrorDisableCommand::new(&CommandParser::new("Error.Disable(1,2)").unwrap()).is_err());
-    assert!(ErrorDisableCommand::new(&CommandParser::new("Error.Disable()").unwrap()).is_err());
-    // ivalid bool value
-    assert!(ErrorDisableCommand::new(&CommandParser::new("Error.Disable(blablabla)").unwrap()).is_err());
 }
 
 #[test]

@@ -7,7 +7,6 @@ mod keyboard_commands;
 mod cursor_commands;
 mod terminal_commands;
 mod screen_commands;
-mod error_disable_command;
 mod command;
 mod settings;
 

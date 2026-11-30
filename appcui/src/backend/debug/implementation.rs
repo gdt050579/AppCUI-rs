@@ -27,7 +27,6 @@ pub(crate) struct DebugTerminal {
     cursor_point_to_check: Option<Point>,
     mouse_pos: Point,
     keymodifier_state: KeyModifier,
-    errors_disabled: bool,
     clipboard_text: String,
     settings: Settings,
 }
@@ -75,7 +74,6 @@ impl DebugTerminal {
             commands,
             sys_events: VecDeque::with_capacity(8),
             paint: false,
-            errors_disabled: false,
             paint_title: String::new(),
             hash_to_test: None,
             cursor_point_to_check: None,
@@ -386,10 +384,6 @@ impl Backend for DebugTerminal {
                 }
                 Command::ScreenRepaint(_) => {
                     RuntimeManager::get().request_repaint();
-                    return None;
-                }
-                Command::ErrorDisable(obj) => {
-                    self.errors_disabled = obj.is_error_disabled();
                     return None;
                 }
                 Command::ScreenAssert(obj) => {
