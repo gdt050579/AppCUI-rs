@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_control_reposition() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x52DCC8DF3E55C403)
         Mouse.Click(6,2,left)
@@ -46,7 +46,7 @@ fn check_control_reposition() {
 #[test]
 fn check_key_control() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x52DCC8DF3E55C403)
         Keyboard.Press(Ctrl+Tab)
@@ -98,7 +98,7 @@ fn check_key_control() {
 #[test]
 fn check_switch_between_tabcontrols() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state - cancel button has focus')   
         Screen.Assert(0xE80270A89ED9265B)
         Keyboard.Press(Tab)
@@ -152,7 +152,7 @@ fn check_switch_between_tabcontrols() {
 #[test]
 fn check_tab_on_top() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Tab on top')   
         Screen.Assert(0x3C196343BA4C5BCD)
     ";
@@ -172,7 +172,7 @@ fn check_tab_on_top() {
 #[test]
 fn check_tab_on_bottom() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Tab on top')   
         Screen.Assert(0x453AC0EB4A1EA2E1)
         Mouse.Move(27,7)
@@ -198,7 +198,7 @@ fn check_tab_on_bottom() {
 #[test]
 fn check_macro_build() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('build with macro')   
         Screen.Assert(0x453AC0EB4A1EA2E1)
     ";
@@ -272,7 +272,7 @@ fn check_page_width() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xB4726EB88590481A)   
         Mouse.Click(2,1,left)
@@ -302,7 +302,7 @@ fn check_page_width() {
 #[test]
 fn check_tab_width_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('build with macro')   
         Screen.Assert(0x7B4F15E5D50B4816)
     ";
@@ -316,7 +316,7 @@ fn check_tab_width_macro() {
 #[test]
 fn check_tab_on_left() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Tab on top')   
         Screen.Assert(0xCE96D04271FC5A04)
         Mouse.Move(10,5)
@@ -342,7 +342,7 @@ fn check_tab_on_left() {
 #[test]
 fn check_tabsbar_on_top() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('TabBar - on top')   
         Screen.Assert(0x72410B54ADF4591B)
     ";
@@ -356,7 +356,7 @@ fn check_tabsbar_on_top() {
 #[test]
 fn check_tabsbar_on_bottom() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('TabBar - on bottom')   
         Screen.Assert(0x1537B92659C4B71B)
     ";
@@ -369,7 +369,7 @@ fn check_tabsbar_on_bottom() {
 #[test]
 fn check_tabsbar_on_left() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('TabBar - on left')   
         Screen.Assert(0x2AD3E362406BFC73)
     ";
@@ -444,7 +444,7 @@ fn check_page_width_on_left() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xFF8140618A335809)   
         Mouse.Click(2,1,left)
@@ -474,7 +474,7 @@ fn check_page_width_on_left() {
 #[test]
 fn check_tab_caption() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x24D39A4A0C5E00DD)
         Mouse.Click(38,3,left)
@@ -533,7 +533,7 @@ fn check_tab_caption() {
 #[test]
 fn check_hidden_tabs() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Tabs ar hidden')   
         Screen.Assert(0x434174D1EB8F39A3)
     ";
@@ -607,7 +607,7 @@ fn check_hiddentabs_changepage() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xA8ADF7FC20FDF239)   
         Mouse.Click(6,1,left)
@@ -632,7 +632,7 @@ fn check_hiddentabs_changepage() {
 #[test]
 fn check_tab_mouse_events() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xCA9EC0919796934C)
         Mouse.Move(38,3)
@@ -677,7 +677,7 @@ fn check_tab_mouse_events() {
 #[test]
 fn check_events() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state with first tab selected')   
         Screen.Assert(0x56513933A0D8A2C3)
         Keyboard.Press(Alt+3)

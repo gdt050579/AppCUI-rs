@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_create() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x89DCEE13ABCD4574)  
         Keyboard.Press(Space)
@@ -23,7 +23,7 @@ fn check_create() {
 #[test]
 fn check_create_with_all() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x89DCEE13ABCD4574)  
         Keyboard.Press(Space)
@@ -43,7 +43,7 @@ fn check_create_with_all() {
 #[test]
 fn check_create_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x89DCEE13ABCD4574)  
         Keyboard.Press(Space)
@@ -63,7 +63,7 @@ fn check_create_macro() {
 #[test]
 fn check_create_macro_with_code() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x89DCEE13ABCD4574)  
         Keyboard.Press(Space)
@@ -84,7 +84,7 @@ fn check_create_macro_with_code() {
 #[test]
 fn check_ctor_one_set() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xC8F1ACF560D85904)  
         Keyboard.Press(Space)
@@ -103,7 +103,7 @@ fn check_ctor_one_set() {
 #[test]
 fn check_expand_up_and_down() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (focus on second control)')   
         Screen.Assert(0x79B93797825FB3D4)  
         Keyboard.Press(Space)
@@ -127,7 +127,7 @@ fn check_expand_up_and_down() {
 #[test]
 fn check_navigation() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -193,7 +193,7 @@ fn check_navigation() {
 #[test]
 fn check_navigation_scroll_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -225,7 +225,7 @@ fn check_navigation_scroll_view() {
 #[test]
 fn check_navigation_escape() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -248,7 +248,7 @@ fn check_navigation_escape() {
 #[test]
 fn check_navigation_chars() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -280,7 +280,7 @@ fn check_navigation_chars() {
 #[test]
 fn check_navigation_change_sets() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -315,7 +315,7 @@ fn check_navigation_change_sets() {
 #[test]
 fn check_navigation_paste() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -339,7 +339,7 @@ fn check_navigation_paste() {
 #[test]
 fn check_navigation_copy() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xECFFDFB22EF3A9AF)  
         Keyboard.Press(Space)
@@ -363,7 +363,7 @@ fn check_navigation_copy() {
 #[test]
 fn check_expand_up_and_down_via_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (focus on second control)')   
         Screen.Assert(0x79B93797825FB3D4)  
         Mouse.Move(20,2)
@@ -393,7 +393,7 @@ fn check_expand_up_and_down_via_mouse() {
 #[test]
 fn check_set_none_via_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (focus on second control)')   
         Screen.Assert(0x79B93797825FB3D4)  
         Mouse.Move(20,2)
@@ -435,7 +435,7 @@ fn check_set_none_via_mouse() {
 #[test]
 fn check_change_sets_via_mouse_expand_from_top() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x6EB73C011EEF023B)  
         Mouse.Click(20,2,left)
@@ -483,7 +483,7 @@ fn check_change_sets_via_mouse_expand_from_top() {
 #[test]
 fn check_change_sets_via_mouse_expand_from_bottom() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xC5A937A08B015E6B)  
         Mouse.Click(20,12,left)
@@ -530,7 +530,7 @@ fn check_change_sets_via_mouse_expand_from_bottom() {
 #[test]
 fn check_change_char_via_mouse_expand_from_top() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x6EB73C011EEF023B)  
         Mouse.Click(20,2,left)
@@ -566,7 +566,7 @@ fn check_change_char_via_mouse_expand_from_top() {
 #[test]
 fn check_change_char_via_mouse_expand_from_bottom() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xC5A937A08B015E6B)  
         Mouse.Click(20,12,left)
@@ -602,7 +602,7 @@ fn check_change_char_via_mouse_expand_from_bottom() {
 #[test]
 fn check_mouse_wheel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x6EB73C011EEF023B)  
         Mouse.Click(20,2,left)
@@ -669,7 +669,7 @@ fn check_events() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (None)')   
         Screen.Assert(0xD12EA7ABD24E212E)
         Keyboard.TypeText('A')
@@ -694,7 +694,7 @@ fn check_events() {
 #[test]
 fn check_no_set() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (char should be None)')   
         Screen.Assert(0x6EB73C011EEF023B)  
         Keyboard.Press(Space)        

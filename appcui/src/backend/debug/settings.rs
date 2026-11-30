@@ -7,7 +7,7 @@ enum Expect {
     Separator,
 }
 pub(super) struct Settings {
-    pub(super) paint_enabled: bool,
+    pub(super) screen_visible: bool,
     pub(super) settings_section_end_index: usize,
 }
 impl Settings {
@@ -110,18 +110,18 @@ impl Settings {
     fn process_key_value(&mut self, text: &str, start_key: usize, end_key: usize, start_value: usize, end_value: usize) -> Result<(), ParserError> {
         let key = &text[start_key..end_key];
         let value = &text[start_value..end_value];
-        if key.eq_ignore_ascii_case("paint") {
+        if key.eq_ignore_ascii_case("screen.visible") {
             if value.eq_ignore_ascii_case("true") {
-                self.paint_enabled = true;
+                self.screen_visible = true;
                 return Ok(());
             }
             if value.eq_ignore_ascii_case("false") {
-                self.paint_enabled = false;
+                self.screen_visible = false;
                 return Ok(());
             }
-            return Err(ParserError::from_text("Invalid 'paint' value (should be true or false)", text, start_value, end_value));
+            return Err(ParserError::from_text("Invalid 'screen.visible' value (should be true or false)", text, start_value, end_value));
         }
-        Err(ParserError::from_text("Invalid settings key (accepted keys are 'paint')", text, start_key, end_key))
+        Err(ParserError::from_text("Invalid settings key (accepted keys are 'screen.visible')", text, start_key, end_key))
     }
     fn skip_comment(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
@@ -146,7 +146,7 @@ impl Settings {
     }
     fn parse_word(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
-        while idx < buf.len() && (buf[idx].is_ascii_alphanumeric() || buf[idx] == b'_' || buf[idx] == b'-' || buf[idx] == b':') {
+        while idx < buf.len() && (buf[idx].is_ascii_alphanumeric() || buf[idx] == b'_' || buf[idx] == b'-' || buf[idx] == b':' || buf[idx] == b'.') {
             idx += 1;
         }
         idx
@@ -155,7 +155,7 @@ impl Settings {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            paint_enabled: true,
+            screen_visible: true,
             settings_section_end_index: 0,
         }
     }

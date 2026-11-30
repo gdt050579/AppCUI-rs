@@ -5,7 +5,7 @@ use crate::ui::hslider::Type;
 #[test]
 fn check_creation_all_types() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('all five visual types')
         Screen.Assert(0x7E04695FCF180859)
     ";
@@ -40,7 +40,7 @@ fn check_creation_all_types() {
 #[test]
 fn check_creation_all_flags_and_numeric_types() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('every flag combination over several numeric types')
         Screen.Assert(0x9E2DF4B2EE3B3EE5)
     ";
@@ -137,7 +137,7 @@ fn check_creation_all_flags_and_numeric_types() {
 #[test]
 fn check_creation_procmacro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('controls built through the hslider! macro')
         Screen.Assert(0xD6E790A46F62F0CB)
     ";
@@ -170,7 +170,7 @@ fn check_creation_procmacro() {
 #[test]
 fn check_setters_and_getters() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('after the setters ran')
         Screen.Assert(0x4CD4A4E8C2993CC6)
     ";
@@ -248,7 +248,7 @@ fn check_setters_and_getters() {
 #[test]
 fn check_keyboard_step() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, value 5')
         Screen.Assert(0x556B92331A5FB8F5)
@@ -290,7 +290,7 @@ fn check_keyboard_step() {
 #[test]
 fn check_keyboard_ticks() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, tick 0 -> value 0')
         Screen.Assert(0xBF3013E8676292DC)
@@ -332,7 +332,7 @@ fn check_keyboard_ticks() {
 #[test]
 fn check_keyboard_ticks_shorter_than_one_unit() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('tick 0 -> value 0')
         Screen.Assert(0x36931940B35D8A40)
@@ -371,7 +371,7 @@ fn check_keyboard_ticks_shorter_than_one_unit() {
 #[test]
 fn check_mouse_click_and_drag() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, value 0')
         Screen.Assert(0xB3A3C3AEE8ADEB8C)
@@ -410,7 +410,7 @@ fn check_mouse_click_and_drag() {
 #[test]
 fn check_mouse_ticks() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, tick 0')
         Screen.Assert(0xBF3013E8676292DC)
@@ -452,7 +452,7 @@ fn check_mouse_ticks() {
 #[test]
 fn check_mouse_enter_leave_and_wheel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, value 5, mouse outside')
         Screen.Assert(0x556B92331A5FB8F5)
@@ -499,7 +499,7 @@ fn check_mouse_enter_leave_and_wheel() {
 #[test]
 fn check_focus_and_disabled() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, the second slider is disabled')
         Screen.Assert(0x6C762A7443D358D5)
@@ -540,7 +540,7 @@ fn check_focus_and_disabled() {
 #[test]
 fn check_resize() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial width')
         Screen.Assert(0xCCA9DC1597CDF7F0)
@@ -593,7 +593,7 @@ fn check_resize() {
 #[test]
 fn check_degenerate_geometry() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('degenerate sliders')
         Screen.Assert(0xD64325E17A48E995)
@@ -640,7 +640,7 @@ fn check_degenerate_geometry() {
 #[test]
 fn check_more_ticks_than_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('forty ticks over a twenty column track')
         Screen.Assert(0xAEC2A472A58F7F66)
@@ -699,7 +699,7 @@ fn check_events_i32() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, value 5')
         Screen.Assert(0x556B92331A5FB8F5)
@@ -749,7 +749,7 @@ fn check_events_f32_with_ticks() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //Error.Disable(true)
         Screen.Paint('initial state, value 0')
         Screen.Assert(0x1CF0F50F95BC27D3)

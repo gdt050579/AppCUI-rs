@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_checkbox_creation() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('some checkboxes')   
         Screen.Assert(0x9F68D7DDA0CF6014)  
         Cursor.Assert(13,5) 
@@ -68,7 +68,7 @@ fn check_checkbox_events() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xC20CC4F5C86E807C)  
         Cursor.Assert(14,6) 
@@ -131,7 +131,7 @@ fn check_checkbox_set_checked() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x4AAF8B869A8E1A2A)
         Keyboard.Press(Tab)
@@ -149,7 +149,7 @@ fn check_checkbox_set_checked() {
 #[test]
 fn check_checkbox_mouse_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('some checkboxes')   
         Screen.Assert(0x2B9842F2F866679D)  
         Cursor.Assert(13,3) 
@@ -171,7 +171,7 @@ fn check_checkbox_mouse_click() {
 #[test]
 fn check_checkbox_key_pressed() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x26DF8C4F9A5A4F70)  
         Keyboard.Press(Space)
@@ -192,7 +192,7 @@ fn check_checkbox_key_pressed() {
 #[test]
 fn check_checkbox_ascii_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ascii mode checkbox')   
         Screen.Assert(0x3CF0289824E21CFA)  
         Cursor.Assert(8,4)
@@ -210,7 +210,7 @@ fn check_checkbox_ascii_mode() {
 #[test]
 fn check_checkbox_checkmark_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ascii mode CheckMark')   
         Screen.Assert(0xE6E31959367231E6)  
         Cursor.Assert(7,4)
@@ -228,7 +228,7 @@ fn check_checkbox_checkmark_mode() {
 #[test]
 fn check_checkbox_checkbox_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ascii mode CheckBox')   
         Screen.Assert(0x408A0B79E00F07F0)  
         Cursor.Assert(7,4)
@@ -246,7 +246,7 @@ fn check_checkbox_checkbox_mode() {
 #[test]
 fn check_checkbox_fillbox_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ascii mode FilledBox')   
         Screen.Assert(0xA693D954DF65A44C)  
         Cursor.Assert(7,4)
@@ -264,7 +264,7 @@ fn check_checkbox_fillbox_mode() {
 #[test]
 fn check_checkbox_yesno_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ascii mode YesNo')   
         Screen.Assert(0xE46BB51248D63FCA)  
         Cursor.Assert(8,4)
@@ -282,7 +282,7 @@ fn check_checkbox_yesno_mode() {
 #[test]
 fn check_checkbox_plusminux_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ascii mode PlusMinus')   
         Screen.Assert(0xFA6744A14E4DCA0C)  
         Cursor.Assert(7,4)
@@ -300,7 +300,7 @@ fn check_checkbox_plusminux_mode() {
 #[test]
 fn check_checkbox_caption() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Caption test')   
         Screen.Assert(0x4BA9B547CD3BD93F)  
         Cursor.Assert(8,3)

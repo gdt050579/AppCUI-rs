@@ -36,7 +36,7 @@ enum Cars {
 #[test]
 fn check_creation() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x8E402A80F606DBF1)
         Keyboard.Press(Up)
@@ -80,7 +80,7 @@ fn check_creation() {
 #[test]
 fn check_create_with_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x8E402A80F606DBF1)
         Keyboard.Press(Up)
@@ -116,7 +116,7 @@ fn check_create_with_macro() {
 #[test]
 fn check_expand_pack() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Ferari (focus), B (not-focus)')   
         Screen.Assert(0xEEC6C631F8745D86)
         Keyboard.Press(Tab)
@@ -154,7 +154,7 @@ fn check_expand_pack() {
 #[test]
 fn check_movement_keys_expand() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Space)
         Screen.Paint('Mazda,Mercedes,Ford,[Ferari]')   
         Screen.Assert(0xEFFDEFE5806F6E75)
@@ -214,7 +214,7 @@ fn check_movement_keys_expand() {
 #[test]
 fn check_movement_keys_packed() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.Ferari')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Keyboard.Press(Up)
@@ -275,7 +275,7 @@ fn check_movement_keys_packed() {
 #[test]
 fn check_scroll_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Space)
         Screen.Paint('Mazda,Mercedes,Ford,[Ferari]')   
         Screen.Assert(0xEFFDEFE5806F6E75)
@@ -305,7 +305,7 @@ fn check_scroll_view() {
 #[test]
 fn check_quick_search_expanded() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Space)
         Screen.Paint('Mazda,Mercedes,Ford,[Ferari]')   
         Screen.Assert(0xEFFDEFE5806F6E75)
@@ -345,7 +345,7 @@ fn check_quick_search_expanded() {
 #[test]
 fn check_quick_search_packed() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.Ferari')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Keyboard.Press(M)
@@ -384,7 +384,7 @@ fn check_quick_search_packed() {
 #[test]
 fn check_escape_key() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Keyboard.Press(Enter)
@@ -428,7 +428,7 @@ fn check_events() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x9881715A3EAA1684)
         Keyboard.Press(Up)
@@ -459,7 +459,7 @@ fn check_events() {
 #[test]
 fn check_none_value_scenario() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Keyboard.Press(Enter)
@@ -491,7 +491,7 @@ fn check_none_value_scenario() {
 #[test]
 fn check_mouse_up_down_buttons() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Mouse.Click(16,1,left)     
@@ -546,7 +546,7 @@ fn check_mouse_up_down_buttons() {
 #[test]
 fn check_mouse_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Mouse.Click(16,1,left)     
@@ -582,7 +582,7 @@ fn check_mouse_click() {
 #[test]
 fn check_mouse_wheel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x4D5DD26CD625E51C)
         Mouse.Click(16,1,left)     
@@ -618,7 +618,7 @@ fn check_mouse_wheel() {
 #[test]
 fn check_description_on_hover() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x371A30F83F6AE4E) 
         Mouse.Move(20,1)
@@ -648,7 +648,7 @@ fn check_value_set_value_clear_value() {
     }
     
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state with Option2 (Second) selected')
         Screen.Assert(0x70EB221DBE8E6B0D)
         Keyboard.Press(F1)
@@ -798,7 +798,7 @@ fn check_value_set_value_clear_value() {
 #[should_panic(expected = "You can not instantiate a selector with `None` value without setting the flags `AllowNoneVariant`. Have you forgot to do this ?")]
 fn check_create_with_panic() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x0)
     ";
@@ -818,7 +818,7 @@ fn check_create_with_panic() {
 #[should_panic(expected = "You can not clear the value of a selector unless flag `AllowNoneVariant` was set. Have you forgot to do this ?")]
 fn check_clear_value_with_panic() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x0)
     ";
@@ -838,7 +838,7 @@ fn check_clear_value_with_panic() {
 #[test]
 fn check_on_default_action() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (closed)')   
         Screen.Assert(0x686CC81380DCE865) 
         Keyboard.Press(Alt+S)

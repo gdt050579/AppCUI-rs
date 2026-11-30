@@ -3,7 +3,7 @@ use crate::{prelude::*, ui::textarea::textarea::TextPosition};
 #[test]
 fn check_move_left_right_1() {
     let script = "
-        { paint = false }        
+        { screen.visible = false }        
         Screen.Paint('Initial State')
         Screen.Assert(0xA7E1DBC20D842008)
         Cursor.Assert(1, 1)
@@ -32,7 +32,7 @@ fn check_move_left_right_1() {
 fn check_move_left_right_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         // pressed Left arrow 3 times, this should not change the cursor
         Keyboard.Press(Left, 3)
@@ -60,7 +60,7 @@ fn check_move_left_right_2() {
 fn check_move_left_right_3() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         // pressed Left arrow 3 times, this should not change the cursor
         Keyboard.Press(Left, 3)
@@ -94,7 +94,7 @@ fn check_move_left_right_3() {
 fn check_newline_parsing_move_right_next_line() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         // pressed Right arrow 4 times
         Keyboard.Press(Right, 12)
@@ -119,7 +119,7 @@ fn check_newline_parsing_move_right_next_line() {
 fn check_newline_parsing() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Screen.Paint('Text with newlines')
         Screen.Assert(0x27515333FFC2FBA2)
@@ -140,7 +140,7 @@ fn check_newline_parsing() {
 fn check_newline_parsing_move_right_next_line_left_move_back() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         // pressed Right arrow 12 times
         Keyboard.Press(Right, 12)
@@ -167,7 +167,7 @@ fn check_newline_parsing_move_right_next_line_left_move_back() {
 fn check_selection_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Shift+Right, 4)
 
@@ -191,7 +191,7 @@ fn check_selection_1() {
 fn check_selection_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 3)
         Keyboard.Press(Shift+Right, 6)
@@ -218,7 +218,7 @@ fn check_selection_2() {
 fn check_selection_3() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 3)
         Keyboard.Press(Shift+Right, 6)
@@ -244,7 +244,7 @@ fn check_selection_3() {
 #[test]
 fn check_select_all() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right, 5)
         Keyboard.Press(Ctrl+A)
         Screen.Paint('Select All')
@@ -269,7 +269,7 @@ fn check_select_all() {
 fn check_selection_4_copy() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 3)
         Keyboard.Press(Shift+Right, 6)
@@ -299,7 +299,7 @@ fn check_selection_4_copy() {
 fn check_selection_5_delete() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 4)
         Keyboard.Press(Shift+Right, 6)
@@ -326,7 +326,7 @@ fn check_selection_5_delete() {
 fn check_selection_7_mouse_backspace() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Mouse.Drag(11,1,15,1)
         Screen.Paint('Before Backspace')
@@ -353,7 +353,7 @@ fn check_selection_7_mouse_backspace() {
 fn check_selection_8_mouse() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Mouse.Drag(11,1,3,2)
 
@@ -377,7 +377,7 @@ fn check_selection_8_mouse() {
 fn check_selection_shift_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 3)
         Keyboard.Press(Shift+Down, 2)
@@ -404,7 +404,7 @@ fn check_selection_shift_1() {
 fn check_selection_shift_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 3)
         Keyboard.Press(Shift+Right, 3)
@@ -439,7 +439,7 @@ fn check_selection_shift_2() {
 fn check_selection_shift_3() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 5)
         Keyboard.Press(Shift+Right, 3)
@@ -474,7 +474,7 @@ fn check_selection_shift_3() {
 fn check_selection_multi_line() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 5)
         Keyboard.Press(Shift+Right, 24)
@@ -499,7 +499,7 @@ fn check_selection_multi_line() {
 fn check_paste_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 3)
         Keyboard.Press(Shift+Right, 6)
@@ -529,7 +529,7 @@ fn check_paste_1() {
 fn check_paste_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 4)
         Screen.Paint('Before Paste')
@@ -557,7 +557,7 @@ fn check_paste_2() {
 fn check_paste_3() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 4)
 
@@ -587,7 +587,7 @@ fn check_paste_3() {
 fn check_scrolling_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 65)
 
@@ -611,7 +611,7 @@ fn check_scrolling_1() {
 fn check_scrolling_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 65)
         Keyboard.Press(Left, 10)
@@ -636,7 +636,7 @@ fn check_scrolling_2() {
 fn check_scrolling_3() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 65)
         Screen.Paint('After Right Moves')
@@ -668,7 +668,7 @@ fn check_scrolling_3() {
 fn check_scrolling_4() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 75)
         Keyboard.Press(Left, 70)
@@ -693,7 +693,7 @@ fn check_scrolling_4() {
 fn check_scrolling_enter_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 10)
         Keyboard.Press(Enter, 1)
@@ -718,7 +718,7 @@ fn check_scrolling_enter_1() {
 fn check_scrolling_backspace_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 10)
 
@@ -744,7 +744,7 @@ fn check_scrolling_backspace_1() {
 fn check_scrolling_backspace_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 11)
 
@@ -770,7 +770,7 @@ fn check_scrolling_backspace_2() {
 fn check_scrolling_delete_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 9)
         Screen.Paint('Unit Test before Delete newline')
@@ -796,7 +796,7 @@ fn check_scrolling_delete_1() {
 fn check_scrolling_delete_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 9)
         Screen.Paint('Unit Test before Delete newline')
@@ -823,7 +823,7 @@ fn check_scrolling_delete_2() {
 fn check_line_number_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Screen.Paint('Text with newlines and line numbers, cursor on U')
         Screen.Assert(0x30F87B74D74AE698)
@@ -845,7 +845,7 @@ fn check_line_number_1() {
 fn check_move_up_down_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Down, 10)
 
@@ -869,7 +869,7 @@ fn check_move_up_down_1() {
 fn check_move_up_down_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Down, 10)
         Keyboard.Press(Up, 5)
@@ -894,7 +894,7 @@ fn check_move_up_down_2() {
 fn check_move_up_down_3() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Down, 15)
         Keyboard.Press(Up, 10)
@@ -919,7 +919,7 @@ fn check_move_up_down_3() {
 fn check_move_up_down_4() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Down, 2)
         Keyboard.Press(PageDown, 1)
@@ -944,7 +944,7 @@ fn check_move_up_down_4() {
 fn check_move_up_down_5() {
     let script = "
         
-        //{ paint = false }
+        //{ screen.visible = false }
 
         Keyboard.Press(PageDown, 2)
 
@@ -968,7 +968,7 @@ fn check_move_up_down_5() {
 fn check_move_up_down_6() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(PageDown, 2)
 
@@ -999,7 +999,7 @@ fn check_move_up_down_6() {
 fn check_move_up_down_7() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Down, 2)
         Keyboard.Press(PageDown, 3)
@@ -1031,7 +1031,7 @@ fn check_move_up_down_7() {
 fn check_write_1() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 5)
 
@@ -1066,7 +1066,7 @@ fn check_write_1() {
 fn check_write_2() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Right, 4)
 
@@ -1094,7 +1094,7 @@ fn check_write_2() {
 fn check_mouse_drag_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Mouse.Press(9,1,left)
         Mouse.Move(3,2)
@@ -1130,7 +1130,7 @@ fn check_mouse_drag_1() {
 fn check_mouse_drag_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Mouse.Drag(3,2,9,1)
 
@@ -1158,7 +1158,7 @@ fn check_mouse_drag_2() {
 fn check_mouse_drag_3() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Mouse.Drag(1,1,7,1)
         Screen.Paint('Mouse Drag')
@@ -1186,7 +1186,7 @@ fn check_mouse_drag_3() {
 fn check_selection_down_left_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 4)        
         Keyboard.Press(Down, 3)
@@ -1217,7 +1217,7 @@ fn check_selection_down_left_1() {
 fn check_selection_down_left_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 4)        
         Keyboard.Press(Down, 3)
@@ -1251,7 +1251,7 @@ fn check_selection_down_left_2() {
 fn check_selection_down_left_3() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 5)        
         Keyboard.Press(Down, 4)      
@@ -1282,7 +1282,7 @@ fn check_selection_down_left_3() {
 fn test_scrollbar_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
    
         Screen.Paint('Initial View')
 
@@ -1317,7 +1317,7 @@ fn test_scrollbar_1() {
 fn test_scrollbar_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
    
         Screen.Paint('Initial View')
 
@@ -1355,7 +1355,7 @@ fn test_scrollbar_2() {
 fn test_scrollbar_3() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
    
         Screen.Paint('Initial View')
 
@@ -1399,7 +1399,7 @@ fn test_scrollbar_3() {
 fn check_mouse_drag_delete() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Mouse.Drag(6,2,5,1)
 
@@ -1428,7 +1428,7 @@ fn check_mouse_drag_delete() {
 fn check_mouse_drag_4() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Mouse.Press(6, 2, left)
         Mouse.Move(19, 5)
@@ -1465,7 +1465,7 @@ fn check_mouse_drag_4() {
 fn check_selection_copy_unicode() {
     let script = "
         
-        { paint = false }
+        { screen.visible = false }
 
         Keyboard.Press(Down, 1)
         Keyboard.Press(Right, 2)
@@ -1494,7 +1494,7 @@ fn check_selection_copy_unicode() {
 fn check_selection_7_mouse_backspace_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Left, 3)
 
@@ -1522,7 +1522,7 @@ fn check_selection_7_mouse_backspace_2() {
 #[test]
 fn show_line_number_increase() {
     let script = "
-        // { paint = false }
+        // { screen.visible = false }
 
         Screen.Paint('Initial State')
         Screen.Assert(0x4E9A5E71C0DB16C1)
@@ -1554,7 +1554,7 @@ fn show_line_number_increase() {
 #[test]
 fn show_line_number_decrease() {
     let script = "
-        // { paint = false }
+        // { screen.visible = false }
 
         Screen.Paint('Initial State')
         Screen.Assert(0x601AF9C95E6A93B7)
@@ -1586,7 +1586,7 @@ fn show_line_number_decrease() {
 fn ctrl_right() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
 
@@ -1611,7 +1611,7 @@ fn ctrl_right() {
 fn ctrl_right_left() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
         Keyboard.Press(Ctrl+Left, 1)
@@ -1637,7 +1637,7 @@ fn ctrl_right_left() {
 fn ctrl_shift_right() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Shift+Right, 3)
 
@@ -1665,7 +1665,7 @@ fn ctrl_shift_right() {
 fn ctrl_shift_right_shift_left() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Shift+Right, 3)
         Keyboard.Press(Ctrl+Shift+Left, 1)
@@ -1694,7 +1694,7 @@ fn ctrl_shift_right_shift_left() {
 fn ctrl_right_shift_left() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
         Keyboard.Press(Ctrl+Shift+Left, 1)
@@ -1724,7 +1724,7 @@ fn ctrl_right_shift_left() {
 fn ctrl_shift_left_shift_right() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
         Screen.Paint('After Move to end of Test')
@@ -1756,7 +1756,7 @@ fn ctrl_shift_left_shift_right() {
 fn ctrl_delete() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Delete, 2)
 
@@ -1781,7 +1781,7 @@ fn ctrl_delete() {
 fn ctrl_right_ctrl_delete_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Shift+Right, 1)
         Keyboard.Press(Ctrl+Delete, 2)
@@ -1807,7 +1807,7 @@ fn ctrl_right_ctrl_delete_1() {
 fn ctrl_right_ctrl_delete_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Shift+Right, 2)
         Keyboard.Press(Ctrl+Delete, 1)
@@ -1833,7 +1833,7 @@ fn ctrl_right_ctrl_delete_2() {
 fn ctrl_backspace() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 2)
         Keyboard.Press(Ctrl+Backspace, 2)
@@ -1859,7 +1859,7 @@ fn ctrl_backspace() {
 fn ctrl_right_ctrl_backspace_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Shift+Right, 2)
         Screen.Paint('After Delete')
@@ -1887,7 +1887,7 @@ fn ctrl_right_ctrl_backspace_1() {
 fn ctrl_selection_unicode_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 2)
         Keyboard.Press(Ctrl+Shift+Right, 1)
@@ -1918,7 +1918,7 @@ fn ctrl_selection_unicode_1() {
 fn ctrl_selection_unicode_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
         Keyboard.Press(Ctrl+Shift+Left, 1)
@@ -1949,7 +1949,7 @@ fn ctrl_selection_unicode_2() {
 fn ctrl_selection_unicode_3() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 2)
         Keyboard.Press(Ctrl+Shift+Right, 1)
@@ -1980,7 +1980,7 @@ fn ctrl_selection_unicode_3() {
 fn ctrl_selection_unicode_4() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
         Keyboard.Press(Ctrl+Shift+Left, 1)
@@ -2011,7 +2011,7 @@ fn ctrl_selection_unicode_4() {
 fn ctrl_selection_unicode_5() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 2)
         Keyboard.Press(Ctrl+Shift+Right, 1)
@@ -2042,7 +2042,7 @@ fn ctrl_selection_unicode_5() {
 fn ctrl_selection_unicode_6() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Ctrl+Right, 3)
         Keyboard.Press(Ctrl+Shift+Left, 1)
@@ -2073,7 +2073,7 @@ fn ctrl_selection_unicode_6() {
 fn ctrl_right_last_word() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 15)
 
@@ -2103,7 +2103,7 @@ fn ctrl_right_last_word() {
 fn move_up_first_row() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 15)
 
@@ -2133,7 +2133,7 @@ fn move_up_first_row() {
 fn move_down_last_row() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 15)
 
@@ -2163,7 +2163,7 @@ fn move_down_last_row() {
 fn move_right_new_row_1() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 18)
 
@@ -2193,7 +2193,7 @@ fn move_right_new_row_1() {
 fn move_right_new_row_2() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Down, 8)
         Keyboard.Press(Right, 18)
@@ -2224,7 +2224,7 @@ fn move_right_new_row_2() {
 fn enter_text_longer_line() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Down)
 
@@ -2260,7 +2260,7 @@ fn enter_text_longer_line() {
 fn delete_last_char() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Down)
 
@@ -2286,7 +2286,7 @@ fn delete_last_char() {
 fn backspace_first_char() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Backspace, 10)
 
@@ -2311,7 +2311,7 @@ fn backspace_first_char() {
 fn out_ouf_bounds_mouse_click() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Mouse.Click(5, 5, left)
 
@@ -2335,7 +2335,7 @@ fn out_ouf_bounds_mouse_click() {
 fn test_empty_file() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Keyboard.Press(Right, 5)
         Keyboard.Press(Left, 5)
@@ -2361,7 +2361,7 @@ fn test_empty_file() {
 fn test_paste_ascii_art() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Clipboard.SetText('  █████╗ ██████╗ ██████╗\\n██╔══██╗██╔══██╗██╔════╝\\n███████║██████╔╝██║\\n██╔══██║██╔══██╗██║\\n██║  ██║██████╔╝╚██████╗\\n╚═╝  ╚═╝╚═════╝  ╚═════╝')
         Keyboard.Press(Ctrl+V)
@@ -2387,7 +2387,7 @@ fn test_paste_ascii_art() {
 fn test_paste_ascii_art_crlf() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Clipboard.SetText('  █████╗ ██████╗ ██████╗\r\\n██╔══██╗██╔══██╗██╔════╝\r\\n███████║██████╔╝██║\r\\n██╔══██║██╔══██╗██║\r\\n██║  ██║██████╔╝╚██████╗\r\\n╚═╝  ╚═╝╚═════╝  ╚═════╝')
         Keyboard.Press(Ctrl+V)
@@ -2413,7 +2413,7 @@ fn test_paste_ascii_art_crlf() {
 fn test_paste_ascii_art_crlf_ctrl_back() {
     let script = "
         
-        // { paint = false }
+        // { screen.visible = false }
 
         Clipboard.SetText('  █████╗ ██████╗ ██████╗\r\\n██╔══██╗██╔══██╗██╔════╝\r\\n███████║██████╔╝██║\r\\n██╔══██║██╔══██╗██║\r\\n██║  ██║██████╔╝╚██████╗\r\\n╚═╝  ╚═╝╚═════╝  ╚═════╝')
         Keyboard.Press(Ctrl+V)
@@ -2442,7 +2442,7 @@ fn test_paste_ascii_art_crlf_ctrl_back() {
 #[test]
 fn scroll_with_scrollbars_and_linenumbers() {
     let script = "
-        // { paint = false }
+        // { screen.visible = false }
 
         Screen.Paint('Before moving')
         Screen.Assert(0x90B478864909CDF8)
@@ -2469,7 +2469,7 @@ fn scroll_with_scrollbars_and_linenumbers() {
 fn pub_fn_set_text() {
 
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0x5DC89E2D2B797708)
     ";
@@ -2490,7 +2490,7 @@ fn pub_fn_set_text() {
 #[test]
 fn pub_fn_insert_text() {
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xA550C252F17F191B)
 
@@ -2541,7 +2541,7 @@ fn pub_fn_insert_text() {
 #[test]
 fn pub_fn_move_set_cursor_position() {
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xFC9B1C739735A9E6)
 
@@ -2591,7 +2591,7 @@ fn pub_fn_move_set_cursor_position() {
 #[test]
 fn pub_fn_move_set_cursor_position_2() {
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xFC9B1C739735A9E6)
 
@@ -2641,7 +2641,7 @@ fn pub_fn_move_set_cursor_position_2() {
 #[test]
 fn pub_fn_remove_text() {
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xF4EC8573C7C30737)
 
@@ -2687,7 +2687,7 @@ fn pub_fn_remove_text() {
 #[test]
 fn pub_fn_select_text() {
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0x9D189F8C9F4DBDE9)
 
@@ -2737,7 +2737,7 @@ fn pub_fn_select_text() {
 #[test]
 fn pub_fn_delete_selection() {
         let script = "
-        // { paint = false }
+        // { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0x6A2E29CB3FD2E685)
 
@@ -2787,7 +2787,7 @@ fn pub_fn_delete_selection() {
 #[test]
 fn display_text_with_tabs_script_no_panic() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial: line1 tab line2 tab - X and Y aligned')
         Screen.Assert(0xCDEAC84662E26DB7)
         Keyboard.Press(Right, 8)
@@ -2879,7 +2879,7 @@ fn crash_fix_remove_text_selection_at_last_line_end() {
 #[test]
 fn crash_fix_mouse_on_minimal_size_textarea() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0x5058F7764C72DA17)
         Mouse.Click(0, 0, left)
@@ -2897,7 +2897,7 @@ fn crash_fix_mouse_on_minimal_size_textarea() {
 #[test]
 fn check_mouse_click_outside_text() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0x1A541DA4FA3CA577)
         Mouse.Click(10, 5, left)
@@ -2925,7 +2925,7 @@ fn check_mouse_click_outside_text() {
 #[test]
 fn delete_selection_after_multibyte_cursor_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right, 2)
         Keyboard.Press(Shift+Right, 5)
         Keyboard.Press(Backspace)
@@ -2946,7 +2946,7 @@ fn delete_selection_after_multibyte_cursor_column() {
 #[test]
 fn delete_selection_after_cjk_cursor_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right, 2)
         Keyboard.Press(Shift+Right, 2)
         Keyboard.Press(Delete)
@@ -2968,7 +2968,7 @@ fn delete_selection_after_cjk_cursor_column() {
 #[test]
 fn paint_horizontal_scroll_multibyte_uses_char_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right, 20)
         Screen.Paint('Scrolled past window over CJK')
         Cursor.Assert(18, 1)

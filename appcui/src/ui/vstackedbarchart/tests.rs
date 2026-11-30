@@ -9,7 +9,7 @@ use super::vstackedbarchart::Selection;
 
 fn in_app(f: impl FnOnce() + 'static) {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC887F274FA2B5C69)
     ";
@@ -2589,7 +2589,7 @@ fn check_mapping_bottom_value_and_value_per_cell() {
 fn paint_in_app(width: u32, height: u32, hash: u64, build: impl FnOnce() -> VStackedBarChart<i32> + 'static) {
     let script = format!(
         "
-        {{ paint = false }}
+        {{ screen.visible = false }}
         Screen.Paint('1. Initial state')
         Screen.Assert(0x{hash:X})
     "
@@ -3535,7 +3535,7 @@ fn add_mixed_stacks(chart: &mut VStackedBarChart<i32>) {
 fn check_hash(hash: u64, build: impl FnOnce() -> VStackedBarChart<i32> + 'static) {
     let script = format!(
         "
-        {{ paint = false }}
+        {{ screen.visible = false }}
         Screen.Paint('1. Initial state')
         Screen.Assert(0x{hash:X})
     "
@@ -4121,7 +4121,7 @@ fn wide_chart() -> VStackedBarChart<i32> {
 #[test]
 fn check_hash_scroll_wider_than_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Wider than the view')
         Screen.Assert(0xC7699FA889F036D0)
     ";
@@ -4131,7 +4131,7 @@ fn check_hash_scroll_wider_than_view() {
 #[test]
 fn check_hash_scroll_scrolled() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Ctrl+Right,5)
         Screen.Paint('1. Scrolled 5 stacks')
         Screen.Assert(0x602AA940002643A7)
@@ -4154,7 +4154,7 @@ fn check_hash_scroll_scrolled() {
 #[test]
 fn check_hash_scroll_resized() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(End)
         Screen.Paint('1. End')
         Screen.Assert(0x40044F5048424A19)
@@ -5021,7 +5021,7 @@ fn tooltip_script_chart() -> VStackedBarChart<i32> {
 #[test]
 fn check_hash_tooltip_hover_cells() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCBEB9255D81E7ACA)
         Mouse.Move(10,11)
@@ -5043,7 +5043,7 @@ fn check_hash_tooltip_hover_cells() {
 // #[test]
 // fn check_hash_tooltip_percentage() {
 //     let script = "
-//         { paint = false }
+//         { screen.visible = false }
 //         Mouse.Move(10,11)
 //         Screen.Paint('1. Hover A, first bar (percentage)')
 //         Screen.Assert(0xBAB62C13BC01F155)
@@ -5363,7 +5363,7 @@ fn selection_script_chart(flags: vstackedbarchart::Flags) -> VStackedBarChart<i3
 #[test]
 fn check_hash_keyboard_selection() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right)
         Screen.Paint('1. First stack selected')
         Screen.Assert(0x1057D336A0EC7AB5)
@@ -5386,7 +5386,7 @@ fn check_hash_keyboard_selection() {
 #[test]
 fn check_hash_keyboard_selection_with_dimming() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right,2)
         Screen.Paint('1. Second stack, others dimmed')
         Screen.Assert(0x36D264F649381EFE)
@@ -5403,7 +5403,7 @@ fn check_hash_keyboard_selection_with_dimming() {
 #[test]
 fn check_hash_keyboard_selection_scrolls_wide_chart() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right,25)
         Screen.Paint('1. Stack 25 selected and scrolled into view')
         Screen.Assert(0x10E8572EEC52C22B)
@@ -5468,7 +5468,7 @@ fn run_events(script: &str, preselect: bool) -> Vec<String> {
 fn check_selection_events_from_keys() {
     let events = run_events(
         "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right)
         Keyboard.Press(Right)
         Keyboard.Press(Down)
@@ -5488,7 +5488,7 @@ fn check_selection_events_from_keys() {
 fn check_no_event_when_selection_unchanged() {
     let events = run_events(
         "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right)
         Keyboard.Press(Right)
         Keyboard.Press(Right)
@@ -5509,7 +5509,7 @@ fn check_no_event_when_selection_unchanged() {
 fn check_programmatic_selection_raises_no_event() {
     let events = run_events(
         "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right)
         Screen.Paint('1. Next stack selected')
         Screen.Assert(0xA30DE9E446D95278)
@@ -5652,7 +5652,7 @@ fn check_macro_base_control_parameters() {
 #[test]
 fn check_macro_matches_api_render() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2AA4A8CB3162D420)
     ";
@@ -5667,7 +5667,7 @@ fn check_macro_matches_api_render() {
 #[test]
 fn check_api_twin_of_macro_render() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2AA4A8CB3162D420)
     ";
@@ -5777,7 +5777,7 @@ fn check_click_then_keyboard_continues_from_clicked_cell() {
 fn check_selection_events_from_mouse_clicks() {
     let events = run_events(
         "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(2,12,left)
         Mouse.Click(4,12,left)
         Mouse.Click(4,12,left)
@@ -5864,7 +5864,7 @@ fn check_double_click_with_other_buttons_is_ignored() {
 fn check_selection_events_from_double_click() {
     let events = run_events(
         "
-        { paint = false }
+        { screen.visible = false }
         Mouse.DoubleClick(4,12,left)
         Mouse.DoubleClick(4,12,left)
         Mouse.DoubleClick(2,12,left)
@@ -6099,7 +6099,7 @@ fn check_wheel_keeps_the_selection() {
 #[test]
 fn check_hash_wheel_scroll() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Scroll(20,5,right,6)
         Screen.Paint('1. Scrolled 6 columns right')
         Screen.Assert(0xF83982E663488AFE)

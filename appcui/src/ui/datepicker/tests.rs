@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_create(){
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xBE767D638014E39A)
     ";
@@ -24,7 +24,7 @@ fn check_create(){
 #[test]
 fn check_on_hover(){
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xBE767D638014E39A)
         Mouse.Move(10,8)
@@ -53,7 +53,7 @@ fn check_on_hover(){
 #[test]
 fn check_expand(){
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Init')
         Screen.Assert(0x1100da21cab3453)
         Mouse.Move(25,9)
@@ -81,7 +81,7 @@ fn check_expand(){
 #[test]
 fn check_hovers(){
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(30,9,30,4)
         Screen.Paint('State_init')
         Screen.Assert(0x953c1eccb3b87233)
@@ -141,7 +141,7 @@ fn check_hovers(){
 #[test]
 fn check_procmacro(){
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xBE767D638014E39A)
     ";
@@ -162,7 +162,7 @@ fn check_procmacro(){
 #[test]
 fn check_buttons(){
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Move(28,9)
         Mouse.Drag(28,9,28,3)
         Mouse.Move(29,6)
@@ -228,7 +228,7 @@ fn check_buttons(){
 #[test]
 fn check_packed_keys(){
     let script = "
-    { paint = false }
+    { screen.visible = false }
     Terminal.Resize(60,25)
     Screen.Paint('State_1')
     Screen.Assert(0x1100da21cab3453)
@@ -432,7 +432,7 @@ fn check_packed_keys(){
 #[test]
 fn check_expanded_keys(){
     let script = "
-    { paint = false }
+    { screen.visible = false }
     Terminal.Resize(60,25)
     Mouse.Move(29,9)
     Mouse.Drag(29,9,29,3)

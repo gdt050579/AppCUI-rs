@@ -317,7 +317,7 @@ impl listview::ListItem for ColorInfo {
 #[test]
 fn check_create() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x668442408FDE500C)
     ";
@@ -333,7 +333,7 @@ fn check_create() {
 #[test]
 fn check_column_navigate_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x668442408FDE500C)
         Keyboard.Press(Ctrl+Right)
@@ -376,7 +376,7 @@ fn check_column_navigate_with_keys() {
 #[test]
 fn check_column_sort_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x74843BBEF41FE568)
         Keyboard.Press(Ctrl+N)
@@ -416,7 +416,7 @@ fn check_column_sort_with_keys() {
 #[test]
 fn check_column_resize_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x668442408FDE500C)
         Keyboard.Press(Ctrl+Right)
@@ -465,7 +465,7 @@ fn check_column_resize_with_keys() {
 #[test]
 fn check_column_ensure_visible_when_changing_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xA6F8DC05418FA9A5)
         Keyboard.Press(Ctrl+Right)
@@ -514,7 +514,7 @@ fn check_column_ensure_visible_when_changing_columns() {
 #[test]
 fn check_column_resize_outside_visible() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xA6F8DC05418FA9A5)
         Keyboard.Press(Ctrl+Right,3)
@@ -557,7 +557,7 @@ fn check_column_resize_outside_visible() {
 #[test]
 fn check_column_move_scroll_when_enter_column_resize_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xA6F8DC05418FA9A5)
         Keyboard.Press(Ctrl+Right,3)
@@ -585,7 +585,7 @@ fn check_column_move_scroll_when_enter_column_resize_mode() {
 #[test]
 fn check_column_scroll_update_when_control_is_resized() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (h-scroll inactive)')
         Screen.Assert(0x9CC1A20A64CF25BC)
         Mouse.Drag(49,9,40,9)
@@ -611,7 +611,7 @@ fn check_column_scroll_update_when_control_is_resized() {
 #[test]
 fn check_column_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (h-scroll inactive)')
         Screen.Assert(0xD91C4D1725F901B4)
         Mouse.Move(20,2)
@@ -651,7 +651,7 @@ fn check_column_click() {
 #[test]
 fn check_column_left_right_scroll() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD91C4D1725F901B4)
         Keyboard.Press(Right)
@@ -691,7 +691,7 @@ fn check_column_left_right_scroll() {
 #[test]
 fn check_navigate_keys_mode_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0x26CAF8B68785A02E)
         Keyboard.Press(Down)
@@ -746,7 +746,7 @@ fn check_navigate_keys_mode_details() {
 #[test]
 fn check_navigate_keys_mode_details_no_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0x44D6237F035CB4)
         Keyboard.Press(Down)
@@ -801,7 +801,7 @@ fn check_navigate_keys_mode_details_no_checkboxes() {
 #[test]
 fn check_navigate_keys_mode_details_no_checkboxes_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John)')
         Screen.Assert(0xF73F60131F7F0467)
         Keyboard.Press(Down)
@@ -856,7 +856,7 @@ fn check_navigate_keys_mode_details_no_checkboxes_no_groups() {
 #[test]
 fn check_navigate_keys_mode_columns_2() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0x16AC19856A27F20D)
         Keyboard.Press(Down)
@@ -921,7 +921,7 @@ fn check_navigate_keys_mode_columns_2() {
 #[test]
 fn check_navigate_keys_mode_columns_2_no_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0x60D51AAE8B7F6E34)
         Keyboard.Press(Down)
@@ -985,7 +985,7 @@ fn check_navigate_keys_mode_columns_2_no_checkboxes() {
 #[test]
 fn check_navigate_keys_mode_columns_3() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0xF678FC0FAD8F3DEF)
         Keyboard.Press(Down)
@@ -1064,7 +1064,7 @@ fn check_navigate_keys_mode_columns_3() {
 #[test]
 fn check_navigate_keys_mode_columns_3_no_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0xEDE3F53EE0F55861)
         Keyboard.Press(Down)
@@ -1142,7 +1142,7 @@ fn check_navigate_keys_mode_columns_3_no_checkboxes() {
 #[test]
 fn check_empty_list_navigation_view_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0xD23097345BC6E84)
         Keyboard.Press(Down,3)
@@ -1167,7 +1167,7 @@ fn check_empty_list_navigation_view_details() {
 #[test]
 fn check_empty_list_navigation_view_columns_2() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0x9F818C330754220D)
         Keyboard.Press(Down,3)
@@ -1192,7 +1192,7 @@ fn check_empty_list_navigation_view_columns_2() {
 #[test]
 fn check_empty_list_navigation_view_columns_4() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA)')
         Screen.Assert(0xACF4FE52E73E65AD)
         Keyboard.Press(Down,3)
@@ -1217,7 +1217,7 @@ fn check_empty_list_navigation_view_columns_4() {
 #[test]
 fn check_navigate_keys_mode_columns_2_no_checkboxes_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John)')
         Screen.Assert(0x1FF6D1E0707A694D)
         Keyboard.Press(Down)
@@ -1281,7 +1281,7 @@ fn check_navigate_keys_mode_columns_2_no_checkboxes_no_groups() {
 #[test]
 fn check_changing_scroll_with_keys_viewmode_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John,cursor on John)')
         Screen.Assert(0xF73F60131F7F0467)
         Keyboard.Press(Ctrl+Alt+Down)
@@ -1321,7 +1321,7 @@ fn check_changing_scroll_with_keys_viewmode_details() {
 #[test]
 fn check_changing_scroll_with_keys_viewmode_columns_3() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John,cursor on John)')
         Screen.Assert(0xA79704A84622FE8)
         Keyboard.Press(Ctrl+Alt+Down)
@@ -1346,7 +1346,7 @@ fn check_changing_scroll_with_keys_viewmode_columns_3() {
 #[test]
 fn check_changing_scroll_with_keys_viewmode_columns_2() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John,cursor on John)')
         Screen.Assert(0x1FF6D1E0707A694D)
         Keyboard.Press(Ctrl+Alt+Down)
@@ -1386,7 +1386,7 @@ fn check_changing_scroll_with_keys_viewmode_columns_2() {
 #[test]
 fn check_item_select_with_mouse_viewmode_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John,cursor on John)')
         Screen.Assert(0xF73F60131F7F0467)
         Mouse.Click(14,7,left)
@@ -1411,7 +1411,7 @@ fn check_item_select_with_mouse_viewmode_details() {
 #[test]
 fn check_item_select_with_mouse_viewmode_colums_3() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John,cursor on John)')
         Screen.Assert(0xA79704A84622FE8)
         Mouse.Click(14,7,left)
@@ -1439,7 +1439,7 @@ fn check_item_select_with_mouse_viewmode_colums_3() {
 #[test]
 fn check_item_select_with_mouse_viewmode_details_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA,cursor on USA)')
         Screen.Assert(0x44D6237F035CB4)
         Mouse.Click(14,7,left)
@@ -1464,7 +1464,7 @@ fn check_item_select_with_mouse_viewmode_details_with_groups() {
 #[test]
 fn check_item_select_with_mouse_viewmode_colums_3_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from USA,cursor on USA)')
         Screen.Assert(0xE13E48CE0A47B95C)
         Mouse.Click(14,6,left)
@@ -1495,7 +1495,7 @@ fn check_item_select_with_mouse_viewmode_colums_3_with_groups() {
 #[test]
 fn check_resize_window_view_columns_3() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC3AF94EDA108D941)     
         Mouse.Drag(39,8,50,8) 
@@ -1526,7 +1526,7 @@ fn check_resize_window_view_columns_3() {
 #[test]
 fn check_resize_window_view_columns_3_from_end_width_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(End)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5CD50C2F808C5543)     
@@ -1568,7 +1568,7 @@ fn check_resize_window_view_columns_3_from_end_width_checkboxes() {
 #[test]
 fn check_hover_on_items_view_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5985022EA6C2FAFE)     
         Mouse.Move(3,3) 
@@ -1597,7 +1597,7 @@ fn check_hover_on_items_view_details() {
 #[test]
 fn check_hover_on_items_view_columns_3() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x7643ACC81F1299EF)     
         Mouse.Move(3,3) 
@@ -1656,7 +1656,7 @@ fn check_hover_on_items_view_columns_3() {
 #[test]
 fn check_sort_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD478C89C88EB3A43)  
         Mouse.Click(14,2,left)   
@@ -1699,7 +1699,7 @@ fn check_sort_no_groups() {
 #[test]
 fn check_sort_no_groups_3_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3032B710D6D3752)  
         Keyboard.Press(Ctrl+N)
@@ -1762,7 +1762,7 @@ fn check_sort_no_groups_3_columns_with_commands() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x493F449BF2AB2E62)  
         Keyboard.Press(F1)
@@ -1781,7 +1781,7 @@ fn check_sort_no_groups_3_columns_with_commands() {
 #[test]
 fn check_sort_groups_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x242A1971CD3A8F69)  
         Keyboard.Press(Ctrl+N)
@@ -1812,7 +1812,7 @@ fn check_sort_groups_details() {
 #[test]
 fn check_fold_groups_details_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x71ADDF80B0EFE8B2)  
         Keyboard.Press(Space)
@@ -1855,7 +1855,7 @@ fn check_fold_groups_details_with_keys() {
 #[test]
 fn check_fold_groups_details_with_keys_and_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x50422D61A602CC20)  
         Keyboard.Press(Enter)
@@ -1899,7 +1899,7 @@ fn check_fold_groups_details_with_keys_and_checkboxes() {
 #[test]
 fn check_fold_groups_details_with_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x71ADDF80B0EFE8B2)  
         Mouse.Click(2,2,left)
@@ -1942,7 +1942,7 @@ fn check_fold_groups_details_with_mouse() {
 #[test]
 fn check_fold_groups_3_columns_with_keys_and_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x978DA3298F62537B)  
         Keyboard.Press(Enter)
@@ -1986,7 +1986,7 @@ fn check_fold_groups_3_columns_with_keys_and_checkboxes() {
 #[test]
 fn check_item_check_with_keys_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x71D21AC2A0917A86)  
         Keyboard.Press(Down)
@@ -2022,7 +2022,7 @@ fn check_item_check_with_keys_no_groups() {
 #[test]
 fn check_item_check_with_keys_no_groups_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x1465916A8FFC10CE)  
         Keyboard.Press(Down)
@@ -2058,7 +2058,7 @@ fn check_item_check_with_keys_no_groups_checkboxes() {
 #[test]
 fn check_item_check_with_keys_no_groups_columns_2() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xAE1344FF63648BFF)  
         Keyboard.Press(Down)
@@ -2095,7 +2095,7 @@ fn check_item_check_with_keys_no_groups_columns_2() {
 #[test]
 fn check_item_check_with_keys_and_groups_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xFE38CA7939ABB271)  
         Keyboard.Press(Space)
@@ -2161,7 +2161,7 @@ fn check_item_check_with_keys_and_groups_details() {
 #[test]
 fn check_item_check_with_keys_and_groups_3_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x978DA3298F62537B)  
         Keyboard.Press(Space)
@@ -2227,7 +2227,7 @@ fn check_item_check_with_keys_and_groups_3_columns() {
 #[test]
 fn check_item_check_with_mouse_and_groups_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xFE38CA7939ABB271)  
         Mouse.Click(5,2,left)
@@ -2276,7 +2276,7 @@ fn check_item_check_with_mouse_and_groups_details() {
 #[test]
 fn check_item_check_with_mouse_and_groups_2_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x12903703CFE1E8FC)  
         Mouse.Click(5,1,left)
@@ -2364,7 +2364,7 @@ fn check_datetime_normal() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5B1C10DAD00281CD) 
         Mouse.Click(5,1,left) 
@@ -2432,7 +2432,7 @@ fn check_datetime_short() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x4554C81261452634) 
         Mouse.Click(5,1,left) 
@@ -2500,7 +2500,7 @@ fn check_datetime_full() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3B552F39E1B2838) 
         Mouse.Click(5,1,left) 
@@ -2547,7 +2547,7 @@ fn check_datetime_full() {
 #[test]
 fn check_filter_details_without_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCC575D7AD387F6A5)  
         Keyboard.TypeText('mi')
@@ -2578,7 +2578,7 @@ fn check_filter_details_without_groups() {
 #[test]
 fn check_filter_details_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x68027AE2F1046FCD)  
         Keyboard.TypeText('mi')
@@ -2610,7 +2610,7 @@ fn check_filter_details_with_groups() {
 #[test]
 fn check_filter_details_with_groups_no_result_search() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x68027AE2F1046FCD)  
         Keyboard.TypeText('xyztBC')
@@ -2633,7 +2633,7 @@ fn check_filter_details_with_groups_no_result_search() {
 #[test]
 fn check_filter_details_without_groups_no_result_search() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCC575D7AD387F6A5)  
         Keyboard.TypeText('xyztBC')
@@ -2655,7 +2655,7 @@ fn check_filter_details_without_groups_no_result_search() {
 #[test]
 fn check_filter_columns_search_age() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9A8829E6C6794A19)  
         Keyboard.TypeText('3')
@@ -2678,7 +2678,7 @@ fn check_filter_columns_search_age() {
 #[test]
 fn check_columns_autoresize_double_click_with_groups_with_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x147356C458F6062E)  
         Mouse.DoubleClick(11,1,left)
@@ -2704,7 +2704,7 @@ fn check_columns_autoresize_double_click_with_groups_with_checkboxes() {
 #[test]
 fn check_columns_autoresize_double_click_without_groups_with_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD2238E5F6838AE09)  
         Mouse.DoubleClick(6,1,left)
@@ -2729,7 +2729,7 @@ fn check_columns_autoresize_double_click_without_groups_with_checkboxes() {
 #[test]
 fn check_columns_autoresize_double_click_without_groups_without_checkboxes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC763EBB1152DC0CF)  
         Mouse.DoubleClick(6,1,left)
@@ -2754,7 +2754,7 @@ fn check_columns_autoresize_double_click_without_groups_without_checkboxes() {
 #[test]
 fn check_columns_autoresize_with_icon_small_details_no_checboxes_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x17100C2B7B5B024E)  
         Mouse.DoubleClick(6,1,left)
@@ -2774,7 +2774,7 @@ fn check_columns_autoresize_with_icon_small_details_no_checboxes_no_groups() {
 #[test]
 fn check_columns_autoresize_with_icon_small_details_no_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x97B4CEA673F134B8)  
         Mouse.DoubleClick(6,1,left)
@@ -2794,7 +2794,7 @@ fn check_columns_autoresize_with_icon_small_details_no_checboxes_with_groups() {
 #[test]
 fn check_columns_autoresize_with_icon_small_details_with_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC5DD39381C542B08)  
         Mouse.DoubleClick(6,1,left)
@@ -2815,7 +2815,7 @@ fn check_columns_autoresize_with_icon_small_details_with_checboxes_with_groups()
 #[test]
 fn check_columns_autoresize_with_icon_small_details_with_checboxes_without_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3C69A16A94AD801E)  
         Mouse.DoubleClick(6,1,left)
@@ -2835,7 +2835,7 @@ fn check_columns_autoresize_with_icon_small_details_with_checboxes_without_group
 #[test]
 fn check_columns_autoresize_with_icon_large_details_no_checboxes_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC86741106818EBCE)  
         Mouse.DoubleClick(6,1,left)
@@ -2855,7 +2855,7 @@ fn check_columns_autoresize_with_icon_large_details_no_checboxes_no_groups() {
 #[test]
 fn check_columns_autoresize_with_icon_large_details_no_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3360AF925AAB2A8F)  
         Mouse.DoubleClick(6,1,left)
@@ -2875,7 +2875,7 @@ fn check_columns_autoresize_with_icon_large_details_no_checboxes_with_groups() {
 #[test]
 fn check_columns_autoresize_with_icon_large_details_with_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC5DD39381C542B08)  
         Mouse.DoubleClick(6,1,left)
@@ -2896,7 +2896,7 @@ fn check_columns_autoresize_with_icon_large_details_with_checboxes_with_groups()
 #[test]
 fn check_columns_autoresize_with_icon_large_details_with_checboxes_without_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xFC318D489409A585)  
         Mouse.DoubleClick(6,1,left)
@@ -2916,7 +2916,7 @@ fn check_columns_autoresize_with_icon_large_details_with_checboxes_without_group
 #[test]
 fn check_icon_small_3_columns_no_checboxes_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x91E2941BE32F8DAF)  
     ";
@@ -2934,7 +2934,7 @@ fn check_icon_small_3_columns_no_checboxes_no_groups() {
 #[test]
 fn check_icon_small_3_columns_no_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x551ED6316723F225)     
     ";
@@ -2953,7 +2953,7 @@ fn check_icon_small_3_columns_no_checboxes_with_groups() {
 #[test]
 fn check_icon_small_3_columns_with_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD87F10C1D22554B1)  
     ";
@@ -2970,7 +2970,7 @@ fn check_icon_small_3_columns_with_checboxes_with_groups() {
 #[test]
 fn check_icon_small_3_columns_with_checboxes_without_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD5848AD1F98892E3)  
     ";
@@ -2989,7 +2989,7 @@ fn check_icon_small_3_columns_with_checboxes_without_groups() {
 #[test]
 fn check_icon_large_3_columns_no_checboxes_no_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6190A2B1430BD412)  
     ";
@@ -3007,7 +3007,7 @@ fn check_icon_large_3_columns_no_checboxes_no_groups() {
 #[test]
 fn check_icon_large_3_columns_no_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9B4A6D714FAF88F)     
     ";
@@ -3026,7 +3026,7 @@ fn check_icon_large_3_columns_no_checboxes_with_groups() {
 #[test]
 fn check_icon_large_3_columns_with_checboxes_with_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x7FA38519D4D7F5C3)  
     ";
@@ -3043,7 +3043,7 @@ fn check_icon_large_3_columns_with_checboxes_with_groups() {
 #[test]
 fn check_icon_large_3_columns_with_checboxes_without_groups() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x128B0BA6B5DAA76)  
     ";
@@ -3091,7 +3091,7 @@ fn check_custom_filter() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xEA6531BEDEBEEDB7)
         Keyboard.TypeText('8')
@@ -3149,7 +3149,7 @@ fn check_numeric_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2856BE886DE7BDDE)
         Keyboard.TypeText('1,0')
@@ -3223,7 +3223,7 @@ fn check_numeric_formater_renderer_with_macro() {
         debt: i64,
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2856BE886DE7BDDE)
         Keyboard.TypeText('1,0')
@@ -3316,7 +3316,7 @@ fn check_bool_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x436B2F176AEDC868)
         Keyboard.TypeText('Yes')
@@ -3399,7 +3399,7 @@ fn check_bool_formater_renderer_with_macro() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x436B2F176AEDC868)
         Keyboard.TypeText('Yes')
@@ -3490,7 +3490,7 @@ fn check_size_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x580385D00925B270)
     ";
@@ -3544,7 +3544,7 @@ fn check_size_formater_renderer_with_decimals() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xBF3A416D456E4D96)
     ";
@@ -3600,7 +3600,7 @@ fn check_size_formater_renderer_with_auto() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD59FF1A8E969B065)
     ";
@@ -3656,7 +3656,7 @@ fn check_time_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2A167C2A8155CCF)
     ";
@@ -3722,7 +3722,7 @@ fn check_date_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xA57A8DA7D0578F54)
     ";
@@ -3786,7 +3786,7 @@ fn check_percentage_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3AC07717D31D060F)
     ";
@@ -3834,7 +3834,7 @@ fn check_float_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xE9C5BED230AEFA5E)
     ";
@@ -3898,7 +3898,7 @@ fn check_on_change_current_item_event() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xBD45D8B7079B61BA)     
         Keyboard.Press(Down)
@@ -3949,7 +3949,7 @@ fn check_status_formater_renderer() {
         }
     }
     let script = "
-        { paint = false } 
+        { screen.visible = false } 
         Screen.Paint('1. Initial state')
         Screen.Assert(0xB6585EA6534B7778)
     ";
@@ -4036,7 +4036,7 @@ fn check_temperature_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD28567B414CAD555)
     ";
@@ -4099,7 +4099,7 @@ fn check_on_selection_changed_event() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x39603D1E8E3FDC2E) 
         Mouse.Click(5,1,left)      
@@ -4166,7 +4166,7 @@ fn check_on_item_action_event() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x39603D1E8E3FDC2E)  
         Keyboard.Press(Down,2)
@@ -4219,7 +4219,7 @@ fn check_area_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x11C90827B8B8029D)
     ";
@@ -4274,7 +4274,7 @@ fn check_distance_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5B6BB90EC503446A)
     ";
@@ -4328,7 +4328,7 @@ fn check_volume_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5DE42374940E54E)
     ";
@@ -4381,7 +4381,7 @@ fn check_weight_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF708A8445B8E4B4E)
     ";
@@ -4431,7 +4431,7 @@ fn check_speed_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCBF8030B31CD0A41)
     ";
@@ -4486,7 +4486,7 @@ fn check_rating_formater_renderer_simple() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xDF3716DCCA6AE2E1)
     ";
@@ -4540,7 +4540,7 @@ fn check_duration_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x920AA22037535EF1)
     ";
@@ -4595,7 +4595,7 @@ fn check_duration_formater_renderer() {
 #[test]
 fn check_custom_attribute_for_items_3_columns_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCC70B68242ACB2DD)
     ";
@@ -4611,7 +4611,7 @@ fn check_custom_attribute_for_items_3_columns_view() {
 #[test]
 fn check_custom_attribute_for_items_detail_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xAC7AF095CF9BFFC1)
     ";
@@ -4651,7 +4651,7 @@ fn check_currency_formater_renderer() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x88CAA81438278221)
     ";
@@ -4691,7 +4691,7 @@ fn check_currency_formater_renderer() {
 #[test]
 fn check_one_frozen_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x22C1646F5C353990)
         Keyboard.Press(Right,3) 
@@ -4720,7 +4720,7 @@ fn check_one_frozen_columns() {
 #[test]
 fn check_two_frozen_columns() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x1BB3696F21FF26F)
         Keyboard.Press(Right,3) 
@@ -4749,7 +4749,7 @@ fn check_two_frozen_columns() {
 #[test]
 fn check_folding_and_filtering() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9E3C11ECF6744DC9)
         Mouse.Click(2,2,left)
@@ -4784,7 +4784,7 @@ fn check_folding_and_filtering() {
 #[test]
 fn check_filtering_and_select_while_folded() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9E3C11ECF6744DC9)
         Mouse.Click(2,2,left)
@@ -4819,7 +4819,7 @@ fn check_filtering_and_select_while_folded() {
 #[test]
 fn check_mouse_wheel_details() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x936838B8F2CC884C)
         Mouse.Scroll(20,5,down,1)
@@ -4853,7 +4853,7 @@ fn check_mouse_wheel_details() {
 #[test]
 fn check_mouse_wheel_columns_3() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x55D64E63B3A6C855)
         Mouse.Scroll(20,5,right,2)
@@ -5191,7 +5191,7 @@ fn check_dynamically_change_view() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCDB1162625E29682)
         Keyboard.Press(Down,4)
@@ -5252,7 +5252,7 @@ fn check_item_custom_paint() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //|10++++   >|
         // width should be 10
         Screen.Paint('1. Initial state')
@@ -5323,7 +5323,7 @@ fn check_item_custom_paint_first_column_details() {
         }
     }
     let script = "
-        //{ paint = false }
+        //{ screen.visible = false }
         //│x 13+++       >│
         // 123456789012345
         // the width should be 13 (as we have the 'x ' prefix)
@@ -5395,7 +5395,7 @@ fn check_item_custom_paint_first_column_columns_3() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         //│x 10++++   >│
         // the width should be 10 (12 if we count the 'x ' prefix)
         Screen.Paint('1. Initial state')
@@ -5451,7 +5451,7 @@ fn check_proc_macro_listviewitem() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3F9D82EE992A190)
     ";
@@ -5511,7 +5511,7 @@ fn check_proc_macro_listviewitem_order_from_1() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x232187AB9FA9838)
     ";
@@ -5571,7 +5571,7 @@ fn check_proc_macro_listviewitem_order_from_0() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x232187AB9FA9838)
     ";
@@ -5727,7 +5727,7 @@ fn check_select_item_method() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x39603D1E8E3FDC2E)  
         Keyboard.Press(Down,2)
@@ -5780,7 +5780,7 @@ fn check_clear_method() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x39603D1E8E3FDC2E)  
         Keyboard.Press(Down,6)
@@ -5826,7 +5826,7 @@ fn check_clear_search_method() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x39603D1E8E3FDC2E)  
         Keyboard.TypeText('e')     
@@ -5842,7 +5842,7 @@ fn check_clear_search_method() {
 #[test]
 fn check_no_selection_mode() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (scroll starts from John,cursor on John)')
         Screen.Assert(0xF73F60131F7F0467)
         Keyboard.Press(Insert,2)
@@ -5882,7 +5882,7 @@ fn check_column_methods() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6963EDDD254CC945)
     ";
@@ -5924,7 +5924,7 @@ fn check_autoresize_temperature() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x1577B8621F47427A)
         Mouse.DoubleClick(12,1,left)
@@ -5971,7 +5971,7 @@ fn check_autoresize_volume() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x870BEA0E27BE58FD)
         Mouse.DoubleClick(28,1,left)
@@ -6024,7 +6024,7 @@ fn check_autoresize_distance() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x8C57A9C37F39E1F3)
         Mouse.DoubleClick(32,1,left)
@@ -6079,7 +6079,7 @@ fn check_autoresize_speed() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x8C57A9C37F39E1F3)
         Mouse.DoubleClick(32,1,left)
@@ -6140,7 +6140,7 @@ fn check_autoresize_currency() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xB633A26FD7634461)
         Mouse.DoubleClick(44,1,left)
@@ -6205,7 +6205,7 @@ fn check_autoresize_area() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2B7490D4BC88DD62)
         Mouse.DoubleClick(40,1,left)
@@ -6260,7 +6260,7 @@ fn check_autoresize_numeric() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xB4D438B2A197D21C)
         Mouse.DoubleClick(40,1,left)
@@ -6319,7 +6319,7 @@ fn check_autoresize_size() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2CD9300CE80A012C)
         Mouse.DoubleClick(44,1,left)
@@ -6383,7 +6383,7 @@ fn check_autoresize_size_width_decimals() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF19792D8F1900D8)
         Mouse.DoubleClick(44,1,left)
@@ -6429,7 +6429,7 @@ fn check_status_column_methods() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6570D6AFADC65AF2)
         Mouse.DoubleClick(5,1,left)
@@ -6488,7 +6488,7 @@ fn check_autoresize_ascii() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x8B4EA9EA4962A57E)
         Mouse.DoubleClick(4,1,left)
@@ -6521,7 +6521,7 @@ fn check_autoresize_weight() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xE8D2AAC329AD5730)
         Mouse.DoubleClick(20,1,left)
@@ -6566,7 +6566,7 @@ fn check_autoresize_numeric_float() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF6653489816382A4)
         Mouse.DoubleClick(40,1,left)
@@ -6617,7 +6617,7 @@ fn check_autoresize_duration() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x680A1FCA0586C2D1)
         Mouse.DoubleClick(40,1,left)
@@ -6668,7 +6668,7 @@ fn check_autoresize_percentage() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9A8DEA6C84CD18E5)
         Mouse.DoubleClick(24,1,left)
@@ -6718,7 +6718,7 @@ fn check_autoresize_date_time() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC79D414CF8357AF7)
         Mouse.DoubleClick(28,1,left)
@@ -6751,7 +6751,7 @@ fn check_autoresize_date_time() {
 #[test]
 fn check_current_group() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x7FA38519D4D7F5C3)  
     ";
@@ -6775,7 +6775,7 @@ fn check_current_group() {
 #[test]
 fn check_current_item() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x128B0BA6B5DAA76)  
     ";
@@ -6803,7 +6803,7 @@ fn check_current_item() {
 #[test]
 fn check_merge_border_mode_with_columns_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xD3F7CA6D4CB267DC)
    ";
@@ -6821,7 +6821,7 @@ fn check_merge_border_mode_with_columns_view() {
 #[test]
 fn check_merge_border_mode_with_details_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x633BD4603C8BF753)
    ";

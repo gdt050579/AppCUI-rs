@@ -56,7 +56,7 @@ fn check_theme_update() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xFAE7599256AB44D1) 
         Keyboard.Press(F1)
@@ -190,7 +190,7 @@ impl AppBarEvents for WindowWithTheme {
 #[test]
 fn check_default_theme() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
         Screen.Paint('Initial state')   
@@ -210,7 +210,7 @@ fn check_default_theme() {
 #[test]
 fn check_darkgray_theme() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
         Screen.Paint('Initial state')   
@@ -230,7 +230,7 @@ fn check_darkgray_theme() {
 #[test]
 fn check_light_theme() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
         Screen.Paint('Initial state')   
@@ -250,7 +250,7 @@ fn check_light_theme() {
 #[test]
 fn check_high_contrast_theme() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
         Screen.Paint('Initial state')   

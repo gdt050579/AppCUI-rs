@@ -261,7 +261,7 @@ fn check_mouse_keymodifier_mouse() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x614245CC84C42969)   
         Mouse.Drag(1,1,3,3);
@@ -296,7 +296,7 @@ fn check_mouse_keymodifier_mouse() {
 fn check_clipboard_api() {
     App::new()
         .size(Size::new(60, 10))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .runtime_check(|| {
             Clipboard::set_text("Hello, world!");
             assert_eq!(Clipboard::text(), Some("Hello, world!".to_string()));
@@ -324,7 +324,7 @@ fn check_clipboard_api_without_app_initialization() {
 fn check_app_create_with_title() {
     App::new()
         .size(Size::new(60, 10))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .title("Some title")
         .run()
         .unwrap();
@@ -332,14 +332,14 @@ fn check_app_create_with_title() {
 
 #[test]
 fn check_app_create_with_size() {
-    App::new().size(Size::new(60, 10)).debug_script("{ paint = false }").run().unwrap();
+    App::new().size(Size::new(60, 10)).debug_script("{ screen.visible = false }").run().unwrap();
 }
 
 #[test]
 fn check_app_create_with_invalid_size() {
     let a = App::new()
         .size(Size::new(60, 10))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .size(Size::new(0, 0))
         .run();
     assert!(a.is_err());
@@ -357,7 +357,7 @@ fn check_app_create_with_invalid_size() {
 fn check_app_create_with_timers_count() {
     App::new()
         .size(Size::new(60, 10))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .timers_count(10)
         .run()
         .unwrap();

@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_view_zero() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('0%')   
         Screen.Assert(0x1CB2372527F63465)   
     ";
@@ -18,7 +18,7 @@ fn check_view_zero() {
 #[test]
 fn check_view_50() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('50%')   
         Screen.Assert(0xB55672AEE746FC88)   
     ";
@@ -34,7 +34,7 @@ fn check_view_50() {
 #[test]
 fn check_view_85_and_text() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Running...  85%')   
         Screen.Assert(0xC5FB66591549844C)   
     ";
@@ -51,7 +51,7 @@ fn check_view_85_and_text() {
 #[test]
 fn check_view_100_and_text() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Completed  100%')   
         Screen.Assert(0x6684876DD9D4CEAD)   
     ";
@@ -68,7 +68,7 @@ fn check_view_100_and_text() {
 #[test]
 fn check_view_0_items() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('---%')   
         Screen.Assert(0x638F828C63689B2C)   
     ";
@@ -84,7 +84,7 @@ fn check_view_0_items() {
 #[test]
 fn check_methods() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('2%')   
         Screen.Assert(0xED37B7847F40AB5B)   
     ";
@@ -103,7 +103,7 @@ fn check_methods() {
 #[test]
 fn check_large_number_of_items() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('99%')   
         Screen.Assert(0x5ACEE3CF7DDDB08C)   
     ";
@@ -121,7 +121,7 @@ fn check_large_number_of_items() {
 #[test]
 fn check_show_eta_for_no_items() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('0% + eta')   
         Screen.Assert(0x47E85613777BE97)   
     ";
@@ -137,7 +137,7 @@ fn check_show_eta_for_no_items() {
 #[test]
 fn check_show_eta() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('20% + 00:02:40')   
         Screen.Assert(0xE6AB2456FCAA33CE)   
     ";
@@ -156,7 +156,7 @@ fn check_show_eta() {
 #[test]
 fn check_show_eta_more_than_one_week() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('10% + >1 week')   
         Screen.Assert(0xE238233C43771F70)   
     ";
@@ -173,7 +173,7 @@ fn check_show_eta_more_than_one_week() {
 #[test]
 fn check_show_eta_one_day() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('50% + >1 day')   
         Screen.Assert(0xC976C1D0A758949)   
     ";
@@ -190,7 +190,7 @@ fn check_show_eta_one_day() {
 #[test]
 fn check_show_eta_four_day() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('20% + >4 days')   
         Screen.Assert(0x699487060EFC4429)   
     ";
@@ -207,7 +207,7 @@ fn check_show_eta_four_day() {
 #[test]
 fn check_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xF35890A91AA2DA45)   
     ";
@@ -223,7 +223,7 @@ fn check_macro() {
 #[test]
 fn check_hide_percentage() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Just running... (20% is not printed), eta is 4 seconds')   
         Screen.Assert(0xA5C51B4854FAD972)   
     ";
@@ -239,7 +239,7 @@ fn check_hide_percentage() {
 #[test]
 fn check_paused() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Just running... (20% is not printed), and paused')   
         Screen.Assert(0x6316D1E95B82EFCB)   
     ";
@@ -255,7 +255,7 @@ fn check_paused() {
 #[test]
 fn check_resume() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('50%, Running... text and 10 sec ETA')    
         Screen.Assert(0x560946B21ADA059E)   
     ";

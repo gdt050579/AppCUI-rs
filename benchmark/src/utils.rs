@@ -6,7 +6,7 @@ pub(crate) fn script(show_screen: bool) -> String {
     if show_screen {
         script += "Paint.Enable(true)\n";
     } else {
-        script += "{ paint = false }\n";
+        script += "{ screen.visible = false }\n";
     }
     script
 }

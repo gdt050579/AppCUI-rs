@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_keyboard_normal() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x142F4584D04C8610)
         Keyboard.Press(Tab)
@@ -31,7 +31,7 @@ fn check_keyboard_normal() {
 #[test]
 fn check_keyboard_underlined() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x93A7E5D7693BF8D0)
         Keyboard.Press(Tab)
@@ -59,7 +59,7 @@ fn check_keyboard_underlined() {
 #[test]
 fn check_mouse_hover_normal() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x142F4584D04C8610)
         Mouse.Move(19,3)
@@ -124,7 +124,7 @@ fn check_events() {
 
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Button () has focus (default)')   
         Screen.Assert(0xB30105347DAB4CF8)   
         Keyboard.Press(Tab)
@@ -149,7 +149,7 @@ fn check_events() {
 #[test]
 fn check_events_single_selection() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.Initial State')   
         Screen.Assert(0x5F20CF032E36FB91)  
         Keyboard.Press(Enter)

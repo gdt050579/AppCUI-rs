@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_commands() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x8F46035284DF4B04)
         Keyboard.Press(F1)
@@ -57,7 +57,7 @@ fn check_commands() {
 #[test]
 fn check_state_commands() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('F1 State: Hidden')
         Screen.Assert(0x548C746494090210)
         Keyboard.Press(F1)
@@ -117,7 +117,7 @@ fn check_state_commands() {
 #[test]
 fn check_mouse_selection() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xBCC08015A93E5C3D)
         Mouse.Move(10,9)

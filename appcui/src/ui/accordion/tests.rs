@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_control_reposition() {
     let script = "
-        { paint = false } 
+        { screen.visible = false } 
         Screen.Paint('Initial state')   
         Screen.Assert(0x59375A32B72A3ACA)
         Mouse.Click(6,1,left)
@@ -50,7 +50,7 @@ fn check_control_reposition() {
 #[test]
 fn check_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x59375A32B72A3ACA)
         Keyboard.Press(Ctrl+Tab)
@@ -97,7 +97,7 @@ fn check_keys() {
 #[test]
 fn check_focus() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xF8B8FB1A7C6A4324)
     ";
@@ -136,7 +136,7 @@ fn check_focus() {
 #[test]
 fn check_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x59375A32B72A3ACA)
         Mouse.Click(20,10,left)
@@ -165,7 +165,7 @@ fn check_macro() {
 #[test]
 fn check_transparent_background() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xA1CFB89BF40E15DA)
     ";
@@ -187,7 +187,7 @@ fn check_transparent_background() {
 #[test]
 fn check_panel_caption_methods() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state with first panel selected')   
         Screen.Assert(0x78692C9C0A6DE6BF)
         Keyboard.Press(Alt+2)
@@ -325,7 +325,7 @@ fn check_panel_caption_methods() {
 #[test]
 fn check_not_process_input() {
     let script = "
-        { paint = false } 
+        { screen.visible = false } 
         Screen.Paint('Initial state')   
         Screen.Assert(0x59375A32B72A3ACA)
         Keyboard.Press('F1')
@@ -370,7 +370,7 @@ fn check_not_process_input() {
 #[test]
 fn check_events() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state with first panel selected')   
         Screen.Assert(0xA4066CC38F5343F2)
         Keyboard.Press(Alt+3)

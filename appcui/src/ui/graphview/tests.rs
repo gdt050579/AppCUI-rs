@@ -214,7 +214,7 @@ fn build_custom_graph_5() -> graphview::Graph<&'static str> {
 #[test]
 fn check_sinple_display() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xC976C47E78769FFC) 
     ";
@@ -238,7 +238,7 @@ fn check_sinple_display() {
 #[test]
 fn check_sinple_display_proc_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xC976C47E78769FFC) 
     ";
@@ -281,7 +281,7 @@ fn check_events() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x369776D345DF3EB4) 
         Keyboard.Press('Right')
@@ -335,7 +335,7 @@ fn check_events_with_mouse() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x369776D345DF3EB4) 
         Mouse.Click(9,2,left)
@@ -363,7 +363,7 @@ fn check_events_with_mouse() {
 #[test]
 fn check_graph_with_margins_for_node_single() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x7CDDF286305BF42D) 
     ";
@@ -385,7 +385,7 @@ fn check_graph_with_margins_for_node_single() {
 #[test]
 fn check_graph_with_margins_for_node_double() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x91DEDEB78C848365) 
     ";
@@ -407,7 +407,7 @@ fn check_graph_with_margins_for_node_double() {
 #[test]
 fn check_hover_node() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xA52D4BE5FE3169FD) 
         Mouse.Move(15,4)
@@ -438,7 +438,7 @@ fn check_hover_node() {
 #[test]
 fn check_tree_view() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xBE6D432823B0BC2B)           
     ";
@@ -458,7 +458,7 @@ fn check_tree_view() {
 #[test]
 fn check_tree_view_packed() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x29694D45CF699BF)           
     ";
@@ -479,7 +479,7 @@ fn check_tree_view_packed() {
 #[test]
 fn check_custom_graph() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x3A54E82DF4408030)           
     ";
@@ -495,7 +495,7 @@ fn check_custom_graph() {
 #[test]
 fn check_arrange_hierarchical() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xC6B8B2D87813BCED)           
     ";
@@ -511,7 +511,7 @@ fn check_arrange_hierarchical() {
 #[test]
 fn check_arrange_grid() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x1F4C38ABDB6BB845)           
     ";
@@ -529,7 +529,7 @@ fn check_arrange_grid() {
 #[test]
 fn check_arrange_circular() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x710407C8369BB527)           
     ";
@@ -545,7 +545,7 @@ fn check_arrange_circular() {
 #[test]
 fn check_arrange_force_directed() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xCF8E04F6F85CD000)           
     ";
@@ -561,7 +561,7 @@ fn check_arrange_force_directed() {
 #[test]
 fn check_mouse_wheel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x2A306A3D0F8190EA)
         Mouse.Scroll(20,10,right,3)
@@ -589,7 +589,7 @@ fn check_mouse_wheel() {
 #[test]
 fn check_scroll_view_via_keyboard() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x2A306A3D0F8190EA)
         Keyboard.Press(Alt+Right,3)
@@ -629,7 +629,7 @@ fn check_scroll_view_via_keyboard() {
 #[test]
 fn check_search_bar() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x710407C8369BB527)   
         Keyboard.TypeText('N1')        
@@ -663,7 +663,7 @@ fn check_search_bar() {
 #[test]
 fn check_moving_nodes_with_keyboard() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (on node <1>)')   
         Screen.Assert(0x11284079999C4D55)
         Keyboard.Press(Right)           
@@ -723,7 +723,7 @@ fn check_moving_nodes_with_keyboard() {
 #[test]
 fn check_scroll_from_scrollbars() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x522B607E2901558)
         Mouse.Click(37,19,left)
@@ -768,7 +768,7 @@ fn check_scroll_from_scrollbars() {
 #[test]
 fn check_navigate_between_nodes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558)
         Keyboard.Press(Ctrl+Tab)
@@ -793,7 +793,7 @@ fn check_navigate_between_nodes() {
 #[test]
 fn check_graph_disabled() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0xD7A096B508B654AB) 
     ";
@@ -809,7 +809,7 @@ fn check_graph_disabled() {
 #[test]
 fn check_graph_without_focus() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (focus on button)')   
         Screen.Assert(0x9F6629F0F641D509) 
         Keyboard.Press(Tab)
@@ -829,7 +829,7 @@ fn check_graph_without_focus() {
 #[test]
 fn check_graph_with_u32() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xCF5921784B552D98) 
         Mouse.Move(23,6)
@@ -853,7 +853,7 @@ fn check_graph_with_u32() {
 #[test]
 fn check_graph_with_i32() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x240751B72EF9B9E0) 
         Mouse.Move(5,6)
@@ -879,7 +879,7 @@ fn check_graph_with_i32() {
 #[test]
 fn check_scroll_with_mouse_drag() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
         Mouse.Drag(30,9,17,9)
@@ -907,7 +907,7 @@ fn check_scroll_with_mouse_drag() {
 #[test]
 fn check_mouse_drag_nodes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
         Mouse.Drag(9,7,30,17)
@@ -935,7 +935,7 @@ fn check_mouse_drag_nodes() {
 #[test]
 fn check_api() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
     ";
@@ -956,7 +956,7 @@ fn check_api() {
 #[test]
 fn check_click_double_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
         Mouse.Click(9,7,left)
@@ -979,7 +979,7 @@ fn check_click_double_click() {
 #[test]
 fn check_mouse_event_enter_leave() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xED41A043919CE36B)    
         Keyboard.Press(Tab)   
@@ -1010,7 +1010,7 @@ fn check_mouse_event_enter_leave() {
 #[test]
 fn check_custom_nodes() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x75EDC95A42AF8EB2)    
     ";
@@ -1028,7 +1028,7 @@ fn check_custom_nodes() {
 #[test]
 fn check_small_graph_grid() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x3F3EA09383A225E1)    
     ";
@@ -1046,7 +1046,7 @@ fn check_small_graph_grid() {
 #[test]
 fn check_small_graph_circular() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xC3ACDE8A75F03BB2)    
     ";
@@ -1063,7 +1063,7 @@ fn check_small_graph_circular() {
 #[test]
 fn check_small_graph_hierarchical() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x3F3EA09383A225E1)    
     ";
@@ -1080,7 +1080,7 @@ fn check_small_graph_hierarchical() {
 #[test]
 fn check_normal_graph_grid() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xA4BD71B231C98680)    
     ";
@@ -1099,7 +1099,7 @@ fn check_normal_graph_grid() {
 #[test]
 fn check_empty_graph_grid() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x6F340CB050701481)   
         Keyboard.TypeText('abc')
@@ -1134,7 +1134,7 @@ fn check_empty_graph_grid() {
 #[test]
 fn check_graph_with_cusom_node_positions() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xB58F2D09300FF889)    
     ";
@@ -1152,7 +1152,7 @@ fn check_graph_with_cusom_node_positions() {
 #[test]
 fn check_multi_graph_hierarchical() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')
         Screen.Assert(0xE3FB6F2B982BED13)
     ";
@@ -1170,7 +1170,7 @@ fn check_multi_graph_hierarchical() {
 #[test]
 fn check_multi_graph_circular() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x9CEFA8197DC8117)    
     ";
@@ -1188,7 +1188,7 @@ fn check_multi_graph_circular() {
 #[test]
 fn check_multi_graph_force_directed() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x6B3617673D0B6383)    
     ";
@@ -1254,7 +1254,7 @@ fn check_doc_example() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xCC478EC25AC80686)  
         Mouse.Click(24,2,left)  
@@ -1278,7 +1278,7 @@ fn modify_graph_test_graphview() -> GraphView<&'static str> {
 #[test]
 fn modify_graph_set_node_text_color_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('modify_graph: set_text_attribute (red foreground)')
         Screen.Assert(0x5814A3858DC8E69)
     ";
@@ -1299,7 +1299,7 @@ fn modify_graph_set_node_text_color_check_hash() {
 #[test]
 fn modify_graph_set_node_border_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('modify_graph: set_border (double) - height will chage to support the border')
         Screen.Assert(0xF48C83C7DCE8EF51)
     ";
@@ -1320,7 +1320,7 @@ fn modify_graph_set_node_border_check_hash() {
 #[test]
 fn modify_graph_set_node_content_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('modify_graph: set_value (label text)')
         Screen.Assert(0xD8FD6426B4F7736D)
     ";
@@ -1341,7 +1341,7 @@ fn modify_graph_set_node_content_check_hash() {
 #[test]
 fn modify_graph_set_color_border_and_content_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('modify_graph: color + border + value in one closure')
         Screen.Assert(0xD307A82D0CDA1AFB)
     ";
@@ -1364,7 +1364,7 @@ fn modify_graph_set_color_border_and_content_check_hash() {
 #[test]
 fn modify_graph_add_two_nodes_and_edge_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('modify_graph: add_node x2 + add_edge(0 -> 1)')
         Screen.Assert(0x8F7C724263880506)
     ";
@@ -1401,7 +1401,7 @@ fn modify_graph_add_two_nodes_and_edge_check_hash() {
 #[test]
 fn modify_graph_delete_node_with_edges_check_hash() {
     let script = "
-        { paint = false } 
+        { screen.visible = false } 
         Screen.Paint('modify_graph: delete_node(1) removes B (edges 0->1 and 1->3)')
         Screen.Assert(0xB2685CB981BCDA7)
     ";
@@ -1457,7 +1457,7 @@ fn graph_four_nodes_multiselect_layout() -> graphview::Graph<&'static str> {
 #[test]
 fn multiselect_space_three_nodes_then_ctrl_arrow_move_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
 
         Screen.Paint('1. Initial state')
         Screen.Assert(0xB25906CDFF834E58)
@@ -1509,7 +1509,7 @@ fn multiselect_space_three_nodes_then_ctrl_arrow_move_check_hash() {
 #[test]
 fn multiselect_ctrl_click_three_nodes_then_ctrl_arrow_move_check_hash() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
 
         Screen.Paint('1. Initial state')
         Screen.Assert(0xB25906CDFF834E58)
@@ -1602,7 +1602,7 @@ fn ctrl_click_empty_add_three_nodes_then_right_drag_edges_check_hash() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
 
         Screen.Paint('1. Empty graph')
         Screen.Assert(0xE3D0E179665B4428)
@@ -1687,7 +1687,7 @@ fn ctrl_click_empty_double_border_three_nodes_ctrl_a_right_drag_edges_check_hash
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
 
         Screen.Paint('1. Empty graph')
         Screen.Assert(0xE3D0E179665B4428)

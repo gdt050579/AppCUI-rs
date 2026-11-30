@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_on_paint() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('tests')   
         Screen.Assert(0x7309311AC45F730F)
     ";
@@ -33,7 +33,7 @@ fn check_on_paint() {
 #[test]
 fn check_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('macro tests')   
         Screen.Assert(0x598A2D33EC5D8CF0)
     ";
@@ -51,7 +51,7 @@ fn check_macro() {
 #[test]
 fn check_tab_key() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
         Screen.Paint('initial state (focus on first)')   
@@ -90,7 +90,7 @@ fn check_tab_key() {
 #[test]
 fn check_enter_key() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
         Screen.Paint('initial state (focus on first)')   
@@ -132,7 +132,7 @@ fn check_enter_key() {
 #[test]
 fn check_esc_key() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
         Screen.Paint('initial state (focus on first)')   
@@ -199,7 +199,7 @@ fn check_events() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xF7B889598DA3905D)
         Keyboard.Press(Ctrl+Alt+Shift+F5)
@@ -212,7 +212,7 @@ fn check_events() {
 #[test]
 fn check_api() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('tests')   
         Screen.Assert(0xDD6F824143FF6353)
     ";

@@ -48,7 +48,7 @@ fn check_button_control() {
 
     let script = "
         {
-            paint = false
+            screen.visible = false
         }
         Screen.Paint('Button 2 has focus (default)')   
         Screen.Assert(0x2D08048B47432DA)   
@@ -115,7 +115,7 @@ fn check_button_control_2() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial focus => Add (0) and Reset')   
         Screen.Assert(0xBAE7A3089D249D76) 
         Mouse.Click(20,4,left) 
@@ -134,7 +134,7 @@ fn check_button_control_2() {
 #[test]
 fn check_button_control_with_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('tests')   
         Screen.Assert(0xC656986DBDA863BA)
     ";
@@ -204,7 +204,7 @@ fn check_button_control_hotkey() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (button has focus)')   
         Screen.Assert(0xC0D3A46EDB6311E4)   
         Keyboard.Press(Enter)
@@ -261,7 +261,7 @@ fn check_button_methods() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0xDD94DF7CDA9CDD1E)   
         Keyboard.Press(Enter)
@@ -277,7 +277,7 @@ fn check_button_methods() {
 #[test]
 fn check_tool_tip() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (Button caption = large text for)')   
         Screen.Assert(0x6E6CDEEDE309D115)
         Mouse.Move(20,4)
@@ -295,7 +295,7 @@ fn check_tool_tip() {
 #[test]
 fn check_mouse_drag_test() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xB10F054B07F2FF0)
         Mouse.Press(20,4,left)
@@ -352,7 +352,7 @@ fn check_visible() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.Initial State')   
         Screen.Assert(0x47599F7DC8243679)
         Keyboard.Press(Space)   
@@ -368,7 +368,7 @@ fn check_visible() {
 #[test]
 fn check_raised_button() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x522A7B233FE38A54)
         Mouse.Move(18,3)

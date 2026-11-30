@@ -7,7 +7,7 @@ fn chart() -> PieChart {
 fn in_app(test: impl FnOnce() + 'static) {
     App::new()
         .size(Size::new(40, 12))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .window(|| {
             test();
             window!("Test,d:f")
@@ -128,7 +128,7 @@ fn check_set_attr() {
 fn run_set_label_and_attr(hash: &str, changed: bool) {
     let script = format!(
         "
-        {{ paint = false }}
+        {{ screen.visible = false }}
         Screen.Paint('labels and colors')
         Screen.Assert({hash})
     "
@@ -190,7 +190,7 @@ fn check_clear() {
 #[test]
 fn check_in_window() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('empty chart')
     ";
     App::new()
@@ -381,7 +381,7 @@ fn check_largest_remainder() {
 #[test]
 fn check_surface_paint() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('pie with 1/3 and 2/3 drawn on the chart background')
         Screen.Assert(0xD8E8A7FF19EBA5CE)
     ";
@@ -437,7 +437,7 @@ fn ellipse_with_hole(cx: f64, cy: f64, rx: f64, ry: f64, hollow: super::HollowTh
 fn check_render(name: &str, values: &'static [u64], w: u32, h: u32, hash: u64) {
     let script = format!(
         "
-        {{ paint = false }}
+        {{ screen.visible = false }}
         Screen.Paint('{name}')
         Screen.Assert(0x{hash:X})
     "
@@ -508,7 +508,7 @@ fn check_slice_colors() {
 #[test]
 fn check_explicit_color() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('red and green halves')
         Screen.Assert(0x1FF0F62AA7C23C99)
     ";
@@ -572,7 +572,7 @@ fn check_render_many_slices() {
 #[test]
 fn check_render_disabled() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('disabled: gray silhouette')
         Screen.Assert(0xC2B786151B233A29)
     ";
@@ -595,7 +595,7 @@ fn check_render_disabled() {
 #[test]
 fn check_render_after_set_value() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('after set_value: 1/4 and 3/4')
         Screen.Assert(0x6E8CB6E15B0ECAAD)
     ";
@@ -624,7 +624,7 @@ use super::{DrawModeRenderer, DrawModeShape, HollowThickness};
 fn check_render_with(name: &str, values: &'static [u64], w: u32, h: u32, setup: fn(&mut PieChart), hash: u64) {
     let script = format!(
         "
-        {{ paint = false }} 
+        {{ screen.visible = false }} 
         Screen.Paint('{name}')
         Screen.Assert(0x{hash:X})
     "
@@ -1135,7 +1135,7 @@ fn check_center_of_a_big_ring_slice() {
 fn check_tooltip_stays_on_the_slice_center() {
     // hovering two different cells of the same slice shows the tooltip in the same place
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Move(23,5)
         Screen.Paint('tooltip from one cell of slice A')
         Screen.Assert(0x583A561B6F4B4CFC)
@@ -1289,7 +1289,7 @@ fn row_is_blank(s: &Surface, y: i32, w: i32) -> bool {
 #[test]
 fn check_selection_on_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('nothing selected')
         Screen.Assert(0xDCE4A95EE1BA5A62)
         Mouse.Click(23,10,left)
@@ -1358,7 +1358,7 @@ fn check_selected_slice_api() {
 fn check_set_selected_slice_paints_like_a_click() {
     // the same chart as in `check_selection_on_click`, with slice A selected from code
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('slice A (right half) selected: the other slices are dimmed')
         Screen.Assert(0x9E0559F0415963FC)
     ";
@@ -1424,7 +1424,7 @@ fn check_percentage_texts() {
 #[test]
 fn check_labels_outside_percentage() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('outside labels with percentages')
         Screen.Assert(0xD4540A40CAA2C4D0)
     ";
@@ -1578,7 +1578,7 @@ fn check_inside_label_is_centered_on_the_slice() {
 fn check_label_screen(name: &str, values: &'static [(u64, &'static str)], w: u32, h: u32, setup: fn(&mut PieChart), hash: u64) {
     let script = format!(
         "
-        {{ paint = false }}
+        {{ screen.visible = false }}
         Screen.Paint('{name}')
         Screen.Assert(0x{hash:X})
     "
@@ -2267,7 +2267,7 @@ fn check_render_start_angle() {
 #[test]
 fn check_labels_outside_counter_clockwise() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('outside labels, from 270 degrees, counter-clockwise')
         Screen.Assert(0x1A86168CF262E606)
     ";
@@ -2331,7 +2331,7 @@ fn check_events() {
     EVENTS.lock().unwrap().clear();
     // slice A is the right half, B the bottom-left quarter, C the top-left quarter
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Click(23,10,left)
         Mouse.Click(14,12,left)
         Mouse.Click(14,12,left)
@@ -2386,7 +2386,7 @@ fn check_keyboard_selection() {
     static KEY_EVENTS: Mutex<Vec<String>> = Mutex::new(Vec::new());
     KEY_EVENTS.lock().unwrap().clear();
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0xD7152921A069E9F5)
         Keyboard.Press(Right)
@@ -2454,7 +2454,7 @@ fn check_keyboard_selection_paints_like_a_click() {
     // the same chart as in `check_selection_on_click`, with slice A selected with the keyboard:
     // the same screens as with a click
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Right)
         Screen.Paint('slice A selected with the keyboard: the other slices are dimmed')
         Screen.Assert(0x9E0559F0415963FC)
@@ -2629,7 +2629,7 @@ fn check_macro_layout_and_state() {
 #[test]
 fn check_macro_paint() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('macro chart')
         Screen.Assert(0x8C751E486EB42E43)
     ";

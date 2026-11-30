@@ -174,7 +174,7 @@ fn test_get_id_from_header() {
 #[test]
 fn check_scrollbars_on_arrows_and_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5EC4171CCE8C9EA9)
         Keyboard.Press(Right,5)
@@ -256,7 +256,7 @@ fn check_scrollbars_on_arrows_and_click() {
 #[test]
 fn check_scrollbars_on_drag_and_weel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x93FD8A2AF6052839)
         Mouse.Scroll(5,5,down,5)
@@ -331,7 +331,7 @@ fn check_scrollbars_on_drag_and_weel() {
 #[test]
 fn check_move_to_section_on_link_click() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x173C84B9116601C0)
         Mouse.Move(3,2)
@@ -391,7 +391,7 @@ fn check_move_to_section_on_link_click() {
 #[test]
 fn check_inactive() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF5953A121DF629B6)
         Mouse.Move(3,2)
@@ -437,7 +437,7 @@ fn check_inactive() {
 #[test]
 fn check_set_content() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF1F34BA26A32DF9C)
 ";

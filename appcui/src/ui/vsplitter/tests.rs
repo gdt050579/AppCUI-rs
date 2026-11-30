@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_create() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         // ┌─ Left ─────────────┐
         // ┌─ Right ────────────┐
         Screen.Paint('Initial state')   
@@ -22,7 +22,7 @@ fn check_create() {
 #[test]
 fn check_create_procmacro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xD1DEEDEB85046D1)
     ";
@@ -39,7 +39,7 @@ fn check_create_procmacro() {
 #[test]
 fn check_keyboard_movement() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xE2548C89F72469D9)
         Keyboard.Press(Ctrl+Alt+Left)
@@ -76,7 +76,7 @@ fn check_keyboard_movement() {
 #[test]
 fn check_keyboard_movement_with_procmacro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xE2548C89F72469D9)
         Keyboard.Press(Ctrl+Alt+Left)
@@ -111,7 +111,7 @@ fn check_keyboard_movement_with_procmacro() {
 #[test]
 fn check_mouse_buttons() {
     let script = "
-        { paint = false }        
+        { screen.visible = false }        
         Screen.Paint('Initial state')   
         Screen.Assert(0xE2548C89F72469D9)
         Mouse.Click(30,2,left)
@@ -139,7 +139,7 @@ fn check_mouse_buttons() {
 #[test]
 fn check_mouse_movement() {
     let script = "
-        { paint = false }        
+        { screen.visible = false }        
         Screen.Paint('Initial state')   
         Screen.Assert(0xE2548C89F72469D9)
         Mouse.Move(30,2)
@@ -182,7 +182,7 @@ fn check_mouse_movement() {
 #[test]
 fn check_resize_preseve_aspect_ratio_with_percentage() {
     let script = "
-        { paint = false }        
+        { screen.visible = false }        
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xFC29EDD7475CF785)
         Mouse.Drag(29,9,35,9)
@@ -208,7 +208,7 @@ fn check_resize_preseve_aspect_ratio_with_percentage() {
 #[test]
 fn check_resize_preseve_aspect_ratio_with_absolute() {
     let script = "
-        { paint = false }        
+        { screen.visible = false }        
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x83B50620086A8781)
         Mouse.Drag(29,9,35,9)
@@ -234,7 +234,7 @@ fn check_resize_preseve_aspect_ratio_with_absolute() {
 #[test]
 fn check_resize_preseve_left_width_with_absolute() {
     let script = "
-        { paint = false }   
+        { screen.visible = false }   
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xEA732DB4A58A4F60)
         Mouse.Drag(29,9,35,9)
@@ -278,7 +278,7 @@ fn check_resize_preseve_left_width_with_absolute() {
 #[test]
 fn check_resize_preseve_left_width_with_percentage() {
     let script = "
-        { paint = false } 
+        { screen.visible = false } 
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xEA732DB4A58A4F60)
         Mouse.Drag(29,9,35,9)
@@ -322,7 +322,7 @@ fn check_resize_preseve_left_width_with_percentage() {
 #[test]
 fn check_resize_preseve_right_width_with_absolute() {
     let script = "
-        { paint = false }   
+        { screen.visible = false }   
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x83B50620086A8781)
         Mouse.Drag(29,9,35,9)
@@ -366,7 +366,7 @@ fn check_resize_preseve_right_width_with_absolute() {
 #[test]
 fn check_resize_preseve_right_width_with_percentage() {
     let script = "
-        { paint = false }   
+        { screen.visible = false }   
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x83B50620086A8781)
         Mouse.Drag(29,9,35,9)
@@ -421,7 +421,7 @@ Types: The most common pooling operation is max pooling, which takes the maximum
 Multiple convolutional and pooling layers are stacked together, allowing the network to learn hierarchical features. Early layers learn low-level features (e.g., edges), while deeper layers learn high-level features (e.g., objects or faces).
     ";
     let script = "
-        { paint = false }   
+        { screen.visible = false }   
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xACEBB5D97674A67B)
         Mouse.Move(12,9)
@@ -456,7 +456,7 @@ Multiple convolutional and pooling layers are stacked together, allowing the net
 #[test]
 fn check_mouse_wheel_and_doubleclicked() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         // ┌─ Left ─────────────┐
         // ┌─ Right ────────────┐
         Screen.Paint('1. Initial state')   
@@ -481,7 +481,7 @@ fn check_mouse_wheel_and_doubleclicked() {
 #[test]
 fn check_merge_borders() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         // ┌─ Left ─────────────┐
         // ┌─ Right ────────────┐
         Screen.Paint('1.Initial state')   

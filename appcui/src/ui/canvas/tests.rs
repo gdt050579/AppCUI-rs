@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_keyboard() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xDD19FB5257AF4C39)
         Keyboard.Press(Right)
@@ -101,7 +101,7 @@ fn check_keyboard() {
 #[test]
 fn check_keyboard_2() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xECD64DA8EC4ABB22)
         Keyboard.Press(Ctrl+Right)
@@ -185,7 +185,7 @@ fn check_keyboard_2() {
 #[test]
 fn check_background_char() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x209459BC48B6383C)
 ";
@@ -203,7 +203,7 @@ fn check_background_char() {
 #[test]
 fn check_mouse_on_scrollbars() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x5482fcc49857230a)
         Keyboard.Press(Tab)
@@ -307,7 +307,7 @@ fn check_mouse_on_scrollbars() {
 #[test]
 fn check_mouse_on_scrollbars_resize() {
     let script = "
-    { paint = false }
+    { screen.visible = false }
     Screen.Paint('Initial State')
     Screen.Assert(0x5482fcc49857230a)
     Keyboard.Press(Tab)
@@ -383,7 +383,7 @@ fn check_mouse_on_scrollbars_resize() {
 #[test]
 fn check_macro_init_1() {
     let script = "
-    { paint = false }
+    { screen.visible = false }
     Screen.Paint('Initial State')
     Screen.Assert(0x5482fcc49857230a)
     Keyboard.Press(Tab)
@@ -415,7 +415,7 @@ fn check_macro_init_1() {
 #[test]
 fn check_macro_init_2() {
     let script = "
-    { paint = false }
+    { screen.visible = false }
     Screen.Paint('Initial State')
     Screen.Assert(0x30DC80BF114CEFBE)     
     Keyboard.Press(Tab)
@@ -452,7 +452,7 @@ It is popular for systems programming.
 From: https://en.wikipedia.org/wiki/Rust_(programming_language)
 ";
     let script = "
-{ paint = false }
+{ screen.visible = false }
 Terminal.Resize(60,20)
 Screen.Paint('Initial state')
 Screen.Assert(0xc9196f52d863ff88)
@@ -485,7 +485,7 @@ Screen.Assert(0xc9196f52d863ff88)
 #[test]
 fn check_resize_surface() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x98D5E1882902B363)
         Keyboard.Press(Enter)
@@ -547,7 +547,7 @@ fn check_resize_surface() {
 #[test]
 fn check_mouse_wheel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x479AB05739A30F31)
         Mouse.Scroll(25,10,down,1)
@@ -604,7 +604,7 @@ fn check_mouse_wheel() {
 #[test]
 fn check_true_colors_rendering() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xBF4312A1691D7AD8)
     ";
@@ -628,7 +628,7 @@ fn check_true_colors_rendering() {
 #[test]
 fn check_char_flags() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCF13E28C3D4AADA9)
     ";
@@ -663,7 +663,7 @@ fn check_char_flags() {
 #[test]
 fn check_colors_schema_false() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x29C1D764587643BE)
     ";
@@ -688,7 +688,7 @@ fn check_colors_schema_false() {
 #[test]
 fn check_terminal_palette() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x29C1D764587643BE)
     ";

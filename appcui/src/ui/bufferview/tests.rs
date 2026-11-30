@@ -2055,7 +2055,7 @@ fn bufferview_decode_utf8_noop_when_unchanged() {
 
 #[test]
 fn bufferview_interval_name_at() {
-    App::new().size(Size::new(60, 15)).debug_script("{ paint = false }").runtime_check(|| {
+    App::new().size(Size::new(60, 15)).debug_script("{ screen.visible = false }").runtime_check(|| {
         let bv = make_bufferview_with_intervals(test_buffer_data());
         assert_eq!(bv.interval_name_at(0), Some("Header"));
         assert_eq!(bv.interval_name_at(15), Some("Header"));
@@ -2245,7 +2245,7 @@ fn bufferview_read_bytes_into_vec() {
 #[test]
 fn check_bufferview_set_current_pos() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial cursor at position 0')
         Screen.Assert(0x838CCA34E88EF086)
         Keyboard.Press(F3)
@@ -2299,7 +2299,7 @@ fn check_bufferview_take_buffer() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Buffer with data')
         Screen.Assert(0xF40B8C83B445A8B8)
         Keyboard.Press(F3)
@@ -2361,7 +2361,7 @@ fn check_bufferview_resize_buffer_with_commands() {
     const FILL_BYTE: u8 = 0xFE;
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x54588344E8C41577)
         Keyboard.Press(End)
@@ -2432,7 +2432,7 @@ fn check_bufferview_insert_and_overwrite_bytes_with_commands() {
     const OVERWRITE_BYTES: &[u8] = b"XY";
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x76270CE76FCBA0DC)
         Keyboard.Press(End)
@@ -2498,7 +2498,7 @@ fn check_bufferview_insert_and_overwrite_bytes_with_commands() {
 #[test]
 fn check_bufferview_bin_edit_with_tab_and_right() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6D1403D1B65FE07F)
         Keyboard.TypeText('10101010')
@@ -2523,7 +2523,7 @@ fn check_bufferview_bin_edit_with_tab_and_right() {
 #[test]
 fn check_bufferview_oct_edit_with_tab_and_right() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x48418EB0061457AC)
         Keyboard.TypeText('377')
@@ -2548,7 +2548,7 @@ fn check_bufferview_oct_edit_with_tab_and_right() {
 #[test]
 fn check_bufferview_uint_edit_with_tab_enter_and_right() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x67C5151D18D655E2)
         Keyboard.TypeText('255')
@@ -2574,7 +2574,7 @@ fn check_bufferview_uint_edit_with_tab_enter_and_right() {
 #[test]
 fn check_bufferview_int_edit_with_tab_enter_and_right() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC31C67AA0F903E4E)
         Keyboard.TypeText('-1')
@@ -2600,7 +2600,7 @@ fn check_bufferview_int_edit_with_tab_enter_and_right() {
 #[test]
 fn check_bufferview_float_edit_with_tab_enter_and_right() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x14322C23B27E27A7)
         Keyboard.TypeText('+240.000')
@@ -2626,7 +2626,7 @@ fn check_bufferview_float_edit_with_tab_enter_and_right() {
 #[test]
 fn check_bufferview_ascii_codepage() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('ASCII codepage')
         Screen.Assert(0xEB04DE43EB28189B)
     ";
@@ -2647,7 +2647,7 @@ fn check_bufferview_ascii_codepage() {
 #[test]
 fn check_bufferview_big_endian_uint16() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Big endian u16')
         Screen.Assert(0x2B8EDFBE0E457FEC)
     ";
@@ -2669,7 +2669,7 @@ fn check_bufferview_big_endian_uint16() {
 #[test]
 fn check_bufferview_custom_address_name() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Custom address title')
         Screen.Assert(0x212D5CD189C85A12)
     ";
@@ -2685,7 +2685,7 @@ fn check_bufferview_custom_address_name() {
 #[test]
 fn check_bufferview_wide_address_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Wide address column')
         Screen.Assert(0xD78FF8C6527DD441)
     ";
@@ -2701,7 +2701,7 @@ fn check_bufferview_wide_address_column() {
 #[test]
 fn check_bufferview_address_hidden() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Address column hidden')
         Screen.Assert(0x7AF587C34BAFFFBA)
     ";
@@ -2717,7 +2717,7 @@ fn check_bufferview_address_hidden() {
 #[test]
 fn check_bufferview_create() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x6F386642B4BD3242)
     ";
@@ -2731,7 +2731,7 @@ fn check_bufferview_create() {
 #[test]
 fn check_bufferview_create_with_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x6F386642B4BD3242)
     ";
@@ -2747,7 +2747,7 @@ fn check_bufferview_create_with_macro() {
 #[test]
 fn check_bufferview_disabled_ignores_key_and_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Disabled initial state')
         Screen.Assert(0x7C4CBB97ED2BFF63)
         Keyboard.Press(Right,3)
@@ -2771,7 +2771,7 @@ fn check_bufferview_disabled_ignores_key_and_mouse() {
 #[test]
 fn check_bufferview_int_i8_large_buffer_navigation_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(Right)
@@ -2809,7 +2809,7 @@ fn check_bufferview_int_i8_large_buffer_navigation_with_keys() {
 #[test]
 fn check_bufferview_int_i8_large_buffer_selection_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(Shift+Right)
@@ -2841,7 +2841,7 @@ fn check_bufferview_int_i8_large_buffer_selection_with_keys() {
 #[test]
 fn check_bufferview_navigation_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Right,3)
@@ -2867,7 +2867,7 @@ fn check_bufferview_navigation_with_keys() {
 #[test]
 fn check_bufferview_selection_with_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Shift+Right,4)
@@ -2890,7 +2890,7 @@ fn check_bufferview_selection_with_keys() {
 #[test]
 fn check_bufferview_panel_toggle() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state on hex panel')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
@@ -2913,7 +2913,7 @@ fn check_bufferview_panel_toggle() {
 #[test]
 fn check_bufferview_tab_switches_active_panel_flag() {
     let script_with_flag = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. TabSwitchesActivePanel: initial hex panel')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
@@ -2937,7 +2937,7 @@ fn check_bufferview_tab_switches_active_panel_flag() {
     }).run().unwrap();
 
     let script_without_flag = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Without flag: initial hex panel')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
@@ -2960,7 +2960,7 @@ fn check_bufferview_tab_switches_active_panel_flag() {
 #[test]
 fn check_bufferview_address_separator_resize() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Ctrl+Alt+Left)
@@ -2983,7 +2983,7 @@ fn check_bufferview_address_separator_resize() {
 #[test]
 fn check_bufferview_address_column_widths_1_to_6() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Address column resize mode')
         Keyboard.Press(Ctrl+Alt+Left)
         Screen.Assert(0x7063C9C2CB8614BE)
@@ -3016,7 +3016,7 @@ fn check_bufferview_address_column_widths_1_to_6() {
 #[test]
 fn check_bufferview_large_buffer_address_column_widths_1_to_6() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Address column resize mode')
         Keyboard.Press(Ctrl+Alt+Left)
         Screen.Assert(0x3FCE180396C01AC8)
@@ -3049,7 +3049,7 @@ fn check_bufferview_large_buffer_address_column_widths_1_to_6() {
 #[test]
 fn check_bufferview_large_buffer_end_address_column_widths_1_to_6() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(End)
         Screen.Paint('1. Cursor at end of large buffer')
         Screen.Assert(0x210BF035F3BCFF98)
@@ -3085,7 +3085,7 @@ fn check_bufferview_large_buffer_end_address_column_widths_1_to_6() {
 #[test]
 fn check_bufferview_horizontal_scroll() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Ctrl+Right,3)
@@ -3110,7 +3110,7 @@ fn check_bufferview_horizontal_scroll() {
 #[test]
 fn check_bufferview_mouse_selection_hex_panel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Home)
@@ -3128,7 +3128,7 @@ fn check_bufferview_mouse_selection_hex_panel() {
 #[test]
 fn check_bufferview_mouse_click_hex_panel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial hex panel')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(38,3,left)
@@ -3148,7 +3148,7 @@ fn check_bufferview_mouse_click_hex_panel() {
 #[test]
 fn check_bufferview_mouse_click_char_panel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial hex panel')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(38,3,left)
@@ -3165,7 +3165,7 @@ fn check_bufferview_mouse_click_char_panel() {
 #[test]
 fn check_bufferview_mouse_selection_char_panel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Home)
@@ -3183,7 +3183,7 @@ fn check_bufferview_mouse_selection_char_panel() {
 #[test]
 fn check_bufferview_mouse_resize_address_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Drag(7,3,12,3)
@@ -3200,7 +3200,7 @@ fn check_bufferview_mouse_resize_address_column() {
 #[test]
 fn check_bufferview_mouse_resize_interval_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. With intervals')
         Screen.Assert(0x633434DA55BE779A)
         Mouse.Move(19,3)
@@ -3220,7 +3220,7 @@ fn check_bufferview_mouse_resize_interval_column() {
 #[test]
 fn check_bufferview_mouse_header_switch_panel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Hex panel active')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(45,2,left)
@@ -3242,7 +3242,7 @@ fn check_bufferview_mouse_header_switch_panel() {
 #[test]
 fn check_bufferview_mouse_wheel_vertical_scroll() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Top of large buffer')
         Screen.Assert(0x04ED34329C80A874)
         Mouse.Scroll(30,4,down,2)
@@ -3262,7 +3262,7 @@ fn check_bufferview_mouse_wheel_vertical_scroll() {
 #[test]
 fn check_bufferview_mouse_wheel_horizontal_scroll() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial view')
         Screen.Assert(0xC8FA57F31BCEBD5A)
         Mouse.Scroll(20,4,right,2)
@@ -3286,7 +3286,7 @@ fn check_bufferview_mouse_wheel_horizontal_scroll() {
 #[test]
 fn check_bufferview_mouse_drag_scrollbars() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial view')
         Screen.Assert(0xCF6A659FFD85E28D)
         Mouse.Drag(49,3,49,9)
@@ -3306,7 +3306,7 @@ fn check_bufferview_mouse_drag_scrollbars() {
 #[test]
 fn check_bufferview_search() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.TypeText('hex:05')
@@ -3329,7 +3329,7 @@ fn check_bufferview_search() {
 #[test]
 fn check_bufferview_search_bar_mouse_hex() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x04ED34329C80A874)
         Mouse.Click(3,12,left)
@@ -3353,7 +3353,7 @@ fn check_bufferview_search_bar_mouse_hex() {
 #[test]
 fn check_bufferview_search_bar_mouse_text() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Mouse.Click(3,12,left)
@@ -3377,7 +3377,7 @@ fn check_bufferview_search_bar_mouse_text() {
 #[test]
 fn check_bufferview_search_bar_backspace_then_enter() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Mouse.Click(3,12,left)
@@ -3401,7 +3401,7 @@ fn check_bufferview_search_bar_backspace_then_enter() {
 #[test]
 fn check_bufferview_search_without_search_bar_ignored() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(3,12,left)
@@ -3422,7 +3422,7 @@ fn check_bufferview_search_without_search_bar_ignored() {
 #[test]
 fn check_bufferview_oct_auto_columns_resize_window() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Narrow window')
         Screen.Assert(0x9A28583258DF4ED8)
         Mouse.Press(84,12,left)
@@ -3441,7 +3441,7 @@ fn check_bufferview_oct_auto_columns_resize_window() {
 #[test]
 fn check_bufferview_char_auto_columns_resize_window() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Narrow window')
         Screen.Assert(0xE3C2615AE67D5849)
         Mouse.Press(84,12,left)
@@ -3460,7 +3460,7 @@ fn check_bufferview_char_auto_columns_resize_window() {
 #[test]
 fn check_bufferview_char_auto_columns_resize_window_large_buffer() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Narrow window')
         Screen.Assert(0x40D8324ED5567A4B)
         Mouse.Press(84,12,left)
@@ -3479,7 +3479,7 @@ fn check_bufferview_char_auto_columns_resize_window_large_buffer() {
 #[test]
 fn check_bufferview_resize_window() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Terminal.Resize(50,10)
@@ -3496,7 +3496,7 @@ fn check_bufferview_resize_window() {
 #[test]
 fn check_bufferview_interval_names() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. With interval names')
         Screen.Assert(0x153E93FE5224A01A)
         Keyboard.Press(Down,4)
@@ -3520,7 +3520,7 @@ fn check_bufferview_interval_names() {
 #[test]
 fn check_bufferview_separator_switch_with_selector_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. With intervals, no separator selected')
         Screen.Assert(0x633434DA55BE779A)
         Keyboard.Press(Ctrl+Alt+Left)
@@ -3552,7 +3552,7 @@ fn check_bufferview_separator_switch_with_selector_keys() {
 #[test]
 fn check_bufferview_mouse_hover_header_panels() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Hex panel active, no separator selected')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Move(45,2)
@@ -3581,7 +3581,7 @@ fn check_bufferview_mouse_hover_header_panels() {
 #[test]
 fn check_bufferview_mouse_leave_when_moving_to_button() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Error.Disable(true)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x66450A3D1F767CA6)
@@ -3657,7 +3657,7 @@ fn check_bufferview_mouse_leave_when_moving_to_button() {
 #[test]
 fn check_bufferview_hex_dword_edit_backspace_enter() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. DWord hex initial state')
         Screen.Assert(0xCA1C7E6FCDB38DCD)
         Keyboard.TypeText('1234')
@@ -3680,7 +3680,7 @@ fn check_bufferview_hex_dword_edit_backspace_enter() {
 #[test]
 fn check_bufferview_char_mode_navigation() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Character mode initial')
         Screen.Assert(0x88532F2DCC1AD765)
         Keyboard.Press(Right,5)
@@ -3700,7 +3700,7 @@ fn check_bufferview_char_mode_navigation() {
 #[test]
 fn check_bufferview_interval_name_title() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Custom interval title')
         Screen.Assert(0xD10E808E690B2C7E)
     ";
@@ -3716,7 +3716,7 @@ fn check_bufferview_interval_name_title() {
 #[test]
 fn check_bufferview_interval_name_width() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Wide interval column')
         Screen.Assert(0x8330455F2F84A636)
     ";
@@ -3732,7 +3732,7 @@ fn check_bufferview_interval_name_width() {
 #[test]
 fn check_bufferview_ascii_strings_visible() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('ASCII strings on')
         Screen.Assert(0x91B452D970FDCC4A)
     ";
@@ -3748,7 +3748,7 @@ fn check_bufferview_ascii_strings_visible() {
 #[test]
 fn check_bufferview_utf16_ascii_strings_visible() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('UTF-16 ASCII strings on')
         Screen.Assert(0x88DDC3F309F563D2)
     ";
@@ -3764,7 +3764,7 @@ fn check_bufferview_utf16_ascii_strings_visible() {
 #[test]
 fn check_bufferview_decode_utf8_enabled() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('UTF-8 decode on')
         Screen.Assert(0x67A496C8F49A9A1)
     ";
@@ -3780,7 +3780,7 @@ fn check_bufferview_decode_utf8_enabled() {
 #[test]
 fn check_bufferview_decode_utf8_disabled() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('UTF-8 decode off')
         Screen.Assert(0x23D42635D30312EE)
     ";
@@ -3794,7 +3794,7 @@ fn check_bufferview_decode_utf8_disabled() {
 #[test]
 fn check_bufferview_char_mode_all_decodings() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. All char decodings enabled')
         Screen.Assert(0x9EEA6610A78D3C90)
     ";
@@ -3808,7 +3808,7 @@ fn check_bufferview_char_mode_all_decodings() {
 #[test]
 fn check_bufferview_char_mode_all_decodings_utf8_section() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Top of mixed buffer')
         Screen.Assert(0x9EEA6610A78D3C90)
         Keyboard.Press(Right,35)
@@ -3825,7 +3825,7 @@ fn check_bufferview_char_mode_all_decodings_utf8_section() {
 #[test]
 fn check_bufferview_char_mode_feature_toggles_with_commands() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. All features off')
         Screen.Assert(0x9077A224ABA7974E)
         Keyboard.Press(F1)
@@ -3966,7 +3966,7 @@ fn check_bufferview_on_current_pos_changed_event() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial cursor at position 0')
         Screen.Assert(0xF99C122E3A067C25)
         Keyboard.Press(Right)
@@ -4032,7 +4032,7 @@ fn check_bufferview_on_selection_changed_event() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. No selection')
         Screen.Assert(0xCA238466708B34EB)
         Keyboard.Press(Shift+Right,3)

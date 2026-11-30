@@ -67,7 +67,7 @@ const CSV_DATA_UNICODE: &str = "
 fn check_display_out_of_focus() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0x30CF64266AE3901)
         Keyboard.Press(Tab)
@@ -114,7 +114,7 @@ fn check_display_out_of_focus() {
 fn check_suggestion_box_navigation() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0xF4B84D62A7A75EB9)
         Keyboard.TypeText('W')
@@ -156,7 +156,7 @@ fn check_suggestion_box_navigation() {
 fn check_suggestion_box_top_navigation() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0x19EF566F050504B1)
         Keyboard.TypeText('W')
@@ -198,7 +198,7 @@ fn check_suggestion_box_top_navigation() {
 fn check_case_sensitive() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Keyboard.TypeText('w')
         Screen.Paint('No suggestion should appear because Windows starts with capital letter')
@@ -217,7 +217,7 @@ fn check_case_sensitive() {
 fn check_case_insensitive() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Keyboard.TypeText('w')
         Screen.Paint('Suggestion Windows should appear even though w was inserted')
@@ -235,7 +235,7 @@ fn check_case_insensitive() {
 fn check_readonly_flag() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0xF4B84D62A7A75EB9)
         Keyboard.TypeText('w')
@@ -257,7 +257,7 @@ fn check_readonly_flag() {
 fn check_select_all() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0xF4B84D62A7A75EB9)
         Keyboard.Press(Ctrl+A)
@@ -285,7 +285,7 @@ fn check_select_all() {
 fn check_mouse_click_move_cursor() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0xF4B84D62A7A75EB9)
         Cursor.Assert(30,5)
@@ -331,7 +331,7 @@ fn check_mouse_click_move_cursor() {
 fn check_mouse_hover() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0xEC9D919B63523643)
         Mouse.Move(20,5)
@@ -369,7 +369,7 @@ fn check_mouse_hover() {
 fn check_mouse_select_and_clipboard() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0x73883FF79A85162E)
         Mouse.Drag(15,5,29,5)
@@ -407,7 +407,7 @@ fn check_mouse_select_and_clipboard() {
 #[test]
 fn check_pathfinder_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0x4AF15626C9A556A5)
     ";
@@ -424,7 +424,7 @@ fn check_pathfinder_macro() {
 fn check_pathfinder_unicode() {
     let nav = NavSimulator::with_csv(CSV_DATA_UNICODE, true, "C:\\");
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial')
         Screen.Assert(0x64293773A3AA0A2D)
         Keyboard.TypeText('\\')

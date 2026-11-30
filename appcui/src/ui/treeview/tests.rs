@@ -178,7 +178,7 @@ fn check_tree_manager_delete_middle_child() {
 #[test]
 fn check_init() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0x754C65468149AA5)  
         Keyboard.Press(Ctrl+Right)
@@ -201,7 +201,7 @@ fn check_init() {
 #[test]
 fn check_init_with_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0x754C65468149AA5)  
         Keyboard.Press(Ctrl+Right)
@@ -224,7 +224,7 @@ fn check_init_with_macro() {
 #[test]
 fn check_key_movement_left_right() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x461AC404AD7793D0) 
         Keyboard.Press(Right,3) 
@@ -255,7 +255,7 @@ fn check_key_movement_left_right() {
 #[test]
 fn check_key_movement_up_down() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xB43934B962A84918) 
         Keyboard.Press(Down,3) 
@@ -295,7 +295,7 @@ fn check_key_movement_up_down() {
 #[test]
 fn check_key_movement_pageup_pagedown() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xB43934B962A84918) 
         Keyboard.Press(PageDown)
@@ -338,7 +338,7 @@ fn check_key_movement_pageup_pagedown() {
 #[test]
 fn check_key_movement_scroll_up_down() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xB43934B962A84918) 
         Keyboard.Press(Ctrl+Alt+Down)
@@ -378,7 +378,7 @@ fn check_key_movement_scroll_up_down() {
 #[test]
 fn check_column_sort() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Down,3)
         Screen.Paint('1. Initial state (focus on Advance Calculus)')
         Screen.Assert(0xEB97DB5992DF3F85) 
@@ -407,7 +407,7 @@ fn check_column_sort() {
 #[test]
 fn check_column_sort_by_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Down,3)
         Screen.Paint('1. Initial state (focus on Advance Calculus)')
         Screen.Assert(0xEB97DB5992DF3F85) 
@@ -436,7 +436,7 @@ fn check_column_sort_by_mouse() {
 #[test]
 fn check_key_movement_up_down_without_header() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xDF48D35D7AEBD3B6) 
         Keyboard.Press(Down,3) 
@@ -476,7 +476,7 @@ fn check_key_movement_up_down_without_header() {
 #[test]
 fn check_key_mouse_does_not_work_on_columns_on_hide_header_flag() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xDF48D35D7AEBD3B6) 
         Keyboard.Press(Down,3) 
@@ -501,7 +501,7 @@ fn check_key_mouse_does_not_work_on_columns_on_hide_header_flag() {
 #[test]
 fn check_hover_over_fold_button() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Down,3)
         Screen.Paint('1. Initial state (focus on Advance Calculus)')
         Screen.Assert(0x7265C73AC95890D9) 
@@ -536,7 +536,7 @@ fn check_hover_over_fold_button() {
 #[test]
 fn check_fold_button_with_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Down,3)
         Screen.Paint('1. Initial state (focus on Advance Calculus)')
         Screen.Assert(0x7265C73AC95890D9) 
@@ -577,7 +577,7 @@ fn check_fold_button_with_mouse() {
 #[test]
 fn check_fold_using_space() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Down,2)
         Screen.Paint('1. Initial state (focus on Math)')
         Screen.Assert(0x2D9B66CBE781DDFE) 
@@ -608,7 +608,7 @@ fn check_fold_using_space() {
 #[test]
 fn check_inactive() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Keyboard.Press(Down,3)
         Screen.Paint('1. Initial state (no focus because it is inactive)')
         Screen.Assert(0x674C02FC96FC3BC9) 
@@ -626,7 +626,7 @@ fn check_inactive() {
 #[test]
 fn check_filter() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF4F13809AFE2629) 
         Keyboard.TypeText('ai')
@@ -654,7 +654,7 @@ fn check_filter() {
 #[test]
 fn check_column_resize() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x754C65468149AA5) 
         Keyboard.Press(Ctrl+Right)
@@ -692,7 +692,7 @@ fn check_column_resize() {
 #[test]
 fn check_mouse_wheel() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xC0FE26FDDDC694DF) 
         Mouse.Scroll(20,5,down,1)
@@ -723,7 +723,7 @@ fn check_mouse_wheel() {
 #[test]
 fn check_small_icons() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x463764FFB7A47293) 
@@ -743,7 +743,7 @@ fn check_small_icons() {
 #[test]
 fn check_larger_icons() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial state')
         Screen.Assert(0xED408410B85B1EE1) 
@@ -787,7 +787,7 @@ fn check_change_item_event() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9797BA2144E8815E) 
@@ -838,7 +838,7 @@ fn check_change_item_event_change() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9797BA2144E8815E) 
@@ -888,7 +888,7 @@ fn check_on_item_action_event() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9797BA2144E8815E) 
@@ -954,7 +954,7 @@ fn check_on_item_colapse_expanded() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial state')
         Screen.Assert(0x9797BA2144E8815E) 
@@ -1024,7 +1024,7 @@ fn check_on_item_dynamic_colapse_expanded() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x1C291EE6B3316985)   
         Keyboard.Press(Space,2)
@@ -1098,7 +1098,7 @@ fn check_delete_item() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x4C82513A69DE59BB)  
         Keyboard.Press(Down,4)
@@ -1163,7 +1163,7 @@ fn check_clear() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF39ABDF241CD6DA1)  
         Keyboard.Press(End)
@@ -1248,7 +1248,7 @@ fn check_collapse_expand_via_methods() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x3C07A73059F403C8)  
         Keyboard.Press(Down)
@@ -1268,7 +1268,7 @@ fn check_collapse_expand_via_methods() {
 #[test]
 fn check_expand_collapese_recursively() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xA413FE97269933E0) 
         Keyboard.Press(Ctrl+Space)
@@ -1355,7 +1355,7 @@ fn check_on_item_dynamic_colapse_expanded_recursively() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x1C291EE6B3316985)   
         Keyboard.Press(Space,2)
@@ -1433,7 +1433,7 @@ fn check_collapse_expand_all() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xE3CD5451472DA03)   
         Keyboard.Press(Down,5)
@@ -1482,7 +1482,7 @@ fn check_collapse_expand_all() {
 #[test]
 fn check_empty_list() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x19F65FEDF374B26D) 
         Keyboard.Press(Ctrl+Space,10)
@@ -1510,7 +1510,7 @@ fn check_empty_list() {
 #[test]
 fn check_one_frozen_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x61B848596D19D4D) 
         Keyboard.Press(Right,5)
@@ -1543,7 +1543,7 @@ fn check_one_frozen_column() {
 #[test]
 fn check_two_frozen_column() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5F49F5B181B9F399) 
         Keyboard.Press(Right,2)
@@ -1576,7 +1576,7 @@ fn check_two_frozen_column() {
 #[test]
 fn check_select_simple() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5F49F5B181B9F399) 
         Keyboard.Press(Down,2)
@@ -1615,7 +1615,7 @@ fn check_select_simple() {
 #[test]
 fn check_no_select_flags() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5F49F5B181B9F399) 
         Keyboard.Press(Down,2)
@@ -1715,7 +1715,7 @@ fn check_select_and_count_method() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xAEAA3DABC248E1B2)   
         Keyboard.Press(Down,2)
@@ -1754,7 +1754,7 @@ fn check_select_and_count_method() {
 #[test]
 fn check_custom_filter() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xEADD865DD9FCA8DB) 
         Keyboard.TypeText('A')
@@ -1824,7 +1824,7 @@ fn check_select_via_api() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x5739A3BC6CC006A6)  
         Keyboard.Press(F1)
@@ -1889,7 +1889,7 @@ fn check_current_item_via_api() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x738FE94E03821DA9)  
         Keyboard.Press(F1)
@@ -1912,7 +1912,7 @@ fn check_current_item_via_api() {
 #[test]
 fn check_root_access_via_api() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xD10327941CB68014) 
     ";
@@ -1953,7 +1953,7 @@ fn check_root_access_via_api() {
 #[test]
 fn check_mouse_select() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state ')
         Screen.Assert(0xEADD865DD9FCA8DB) 
         Mouse.Drag(12,3,12,9)
@@ -1986,7 +1986,7 @@ fn check_mouse_select() {
 #[test]
 fn check_move_cursor_to() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Cursor should be at last item')
         Screen.Assert(0x85BCA6685DCC2EDA) 
     ";
@@ -2005,7 +2005,7 @@ fn check_move_cursor_to() {
 #[test]
 fn check_merge_borders() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Cursor should be at last item')
         Screen.Assert(0x253A476013BABCA9) 
     ";

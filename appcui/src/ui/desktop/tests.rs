@@ -17,7 +17,7 @@ fn check_custom_paint_for_desktop() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('desktop with red and green')
         Screen.Assert(0xD490E8FF2EC89965)
     ";
@@ -56,7 +56,7 @@ fn check_on_start_for_desktop() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('desktop with yellow dots and started written with red background')
         Screen.Assert(0x7B0B399907719797)
     ";
@@ -102,7 +102,7 @@ fn check_on_resize_for_desktop() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (30x10)')
         Screen.Assert(0x8608DBE8396759BC)
         Terminal.Resize(40,5)
@@ -150,7 +150,7 @@ fn check_menus() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with menus)')
         Screen.Assert(0x8FCFD286F8A503DB)
         Mouse.Click(3,0,left)
@@ -179,7 +179,7 @@ fn check_on_close() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with menus)')
         Screen.Assert(0xAB06844D69595285)
         Keyboard.Press(Escape)
@@ -199,7 +199,7 @@ fn check_on_close() {
 #[test]
 fn check_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (Win-3 has focus)')
         Screen.Assert(0x4BFB9A7144462371)
         Keyboard.Press(Ctrl+Tab)
@@ -251,7 +251,7 @@ fn check_arrange() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with commandbar)')
         Screen.Assert(0x2F1B69CC9EBAEB2C)
         Keyboard.Press(F1)
@@ -297,7 +297,7 @@ fn check_arrange_no_windows() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with commandbar)')
         Screen.Assert(0xF14FFEF9847C30AF)
         Keyboard.Press(F1)
@@ -343,7 +343,7 @@ fn check_arrange_10() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with commandbar)')
         Screen.Assert(0x97096A5866923F2F)
         Keyboard.Press(F1)
@@ -393,7 +393,7 @@ fn check_add_window() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (no windows)')
         Screen.Assert(0xC7E76D8C5E7F81DC)
         Keyboard.Press(Insert)
@@ -471,7 +471,7 @@ fn check_update_desktop_windows_count() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (no windows)')
         Screen.Assert(0xC7E76D8C5E7F81DC)
         Keyboard.Press(Insert)
@@ -503,7 +503,7 @@ fn check_update_desktop_windows_count() {
 #[test]
 fn check_window_activation_from_hotkeys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('second window active')
         Screen.Assert(0xD9C42D40B16A6F46)
         Keyboard.Press(Ctrl+3)
@@ -543,7 +543,7 @@ fn check_auto_hotkey_on_desktop() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (no windows)')
         Screen.Assert(0xC7E76D8C5E7F81DC)
         Keyboard.Press(Insert)
@@ -606,7 +606,7 @@ fn check_terminal_size() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('desktop with red and green')
         Screen.Assert(0xD490E8FF2EC89965)
     ";
@@ -617,7 +617,7 @@ fn check_terminal_size() {
 #[should_panic(expected = "A desktop object can only be created once (when the application is started) !")]
 fn check_error_second_desktop() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x0)
     ";
@@ -645,7 +645,7 @@ fn check_close_method() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (no windows)')
         Screen.Assert(0x39939B3C25F6B388)
         Keyboard.Press(Insert)
@@ -669,7 +669,7 @@ fn check_on_close_allow() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with menus)')
         Screen.Assert(0xAB06844D69595285)
         Keyboard.Press(Escape)
@@ -697,7 +697,7 @@ fn check_commands_ignored() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state (with menus)')
         Screen.Assert(0xAB06844D69595285)
     ";

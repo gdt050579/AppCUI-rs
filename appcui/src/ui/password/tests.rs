@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_behavior() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x7E4294B3BDFB617F)
         Cursor.Assert(13,3)
@@ -40,7 +40,7 @@ fn check_behavior() {
 #[test]
 fn check_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xA761B1792C262886)
         Cursor.Assert(16,5)
@@ -111,7 +111,7 @@ fn check_events() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0xEAA261A438D9EC3D)
         Keyboard.TypeText(admin1234)
@@ -132,7 +132,7 @@ fn check_events() {
 #[test]
 fn check_enter_leave_control() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. initial state')   
         Screen.Assert(0xE7D1F03B892A5765)
         Mouse.Move(27,5)
@@ -161,7 +161,7 @@ fn check_enter_leave_control() {
 #[test]
 fn check_invalid_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. initial state')   
         Screen.Assert(0x4EEF18715284B1DF)  
         Keyboard.Press(F10)
@@ -180,7 +180,7 @@ fn check_invalid_keys() {
 #[test]
 fn check_unicode_char_count() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. initial state with café via set_password')
         Cursor.Assert(17,3)
         Keyboard.TypeText('é')
@@ -212,7 +212,7 @@ fn check_unicode_char_count() {
 #[test]
 fn check_no_events_implementation() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. initial state')   
         Screen.Assert(0xE7D1F03B892A5765)
         Keyboard.Press(Enter)

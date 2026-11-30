@@ -17,7 +17,7 @@ fn check_creation_with_flags() {
 #[test]
 fn check_creation_in_window() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')
     ";
     App::new()
@@ -215,7 +215,7 @@ fn check_horizontal_arm() {
 fn in_app<F: FnOnce() + 'static>(f: F) {
     App::new()
         .size(Size::new(20, 5))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .window(move || {
             f();
             window!("Test,d:f")
@@ -800,7 +800,7 @@ fn check_paint_lines_clipped_and_resize() {
 fn run_with_size(check: impl FnOnce(&mut LineChart<i32>) + 'static) {
     App::new()
         .size(Size::new(60, 15))
-        .debug_script("{ paint = false }")
+        .debug_script("{ screen.visible = false }")
         .window(move || {
             let mut chart = LineChart::<i32>::new(layout!("x:0,y:0,w:40,h:10"), linechart::Flags::None);
             chart.deref_mut().layout.update(80, 30);
@@ -1533,7 +1533,7 @@ fn check_macro_line_and_marker_forms() {
 #[test]
 fn check_macro_paint_labels() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Two series, month labels')
         Screen.Assert(0x1184D4D5A640B8CC)
     ";
@@ -1559,7 +1559,7 @@ fn check_macro_paint_labels() {
 #[test]
 fn check_macro_paint_framed_index_axis() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Framed markers, index axis, no grid')
         Screen.Assert(0xADC73CE38F58DD75)
     ";
@@ -1581,7 +1581,7 @@ fn check_macro_paint_framed_index_axis() {
 #[test]
 fn check_macro_paint_spans_no_yaxis() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1. Span labels, no Y axis')
         Screen.Assert(0xE63F6C2E899700F9)
     ";

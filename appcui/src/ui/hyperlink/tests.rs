@@ -59,7 +59,7 @@ fn check_hyperlink_control() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.initial state')
         Screen.Assert(0xDEDD4F59D13E8A44)
         Mouse.Move(14,4)
@@ -185,7 +185,7 @@ fn check_hyperlink_control_2() {
     }
 
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.initial state')
         Screen.Assert(0x2E5D5E402BE230C8)
         Mouse.Move(14,4)
@@ -218,7 +218,7 @@ fn check_hyperlink_control_2() {
 #[test]
 fn check_hyperlink_control_with_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('1.initial state')
         Screen.Assert(0x33C839A5D930A167)
         Mouse.Move(12,2)

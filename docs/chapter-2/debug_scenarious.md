@@ -196,7 +196,7 @@ We can inspect whether the position of the window is correct. We can also see th
 
 5. `Screen.Assert(0x419533D4BBEFE538)` - finally we check the new hash to see if it matches the one we expect.
 
-**Remark:** Using unit tests (while it works with the `Screen.Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add another command at the beginning of the script: `{ paint = false }`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
+**Remark:** Using unit tests (while it works with the `Screen.Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add another command at the beginning of the script: `{ screen.visible = false }`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
 
 ```rs
 use appcui::prelude::*;
@@ -204,7 +204,7 @@ use appcui::prelude::*;
 #[test]
 fn check_if_window_can_be_moved() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)

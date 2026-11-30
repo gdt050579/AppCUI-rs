@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_label_position() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('nine labels across al corners and center')   
         Screen.Assert(0xF7D704CAB062ED5C)   
     ";
@@ -24,7 +24,7 @@ fn check_label_position() {
 #[test]
 fn check_label_multiline() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('a multi-line label')   
         Screen.Assert(0xD4FE75C904BD13F9)   
     ";
@@ -37,7 +37,7 @@ fn check_label_multiline() {
 #[test]
 fn check_label_with_hotkey() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('label with a hot key')   
         Screen.Assert(0xEC4CCF3D77022900)   
     ";
@@ -51,7 +51,7 @@ fn check_label_with_hotkey() {
 #[test]
 fn check_label_with_nacro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('label with a macro')   
         Screen.Assert(0x9AC98702D1913E96)   
     ";
@@ -66,7 +66,7 @@ fn check_label_with_nacro() {
 #[test]
 fn check_label_caption() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xC4C7983EC13953E2)   
     ";

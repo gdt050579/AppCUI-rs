@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_colorpicker_header_size() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         // |  0 | ▒▒▒▒▒╔═══════════════════ Title ═══════════════════[x]╗▒▒▒▒▒ |
         // |  1 | ▒▒▒▒▒║                                                ║▒▒▒▒▒ |
         // |  2 | ▒▒▒▒▒║  ■ DarkGreen      ▼                            ║▒▒▒▒▒ |
@@ -40,7 +40,7 @@ fn check_colorpicker_header_size() {
 #[test]
 fn check_colorpicker_expand() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Focus on bottom-right control')
         Screen.Assert(0x69AC235869E0C834)   
         Keyboard.Press(Space)
@@ -85,7 +85,7 @@ fn check_colorpicker_expand() {
 #[test]
 fn check_colorpicker_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0xABC9AC41ED0390F3)   
         Keyboard.Press(Down)
@@ -146,7 +146,7 @@ fn check_colorpicker_keys() {
 #[test]
 fn check_colorpicker_cursor_on_transparent() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x62D1C24D1EB6AB17)
         Keyboard.Press(Space)
@@ -173,7 +173,7 @@ fn check_colorpicker_cursor_on_transparent() {
 #[test]
 fn check_colorpicker_mouse() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x8CE7D62D827A3765)
         Mouse.Move(10,2)
@@ -248,7 +248,7 @@ fn check_colorpicker_mouse() {
 #[test]
 fn check_colorpicker_window_move() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x581F2761E3AAC48B)
         Keyboard.Press(Space)
@@ -306,7 +306,7 @@ fn check_colorpicker_events() {
         }
     }
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x578A8A4BE191708C)
         Keyboard.Press(Down)
@@ -325,7 +325,7 @@ fn check_colorpicker_events() {
 #[test]
 fn check_colorpicker_tooltip() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x69AC235869E0C834)   
         Mouse.Move(44,8)

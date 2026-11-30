@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_panel_with_border() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         // we should see something like: ┌─ Options ────┐┌─ Optio… ─┐┌─ Options ─┐┌─ Opt… ─┐┌─ O… ─┐┌─────┐┌──────┐
         //                               ┌─ Inactive panel ───────────────────────────────────────────────────────┐
         Screen.Paint('Border panel')   
@@ -27,7 +27,7 @@ fn check_panel_with_border() {
 #[test]
 fn check_panel_with_macro() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Border panel & Inactive panel')   
         Screen.Assert(0xAB475871E6A0AD8A)   
     ";
@@ -42,7 +42,7 @@ fn check_panel_with_macro() {
 #[test]
 fn check_panel_with_macro_no_title() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('No title panel')   
         Screen.Assert(0x4718D94609DBF8B4)   
     ";
@@ -56,7 +56,7 @@ fn check_panel_with_macro_no_title() {
 #[test]
 fn check_panel_with_page() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Page panel')   
         Screen.Assert(0xBF28919C860D0024)   
     ";
@@ -75,7 +75,7 @@ fn check_panel_with_page() {
 #[test]
 fn check_panel_with_window() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         // we should see something like: ┌─── Options ──┐┌─ Optio… ─┐┌─ Options ─┐┌─ Opt… ─┐┌─ O… ─┐┌─────┐┌──────┐
         //                               ┌──────────────────────────── Inactive panel ────────────────────────────┐ 
         Screen.Paint('window panel')   
@@ -100,7 +100,7 @@ fn check_panel_with_window() {
 #[test]
 fn check_panel_with_topbar() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('TopBar panel')   
         Screen.Assert(0x77A2D12C49F335CE)   
     ";
@@ -123,7 +123,7 @@ fn check_panel_with_topbar() {
 #[test]
 fn check_panel_add_controls() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('focus on checkbox')   
         Screen.Assert(0x6B19FDCD55FD95BA)
         Keyboard.Press(Tab)
@@ -166,7 +166,7 @@ fn check_panel_add_controls() {
 #[test]
 fn check_panel_navigate() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Focus: button (11) (initial state)')   
         Screen.Assert(0x250A86FF5B2DE3B5)
         Keyboard.Press(Tab)
@@ -293,7 +293,7 @@ fn check_panel_navigate() {
 #[test]
 fn check_panel_navigate_keys() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Focus: button (11) (initial state)')   
         Screen.Assert(0x250A86FF5B2DE3B5)
         Keyboard.Press(Up)
@@ -368,7 +368,7 @@ fn check_panel_navigate_keys() {
 #[test]
 fn check_panel_api() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Border panel -> New title')   
         Screen.Assert(0x226838AC6C4DC67)   
     ";
@@ -387,7 +387,7 @@ fn check_panel_api() {
 #[test]
 fn check_panel_raised() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Raised panel with title')   
         Screen.Assert(0xB83F9EDE2216F153)   
     ";
@@ -401,7 +401,7 @@ fn check_panel_raised() {
 #[test]
 fn check_panel_sunken() {
     let script = "
-        { paint = false }
+        { screen.visible = false }
         Screen.Paint('Raised panel with title')   
         Screen.Assert(0xCFA5AD06480D095C)   
     ";
