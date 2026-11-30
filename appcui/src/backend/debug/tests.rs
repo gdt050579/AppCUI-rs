@@ -17,7 +17,7 @@ use crate::backend::debug::mouse_commands::MouseScrollCommand;
 use crate::backend::debug::paint_enable_command::PaintEnableCommand;
 
 use super::command_parser::CommandParser;
-use super::resize_command::ResizeCommand;
+use super::terminal_commands::TerminalResizeCommand;
 
 #[test]
 fn check_command_parser_simple() {
@@ -173,20 +173,20 @@ fn check_command_parser_i32_params() {
 #[test]
 fn check_resize_errors() {
     // invalid number of parameters
-    assert!(ResizeCommand::new(&CommandParser::new("resize(1)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(1,2,3)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize()").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(1)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(1,2,3)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize()").unwrap()).is_err());
     // invalid numeric values
-    assert!(ResizeCommand::new(&CommandParser::new("resize(w,10)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(10,h)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(w,h)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(w,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,h)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(w,h)").unwrap()).is_err());
     //  invalid ranges
-    assert!(ResizeCommand::new(&CommandParser::new("resize(3,10)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(4,10)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(10001,10)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(10,3)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(10,4)").unwrap()).is_err());
-    assert!(ResizeCommand::new(&CommandParser::new("resize(10,10001)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(3,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(4,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10001,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,3)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,4)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,10001)").unwrap()).is_err());
 }
 
 

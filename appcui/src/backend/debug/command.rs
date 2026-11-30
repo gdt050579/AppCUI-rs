@@ -26,7 +26,7 @@ use super::{
     error_disable_command::ErrorDisableCommand, 
     paint_command::PaintCommand, 
     paint_enable_command::PaintEnableCommand, 
-    resize_command::ResizeCommand,
+    terminal_commands::TerminalResizeCommand,
     disable_checks_command::DisableChecks,
     force_repaint_command::ForceRepaint,
 };
@@ -44,7 +44,7 @@ pub(super) enum Command {
     ErrorDisable(ErrorDisableCommand),
     ScreenAssert(ScreenAssertCommand),
     CursorAssert(CursorAssertCommand),
-    Resize(ResizeCommand),
+    TerminalResize(TerminalResizeCommand),
     KeyboardPress(KeyboardPressCommand),
     KeyboardSetModifiers(KeyboardSetModifiersCommand),
     KeyboardTypeText(KeyboardTypeTextCommand),
@@ -115,8 +115,8 @@ impl Command {
                 Ok(Command::ErrorDisable(variant))
             }
             "Resize" => {
-                let variant = ResizeCommand::new(&cp)?;
-                Ok(Command::Resize(variant))
+                let variant = TerminalResizeCommand::new(&cp)?;
+                Ok(Command::TerminalResize(variant))
             }
             "Keyboard.Press" => {
                 let variant = KeyboardPressCommand::new(&cp)?;
@@ -158,7 +158,7 @@ impl Command {
             Command::MouseMove(cmd) => cmd.generate_event(sys_events),
             Command::MouseDrag(cmd) => cmd.generate_event(sys_events),
             Command::MouseScroll(cmd) => cmd.generate_event(mouse_pos, sys_events),
-            Command::Resize(cmd) => cmd.generate_event(sys_events),
+            Command::TerminalResize(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardPress(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardTypeText(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardSetModifiers(cmd) => cmd.generate_event(sys_events, key_modifier_state),
