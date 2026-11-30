@@ -7,13 +7,13 @@ use crate::input::KeyModifier;
 use super::{
     check_cursor_command::CheckCursorCommand, 
     screen_assert_command::ScreenAssertCommand, 
+
     clipboard_commands::ClipboardClearCommand, 
     clipboard_commands::ClipboardSetTextCommand, 
     clipboard_commands::ClipboardAssertCommand,
-    command_parser::{CommandParser, ParserError}, 
-    error_disable_command::ErrorDisableCommand, 
-    key_press_command::KeyboardPressCommand, 
-    keytypetext_command::KeyboardTypeTextCommand, 
+    keyboard_commands::KeyboardPressCommand, 
+    keyboard_commands::KeyboardTypeTextCommand, 
+    keyboard_commands::KeyboardSetModifiersCommand,
     mouse_commands::MouseClickCommand, 
     mouse_commands::MouseDoubleClickCommand, 
     mouse_commands::MouseDragCommand, 
@@ -21,10 +21,12 @@ use super::{
     mouse_commands::MouseMoveCommand, 
     mouse_commands::MouseReleaseCommand, 
     mouse_commands::MouseScrollCommand, 
+    
+    command_parser::{CommandParser, ParserError}, 
+    error_disable_command::ErrorDisableCommand, 
     paint_command::PaintCommand, 
     paint_enable_command::PaintEnableCommand, 
     resize_command::ResizeCommand,
-    keymodifier_command::KeyModifierCommand,
     disable_checks_command::DisableChecks,
     force_repaint_command::ForceRepaint,
 };
@@ -44,7 +46,7 @@ pub(super) enum Command {
     CheckCursor(CheckCursorCommand),
     Resize(ResizeCommand),
     KeyboardPress(KeyboardPressCommand),
-    KeyboardModifier(KeyModifierCommand),
+    KeyboardSetModifiers(KeyboardSetModifiersCommand),
     KeyboardTypeText(KeyboardTypeTextCommand),
     ClipboardSetText(ClipboardSetTextCommand),
     ClipboardClear(ClipboardClearCommand),
@@ -124,9 +126,9 @@ impl Command {
                 let variant = KeyboardTypeTextCommand::new(&cp)?;
                 Ok(Command::KeyboardTypeText(variant))
             }
-            "Key.Modifier" => {
-                let variant = KeyModifierCommand::new(&cp)?;
-                Ok(Command::KeyboardModifier(variant))
+            "Keyboard.SetModifiers" => {
+                let variant = KeyboardSetModifiersCommand::new(&cp)?;
+                Ok(Command::KeyboardSetModifiers(variant))
             }
             "Clipboard.SetText" => {
                 let variant = ClipboardSetTextCommand::new(&cp)?;
@@ -159,7 +161,7 @@ impl Command {
             Command::Resize(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardPress(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardTypeText(cmd) => cmd.generate_event(sys_events),
-            Command::KeyboardModifier(cmd) => cmd.generate_event(sys_events, key_modifier_state),
+            Command::KeyboardSetModifiers(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::Paint(_) => {}
             Command::PaintEnable(_) => {}
             Command::DisableChecks(_) => {}

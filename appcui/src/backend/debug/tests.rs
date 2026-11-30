@@ -4,9 +4,9 @@ use crate::backend::debug::clipboard_commands::ClipboardSetTextCommand;
 use crate::backend::debug::check_cursor_command::CheckCursorCommand;
 use crate::backend::debug::screen_assert_command::ScreenAssertCommand;
 use crate::backend::debug::error_disable_command::ErrorDisableCommand;
-use crate::backend::debug::keymodifier_command::KeyModifierCommand;
-use crate::backend::debug::key_press_command::KeyboardPressCommand;
-use crate::backend::debug::keytypetext_command::KeyboardTypeTextCommand;
+use crate::backend::debug::keyboard_commands::KeyboardSetModifiersCommand;
+use crate::backend::debug::keyboard_commands::KeyboardPressCommand;
+use crate::backend::debug::keyboard_commands::KeyboardTypeTextCommand;
 use crate::backend::debug::mouse_commands::MouseClickCommand;
 use crate::backend::debug::mouse_commands::MouseDoubleClickCommand;
 use crate::backend::debug::mouse_commands::MouseDragCommand;
@@ -326,12 +326,12 @@ fn check_key_pressed_errors() {
 #[test]
 fn check_key_modifier_errors() {
     // invalid number of parameters
-    assert!(KeyModifierCommand::new(&CommandParser::new("Key.Modifier(1,2,3,4)").unwrap()).is_err());
-    assert!(KeyModifierCommand::new(&CommandParser::new("Key.Modifier(1,2,3)").unwrap()).is_err());
-    assert!(KeyModifierCommand::new(&CommandParser::new("Key.Modifier(1,2)").unwrap()).is_err());
-    assert!(KeyModifierCommand::new(&CommandParser::new("Key.Modifier()").unwrap()).is_err());
+    assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers(1,2,3,4)").unwrap()).is_err());
+    assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers(1,2,3)").unwrap()).is_err());
+    assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers(1,2)").unwrap()).is_err());
+    assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers()").unwrap()).is_err());
     // ivalid modifiers
-    assert!(KeyModifierCommand::new(&CommandParser::new("Key.Modifier(blablabla)").unwrap()).is_err());
+    assert!(KeyboardSetModifiersCommand::new(&CommandParser::new("Keyboard.SetModifiers(blablabla)").unwrap()).is_err());
 }
 
 #[test]

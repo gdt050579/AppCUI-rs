@@ -376,7 +376,7 @@ impl Backend for DebugTerminal {
                 | Command::Paint(_)
                 | Command::Resize(_)
                 | Command::KeyboardPress(_)
-                | Command::KeyboardModifier(_)
+                | Command::KeyboardSetModifiers(_)
                 | Command::KeyboardTypeText(_) => {
                     return None;
                 }

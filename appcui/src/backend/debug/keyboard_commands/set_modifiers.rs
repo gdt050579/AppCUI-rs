@@ -5,14 +5,14 @@ use crate::{
     system::{KeyModifierChangedEvent, SystemEvent},
 };
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct KeyModifierCommand {
+pub(crate) struct KeyboardSetModifiersCommand {
     modifier: KeyModifier,
 }
 
-impl KeyModifierCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+impl KeyboardSetModifiersCommand {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         let pcount = parser.get_params_count();
         if pcount != 1 {
             return Err(ParserError::new(
@@ -28,7 +28,7 @@ impl KeyModifierCommand {
             ))
         }
     }
-    pub(super) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>, old_state: KeyModifier) {
+    pub(crate) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>, old_state: KeyModifier) {
         sys_events.push_back(SystemEvent::KeyModifierChanged(KeyModifierChangedEvent {
             new_state: self.modifier,
             old_state,

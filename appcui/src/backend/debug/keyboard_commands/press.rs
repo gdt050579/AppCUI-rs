@@ -5,15 +5,15 @@ use crate::{
     system::{KeyPressedEvent, SystemEvent},
 };
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct KeyboardPressCommand {
+pub(crate) struct KeyboardPressCommand {
     key: Key,
     times: u32,
 }
 
 impl KeyboardPressCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         let pcount = parser.get_params_count();
         if (pcount != 1) && (pcount != 2) {
             return Err(ParserError::new(
@@ -50,7 +50,7 @@ impl KeyboardPressCommand {
             })
         }
     }
-    pub(super) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
         let mut ch = '\0';
         if self.key.modifier == KeyModifier::None {
             if ((self.key.code as u8) >= (KeyCode::A as u8))

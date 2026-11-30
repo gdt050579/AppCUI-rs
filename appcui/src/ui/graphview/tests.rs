@@ -1502,7 +1502,7 @@ fn multiselect_space_three_nodes_then_ctrl_arrow_move_check_hash() {
 }
 
 /// Same graph and **Ctrl+arrow** moves as [`multiselect_space_three_nodes_then_ctrl_arrow_move_check_hash`], but the three nodes are
-/// included via **Ctrl+left click** (`Key.Modifier(Ctrl)` + `Mouse.Click(..., left)` + `Key.Modifier(None)`), matching `GraphView` multi-select mouse handling.
+/// included via **Ctrl+left click** (`Keyboard.SetModifiers(Ctrl)` + `Mouse.Click(..., left)` + `Keyboard.SetModifiers(None)`), matching `GraphView` multi-select mouse handling.
 ///
 /// For `App::debug(72, 22)` and a full-desktop test window, terminal coordinates **(9,2)**, **(35,2)**, and **(35,13)** hit nodes **A**, **B**, and **C** (column **x = 9** matches [`check_events_with_mouse`] for hitting the first node).
 /// Do not plain-click a node and then Ctrl+click the same pixel — the second action toggles selection off again.
@@ -1513,19 +1513,19 @@ fn multiselect_ctrl_click_three_nodes_then_ctrl_arrow_move_check_hash() {
 
         Paint('1. Initial state')
         Screen.Assert(0xB25906CDFF834E58)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(9,2,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('2. Ctrl+click node A — A selected (same end state as Space on A)')
         Screen.Assert(0xCE03FA1E85520AD9)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(35,2,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('3. Ctrl+click node B — A and B selected')
         Screen.Assert(0x6D779A01E496CB34)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(35,13,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('4. Ctrl+click node C — A, B, C selected; D unselected')
         Screen.Assert(0x10703C77CBCDC451)
 
@@ -1554,7 +1554,7 @@ fn multiselect_ctrl_click_three_nodes_then_ctrl_arrow_move_check_hash() {
 }
 
 /// Starts from an **empty** graph; [`GraphView`] raises `on_request_new_node` for **Ctrl+click on empty canvas**
-/// (`Key.Modifier(Ctrl)` + `Mouse.Click(..., left)`), matching `GraphView` mouse handling.
+/// (`Keyboard.SetModifiers(Ctrl)` + `Mouse.Click(..., left)`), matching `GraphView` mouse handling.
 /// Then **right-button drag** from node to node (`Mouse.Press` / `Mouse.Move` / `Mouse.Release`) raises `on_request_new_edge`.
 ///
 /// The debug script uses **left** for placement because empty-area node creation is wired to the primary button with Ctrl held,
@@ -1606,19 +1606,19 @@ fn ctrl_click_empty_add_three_nodes_then_right_drag_edges_check_hash() {
 
         Paint('1. Empty graph')
         Screen.Assert(0xE3D0E179665B4428)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(12,6,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('2. First node (Ctrl+click empty)')
         Screen.Assert(0xFA31EC1C288F3CE1)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(40,6,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('3. Second node')
         Screen.Assert(0xE88EC73796576F1B)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(26,14,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('4. Third node')
         Screen.Assert(0xDF7079A5B7D1D42C)
 
@@ -1691,19 +1691,19 @@ fn ctrl_click_empty_double_border_three_nodes_ctrl_a_right_drag_edges_check_hash
 
         Paint('1. Empty graph')
         Screen.Assert(0xE3D0E179665B4428)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(12,6,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('2. First node (double border, Ctrl+click empty)')
         Screen.Assert(0x28CC91FC3D24C4D1)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(40,6,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('3. Second node')
         Screen.Assert(0x3C19D3EE7DE179A7)
-        Key.Modifier(Ctrl)
+        Keyboard.SetModifiers(Ctrl)
         Mouse.Click(26,14,left)
-        Key.Modifier(None)
+        Keyboard.SetModifiers(None)
         Paint('4. Third node')
         Screen.Assert(0x339294EE49A06638)
 
