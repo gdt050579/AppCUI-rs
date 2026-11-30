@@ -70,7 +70,7 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 | Command                | Purpose                                                                                               |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `Resize(width,height)` | simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters |
+| `Terminal.Resize(width,height)` | simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters |
      
 ## Clipboard commands
 

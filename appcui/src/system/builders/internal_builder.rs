@@ -343,7 +343,7 @@ macro_rules! impl_terminal_builder_methods {
         /// * `Paint.Enable(value)` enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored.
         ///
         /// **System events**
-        /// * `Resize(width,height)` simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters
+        /// * `Terminal.Resize(width,height)` simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters
         ///
         /// **Validation commands**
         /// * `Screen.Assert(hash)` checks if the hash computer over the current virtual screen is as expected. If not it will panic. This is useful for unit testing.

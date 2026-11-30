@@ -18,12 +18,12 @@ impl TerminalResizeCommand {
         let h = parser.get_i32(1);
         if w.is_none() {
             return Err(ParserError::new(
-                "First parameter for Terminal.Resize command should the width (a numerical value)",
+                "First parameter for Terminal.Resize command should be the width (a numerical value)",
             ));
         }
         if h.is_none() {
             return Err(ParserError::new(
-                "Second parameter for Terminal.Resize command should the height (a numerical value)",
+                "Second parameter for Terminal.Resize command should be the height (a numerical value)",
             ));
         }
         if (w.unwrap() < 5) || (w.unwrap() > 10000) {

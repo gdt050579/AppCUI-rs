@@ -173,20 +173,20 @@ fn check_command_parser_i32_params() {
 #[test]
 fn check_resize_errors() {
     // invalid number of parameters
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(1)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(1,2,3)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize()").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(1)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(1,2,3)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize()").unwrap()).is_err());
     // invalid numeric values
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(w,10)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,h)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(w,h)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(w,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,h)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(w,h)").unwrap()).is_err());
     //  invalid ranges
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(3,10)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(4,10)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10001,10)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,3)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,4)").unwrap()).is_err());
-    assert!(TerminalResizeCommand::new(&CommandParser::new("resize(10,10001)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(3,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(4,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10001,10)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,3)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,4)").unwrap()).is_err());
+    assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,10001)").unwrap()).is_err());
 }
 
 
