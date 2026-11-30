@@ -5,7 +5,7 @@ use crate::ui::markdown_composer::{Flags, ListFlags, MarkdownComposer};
 fn check_creation() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('empty composer, plain text, text with markdown')
         Screen.Assert(0x7EA296B6B9140808)
     ";
@@ -31,7 +31,7 @@ fn check_creation() {
 fn check_creation_procmacro() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('controls built through the markdown_composer! macro')
         Screen.Assert(0x9ED51285EAB3B66)
     ";
@@ -58,7 +58,7 @@ fn check_creation_procmacro() {
 fn check_setters_and_getters() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('after the setters ran')
         Screen.Assert(0x8BE2225B43F34BF2)
     ";
@@ -151,7 +151,7 @@ fn check_setters_and_getters() {
 fn check_write_text() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('empty composer, cursor on the first cell')
         Screen.Assert(0x87E151555690DAF0)
         Cursor.Assert(2,2)
@@ -185,7 +185,7 @@ fn check_write_text() {
 fn check_write_markdown() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('**bold** and _italic_')
         Screen.Paint('markers are hidden while typing')
         Screen.Assert(0x1FD3B6D8FE065F74)
@@ -222,7 +222,7 @@ fn check_write_markdown() {
 fn check_backspace_and_delete() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('Hello big world, cursor at the start')
         Screen.Assert(0x2AB3839C07A3B9DC)
         Cursor.Assert(2,2)
@@ -271,7 +271,7 @@ fn check_backspace_and_delete() {
 fn check_delete_words() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('unu doi trei patru')
         Screen.Assert(0xC4858DF21FA02624)
         Cursor.Assert(2,2)
@@ -324,7 +324,7 @@ fn check_delete_words() {
 fn check_move_left_right_home_end() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('cursor at the start')
         Screen.Assert(0xAEEE82EA505AF9EA)
         Cursor.Assert(2,2)
@@ -391,7 +391,7 @@ fn check_move_left_right_home_end() {
 fn check_move_up_down() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.Press(End)
         Screen.Paint('end of the long first line')
         Screen.Assert(0x3747D5EE36A2FD11)
@@ -474,7 +474,7 @@ fn check_move_up_down() {
 fn check_move_words() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.Press(Ctrl+Right)
         Screen.Paint('before doi')
         Screen.Assert(0x2AE1FA805DA4B8DC)
@@ -528,7 +528,7 @@ fn check_move_words() {
 fn check_select_and_copy() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.Press(Shift+Right,5)
         Keyboard.Press(Ctrl+C)
         Screen.Paint('Hello selected')
@@ -600,7 +600,7 @@ fn check_select_and_copy() {
 fn check_cut_and_paste() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.Press(Shift+Right,6)
         Keyboard.Press(Ctrl+X)
         Screen.Paint('Hello cut: big world')
@@ -656,7 +656,7 @@ fn check_cut_and_paste() {
 fn check_scroll_page_and_wrap() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('the first line wraps on two rows, rows 1 to 7 visible')
         Screen.Assert(0x7FB3869A519C63FB)
         Cursor.Assert(1,1)
@@ -736,7 +736,7 @@ fn check_scroll_page_and_wrap() {
 fn check_mouse() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Mouse.Click(4,1,left)
         Screen.Paint('click inside the bold word, cursor between the two l letters')
         Screen.Assert(0x8DBD670253641493)
@@ -788,7 +788,7 @@ fn check_mouse() {
 fn check_selection_with_hidden_markers() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Mouse.Drag(1,1,6,1)
         Keyboard.Press(Ctrl+X)
         Screen.Paint('Hello cut, no bold marker is left behind')
@@ -847,7 +847,7 @@ fn check_selection_with_hidden_markers() {
 fn check_code_blocks() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('code block framed on the left, raw markers on the right')
         Screen.Assert(0x279BA1291D8550A8)
         Cursor.Assert(2,2)
@@ -886,7 +886,7 @@ fn check_code_blocks() {
 fn check_emoticons() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('a :B): b ::D: c :(: d')
         Screen.Paint('emoticons replaced while typing, the emoji list closed each time')
         Screen.Assert(0xC0A2530EDC58C984)
@@ -923,7 +923,7 @@ fn check_emoticons() {
 fn check_read_only() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('read only text')
         Screen.Assert(0xE2AC0047CBFD3D13)
         Cursor.Assert(2,2)
@@ -1002,7 +1002,7 @@ fn check_events() {
     }
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('no event yet')
         Screen.Assert(0xDCC73EE08F41D1F8)
         Keyboard.TypeText('ab')
@@ -1046,7 +1046,7 @@ fn check_events() {
 fn check_list_popup_keyboard() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('hi @')
         Screen.Paint('list opened under the trigger, first item selected')
         Screen.Assert(0x97579348C1560750)
@@ -1142,7 +1142,7 @@ fn check_list_popup_keyboard() {
 fn check_list_popup_values_emoji_and_procmacro() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('#')
         Screen.Paint('values list, each value shown before its name')
         Screen.Assert(0x97F590CAF1597FB9)
@@ -1183,7 +1183,7 @@ fn check_list_popup_values_emoji_and_procmacro() {
 fn check_list_popup_mouse() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('@')
         Screen.Paint('list opened, Ana selected')
         Screen.Assert(0xDAB133B7F100944D)
@@ -1241,7 +1241,7 @@ fn check_list_popup_mouse() {
 fn check_list_popup_outside_the_window_below() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('one')
         Keyboard.Press(Enter)
         Keyboard.TypeText('two @')
@@ -1276,7 +1276,7 @@ fn check_list_popup_outside_the_window_below() {
 fn check_list_popup_outside_the_window_above() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('one')
         Keyboard.Press(Enter)
         Keyboard.TypeText('two')
@@ -1311,7 +1311,7 @@ fn check_list_popup_outside_the_window_above() {
 fn check_list_editing() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('@')
         Screen.Paint('the list was edited, Ana is gone and eu was added')
         Screen.Assert(0x665766097969D2A4)
@@ -1405,7 +1405,7 @@ fn check_validate_event() {
     }
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('hi')
         Keyboard.Press(Ctrl+Enter)
         Screen.Paint('title reads valid:hi and the handler emptied the composer')
@@ -1454,7 +1454,7 @@ fn check_events_default_handlers() {
     }
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Keyboard.TypeText('ab')
         Keyboard.Press(Ctrl+Enter)
         Screen.Paint('the window does not handle the validation, the title still reads changes=2')
@@ -1468,7 +1468,7 @@ fn check_events_default_handlers() {
 fn check_code_block_edge_cases() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('fences on the same line are inline code, glued blocks get one frame each')
         Screen.Assert(0x140629E714C6AF94)
         Cursor.Assert(2,10)

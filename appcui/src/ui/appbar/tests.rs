@@ -2395,7 +2395,7 @@ fn check_switch_button() {
     }
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('1. initial state ')
         Screen.Assert(0x34199CEF8A70B116)  
         Mouse.Move(3,0)

@@ -249,7 +249,7 @@ fn check_setters_and_getters() {
 fn check_keyboard_step() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, value 5')
         Screen.Assert(0x556B92331A5FB8F5)
         Cursor.Assert(hidden)
@@ -291,7 +291,7 @@ fn check_keyboard_step() {
 fn check_keyboard_ticks() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, tick 0 -> value 0')
         Screen.Assert(0xBF3013E8676292DC)
         Keyboard.Press(Right)
@@ -333,7 +333,7 @@ fn check_keyboard_ticks() {
 fn check_keyboard_ticks_shorter_than_one_unit() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('tick 0 -> value 0')
         Screen.Assert(0x36931940B35D8A40)
         Keyboard.Press(Right)
@@ -372,7 +372,7 @@ fn check_keyboard_ticks_shorter_than_one_unit() {
 fn check_mouse_click_and_drag() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, value 0')
         Screen.Assert(0xB3A3C3AEE8ADEB8C)
         Mouse.Press(12,3,left)
@@ -411,7 +411,7 @@ fn check_mouse_click_and_drag() {
 fn check_mouse_ticks() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, tick 0')
         Screen.Assert(0xBF3013E8676292DC)
         Mouse.Click(11,3,left)
@@ -453,7 +453,7 @@ fn check_mouse_ticks() {
 fn check_mouse_enter_leave_and_wheel() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, value 5, mouse outside')
         Screen.Assert(0x556B92331A5FB8F5)
         Mouse.Move(12,3)
@@ -500,7 +500,7 @@ fn check_mouse_enter_leave_and_wheel() {
 fn check_focus_and_disabled() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, the second slider is disabled')
         Screen.Assert(0x6C762A7443D358D5)
         Keyboard.Press(Tab)
@@ -541,7 +541,7 @@ fn check_focus_and_disabled() {
 fn check_resize() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial width')
         Screen.Assert(0xCCA9DC1597CDF7F0)
         Terminal.Resize(70,12)
@@ -594,7 +594,7 @@ fn check_resize() {
 fn check_degenerate_geometry() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('degenerate sliders')
         Screen.Assert(0xD64325E17A48E995)
         Mouse.Click(4,3,left)
@@ -641,7 +641,7 @@ fn check_degenerate_geometry() {
 fn check_more_ticks_than_columns() {
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('forty ticks over a twenty column track')
         Screen.Assert(0xAEC2A472A58F7F66)
         Keyboard.Press(Right,5)
@@ -700,7 +700,7 @@ fn check_events_i32() {
     }
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, value 5')
         Screen.Assert(0x556B92331A5FB8F5)
         Keyboard.Press(Right)
@@ -750,7 +750,7 @@ fn check_events_f32_with_ticks() {
     }
     let script = "
         { screen.visible = false }
-        //Error.Disable(true)
+        
         Screen.Paint('initial state, value 0')
         Screen.Assert(0x1CF0F50F95BC27D3)
         Keyboard.Press(Right)
