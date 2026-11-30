@@ -26,7 +26,6 @@ use super::{
     
     {CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
-    disable_checks_command::DisableChecks,
 };
 
 pub(super) enum Command {
@@ -50,7 +49,6 @@ pub(super) enum Command {
     ClipboardAssert(ClipboardAssertCommand),
 
     ErrorDisable(ErrorDisableCommand),
-    DisableChecks(DisableChecks),
 }
 impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
@@ -96,10 +94,6 @@ impl Command {
                 let variant = ScreenAssertCommand::new(&cp)?;
                 Ok(Command::ScreenAssert(variant))
             }            
-            "DisableChecks" => {
-                let variant = DisableChecks::new(&cp)?;
-                Ok(Command::DisableChecks(variant))
-            }
             "Cursor.Assert" => {
                 let variant = CursorAssertCommand::new(&cp)?;
                 Ok(Command::CursorAssert(variant))
@@ -157,7 +151,6 @@ impl Command {
             Command::KeyboardTypeText(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardSetModifiers(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::ScreenPaint(_) => {}
-            Command::DisableChecks(_) => {}
             Command::ScreenRepaint(_) => {}
             Command::ErrorDisable(_) => {}
             Command::ScreenAssert(_) => {}

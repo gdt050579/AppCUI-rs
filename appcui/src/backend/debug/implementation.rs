@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use super::super::Backend;
 use super::super::Surface;
 use super::command::Command;
-use super::Settings;
+use super::{Settings, AssertPolicy};
 use crate::backend::utils::AnsiFlags;
 use crate::backend::utils::AnsiFormatter;
 use crate::graphics::Color;
@@ -22,7 +22,6 @@ pub(crate) struct DebugTerminal {
     commands: VecDeque<Command>,
     sys_events: VecDeque<SystemEvent>,
     paint: bool,
-    checks_are_enabled: bool,
     paint_title: String,
     hash_to_test: Option<u64>,
     cursor_point_to_check: Option<Point>,
@@ -77,7 +76,6 @@ impl DebugTerminal {
             sys_events: VecDeque::with_capacity(8),
             paint: false,
             errors_disabled: false,
-            checks_are_enabled: true,
             paint_title: String::new(),
             hash_to_test: None,
             cursor_point_to_check: None,
@@ -132,6 +130,13 @@ impl DebugTerminal {
             Point::new(surface.cursor.x as i32, surface.cursor.y as i32)
         }
     }
+    fn raise_assert_error(&self, message: &str) {
+        match self.settings.assert_policy {
+            AssertPolicy::Panic => panic!("{}", message),
+            AssertPolicy::Print => println!("\x1b[91;40m[Error] {message}\x1b[0m"),
+            AssertPolicy::Ignore => {},
+        }
+    }    
     fn print_screen(&mut self, surface: &Surface, hash: u64) {
         println!();
         self.ansi_buffer.clear();
@@ -274,12 +279,7 @@ impl DebugTerminal {
             // no need to paint --> just a check hash command
             self.paint = false;
             if hash_to_test != surface_hash {
-                if self.errors_disabled {
-                    println!("\x1b[91;40m[Error] Invalid hash: (expecting: 0x{hash_to_test:X} but found 0x{surface_hash:X})\x1b[0m");
-                    //println!("        at: {}",&self.paint_title);
-                } else {
-                    panic!("Invalid hash for surface (expecting: 0x{hash_to_test:X} but found 0x{surface_hash:X})");
-                }
+                self.raise_assert_error(format!("Invalid hash: (expecting: 0x{hash_to_test:X} but found 0x{surface_hash:X})").as_str());
             }
         }
 
@@ -291,11 +291,7 @@ impl DebugTerminal {
                 let cursor_repr = if cursor.x < 0 { "Hidden" } else { cursor_pos.as_str() };
                 let point_pos = format!("({},{})", point.x, point.y);
                 let point_repr = if point.x < 0 { "Hidden" } else { point_pos.as_str() };
-                if self.errors_disabled {
-                    println!("\x1b[91;40m[Error] Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}\x1b[0m");
-                } else {
-                    panic!("Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}");
-                }
+                self.raise_assert_error(format!("Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}").as_str());
             }
         }
 
@@ -310,7 +306,7 @@ impl Backend for DebugTerminal {
 
     fn update_screen(&mut self, surface: &Surface) {
         let mut surface_hash = 0u64;
-        if self.checks_are_enabled {
+        if self.settings.assert_policy != AssertPolicy::Ignore {
             surface_hash = self.check_screen(surface);
             self.hash_to_test = None;
             self.cursor_point_to_check = None;
@@ -388,10 +384,6 @@ impl Backend for DebugTerminal {
                 | Command::KeyboardTypeText(_) => {
                     return None;
                 }
-                Command::DisableChecks(_) => {
-                    self.checks_are_enabled = false;
-                    return None;
-                }
                 Command::ScreenRepaint(_) => {
                     RuntimeManager::get().request_repaint();
                     return None;
@@ -422,20 +414,8 @@ impl Backend for DebugTerminal {
                     return None;
                 }
                 Command::ClipboardAssert(obj) => {
-                    if self.checks_are_enabled && obj.get_text() != self.clipboard_text {
-                        if self.errors_disabled {
-                            println!(
-                                "\x1b[91;40m[Error] Invalid clipboard text: (expecting: '{}' but found '{}')\x1b[0m",
-                                obj.get_text(),
-                                self.clipboard_text
-                            );
-                        } else {
-                            panic!(
-                                "Invalid clipboard text: (expecting: '{}' but found '{}')",
-                                obj.get_text(),
-                                self.clipboard_text
-                            );
-                        }
+                    if obj.get_text() != self.clipboard_text {
+                        self.raise_assert_error(format!("Invalid clipboard text: (expecting: '{}' but found '{}')", obj.get_text(), self.clipboard_text).as_str());
                     }
                     return None;
                 }
@@ -445,7 +425,7 @@ impl Backend for DebugTerminal {
         // if nothing else works, close the app (script has finished)
         Some(SystemEvent::AppClose)
     }
-
+    
     fn clipboard_text(&self) -> Option<String> {
         if self.clipboard_text.is_empty() {
             None

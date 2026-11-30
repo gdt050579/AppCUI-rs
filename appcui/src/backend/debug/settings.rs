@@ -1,4 +1,12 @@
 use super::ParserError;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum AssertPolicy {
+    Panic,
+    Print,
+    Ignore,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Expect {
     Key,
@@ -8,6 +16,7 @@ enum Expect {
 }
 pub(super) struct Settings {
     pub(super) screen_visible: bool,
+    pub(super) assert_policy: AssertPolicy,
     pub(super) settings_section_end_index: usize,
 }
 impl Settings {
@@ -121,7 +130,22 @@ impl Settings {
             }
             return Err(ParserError::from_text("Invalid 'screen.visible' value (should be true or false)", text, start_value, end_value));
         }
-        Err(ParserError::from_text("Invalid settings key (accepted keys are 'screen.visible')", text, start_key, end_key))
+        if key.eq_ignore_ascii_case("assert.policy") {
+            if value.eq_ignore_ascii_case("panic") {
+                self.assert_policy = AssertPolicy::Panic;
+                return Ok(());
+            }
+            if value.eq_ignore_ascii_case("print") {
+                self.assert_policy = AssertPolicy::Print;
+                return Ok(());
+            }
+            if value.eq_ignore_ascii_case("ignore") {
+                self.assert_policy = AssertPolicy::Ignore;
+                return Ok(());
+            }
+            return Err(ParserError::from_text("Invalid 'assert.policy' value (should be panic, print or ignore)", text, start_value, end_value));
+        }
+        Err(ParserError::from_text("Invalid settings key (accepted keys are 'screen.visible', 'assert.policy')", text, start_key, end_key))
     }
     fn skip_comment(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
@@ -156,6 +180,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             screen_visible: true,
+            assert_policy: AssertPolicy::Panic,
             settings_section_end_index: 0,
         }
     }
