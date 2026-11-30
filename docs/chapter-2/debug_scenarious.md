@@ -4,6 +4,7 @@ When using AppCUI and needing to test the interface, it is recommended to write 
 
 **General format for a script**
 ```rs,no_compile
+{ ...settings...}
 Command-1(param1,param2,param3)
 Command-2()
 // comment
@@ -14,12 +15,14 @@ Each command has a specfic form (Class.Verb) where the `Class` is the name of th
 Currently, the following classes are supported:
 * `Mouse` - for mouse related commands (moving, dragging, clicking, double clicking, scrolling)
 * `Keyboard` - for keyboard related commands (pressing keys, typing text, setting modifiers)
-* `Screen` - for screen related commands (asserting the screen hash)
+* `Screen` - for screen related commands (painting, repainting and asserting the virtual screen)
 * `Cursor` - for cursor related commands (asserting the cursor position)
 * `Terminal` - for terminal related commands (resizing the terminal)
 * `Clipboard` - for clipboard related commands (setting the clipboard text)
 
-Every command that has a format of `Class.Assert` evaluates the current state of the system and checks if it is as expected. If not, the script will panic.
+Every command that has a format of `Class.Assert` evaluates the current state of the system and checks if it is as expected. If not, the script will panic (unless the `assert.policy` setting says otherwise - see the [Settings](#settings) section).
+
+A script can also start with an optional settings block (`{ ... }`) that configures the script as a whole (see the [Settings](#settings) section).
 
 **Remarks**: 
 * `.debug_script(...)` will panic if the script is incorrect (a command is not valid, the number of parameters is incorrect, etc.).
@@ -73,11 +76,11 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
      
 ## Screen related commands
 
-| Command                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Screen.Assert(hash)`         | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                                                                                                                                                                                                                                        |
+| Command                      | Purpose                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Screen.Assert(hash)`        | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                                                                                                                                                                                                                                        |
 | `Screen.Paint([state_name])` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The optional parameter `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Screen.Paint` commands are being used and you need to differentiate between them. |
-| `Screen.Repaint()`            | requests a repaint of the current virtual screen without printing it. Unlike `Screen.Paint`, it is not ignored when painting is disabled (mostly used for benchmarking).                                                                                                                                                                                                                                                                                                               |
+| `Screen.Repaint()`           | requests a repaint of the current virtual screen without printing it. Unlike `Screen.Paint`, it is not ignored when `screen.visible` is `false` (mostly used for benchmarking).                                                                                                                                                                                                            |
 
 
 ## Cursor related commands
@@ -87,12 +90,6 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 | `Cursor.Assert(x,y)`    | checks if the cursor (caret) is at a specific position. The parameters `x` and `y` are a screen position (not the coordinates relative to a control) |
 | `Cursor.Assert(hidden)` | checks if the cursor (caret) is hidden (not visible).                                                                                                |
 
-
-## Paint related commands
-
-| Command               | Purpose                                                                                                                                                                                            |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Paint.Enable(value)` | enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Screen.Paint` will be ignored. By default, all paints are enabled. |
 
 ## System events
 
@@ -108,11 +105,32 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 | `Clipboard.Clear()`       | clears the text from the simulated clipboard.                                                                                                                      |
 | `Clipboard.Assert(text)`  | checks whether the clipboard contains specific text. This method is used to validate whether the `Copy`/`Cut` to clipboard command from a control worked properly. |
 
-## Validation commands
+## Settings
 
-| Command                | Purpose                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Error.Disable(value)` | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
+A script can start with an optional settings block, written between `{` and `}`. The block configures the script as a whole: it is read once, before any command runs, and its entries are settings, not commands.
+
+```rs,no_compile
+{
+    screen.visible = true     // true | false            (default: true)
+    screen.output  = ansi     // ansi | text             (default: ansi)
+    assert.policy  = panic    // panic | print | ignore  (default: panic)
+}
+Screen.Paint('initial state')
+Screen.Assert(0xB1471A30B30F5C6C)
+```
+
+| Setting          | Values                     | Default | Description                                                                                                                                                                                                                                                                  |
+| ---------------- | -------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screen.visible` | `true`, `false`            | `true`  | When `false`, the `Screen.Paint` commands are ignored and nothing is printed. `Screen.Repaint()` and the assertion commands still repaint the virtual screen.                                                                                                                |
+| `screen.output`  | `ansi`, `text`             | `ansi`  | `ansi` prints the screen using ANSI colors. `text` prints plain text, without any escape sequences (including in the `[Error]` lines). It has no effect if `screen.visible` is `false`.                                                                                      |
+| `assert.policy`  | `panic`, `print`, `ignore` | `panic` | What happens when a `Screen.Assert`, `Cursor.Assert` or `Clipboard.Assert` fails. `panic` panics. `print` prints an `[Error]` line and the script continues. `ignore` skips all assertion work (no hash is computed and nothing is checked), which is useful for benchmarks. |
+
+Rules:
+* The block is optional. If it exists, it has to be the first element of the script (only spaces, tabs and new lines can appear before the `{`).
+* Entries (`key = value`) are separated by commas, by new lines, or both. A trailing comma is allowed.
+* Comment lines (`//`, `#` and `;`) are allowed inside the block.
+* Keys are lowercase and have the form `group.name`. Values are not case sensitive.
+* If the script is built with the `format!` macro, the braces of the block have to be escaped as `{{` and `}}`.
 
 ## Example
 
@@ -196,7 +214,7 @@ We can inspect whether the position of the window is correct. We can also see th
 
 5. `Screen.Assert(0x419533D4BBEFE538)` - finally we check the new hash to see if it matches the one we expect.
 
-**Remark:** Using unit tests (while it works with the `Screen.Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add another command at the beginning of the script: `{ screen.visible = false }`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
+**Remark:** Using unit tests (while it works with the `Screen.Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add a settings block at the beginning of the script: `{ screen.visible = false }`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
 
 ```rs
 use appcui::prelude::*;

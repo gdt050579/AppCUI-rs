@@ -325,6 +325,17 @@ macro_rules! impl_terminal_builder_methods {
         /// # Parameters
         /// * `script` - Commands to execute, one per line.
         ///
+        /// # Settings
+        ///
+        /// A script can start with an optional settings block, written between `{` and `}`, that is read once before any command runs.
+        /// Entries (`key = value`) are separated by commas or new lines:
+        ///
+        /// * `screen.visible` (`true` | `false`, default `true`) - if `false`, `Screen.Paint` does nothing.
+        /// * `screen.output` (`ansi` | `text`, default `ansi`) - print the screen with ANSI colors or as plain text.
+        /// * `assert.policy` (`panic` | `print` | `ignore`, default `panic`) - what happens when an assertion fails (`ignore` skips all assertion work).
+        ///
+        /// In scripts built with `format!`, the braces of the block must be escaped as `{{` and `}}`.
+        ///
         /// # Debug commands
         ///
         /// **Mouse related commands**
@@ -340,9 +351,9 @@ macro_rules! impl_terminal_builder_methods {
         /// * `Keyboard.SetModifiers(modifiers)` where modifiers can be any combination of modifiers (e.g. Ctrl+Shift)
         /// * `Keyboard.TypeText(text)` where text is a string of text to type
         ///
-        /// **Paint related commands**
-        /// * `Screen.Paint(name)` paints the current virtual screen into the current screen using ANSI codes.
-        /// * `Paint.Enable(value)` enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored.
+        /// **Screen related commands**
+        /// * `Screen.Paint([name])` paints the current virtual screen into the current screen using ANSI codes. It is ignored if the `screen.visible` setting is `false`.
+        /// * `Screen.Repaint()` requests a repaint of the virtual screen without printing it.
         ///
         /// **System events**
         /// * `Terminal.Resize(width,height)` simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters
