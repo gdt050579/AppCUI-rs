@@ -62,7 +62,7 @@ impl DebugTerminal {
             Ok(settings) => settings,
             Err(err) => return Err(Error::new(ErrorKind::InitializationFailure, err.as_string())),
         };
-        let script = &script[settings.settings_secion_end_index..];
+        let script = &script[settings.settings_section_end_index..];
         let commands = DebugTerminal::build_commands(script);
         Ok(DebugTerminal {
             size: Size::new(w, h),

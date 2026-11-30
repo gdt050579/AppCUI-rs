@@ -8,7 +8,7 @@ enum Expect {
 }
 pub(super) struct Settings {
     pub(super) paint_enabled: bool,
-    pub(super) settings_secion_end_index: usize,
+    pub(super) settings_section_end_index: usize,
 }
 impl Settings {
     pub(super) fn new(text: &str) -> Result<Self, ParserError> {
@@ -26,6 +26,9 @@ impl Settings {
             // return the default settings
             return Ok(me);
         }
+        if idx >= buf.len() {
+            return Err(ParserError::new("Empty script !"));
+        }
         let settings_section_start_index = idx;
         idx += 1;
         let mut expect = Expect::Key;
@@ -40,12 +43,12 @@ impl Settings {
                 b'/' if idx + 1 < buf.len() && buf[idx + 1] == b'/' => {
                     idx = Self::skip_comment(buf, idx);
                 }
-                b'#' => {
+                b'#' | b';' => {
                     idx = Self::skip_comment(buf, idx);
                 }
                 b'}' => {
                     if (expect == Expect::Separator) || (expect == Expect::Key) {
-                        me.settings_secion_end_index = idx + 1;
+                        me.settings_section_end_index = idx + 1;
                         return Ok(me);
                     } else {
                         return Err(ParserError::from_text(
@@ -56,7 +59,7 @@ impl Settings {
                         ));
                     }
                 }
-                b'a'..=b'z' | b'A'..=b'Z' => {
+                b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' => {
                     idx = Self::parse_word(buf, idx);
                     match expect {
                         Expect::Key => {
@@ -64,38 +67,28 @@ impl Settings {
                             end_key = idx;
                             expect = Expect::Equal;
                         }
-                        Expect::Equal => return Err(ParserError::from_text("Expected an equal sign", text, start, start + 1)),
                         Expect::Value => {
                             me.process_key_value(text, start_key, end_key, start, idx)?;
                             expect = Expect::Separator;
                         }
-                        Expect::Separator => return Err(ParserError::from_text("Expected a separator (new line or comma)", text, start, start + 1)),
+                        _ => return Self::error_expected(expect, text, start),
                     }
                 }
-                b'=' => {
-                    if expect == Expect::Equal {
+                b'=' => match expect {
+                    Expect::Equal => {
                         idx += 1;
                         expect = Expect::Value;
-                    } else {
-                        return Err(ParserError::from_text("Expected an equal sign", text, start, start + 1));
                     }
-                }
-                b',' | b'\n' | b'\r' => {
-                    if expect == Expect::Separator {
+                    _ => return Self::error_expected(expect, text, start),
+                },
+                b',' | b'\n' | b'\r' => match expect {
+                    Expect::Separator | Expect::Key => {
                         idx = Self::skip_separator(buf, idx);
                         expect = Expect::Key;
-                    } else {
-                        return Err(ParserError::from_text("Expected separator (new line or comma)", text, start, start + 1));
                     }
-                }
-                _ => {
-                    return Err(match expect {
-                        Expect::Key => ParserError::from_text("Expected a key name", text, start, start + 1),
-                        Expect::Equal => ParserError::from_text("Expected an equal sign", text, start, start + 1),
-                        Expect::Value => ParserError::from_text("Expected a value", text, start, start + 1),
-                        Expect::Separator => ParserError::from_text("Expected a separator (new line or comma)", text, start, start + 1),
-                    });
-                }
+                    _ => return Self::error_expected(expect, text, start),
+                },
+                _ => return Self::error_expected(expect, text, start),
             }
         }
         Err(ParserError::from_text(
@@ -105,8 +98,29 @@ impl Settings {
             settings_section_start_index + 1,
         ))
     }
+    fn error_expected(expect: Expect, text: &str, start: usize) -> Result<Self, ParserError> {
+        match expect {
+            Expect::Key => Err(ParserError::from_text("Expected a key name", text, start, start + 1)),
+            Expect::Equal => Err(ParserError::from_text("Expected an equal sign", text, start, start + 1)),
+            Expect::Value => Err(ParserError::from_text("Expected a value", text, start, start + 1)),
+            Expect::Separator => Err(ParserError::from_text("Expected a separator (new line or comma)", text, start, start + 1)),
+        }
+    }
     fn process_key_value(&mut self, text: &str, start_key: usize, end_key: usize, start_value: usize, end_value: usize) -> Result<(), ParserError> {
-        todo!()
+        let key = &text[start_key..end_key];
+        let value = &text[start_value..end_value];
+        if key.eq_ignore_ascii_case("paint") {
+            if value.eq_ignore_ascii_case("true") {
+                self.paint_enabled = true;
+                return Ok(());
+            }
+            if value.eq_ignore_ascii_case("false") {
+                self.paint_enabled = false;
+                return Ok(());
+            }
+            return Err(ParserError::from_text("Invalid 'paint' value (should be true or false)", text, start_value, end_value));
+        }
+        Err(ParserError::from_text("Invalid key", text, start_key, end_key))
     }
     fn skip_comment(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
@@ -117,21 +131,21 @@ impl Settings {
     }
     fn skip_spaces(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
-        while idx < buf.len() && (buf[idx] == b' ' || buf[idx] == b'\n') {
+        while idx < buf.len() && (buf[idx] == b' ' || buf[idx] == b'\t') {
             idx += 1;
         }
         idx
     }
     fn skip_separator(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
-        while idx < buf.len() && (buf[idx] == b',' || buf[idx] == b'\n') || buf[idx] == b'\r' {
+        while idx < buf.len() && (buf[idx] == b',' || buf[idx] == b'\n' || buf[idx] == b'\r') {
             idx += 1;
         }
         idx
     }
     fn parse_word(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;
-        while idx < buf.len() && buf[idx].is_ascii_alphabetic() {
+        while idx < buf.len() && (buf[idx].is_ascii_alphanumeric() || buf[idx] == b'_' || buf[idx] == b'-' || buf[idx] == b':') {
             idx += 1;
         }
         idx
@@ -141,7 +155,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             paint_enabled: true,
-            settings_secion_end_index: 0,
+            settings_section_end_index: 0,
         }
     }
 }
