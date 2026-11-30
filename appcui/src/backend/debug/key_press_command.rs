@@ -7,23 +7,23 @@ use crate::{
 
 use super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct KeyPressedCommand {
+pub(super) struct KeyPressCommand {
     key: Key,
     times: u32,
 }
 
-impl KeyPressedCommand {
+impl KeyPressCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         let pcount = parser.get_params_count();
         if (pcount != 1) && (pcount != 2) {
             return Err(ParserError::new(
-                "KeyPress command requires one or two parameters",
+                "Key.Press command requires one or two parameters",
             ));
         }
         let k = parser.get_key(0);
         if k.is_none() {
             return Err(ParserError::new(
-                "First parameter for KeyPress must a know key or key combination",
+                "First parameter for Key.Press must a know key or key combination",
             ));
         }
         if pcount == 2 {
@@ -31,7 +31,7 @@ impl KeyPressedCommand {
 
             if t.is_none() {
                 return Err(ParserError::new(
-                "Second parameter for KeyPress (if present) is the number of times (must be a numerical value)",
+                "Second parameter for Key.Press (if present) is the number of times (must be a numerical value)",
             ));
             }
             if t.unwrap() < 1 {

@@ -12,7 +12,7 @@ use super::{
     clipboard_assert_command::ClipboardAssertCommand,
     command_parser::{CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
-    keypress_command::KeyPressedCommand, 
+    key_press_command::KeyPressCommand, 
     keytypetext_command::KeyTypeTextCommand, 
     mouse_click_command::MouseClickCommand, 
     mouse_doubleclick_command::MouseDoubleClickCommand, 
@@ -43,7 +43,7 @@ pub(super) enum Command {
     ScreenAssert(ScreenAssertCommand),
     CheckCursor(CheckCursorCommand),
     Resize(ResizeCommand),
-    KeyPresed(KeyPressedCommand),
+    KeyPress(KeyPressCommand),
     KeyModifier(KeyModifierCommand),
     KeyTypeText(KeyTypeTextCommand),
     ClipboardSetText(ClipboardSetTextCommand),
@@ -107,11 +107,7 @@ impl Command {
             "CheckCursor" => {
                 let variant = CheckCursorCommand::new(&cp)?;
                 Ok(Command::CheckCursor(variant))
-            }
-            "Clipboard.Assert" => {
-                let variant = ClipboardAssertCommand::new(&cp)?;
-                Ok(Command::ClipboardAssert(variant))
-            }            
+            }          
             "Error.Disable" => {
                 let variant = ErrorDisableCommand::new(&cp)?;
                 Ok(Command::ErrorDisable(variant))
@@ -120,9 +116,9 @@ impl Command {
                 let variant = ResizeCommand::new(&cp)?;
                 Ok(Command::Resize(variant))
             }
-            "Key.Pressed" => {
-                let variant = KeyPressedCommand::new(&cp)?;
-                Ok(Command::KeyPresed(variant))
+            "Key.Press" => {
+                let variant = KeyPressCommand::new(&cp)?;
+                Ok(Command::KeyPress(variant))
             }
             "Key.TypeText" => {
                 let variant = KeyTypeTextCommand::new(&cp)?;
@@ -140,6 +136,10 @@ impl Command {
                 let variant = ClipboardClearCommand::new(&cp)?;
                 Ok(Command::ClipboardClear(variant))
             }
+            "Clipboard.Assert" => {
+                let variant = ClipboardAssertCommand::new(&cp)?;
+                Ok(Command::ClipboardAssert(variant))
+            }              
             _ => {
                 let mut s = String::from("Invalid/Unknwon command: ");
                 s += cp.get_command();
@@ -157,7 +157,7 @@ impl Command {
             Command::MouseDrag(cmd) => cmd.generate_event(sys_events),
             Command::MouseScroll(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::Resize(cmd) => cmd.generate_event(sys_events),
-            Command::KeyPresed(cmd) => cmd.generate_event(sys_events),
+            Command::KeyPress(cmd) => cmd.generate_event(sys_events),
             Command::KeyTypeText(cmd) => cmd.generate_event(sys_events),
             Command::KeyModifier(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::Paint(_) => {}

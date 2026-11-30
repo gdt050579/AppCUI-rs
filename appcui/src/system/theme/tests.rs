@@ -59,7 +59,7 @@ fn check_theme_update() {
         Paint.Enable(false)
         Paint('Initial state')   
         Screen.Assert(0xFAE7599256AB44D1) 
-        Key.Pressed(F1)
+        Key.Press(F1)
         Paint('Theme changed to green')   
         Screen.Assert(0xFD09CB2F64B6B15) 
     ";

@@ -274,10 +274,10 @@ fn check_selection_events() {
         Paint.Enable(false)
         Mouse.Click(1,1,left)
         Mouse.Click(3,1,left)
-        Key.Pressed(Right)
-        Key.Pressed(Down)
+        Key.Press(Right)
+        Key.Press(Down)
         Mouse.Click(20,4,left)
-        Key.Pressed(Escape)
+        Key.Press(Escape)
     ";
     App::new().size(Size::new(40, 12)).debug_script(script).window(Probe::new).run().unwrap();
     assert_eq!(
@@ -782,19 +782,19 @@ fn show_scrollable(script: &str) {
 #[test]
 fn check_supported_keys() {
     let steps = [
-        ("Key.Pressed(Right)", "Right"),
-        ("Key.Pressed(Right)", "Right again"),
-        ("Key.Pressed(Down)", "Down"),
-        ("Key.Pressed(Left)", "Left"),
-        ("Key.Pressed(Up)", "Up"),
-        ("Key.Pressed(Escape)", "Escape"),
-        ("Key.Pressed(Ctrl+Right)", "Ctrl+Right"),
-        ("Key.Pressed(Ctrl+Down)", "Ctrl+Down"),
-        ("Key.Pressed(Ctrl+Left)", "Ctrl+Left"),
-        ("Key.Pressed(Ctrl+Up)", "Ctrl+Up"),
-        ("Key.Pressed(Ctrl+End)", "Ctrl+End"),
-        ("Key.Pressed(Ctrl+Home)", "Ctrl+Home"),
-        ("Key.Pressed(Left)", "Left from none"),
+        ("Key.Press(Right)", "Right"),
+        ("Key.Press(Right)", "Right again"),
+        ("Key.Press(Down)", "Down"),
+        ("Key.Press(Left)", "Left"),
+        ("Key.Press(Up)", "Up"),
+        ("Key.Press(Escape)", "Escape"),
+        ("Key.Press(Ctrl+Right)", "Ctrl+Right"),
+        ("Key.Press(Ctrl+Down)", "Ctrl+Down"),
+        ("Key.Press(Ctrl+Left)", "Ctrl+Left"),
+        ("Key.Press(Ctrl+Up)", "Ctrl+Up"),
+        ("Key.Press(Ctrl+End)", "Ctrl+End"),
+        ("Key.Press(Ctrl+Home)", "Ctrl+Home"),
+        ("Key.Press(Left)", "Left from none"),
     ];
     show_scrollable(&step_script(
         &steps,

@@ -4132,19 +4132,19 @@ fn check_hash_scroll_wider_than_view() {
 fn check_hash_scroll_scrolled() {
     let script = "
         Paint.Enable(false)
-        Key.Pressed(Ctrl+Right,5)
+        Key.Press(Ctrl+Right,5)
         Paint('1. Scrolled 5 stacks')
         Screen.Assert(0x602AA940002643A7)
-        Key.Pressed(Ctrl+Left,2)
+        Key.Press(Ctrl+Left,2)
         Paint('2. Back 2 stacks')
         Screen.Assert(0x458EFEB6F2EDC22E)
-        Key.Pressed(End)
+        Key.Press(End)
         Paint('3. End')
         Screen.Assert(0x40044F5048424A19)
-        Key.Pressed(Home)
+        Key.Press(Home)
         Paint('4. Home')
         Screen.Assert(0xC7699FA889F036D0)
-        Key.Pressed(Ctrl+Right,3)
+        Key.Press(Ctrl+Right,3)
         Paint('5. Aligned to stack 3')
         Screen.Assert(0x458EFEB6F2EDC22E)
     ";
@@ -4155,7 +4155,7 @@ fn check_hash_scroll_scrolled() {
 fn check_hash_scroll_resized() {
     let script = "
         Paint.Enable(false)
-        Key.Pressed(End)
+        Key.Press(End)
         Paint('1. End')
         Screen.Assert(0x40044F5048424A19)
         Resize(80,16)
@@ -5364,19 +5364,19 @@ fn selection_script_chart(flags: vstackedbarchart::Flags) -> VStackedBarChart<i3
 fn check_hash_keyboard_selection() {
     let script = "
         Paint.Enable(false)
-        Key.Pressed(Right)
+        Key.Press(Right)
         Paint('1. First stack selected')
         Screen.Assert(0x1057D336A0EC7AB5)
-        Key.Pressed(Right,2)
+        Key.Press(Right,2)
         Paint('2. Third stack selected')
         Screen.Assert(0x1AF2FC5639D1019)
-        Key.Pressed(Down)
+        Key.Press(Down)
         Paint('3. First bar of the third stack')
         Screen.Assert(0xAD75DEBF3671AF63)
-        Key.Pressed(Up)
+        Key.Press(Up)
         Paint('4. Second bar of the third stack')
         Screen.Assert(0x2112905E9ED0F50A)
-        Key.Pressed(Left)
+        Key.Press(Left)
         Paint('5. Second stack selected')
         Screen.Assert(0xD85C4C78FA6D8EC1)
     ";
@@ -5387,13 +5387,13 @@ fn check_hash_keyboard_selection() {
 fn check_hash_keyboard_selection_with_dimming() {
     let script = "
         Paint.Enable(false)
-        Key.Pressed(Right,2)
+        Key.Press(Right,2)
         Paint('1. Second stack, others dimmed')
         Screen.Assert(0x36D264F649381EFE)
-        Key.Pressed(Down)
+        Key.Press(Down)
         Paint('2. First bar, rest dimmed')
         Screen.Assert(0x2A0F00E7775BAACF)
-        Key.Pressed(Up)
+        Key.Press(Up)
         Paint('3. Second bar, rest dimmed')
         Screen.Assert(0xFB369E84B3C4F0FE)
     ";
@@ -5404,10 +5404,10 @@ fn check_hash_keyboard_selection_with_dimming() {
 fn check_hash_keyboard_selection_scrolls_wide_chart() {
     let script = "
         Paint.Enable(false)
-        Key.Pressed(Right,25)
+        Key.Press(Right,25)
         Paint('1. Stack 25 selected and scrolled into view')
         Screen.Assert(0x10E8572EEC52C22B)
-        Key.Pressed(Down)
+        Key.Press(Down)
         Paint('2. First bar of stack 25')
         Screen.Assert(0x92DC9763001FC6B)
     ";
@@ -5469,13 +5469,13 @@ fn check_selection_events_from_keys() {
     let events = run_events(
         "
         Paint.Enable(false)
-        Key.Pressed(Right)
-        Key.Pressed(Right)
-        Key.Pressed(Down)
-        Key.Pressed(Down)
-        Key.Pressed(Left)
-        Key.Pressed(Left)
-        Key.Pressed(Left)
+        Key.Press(Right)
+        Key.Press(Right)
+        Key.Press(Down)
+        Key.Press(Down)
+        Key.Press(Left)
+        Key.Press(Left)
+        Key.Press(Left)
         Paint('1. After key navigation')
         Screen.Assert(0xD91359DBFBE02DB4)
     ",
@@ -5489,14 +5489,14 @@ fn check_no_event_when_selection_unchanged() {
     let events = run_events(
         "
         Paint.Enable(false)
-        Key.Pressed(Right)
-        Key.Pressed(Right)
-        Key.Pressed(Right)
-        Key.Pressed(Right)
-        Key.Pressed(Up)
-        Key.Pressed(Up)
-        Key.Pressed(Up)
-        Key.Pressed(Up)
+        Key.Press(Right)
+        Key.Press(Right)
+        Key.Press(Right)
+        Key.Press(Right)
+        Key.Press(Up)
+        Key.Press(Up)
+        Key.Press(Up)
+        Key.Press(Up)
         Paint('1. Last cell selected')
         Screen.Assert(0xD11F87D42E770A58)
     ",
@@ -5510,7 +5510,7 @@ fn check_programmatic_selection_raises_no_event() {
     let events = run_events(
         "
         Paint.Enable(false)
-        Key.Pressed(Right)
+        Key.Press(Right)
         Paint('1. Next stack selected')
         Screen.Assert(0xA30DE9E446D95278)
     ",

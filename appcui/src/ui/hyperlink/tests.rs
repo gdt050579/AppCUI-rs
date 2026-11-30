@@ -208,7 +208,7 @@ fn check_hyperlink_control_2() {
         Mouse.Click(14,6,left)
         Paint('6.hyperlink 3 is clicked')
         Screen.Assert(0xBE98CE10D38856C9)
-        Key.Pressed(Enter)
+        Key.Press(Enter)
         Paint('7.hyperlink 3 is clicked')
         Screen.Assert(0x19324713879CF4AC)
     ";
@@ -228,7 +228,7 @@ fn check_hyperlink_control_with_macro() {
         Mouse.Release(12,2,left)
         Paint('3.after release')
         Screen.Assert(0x33C839A5D930A167)
-        Key.Pressed(Space)
+        Key.Press(Space)
         Paint('4.space is ignored (nothing happens)')
         Screen.Assert(0x33C839A5D930A167)
         ";

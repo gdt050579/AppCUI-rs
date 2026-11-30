@@ -16,7 +16,7 @@ mod screen_assert_command;
 mod check_cursor_command;
 mod clipboard_assert_command;
 mod resize_command;
-mod keypress_command;
+mod key_press_command;
 mod keytypetext_command;
 mod keymodifier_command;
 mod clipboard_clear_command;
