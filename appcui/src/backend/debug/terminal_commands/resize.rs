@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 
 use crate::{graphics::Size, system::SystemEvent};
 
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
 pub(crate) struct TerminalResizeCommand {
     width: u32,

@@ -6,7 +6,7 @@ use crate::{
     system::{MouseDoubleClickEvent, MouseMoveEvent, SystemEvent},
 };
 
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
 pub(crate) struct MouseDoubleClickCommand {
     x: i32,

@@ -6,7 +6,7 @@ use crate::{
     system::{MouseMoveEvent, MouseWheelEvent, SystemEvent},
 };
 
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
 pub(crate) struct MouseScrollCommand {
     x: i32,

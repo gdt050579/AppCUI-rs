@@ -5,7 +5,7 @@ use crate::{
     system::{KeyModifierChangedEvent, SystemEvent},
 };
 
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
 pub(crate) struct KeyboardSetModifiersCommand {
     modifier: KeyModifier,

@@ -1,5 +1,6 @@
 mod implementation;
 mod command_parser;
+mod parser_error;
 mod mouse_commands;
 mod clipboard_commands;
 mod keyboard_commands;
@@ -10,8 +11,12 @@ mod paint_enable_command;
 mod disable_checks_command;
 mod error_disable_command;
 mod command;
+mod settings;
 
 #[cfg(test)]
 mod tests;
 
 pub (crate) use self::implementation::DebugTerminal;
+use self::parser_error::ParserError;
+use self::settings::Settings;
+use self::command_parser::CommandParser;

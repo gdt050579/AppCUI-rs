@@ -1,4 +1,4 @@
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 use crate::graphics::Point;
 
 pub(crate) struct CursorAssertCommand {

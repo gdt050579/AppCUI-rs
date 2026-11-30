@@ -1,4 +1,4 @@
-use super::command_parser::{CommandParser, ParserError};
+use super::{CommandParser, ParserError};
 
 pub(super) struct PaintEnableCommand {
     enabled: bool,

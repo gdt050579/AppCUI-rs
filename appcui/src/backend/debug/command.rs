@@ -24,7 +24,7 @@ use super::{
     mouse_commands::MouseReleaseCommand, 
     mouse_commands::MouseScrollCommand, 
     
-    command_parser::{CommandParser, ParserError}, 
+    {CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
     paint_enable_command::PaintEnableCommand, 
     disable_checks_command::DisableChecks,

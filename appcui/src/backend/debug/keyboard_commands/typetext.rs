@@ -5,7 +5,7 @@ use crate::{
     system::{KeyPressedEvent, SystemEvent},
 };
 
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
 pub(crate) struct KeyboardTypeTextCommand {
     text: String

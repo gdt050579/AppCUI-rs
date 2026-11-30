@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 
 use crate::{input::MouseButton, system::{SystemEvent, MouseButtonUpEvent, MouseButtonDownEvent, MouseMoveEvent}};
 
-use super::super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
 pub(crate) struct MouseDragCommand {
     x1: i32,
