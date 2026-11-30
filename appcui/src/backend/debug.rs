@@ -6,7 +6,6 @@ mod keyboard_commands;
 mod cursor_commands;
 mod terminal_commands;
 mod screen_commands;
-mod paint_command;
 mod force_repaint_command;
 mod paint_enable_command;
 mod disable_checks_command;

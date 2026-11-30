@@ -5,9 +5,10 @@ use crate::system::SystemEvent;
 use crate::input::KeyModifier;
 
 use super::{
+    terminal_commands::TerminalResizeCommand,
     cursor_commands::CursorAssertCommand, 
     screen_commands::ScreenAssertCommand, 
-
+    screen_commands::ScreenPaintCommand,
     clipboard_commands::ClipboardClearCommand, 
     clipboard_commands::ClipboardSetTextCommand, 
     clipboard_commands::ClipboardAssertCommand,
@@ -24,9 +25,7 @@ use super::{
     
     command_parser::{CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
-    paint_command::PaintCommand, 
     paint_enable_command::PaintEnableCommand, 
-    terminal_commands::TerminalResizeCommand,
     disable_checks_command::DisableChecks,
     force_repaint_command::ForceRepaint,
 };
@@ -39,7 +38,7 @@ pub(super) enum Command {
     MouseMove(MouseMoveCommand),
     MouseDrag(MouseDragCommand),
     MouseScroll(MouseScrollCommand),
-    Paint(PaintCommand),
+    ScreenPaint(ScreenPaintCommand),
     PaintEnable(PaintEnableCommand),
     ErrorDisable(ErrorDisableCommand),
     ScreenAssert(ScreenAssertCommand),
@@ -86,10 +85,14 @@ impl Command {
                 let variant = MouseScrollCommand::new(&cp)?;
                 Ok(Command::MouseScroll(variant))
             }
-            "Paint" => {
-                let variant = PaintCommand::new(&cp)?;
-                Ok(Command::Paint(variant))
+            "Screen.Paint" => {
+                let variant = ScreenPaintCommand::new(&cp)?;
+                Ok(Command::ScreenPaint(variant))
             }
+            "Screen.Assert" => {
+                let variant = ScreenAssertCommand::new(&cp)?;
+                Ok(Command::ScreenAssert(variant))
+            }            
             "Paint.Enable" => {
                 let variant = PaintEnableCommand::new(&cp)?;
                 Ok(Command::PaintEnable(variant))
@@ -101,10 +104,6 @@ impl Command {
             "ForceRepaint" => {
                 let variant = ForceRepaint::new(&cp)?;
                 Ok(Command::ForceRepaint(variant))
-            }
-            "Screen.Assert" => {
-                let variant = ScreenAssertCommand::new(&cp)?;
-                Ok(Command::ScreenAssert(variant))
             }
             "Cursor.Assert" => {
                 let variant = CursorAssertCommand::new(&cp)?;
@@ -162,7 +161,7 @@ impl Command {
             Command::KeyboardPress(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardTypeText(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardSetModifiers(cmd) => cmd.generate_event(sys_events, key_modifier_state),
-            Command::Paint(_) => {}
+            Command::ScreenPaint(_) => {}
             Command::PaintEnable(_) => {}
             Command::DisableChecks(_) => {}
             Command::ForceRepaint(_) => {}
@@ -177,7 +176,7 @@ impl Command {
     }
     pub(super) fn get_paint_command_title(&self) -> Option<String> {
         match self {
-            Command::Paint(cmd) => Some(String::from(cmd.get_title())),
+            Command::ScreenPaint(cmd) => Some(String::from(cmd.get_title())),
             _ => None,
         }
     }

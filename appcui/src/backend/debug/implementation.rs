@@ -373,7 +373,7 @@ impl Backend for DebugTerminal {
                 | Command::MouseMove(_)
                 | Command::MouseDrag(_)
                 | Command::MouseScroll(_)
-                | Command::Paint(_)
+                | Command::ScreenPaint(_)
                 | Command::TerminalResize(_)
                 | Command::KeyboardPress(_)
                 | Command::KeyboardSetModifiers(_)
