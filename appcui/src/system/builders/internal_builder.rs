@@ -337,6 +337,8 @@ macro_rules! impl_terminal_builder_methods {
         ///
         /// **Key related commands**
         /// * `Keyboard.Press(key)` where key can be any combination of keys
+        /// * `Keyboard.SetModifiers(modifiers)` where modifiers can be any combination of modifiers (e.g. Ctrl+Shift)
+        /// * `Keyboard.TypeText(text)` where text is a string of text to type
         ///
         /// **Paint related commands**
         /// * `Paint(name)` paints the current virtual screen into the current screen using ANSI codes.

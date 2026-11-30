@@ -9,6 +9,18 @@ Command-2()
 // comment
 ```
 
+Each command has a specfic form (Class.Verb) where the `Class` is the name of the class that implements the command, and the `Verb` is the name of the method that implements the command.
+
+Currently, the following classes are supported:
+* `Mouse` - for mouse related commands (moving, dragging, clicking, double clicking, scrolling)
+* `Keyboard` - for keyboard related commands (pressing keys, typing text, setting modifiers)
+* `Screen` - for screen related commands (asserting the screen hash)
+* `Cursor` - for cursor related commands (asserting the cursor position)
+* `Terminal` - for terminal related commands (resizing the terminal)
+* `Clipboard` - for clipboard related commands (setting the clipboard text)
+
+Every command that has a format of `Class.Assert` evaluates the current state of the system and checks if it is as expected. If not, the script will panic.
+
 **Remarks**: 
 * `.debug_script(...)` will panic if the script is incorrect (a command is not valid, the number of parameters is incorrect, etc.).
 * associate `.size(...)` with any `.debug_script(...)` to specify the simulated terminal size
@@ -22,23 +34,23 @@ cargo test -- --test-threads=1
 
 Mouse related commands are a set of commands that simulate various mouse events
 
-| Command                             | Purpose                                                                                                                                                                                                                                      |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Mouse.Press(x,y,button)`           | simulates an event where the mouse button is being pressed while the mouse is located at a specific position on screen. The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center` |
-| `Mouse.Release(x,y,button)`         | simulates the release of the mouse buttons while the mouse is located at a specific screen position.  The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center`                   |
-| `Mouse.Click(x,y,button)`           | simulates a click (hold and release). It is equivalent to<br> - Mouse.Press(x,y,button)<br> - Mouse.Release(x,y)                                                                                                                             |
-| `Mouse.DoubleClick(x,y,button)`     | simulates a double-click (for a specific button)                                                                                                                                                                                             |
-| `Mouse.Move(x,y)`                   | simulates the movement of the mouse to coordinates (x,y). No mouse buttons are being pressed.                                                                                                                                                |
-| `Mouse.Drag(x1,y1,x2,y2)`           | simulates the movement of a mouse from (x1,y1) to (x2,y2) while the `left` button is being pressed                                                                                                                                           |
-| `Mouse.Scroll(x,y,direction,times)` | simulates the mouse wheel being rotated in a direction (one of `up`, `down`, `left`, `right`) a number of times. The `times` parameter must be greater than 0.                                                                               |
+| Command                               | Purpose                                                                                                                                                                                                                                      |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Mouse.Press(x,y,button)`             | simulates an event where the mouse button is being pressed while the mouse is located at a specific position on screen. The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center` |
+| `Mouse.Release(x,y,button)`           | simulates the release of the mouse buttons while the mouse is located at a specific screen position.  The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center`                   |
+| `Mouse.Click(x,y,button)`             | simulates a click (hold and release). It is equivalent to<br> - Mouse.Press(x,y,button)<br> - Mouse.Release(x,y)                                                                                                                             |
+| `Mouse.DoubleClick(x,y,button)`       | simulates a double-click (for a specific button)                                                                                                                                                                                             |
+| `Mouse.Move(x,y)`                     | simulates the movement of the mouse to coordinates (x,y). No mouse buttons are being pressed.                                                                                                                                                |
+| `Mouse.Drag(x1,y1,x2,y2)`             | simulates the movement of a mouse from (x1,y1) to (x2,y2) while the `left` button is being pressed                                                                                                                                           |
+| `Mouse.Scroll(x,y,direction,[times])` | simulates the mouse wheel being rotated in a direction (one of `up`, `down`, `left`, `right`) a number of times. The `times` parameter is optional and must be greater than 0 if present.                                                    |
      
 ## Keyboard related commands
 
-| Command                  | Purpose                                                                                                                                                                                                                                                                                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Keyboard.Press(key,times)` | where the `key` parameter can be a key name or any combination of a control key and a regular key, such as<br>- `Z` (for pressing the `Z` key)<br>- `Enter` (for pressing the `Enter` key)<br>-`Alt+T` (`Alt` + `T` combination)<br>-`Ctrl+Alt+F1` (`Ctrl`+`Alt`+`F1` keys). The `times` parameter can be omitted. If present, it has to be at least 1 |
-| `Keyboard.TypeText(text)`     | where the `text` parameter is text that is being typed.<br>Example: `Keyboard.TypeText('Hello world')` will trigger the following keys to be pressed: `H`, `e`, `l`, `l`, `o`, `Space`, `w`, `o`, `r`, `l`, and `d`.                                                                                                                                            |
-| `Keyboard.SetModifiers(modifiers)` | Sets the active keyboard modifiers. The `modifiers` parameter is a combination of `Alt`, `Ctrl` and `Shift` separated by `+`, or `None` to clear them all. Each call replaces the previous state. <br>For example: `Keyboard.SetModifiers(Alt+Ctrl)` makes `Alt` and `Ctrl` the only active modifiers. |
+| Command                            | Purpose                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Keyboard.Press(key,[times])`      | where the `key` parameter can be a key name or any combination of a control key and a regular key, such as<br>- `Z` (for pressing the `Z` key)<br>- `Enter` (for pressing the `Enter` key)<br>-`Alt+T` (`Alt` + `T` combination)<br>-`Ctrl+Alt+F1` (`Ctrl`+`Alt`+`F1` keys). The `times` parameter can be omitted. If present, it has to be at least 1 |
+| `Keyboard.TypeText(text)`          | where the `text` parameter is text that is being typed.<br>Example: `Keyboard.TypeText('Hello world')` will trigger the following keys to be pressed: `H`, `e`, `l`, `l`, `o`, `Space`, `w`, `o`, `r`, `l`, and `d`.                                                                                                                                   |
+| `Keyboard.SetModifiers(modifiers)` | Sets the active keyboard modifiers. The `modifiers` parameter is a combination of `Alt`, `Ctrl` and `Shift` separated by `+`, or `None` to clear them all. Each call replaces the previous state. <br>For example: `Keyboard.SetModifiers(Alt+Ctrl)` makes `Alt` and `Ctrl` the only active modifiers.                                                 |
 
 
 Usually the key parameter can have several forms:
@@ -59,6 +71,21 @@ where the list of all keys supported by this command is:
 
 and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
      
+## Screen related commands
+
+| Command                 | Purpose                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Screen.Assert(hash)`   | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
+
+
+## Cursor related commands
+
+| Command                 | Purpose                                                                                                                                              |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Cursor.Assert(x,y)`    | checks if the cursor (caret) is at a specific position. The parameters `x` and `y` are a screen position (not the coordinates relative to a control) |
+| `Cursor.Assert(hidden)` | checks if the cursor (caret) is hidden (not visible).                                                                                                |
+
+
 ## Paint related commands
 
 | Command                                | Purpose                                                                                                                                                                                                                                                                                                                                                          |
@@ -68,8 +95,8 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 ## System events
 
-| Command                | Purpose                                                                                               |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| Command                         | Purpose                                                                                               |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `Terminal.Resize(width,height)` | simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters |
      
 ## Clipboard commands
@@ -82,12 +109,9 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 ## Validation commands
 
-| Command                | Purpose                                                                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Screen.Assert(hash)`  | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
-| `Cursor.Assert(x,y)`     | checks if the cursor (caret) is at a specific position                                                                                                              |
-| `Cursor.Assert(hidden)`  | checks if the cursor (caret) is hidden (not visible). |
-| `Error.Disable(value)` | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
+| Command                 | Purpose                                                                                                                                                             |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Error.Disable(value)`  | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
 
 ## Example
 
