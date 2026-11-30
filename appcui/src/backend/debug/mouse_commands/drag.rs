@@ -2,9 +2,9 @@ use std::collections::VecDeque;
 
 use crate::{input::MouseButton, system::{SystemEvent, MouseButtonUpEvent, MouseButtonDownEvent, MouseMoveEvent}};
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct MouseDragCommand {
+pub(crate) struct MouseDragCommand {
     x1: i32,
     y1: i32,
     x2: i32,
@@ -12,7 +12,7 @@ pub(super) struct MouseDragCommand {
 }
 
 impl MouseDragCommand {
-    pub(super) fn new(parser: &CommandParser)->Result<Self,ParserError> {
+    pub(crate) fn new(parser: &CommandParser)->Result<Self,ParserError> {
         if parser.get_params_count()!=4 {
             return Err(ParserError::new("Mouse.Drag command requires 4 parameters"));
         }
@@ -39,7 +39,7 @@ impl MouseDragCommand {
             y2: y2.unwrap(),
         })
     }
-    pub(super) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
         sys_events.push_back(SystemEvent::MouseButtonDown(MouseButtonDownEvent {
             x: self.x1,
             y: self.y1,

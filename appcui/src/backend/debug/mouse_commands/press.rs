@@ -6,16 +6,16 @@ use crate::{
     system::{MouseButtonDownEvent, MouseMoveEvent, SystemEvent},
 };
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct MousePressCommand {
+pub(crate) struct MousePressCommand {
     x: i32,
     y: i32,
     button: MouseButton,
 }
 
 impl MousePressCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 3 {
             return Err(ParserError::new("Mouse.Press command requires 3 parameters"));
         }
@@ -39,7 +39,7 @@ impl MousePressCommand {
             button: b.unwrap(),
         })
     }
-    pub(super) fn generate_event(&self, mouse_pos: Point, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, mouse_pos: Point, sys_events: &mut VecDeque<SystemEvent>) {
         if (mouse_pos.x != self.x) || (mouse_pos.y != self.y) {
             sys_events.push_back(SystemEvent::MouseMove(MouseMoveEvent {
                 x: self.x,

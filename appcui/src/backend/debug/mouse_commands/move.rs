@@ -2,15 +2,15 @@ use std::collections::VecDeque;
 
 use crate::{input::MouseButton, system::{SystemEvent, MouseMoveEvent}};
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct MouseMoveCommand {
+pub(crate) struct MouseMoveCommand {
     x: i32,
     y: i32,
 }
 
 impl MouseMoveCommand {
-    pub(super) fn new(parser: &CommandParser)->Result<Self,ParserError> {
+    pub(crate) fn new(parser: &CommandParser)->Result<Self,ParserError> {
         if parser.get_params_count()!=2 {
             return Err(ParserError::new("Mouse.Move command requires 2 parameters"));
         }
@@ -27,7 +27,7 @@ impl MouseMoveCommand {
             y: y.unwrap(),
         })
     }
-    pub(super) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
         sys_events.push_back(SystemEvent::MouseMove(MouseMoveEvent {
             x: self.x,
             y: self.y,

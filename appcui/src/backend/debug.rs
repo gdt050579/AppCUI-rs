@@ -1,12 +1,6 @@
 mod implementation;
 mod command_parser;
-mod mouse_press_command;
-mod mouse_release_command;
-mod mouse_click_command;
-mod mouse_doubleclick_command;
-mod mouse_move_command;
-mod mouse_drag_command;
-mod mouse_scroll_command;
+mod mouse_commands;
 mod paint_command;
 mod force_repaint_command;
 mod paint_enable_command;

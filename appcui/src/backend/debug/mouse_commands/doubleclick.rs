@@ -6,16 +6,16 @@ use crate::{
     system::{MouseDoubleClickEvent, MouseMoveEvent, SystemEvent},
 };
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct MouseDoubleClickCommand {
+pub(crate) struct MouseDoubleClickCommand {
     x: i32,
     y: i32,
     button: MouseButton,
 }
 
 impl MouseDoubleClickCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 3 {
             return Err(ParserError::new("Mouse.DoubleClick command requires 3 parameters"));
         }
@@ -43,7 +43,7 @@ impl MouseDoubleClickCommand {
             button: b.unwrap(),
         })
     }
-    pub(super) fn generate_event(&self, mouse_pos: Point, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, mouse_pos: Point, sys_events: &mut VecDeque<SystemEvent>) {
         if (mouse_pos.x != self.x) || (mouse_pos.y != self.y) {
             sys_events.push_back(SystemEvent::MouseMove(MouseMoveEvent {
                 x: self.x,
