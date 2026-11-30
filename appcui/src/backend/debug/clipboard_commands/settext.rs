@@ -1,11 +1,11 @@
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct ClipboardSetTextCommand {
+pub(crate) struct ClipboardSetTextCommand {
     text: String,
 }
 
 impl ClipboardSetTextCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 1 {
             return Err(ParserError::new("Clipboard.SetText command must have one parameter !"));
         }
@@ -14,7 +14,7 @@ impl ClipboardSetTextCommand {
             text: parser.get_string(0).unwrap(),
         })
     }
-    pub(super) fn get_text(&self) -> &str {
+    pub(crate) fn get_text(&self) -> &str {
         &self.text
     }
 }

@@ -7,9 +7,9 @@ use crate::input::KeyModifier;
 use super::{
     check_cursor_command::CheckCursorCommand, 
     screen_assert_command::ScreenAssertCommand, 
-    clipboard_clear_command::ClipboardClearCommand, 
-    clipboard_settext_command::ClipboardSetTextCommand, 
-    clipboard_assert_command::ClipboardAssertCommand,
+    clipboard_commands::ClipboardClearCommand, 
+    clipboard_commands::ClipboardSetTextCommand, 
+    clipboard_commands::ClipboardAssertCommand,
     command_parser::{CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
     key_press_command::KeyboardPressCommand, 

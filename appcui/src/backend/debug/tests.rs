@@ -1,8 +1,8 @@
-use crate::backend::debug::clipboard_assert_command::ClipboardAssertCommand;
+use crate::backend::debug::clipboard_commands::ClipboardAssertCommand;
+use crate::backend::debug::clipboard_commands::ClipboardClearCommand;
+use crate::backend::debug::clipboard_commands::ClipboardSetTextCommand;
 use crate::backend::debug::check_cursor_command::CheckCursorCommand;
 use crate::backend::debug::screen_assert_command::ScreenAssertCommand;
-use crate::backend::debug::clipboard_clear_command::ClipboardClearCommand;
-use crate::backend::debug::clipboard_settext_command::ClipboardSetTextCommand;
 use crate::backend::debug::error_disable_command::ErrorDisableCommand;
 use crate::backend::debug::keymodifier_command::KeyModifierCommand;
 use crate::backend::debug::key_press_command::KeyboardPressCommand;
