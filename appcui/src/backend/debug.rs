@@ -17,4 +17,5 @@ pub (crate) use self::implementation::DebugTerminal;
 use self::parser_error::ParserError;
 use self::settings::Settings;
 use self::settings::AssertPolicy;
+use self::settings::ScreenOutputFormat;
 use self::command_parser::CommandParser;

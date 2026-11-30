@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use super::super::Backend;
 use super::super::Surface;
 use super::command::Command;
-use super::{Settings, AssertPolicy};
+use super::{AssertPolicy, ScreenOutputFormat, Settings};
 use crate::backend::utils::AnsiFlags;
 use crate::backend::utils::AnsiFormatter;
 use crate::graphics::Color;
@@ -80,7 +80,7 @@ impl DebugTerminal {
             mouse_pos: Point::new(0, 0),
             keymodifier_state: KeyModifier::None,
             clipboard_text: String::new(),
-            settings
+            settings,
         })
     }
 
@@ -131,11 +131,18 @@ impl DebugTerminal {
     fn raise_assert_error(&self, message: &str) {
         match self.settings.assert_policy {
             AssertPolicy::Panic => panic!("{}", message),
-            AssertPolicy::Print => println!("\x1b[91;40m[Error] {message}\x1b[0m"),
-            AssertPolicy::Ignore => {},
+            AssertPolicy::Print => {
+                if self.settings.screen_output_format == ScreenOutputFormat::Ansi {
+                    println!("\x1b[91;40m[Error] {message}\x1b[0m");
+                } else {
+                    println!("[Error] {message}");
+                }
+            }
+            AssertPolicy::Ignore => {}
         }
-    }    
+    }
     fn print_screen(&mut self, surface: &Surface, hash: u64) {
+        let use_colors = self.settings.screen_output_format == ScreenOutputFormat::Ansi;
         println!();
         self.ansi_buffer.clear();
         // firt border
@@ -147,30 +154,40 @@ impl DebugTerminal {
 
         // name
         self.ansi_buffer.write_string("| Name  : ");
-        self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        if use_colors {
+            self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        }
         self.ansi_buffer.write_string(&self.paint_title);
         while self.ansi_buffer.text().len() < (self.size.width + 16) as usize {
             self.ansi_buffer.write_char(' ');
         }
-        self.ansi_buffer.reset_color();
+        if use_colors {
+            self.ansi_buffer.reset_color();
+        }
         println!("{}", self.ansi_buffer.text());
         self.ansi_buffer.clear();
 
         // hash
         self.ansi_buffer.write_string("| Hash  : ");
-        self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        if use_colors {
+            self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        }
         self.ansi_buffer.write_string(format!("0x{hash:X}").as_str());
         while self.ansi_buffer.text().len() < (self.size.width + 16) as usize {
             self.ansi_buffer.write_char(' ');
         }
-        self.ansi_buffer.reset_color();
+        if use_colors {
+            self.ansi_buffer.reset_color();
+        }
         println!("{}", self.ansi_buffer.text());
         self.ansi_buffer.clear();
 
         // cursor
         let cursor = self.surface_to_cursor(surface);
         self.ansi_buffer.write_string("| Cursor: ");
-        self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        if use_colors {
+            self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        }
         if !surface.cursor.is_visible() {
             self.ansi_buffer.write_string("Hidden");
         } else {
@@ -179,7 +196,9 @@ impl DebugTerminal {
         while self.ansi_buffer.text().len() < (self.size.width + 16) as usize {
             self.ansi_buffer.write_char(' ');
         }
-        self.ansi_buffer.reset_color();
+        if use_colors {
+            self.ansi_buffer.reset_color();
+        }
         println!("{}", self.ansi_buffer.text());
         self.ansi_buffer.clear();
 
@@ -196,10 +215,12 @@ impl DebugTerminal {
         self.ansi_buffer.write_string("|    | ");
         for i in 0..self.size.width {
             let digit = ((i % 100) / 10) as u8;
-            if (i as i32) == self.mouse_pos.x {
-                self.ansi_buffer.set_color(Color::White, Color::Red);
-            } else {
-                self.ansi_buffer.reset_color();
+            if use_colors {
+                if (i as i32) == self.mouse_pos.x {
+                    self.ansi_buffer.set_color(Color::White, Color::Red);
+                } else {
+                    self.ansi_buffer.reset_color();
+                }
             }
             if digit == 0 {
                 self.ansi_buffer.write_char(' ');
@@ -207,20 +228,30 @@ impl DebugTerminal {
                 self.ansi_buffer.write_char((48u8 + digit) as char);
             }
         }
-        println!("{}\x1b[0m |", self.ansi_buffer.text());
+        if use_colors {
+            println!("{}\x1b[0m |", self.ansi_buffer.text());
+        } else {
+            println!("{} |", self.ansi_buffer.text());
+        }
         self.ansi_buffer.clear();
 
         // last digit
         self.ansi_buffer.write_string("|    | ");
         for i in 0..self.size.width {
-            if (i as i32) == self.mouse_pos.x {
-                self.ansi_buffer.set_color(Color::White, Color::Red);
-            } else {
-                self.ansi_buffer.reset_color();
+            if use_colors {
+                if (i as i32) == self.mouse_pos.x {
+                    self.ansi_buffer.set_color(Color::White, Color::Red);
+                } else {
+                    self.ansi_buffer.reset_color();
+                }
             }
             self.ansi_buffer.write_char((48u8 + ((i % 10) as u8)) as char);
         }
-        println!("{}\x1b[0m |", self.ansi_buffer.text());
+        if use_colors {
+            println!("{}\x1b[0m |", self.ansi_buffer.text());
+        } else {
+            println!("{} |", self.ansi_buffer.text());
+        }
         self.ansi_buffer.clear();
 
         // separator line
@@ -235,25 +266,33 @@ impl DebugTerminal {
         let mut x = 0u32;
         let mut y = 0u32;
         for ch in &surface.chars {
-            let mut fore = ch.foreground;
-            let mut back = ch.background;
-            if (x as i32 == cursor.x) && (y as i32 == cursor.y) {
-                fore = ch.background;
-                back = ch.foreground;
+            if use_colors {
+                let mut fore = ch.foreground;
+                let mut back = ch.background;
+                if (x as i32 == cursor.x) && (y as i32 == cursor.y) {
+                    fore = ch.background;
+                    back = ch.foreground;
+                }
+                self.ansi_buffer.set_color(fore, back);
+                self.ansi_buffer.set_char_flags(ch.flags);
             }
-            self.ansi_buffer.set_color(fore, back);
-            self.ansi_buffer.set_char_flags(ch.flags);
             if ch.code <= ' ' {
                 self.ansi_buffer.write_char(' ');
             } else {
                 self.ansi_buffer.write_char(ch.code);
             }
-            self.ansi_buffer.reset_color();
-            self.ansi_buffer.set_char_flags(CharFlags::None);
+            if use_colors {
+                self.ansi_buffer.reset_color();
+                self.ansi_buffer.set_char_flags(CharFlags::None);
+            }
             x += 1;
             if x == self.size.width {
                 if (y as i32) == self.mouse_pos.y {
-                    println!("|\x1b[97m\x1b[41m{:>3} \x1b[0m| {} |", y, self.ansi_buffer.text());
+                    if use_colors {
+                        println!("|\x1b[97m\x1b[41m{:>3} \x1b[0m| {} |", y, self.ansi_buffer.text());
+                    } else {
+                        println!("|{:>3} | {} |", y, self.ansi_buffer.text());
+                    }
                 } else {
                     println!("|{:>3} | {} |", y, self.ansi_buffer.text());
                 }
@@ -289,7 +328,9 @@ impl DebugTerminal {
                 let cursor_repr = if cursor.x < 0 { "Hidden" } else { cursor_pos.as_str() };
                 let point_pos = format!("({},{})", point.x, point.y);
                 let point_repr = if point.x < 0 { "Hidden" } else { point_pos.as_str() };
-                self.raise_assert_error(format!("Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}").as_str());
+                self.raise_assert_error(
+                    format!("Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}").as_str(),
+                );
             }
         }
 
@@ -409,7 +450,14 @@ impl Backend for DebugTerminal {
                 }
                 Command::ClipboardAssert(obj) => {
                     if obj.get_text() != self.clipboard_text {
-                        self.raise_assert_error(format!("Invalid clipboard text: (expecting: '{}' but found '{}')", obj.get_text(), self.clipboard_text).as_str());
+                        self.raise_assert_error(
+                            format!(
+                                "Invalid clipboard text: (expecting: '{}' but found '{}')",
+                                obj.get_text(),
+                                self.clipboard_text
+                            )
+                            .as_str(),
+                        );
                     }
                     return None;
                 }
@@ -419,7 +467,7 @@ impl Backend for DebugTerminal {
         // if nothing else works, close the app (script has finished)
         Some(SystemEvent::AppClose)
     }
-    
+
     fn clipboard_text(&self) -> Option<String> {
         if self.clipboard_text.is_empty() {
             None
