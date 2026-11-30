@@ -35,11 +35,11 @@ impl Benchmark for TestWindowDrag {
         for _ in 0..params.times {
             script += &drag_to;
             if params.show_screen {
-                script += "Paint\n";
+                script += "Screen.Paint()\n";
             }
             script += &drag_back;
             if params.show_screen {
-                script += "Paint\n";
+                script += "Screen.Paint()\n";
             }
         }
         let _ = App::new()

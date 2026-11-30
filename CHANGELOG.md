@@ -5,6 +5,62 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Unreleased]
+
+### Changed
+- **Breaking:** the debug backend script language (`App::new().debug_script(...)`) was redesigned
+  so that every command is `Class.Verb(args)`. The old names are **no longer accepted**:
+
+  | Old command | New command |
+  | --- | --- |
+  | `Mouse.Hold` | `Mouse.Press` |
+  | `Mouse.Wheel` | `Mouse.Scroll` |
+  | `Key.Pressed` | `Keyboard.Press` |
+  | `Key.TypeText` | `Keyboard.TypeText` |
+  | `Key.Modifier` | `Keyboard.SetModifiers` |
+  | `Paint` | `Screen.Paint` |
+  | `ForceRepaint` | `Screen.Repaint` |
+  | `CheckHash` | `Screen.Assert` |
+  | `CheckCursor(x,y)` / `CheckCursor(hidden)` | `Cursor.Assert(x,y)` / `Cursor.Assert(hidden)` (`false` is no longer accepted, use `hidden`) |
+  | `CheckClipboardText` | `Clipboard.Assert` |
+  | `Resize` | `Terminal.Resize` |
+
+  `Mouse.Click`, `Mouse.DoubleClick`, `Mouse.Move`, `Mouse.Drag`, `Mouse.Release`,
+  `Clipboard.SetText` and `Clipboard.Clear` keep their names.
+- **Breaking:** the script-wide commands `Paint.Enable(...)`, `DisableChecks` and `Error.Disable(...)`
+  were removed. They are replaced by a settings block (see below):
+
+  | Old command | New setting |
+  | --- | --- |
+  | `Paint.Enable(false)` | `screen.visible = false` |
+  | `Paint.Enable(true)` | `screen.visible = true` (the default) |
+  | `DisableChecks` | `assert.policy = ignore` |
+  | `Error.Disable(true)` | `assert.policy = print` (the boolean sense is inverted: migrate by hand) |
+  | `Error.Disable(false)` | `assert.policy = panic` (the default) |
+- Command parameters that are words (mouse buttons, scroll directions and booleans) are now case
+  insensitive.
+- The event recorder (`record_events`) writes scripts with the new command names.
+- The benchmark scripts use the settings block (`{ screen.visible = ..., assert.policy = ignore }`).
+
+### Added
+- **Settings block** for debug scripts: an optional `{ ... }` block at the very start of a script
+  that is read once, before any command runs. Entries are `key = value`, separated by commas or new
+  lines (a trailing comma is allowed), and comment lines (`//`, `#`, `;`) are accepted inside it:
+  - `screen.visible` (`true` | `false`, default `true`): when `false`, `Screen.Paint` does nothing;
+  - `screen.output` (`ansi` | `text`, default `ansi`): `text` prints the screen and the `[Error]`
+    lines without any escape sequences (useful when the output goes to a file);
+  - `assert.policy` (`panic` | `print` | `ignore`, default `panic`): what happens when a
+    `Screen.Assert`, `Cursor.Assert` or `Clipboard.Assert` fails. `ignore` skips all assertion
+    work (no hash is computed).
+
+  In scripts built with `format!`, the braces of the block must be escaped as `{{` and `}}`.
+- documentation: a "Settings" section in the debug scenarios chapter.
+
+### Fixed
+- `Screen.Paint` prints the real hash of the screen when `assert.policy = ignore` (it used to print
+  `0x0`).
+- Typos in several debug script error messages.
+
 ## [0.5.11] - 2026-11-26
  
 ### Added
@@ -370,6 +426,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[Unreleased]: https://github.com/gdt050579/AppCUI-rs/compare/v0.5.11...HEAD
 [0.5.11]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.11
 [0.5.10]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.10
 [0.5.9]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.9

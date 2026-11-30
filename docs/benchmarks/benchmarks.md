@@ -80,7 +80,7 @@ The scenarios below are the ones that run in a suite (`Terminal::EntireScreenUpd
 | `Surface::WriteChar`            | Writes a normal character (`A`, white on black) into every cell of a surface of the screen size, one `write_char` call per cell.                                                                                                                                  | The raw cost of the primitive that every control uses to paint. It is a clean per-cell cost, with no application involved.                                        |
 | `Surface::WriteTransparentChar` | The same, but with a transparent character (one that blends with what is already in the cell).                                                                                                                                                                    | The extra cost of blending compared with a plain overwrite.                                                                                                       |
 | `Sprite::Fill`                  | Sets every cell of a sprite of the screen size with `Sprite::set`.                                                                                                                                                                                                | The lower bound for filling a grid of cells directly, without clipping or blending logic.                                                                         |
-| `Desktop::ForceRepaint`         | Starts an application with an empty desktop and forces a repaint on every repetition.                                                                                                                                                                             | The fixed cost of a frame: clearing and painting the desktop, composing the screen and the application loop. Every other application scenario includes this cost. |
+| `Desktop::Screen.Repaint()`         | Starts an application with an empty desktop and forces a repaint on every repetition.                                                                                                                                                                             | The fixed cost of a frame: clearing and painting the desktop, composing the screen and the application loop. Every other application scenario includes this cost. |
 | `Panel::Nested`                 | A full-size window that contains a chain of nested panels (one inside the other), as deep as the number of elements. A repaint is forced on every repetition.                                                                                                     | The cost of **depth**: every panel fills its parent, so the same cells are painted again for every level.                                                         |
 | `Window::Overlapping`           | As many sizeable windows as the number of elements, all almost full-screen and shifted by up to 9 cells, so they cover each other. A repaint is forced on every repetition.                                                                                       | The cost of **overdraw**: how the time grows when many large windows are stacked.                                                                                 |
 | `Window::Controls`              | A set of windows (one for every 16 elements) with a menu bar and a mix of controls: check boxes, radio boxes, labels, text field, combo box, color picker, date picker, numeric selector, tab, splitter and a list view. A repaint is forced on every repetition. | A realistic mix of controls. Each window has a fixed size (100x20), so this scenario is mostly sensitive to the number of windows, not to the screen size.        |
@@ -91,7 +91,7 @@ The scenarios below are the ones that run in a suite (`Terminal::EntireScreenUpd
 Some things to keep in mind when reading the results:
 
 * The scenarios that start an application include its start-up (creating the windows and controls and allocating the screen). This is divided by `--times`, so it is small, but it is not zero. This is most visible in the `extreme` suite.
-* `Desktop::ForceRepaint`, `Panel::Nested`, `Window::Overlapping` and `Window::Controls` force a repaint directly. `TextField::TypeText`, `Window::Drag` and `Button::Tab` go through the real event path (key or mouse event, control logic, repaint), so they cost more than a bare repaint at the same size.
+* `Desktop::Screen.Repaint()`, `Panel::Nested`, `Window::Overlapping` and `Window::Controls` force a repaint directly. `TextField::TypeText`, `Window::Drag` and `Button::Tab` go through the real event path (key or mouse event, control logic, repaint), so they cost more than a bare repaint at the same size.
 * Values are printed with two decimals, so everything that shows as `0.00` or `0.01` ms is at the resolution limit of the table. Such values can be compared with each other only very roughly, and the debug/release ratio is not computed for them (`-`).
 * The data below comes from one run of each suite. It was not repeated, so differences of a few percent are noise.
 
@@ -117,7 +117,7 @@ Every suite was run twice: with a `--release` build and with a `debug` (default 
 | Surface::WriteChar            |         0.00 |       0.08 |               - |
 | Surface::WriteTransparentChar |         0.00 |       0.09 |               - |
 | Sprite::Fill                  |         0.00 |       0.05 |               - |
-| Desktop::ForceRepaint         |         0.00 |       0.03 |               - |
+| Desktop::Screen.Repaint()         |         0.00 |       0.03 |               - |
 | Panel::Nested                 |         0.01 |       0.26 |               - |
 | Window::Overlapping           |         0.01 |       0.55 |               - |
 | Window::Controls              |         0.00 |       0.09 |               - |
@@ -132,7 +132,7 @@ Every suite was run twice: with a `--release` build and with a `debug` (default 
 | Surface::WriteChar            |         0.01 |       0.28 |               - |
 | Surface::WriteTransparentChar |         0.01 |       0.34 |               - |
 | Sprite::Fill                  |         0.01 |       0.18 |               - |
-| Desktop::ForceRepaint         |         0.00 |       0.10 |               - |
+| Desktop::Screen.Repaint()         |         0.00 |       0.10 |               - |
 | Panel::Nested                 |         0.07 |       1.70 |             24x |
 | Window::Overlapping           |         0.10 |       5.37 |             54x |
 | Window::Controls              |         0.01 |       0.35 |               - |
@@ -147,7 +147,7 @@ Every suite was run twice: with a `--release` build and with a `debug` (default 
 | Surface::WriteChar            |         0.03 |       0.74 |               - |
 | Surface::WriteTransparentChar |         0.03 |       0.86 |               - |
 | Sprite::Fill                  |         0.02 |       0.42 |               - |
-| Desktop::ForceRepaint         |         0.00 |       0.26 |               - |
+| Desktop::Screen.Repaint()         |         0.00 |       0.26 |               - |
 | Panel::Nested                 |         0.22 |       6.70 |             30x |
 | Window::Overlapping           |         1.18 |      74.98 |             64x |
 | Window::Controls              |         0.07 |       1.56 |             22x |
@@ -162,7 +162,7 @@ Every suite was run twice: with a `--release` build and with a `debug` (default 
 | Surface::WriteChar            |         0.97 |      23.60 |             24x |
 | Surface::WriteTransparentChar |         1.01 |      25.40 |             25x |
 | Sprite::Fill                  |         0.96 |      14.60 |             15x |
-| Desktop::ForceRepaint         |         0.20 |      17.50 |             88x |
+| Desktop::Screen.Repaint()         |         0.20 |      17.50 |             88x |
 | Panel::Nested                 |        69.58 |   1,918.50 |             28x |
 | Window::Overlapping           |       258.68 |  13,145.00 |             51x |
 | Window::Controls              |         0.65 |      27.20 |             42x |
@@ -366,7 +366,7 @@ The scenarios fall into three groups, matching the architecture described above:
 | Surface only (no application)                                 | `Surface::WriteChar`            | Write normal chars to a surface.                                   |
 |                                                               | `Surface::WriteTransparentChar` | Write transparent chars to a surface.                              |
 |                                                               | `Sprite::Fill`                  | Fill a sprite with a character.                                    |
-| Application on the debug backend (script driven, no terminal) | `Desktop::ForceRepaint`         | An empty desktop.                                                  |
+| Application on the debug backend (script driven, no terminal) | `Desktop::Screen.Repaint()`         | An empty desktop.                                                  |
 |                                                               | `Panel::Nested`                 | Nested panels inside a window.                                     |
 |                                                               | `Window::Overlapping`           | Windows overlapping each other on a screen.                        |
 |                                                               | `Window::Controls`              | Windows with different controls (list, buttons, checkboxes, etc.). |

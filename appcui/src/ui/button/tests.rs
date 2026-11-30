@@ -47,21 +47,23 @@ fn check_button_control() {
     }
 
     let script = "
-        Paint.Enable(true)
-        Paint('Button 2 has focus (default)')   
-        CheckHash(0x2D08048B47432DA)   
-        Key.Pressed(Tab)
-        Paint('Button 1 has focus (default)') 
-        CheckHash(0x4AC33C576575FD4E) 
-        Key.Pressed(Enter)
-        Paint('After first button was pressed')
-        CheckHash(0xC4D9433CFFBF4A67) 
+        {
+            screen.visible = false
+        }
+        Screen.Paint('Button 2 has focus (default)')   
+        Screen.Assert(0x2D08048B47432DA)   
+        Keyboard.Press(Tab)
+        Screen.Paint('Button 1 has focus (default)') 
+        Screen.Assert(0x4AC33C576575FD4E) 
+        Keyboard.Press(Enter)
+        Screen.Paint('After first button was pressed')
+        Screen.Assert(0xC4D9433CFFBF4A67) 
         Mouse.Move(30,6)
-        Paint('Button 2 is hovered')
-        CheckHash(0xA477C84D39481B3E) 
+        Screen.Paint('Button 2 is hovered')
+        Screen.Assert(0xA477C84D39481B3E) 
         Mouse.Click(30,6,left)
-        Paint('Second button was pressed')
-        CheckHash(0x30D90A1046C4AC48)
+        Screen.Paint('Second button was pressed')
+        Screen.Assert(0x30D90A1046C4AC48)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -113,18 +115,18 @@ fn check_button_control_2() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial focus => Add (0) and Reset')   
-        CheckHash(0xBAE7A3089D249D76) 
+        { screen.visible = false }
+        Screen.Paint('Initial focus => Add (0) and Reset')   
+        Screen.Assert(0xBAE7A3089D249D76) 
         Mouse.Click(20,4,left) 
-        Paint('Add (1) and Reset')   
-        CheckHash(0xCD7B633E46CD6D23) 
+        Screen.Paint('Add (1) and Reset')   
+        Screen.Assert(0xCD7B633E46CD6D23) 
         Mouse.Click(20,4,left)
-        Paint('Add (2) and Reset') 
-        CheckHash(0x9194073ED8F578) 
+        Screen.Paint('Add (2) and Reset') 
+        Screen.Assert(0x9194073ED8F578) 
         Mouse.Click(40,4,left) 
-        Paint('After reset: Add (0) and Reset') 
-        CheckHash(0xBAE7A3089D249D76) 
+        Screen.Paint('After reset: Add (0) and Reset') 
+        Screen.Assert(0xBAE7A3089D249D76) 
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -132,9 +134,9 @@ fn check_button_control_2() {
 #[test]
 fn check_button_control_with_macro() {
     let script = "
-        Paint.Enable(false)
-        Paint('tests')   
-        CheckHash(0xC656986DBDA863BA)
+        { screen.visible = false }
+        Screen.Paint('tests')   
+        Screen.Assert(0xC656986DBDA863BA)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = Window::new("Macro Test", layout!("a:c,w:40,h:10"), window::Flags::None);
@@ -202,27 +204,27 @@ fn check_button_control_hotkey() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (button has focus)')   
-        CheckHash(0xC0D3A46EDB6311E4)   
-        Key.Pressed(Enter)
-        Paint('State 1') 
-        CheckHash(0x99D61A6329C6954C) 
-        Key.Pressed(Space)
-        Paint('State 2 (button now is Another caption)') 
-        CheckHash(0x6DD45A77377FB105) 
-        Key.Pressed(Alt+C)
-        Paint('State 3 (now the button has no hotkey)') 
-        CheckHash(0x25B2BA6AE6611BF4)
-        Key.Pressed(Alt+C)
-        Paint('State 3 (nothing should happen as Alt+C now has no effect)') 
-        CheckHash(0x25B2BA6AE6611BF4)
-        Key.Pressed(Enter)
-        Paint('State 4 (Alt+X should be the key)') 
-        CheckHash(0x2049CCD7BCF64567)
-        Key.Pressed(Alt+X)
-        Paint('State 5') 
-        CheckHash(0x328373FE7C3CF399)
+        { screen.visible = false }
+        Screen.Paint('Initial state (button has focus)')   
+        Screen.Assert(0xC0D3A46EDB6311E4)   
+        Keyboard.Press(Enter)
+        Screen.Paint('State 1') 
+        Screen.Assert(0x99D61A6329C6954C) 
+        Keyboard.Press(Space)
+        Screen.Paint('State 2 (button now is Another caption)') 
+        Screen.Assert(0x6DD45A77377FB105) 
+        Keyboard.Press(Alt+C)
+        Screen.Paint('State 3 (now the button has no hotkey)') 
+        Screen.Assert(0x25B2BA6AE6611BF4)
+        Keyboard.Press(Alt+C)
+        Screen.Paint('State 3 (nothing should happen as Alt+C now has no effect)') 
+        Screen.Assert(0x25B2BA6AE6611BF4)
+        Keyboard.Press(Enter)
+        Screen.Paint('State 4 (Alt+X should be the key)') 
+        Screen.Assert(0x2049CCD7BCF64567)
+        Keyboard.Press(Alt+X)
+        Screen.Paint('State 5') 
+        Screen.Assert(0x328373FE7C3CF399)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -259,15 +261,15 @@ fn check_button_methods() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0xDD94DF7CDA9CDD1E)   
-        Key.Pressed(Enter)
-        Paint('Text is: Pressed 1 times') 
-        CheckHash(0xC1A8FD4A7482CF5D) 
-        Key.Pressed(Enter,3)
-        Paint('Text is: Pressed 4 times') 
-        CheckHash(0x517BE60D35938E34) 
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0xDD94DF7CDA9CDD1E)   
+        Keyboard.Press(Enter)
+        Screen.Paint('Text is: Pressed 1 times') 
+        Screen.Assert(0xC1A8FD4A7482CF5D) 
+        Keyboard.Press(Enter,3)
+        Screen.Paint('Text is: Pressed 4 times') 
+        Screen.Assert(0x517BE60D35938E34) 
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -275,12 +277,12 @@ fn check_button_methods() {
 #[test]
 fn check_tool_tip() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (Button caption = large text for)')   
-        CheckHash(0x6E6CDEEDE309D115)
+        { screen.visible = false }
+        Screen.Paint('Initial state (Button caption = large text for)')   
+        Screen.Assert(0x6E6CDEEDE309D115)
         Mouse.Move(20,4)
-        Paint('Tool tip is visible (caption: A realy large text for a button)')   
-        CheckHash(0xCB2F5888BC193B75)
+        Screen.Paint('Tool tip is visible (caption: A realy large text for a button)')   
+        Screen.Assert(0xCB2F5888BC193B75)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:40,h:10");
@@ -293,21 +295,21 @@ fn check_tool_tip() {
 #[test]
 fn check_mouse_drag_test() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xB10F054B07F2FF0)
-        Mouse.Hold(20,4,left)
-        Paint('Button is pressed')   
-        CheckHash(0x410B2EF7D0EB96E7)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xB10F054B07F2FF0)
+        Mouse.Press(20,4,left)
+        Screen.Paint('Button is pressed')   
+        Screen.Assert(0x410B2EF7D0EB96E7)
         Mouse.Move(20,4)
-        Paint('Drag inside --> remaints pressed')   
-        CheckHash(0x410B2EF7D0EB96E7)
+        Screen.Paint('Drag inside --> remaints pressed')   
+        Screen.Assert(0x410B2EF7D0EB96E7)
         Mouse.Move(50,7)
-        Paint('Drag outside button --> becomes unpressed')   
-        CheckHash(0xB10F054B07F2FF0)
+        Screen.Paint('Drag outside button --> becomes unpressed')   
+        Screen.Assert(0xB10F054B07F2FF0)
         Mouse.Release(50,7,left)
-        Paint('Back to initial state')   
-        CheckHash(0xB10F054B07F2FF0)
+        Screen.Paint('Back to initial state')   
+        Screen.Assert(0xB10F054B07F2FF0)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:40,h:10");
@@ -350,15 +352,15 @@ fn check_visible() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1.Initial State')   
-        CheckHash(0x47599F7DC8243679)
-        Key.Pressed(Space)   
-        Paint('2.Button is hidden')   
-        CheckHash(0xD1213E5ECD1D97F0)
-        Key.Pressed(Space)   
-        Paint('3.Button is visible')   
-        CheckHash(0x47599F7DC8243679)
+        { screen.visible = false }
+        Screen.Paint('1.Initial State')   
+        Screen.Assert(0x47599F7DC8243679)
+        Keyboard.Press(Space)   
+        Screen.Paint('2.Button is hidden')   
+        Screen.Assert(0xD1213E5ECD1D97F0)
+        Keyboard.Press(Space)   
+        Screen.Paint('3.Button is visible')   
+        Screen.Assert(0x47599F7DC8243679)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -366,18 +368,18 @@ fn check_visible() {
 #[test]
 fn check_raised_button() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state')   
-        CheckHash(0x522A7B233FE38A54)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')   
+        Screen.Assert(0x522A7B233FE38A54)
         Mouse.Move(18,3)
-        Paint('2. Hovered state')
-        CheckHash(0xE2C043377D5CA9B3)
-        Mouse.Hold(18,3,left)
-        Paint('3. Pressed state over Start Button')
-        CheckHash(0x7059009FC50069BC)
+        Screen.Paint('2. Hovered state')
+        Screen.Assert(0xE2C043377D5CA9B3)
+        Mouse.Press(18,3,left)
+        Screen.Paint('3. Pressed state over Start Button')
+        Screen.Assert(0x7059009FC50069BC)
         Mouse.Release(18,3,left)
-        Paint('4. After releasing the mouse button')
-        CheckHash(0x5DE594D5A07A8BDC)
+        Screen.Paint('4. After releasing the mouse button')
+        Screen.Assert(0x5DE594D5A07A8BDC)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = Window::new("Macro Test", layout!("a:c,w:40,h:10"), window::Flags::None);

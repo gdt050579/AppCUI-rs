@@ -3,6 +3,7 @@ use std::collections::VecDeque;
 use super::super::Backend;
 use super::super::Surface;
 use super::command::Command;
+use super::{AssertPolicy, ScreenOutputFormat, Settings};
 use crate::backend::utils::AnsiFlags;
 use crate::backend::utils::AnsiFormatter;
 use crate::graphics::Color;
@@ -11,6 +12,7 @@ use crate::graphics::Size;
 use crate::input::KeyModifier;
 use crate::prelude::CharFlags;
 use crate::system::Error;
+use crate::system::ErrorKind;
 use crate::system::SystemEvent;
 use crate::system::{PaintMethods, RuntimeManager};
 
@@ -20,15 +22,13 @@ pub(crate) struct DebugTerminal {
     commands: VecDeque<Command>,
     sys_events: VecDeque<SystemEvent>,
     paint: bool,
-    ignore_paint_command: bool,
-    checks_are_enabled: bool,
     paint_title: String,
     hash_to_test: Option<u64>,
     cursor_point_to_check: Option<Point>,
     mouse_pos: Point,
     keymodifier_state: KeyModifier,
-    errors_disabled: bool,
     clipboard_text: String,
+    settings: Settings,
 }
 impl DebugTerminal {
     fn build_commands(script: &str) -> VecDeque<Command> {
@@ -54,7 +54,13 @@ impl DebugTerminal {
         let mut h = builder.size.map(|s| s.height).unwrap_or(40);
         w = w.clamp(10, 1000);
         h = h.clamp(10, 1000);
-        let commands = DebugTerminal::build_commands(builder.debug_script.as_ref().unwrap().as_str());
+        let script = builder.debug_script.as_ref().unwrap().as_str();
+        let settings = match Settings::new(script) {
+            Ok(settings) => settings,
+            Err(err) => return Err(Error::new(ErrorKind::InitializationFailure, err.as_string())),
+        };
+        let script = &script[settings.settings_section_end_index..];
+        let commands = DebugTerminal::build_commands(script);
         Ok(DebugTerminal {
             size: Size::new(w, h),
             ansi_buffer: AnsiFormatter::new(
@@ -68,15 +74,13 @@ impl DebugTerminal {
             commands,
             sys_events: VecDeque::with_capacity(8),
             paint: false,
-            ignore_paint_command: false,
-            errors_disabled: false,
-            checks_are_enabled: true,
             paint_title: String::new(),
             hash_to_test: None,
             cursor_point_to_check: None,
             mouse_pos: Point::new(0, 0),
             keymodifier_state: KeyModifier::None,
             clipboard_text: String::new(),
+            settings,
         })
     }
 
@@ -124,7 +128,21 @@ impl DebugTerminal {
             Point::new(surface.cursor.x as i32, surface.cursor.y as i32)
         }
     }
+    fn raise_assert_error(&self, message: &str) {
+        match self.settings.assert_policy {
+            AssertPolicy::Panic => panic!("{}", message),
+            AssertPolicy::Print => {
+                if self.settings.screen_output_format == ScreenOutputFormat::Ansi {
+                    println!("\x1b[91;40m[Error] {message}\x1b[0m");
+                } else {
+                    println!("[Error] {message}");
+                }
+            }
+            AssertPolicy::Ignore => {}
+        }
+    }
     fn print_screen(&mut self, surface: &Surface, hash: u64) {
+        let use_colors = self.settings.screen_output_format == ScreenOutputFormat::Ansi;
         println!();
         self.ansi_buffer.clear();
         // firt border
@@ -136,30 +154,40 @@ impl DebugTerminal {
 
         // name
         self.ansi_buffer.write_string("| Name  : ");
-        self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        if use_colors {
+            self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        }
         self.ansi_buffer.write_string(&self.paint_title);
         while self.ansi_buffer.text().len() < (self.size.width + 16) as usize {
             self.ansi_buffer.write_char(' ');
         }
-        self.ansi_buffer.reset_color();
+        if use_colors {
+            self.ansi_buffer.reset_color();
+        }
         println!("{}", self.ansi_buffer.text());
         self.ansi_buffer.clear();
 
         // hash
         self.ansi_buffer.write_string("| Hash  : ");
-        self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        if use_colors {
+            self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        }
         self.ansi_buffer.write_string(format!("0x{hash:X}").as_str());
         while self.ansi_buffer.text().len() < (self.size.width + 16) as usize {
             self.ansi_buffer.write_char(' ');
         }
-        self.ansi_buffer.reset_color();
+        if use_colors {
+            self.ansi_buffer.reset_color();
+        }
         println!("{}", self.ansi_buffer.text());
         self.ansi_buffer.clear();
 
         // cursor
         let cursor = self.surface_to_cursor(surface);
         self.ansi_buffer.write_string("| Cursor: ");
-        self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        if use_colors {
+            self.ansi_buffer.set_color(Color::Yellow, Color::Black);
+        }
         if !surface.cursor.is_visible() {
             self.ansi_buffer.write_string("Hidden");
         } else {
@@ -168,7 +196,9 @@ impl DebugTerminal {
         while self.ansi_buffer.text().len() < (self.size.width + 16) as usize {
             self.ansi_buffer.write_char(' ');
         }
-        self.ansi_buffer.reset_color();
+        if use_colors {
+            self.ansi_buffer.reset_color();
+        }
         println!("{}", self.ansi_buffer.text());
         self.ansi_buffer.clear();
 
@@ -185,10 +215,12 @@ impl DebugTerminal {
         self.ansi_buffer.write_string("|    | ");
         for i in 0..self.size.width {
             let digit = ((i % 100) / 10) as u8;
-            if (i as i32) == self.mouse_pos.x {
-                self.ansi_buffer.set_color(Color::White, Color::Red);
-            } else {
-                self.ansi_buffer.reset_color();
+            if use_colors {
+                if (i as i32) == self.mouse_pos.x {
+                    self.ansi_buffer.set_color(Color::White, Color::Red);
+                } else {
+                    self.ansi_buffer.reset_color();
+                }
             }
             if digit == 0 {
                 self.ansi_buffer.write_char(' ');
@@ -196,20 +228,30 @@ impl DebugTerminal {
                 self.ansi_buffer.write_char((48u8 + digit) as char);
             }
         }
-        println!("{}\x1b[0m |", self.ansi_buffer.text());
+        if use_colors {
+            println!("{}\x1b[0m |", self.ansi_buffer.text());
+        } else {
+            println!("{} |", self.ansi_buffer.text());
+        }
         self.ansi_buffer.clear();
 
         // last digit
         self.ansi_buffer.write_string("|    | ");
         for i in 0..self.size.width {
-            if (i as i32) == self.mouse_pos.x {
-                self.ansi_buffer.set_color(Color::White, Color::Red);
-            } else {
-                self.ansi_buffer.reset_color();
+            if use_colors {
+                if (i as i32) == self.mouse_pos.x {
+                    self.ansi_buffer.set_color(Color::White, Color::Red);
+                } else {
+                    self.ansi_buffer.reset_color();
+                }
             }
             self.ansi_buffer.write_char((48u8 + ((i % 10) as u8)) as char);
         }
-        println!("{}\x1b[0m |", self.ansi_buffer.text());
+        if use_colors {
+            println!("{}\x1b[0m |", self.ansi_buffer.text());
+        } else {
+            println!("{} |", self.ansi_buffer.text());
+        }
         self.ansi_buffer.clear();
 
         // separator line
@@ -224,25 +266,33 @@ impl DebugTerminal {
         let mut x = 0u32;
         let mut y = 0u32;
         for ch in &surface.chars {
-            let mut fore = ch.foreground;
-            let mut back = ch.background;
-            if (x as i32 == cursor.x) && (y as i32 == cursor.y) {
-                fore = ch.background;
-                back = ch.foreground;
+            if use_colors {
+                let mut fore = ch.foreground;
+                let mut back = ch.background;
+                if (x as i32 == cursor.x) && (y as i32 == cursor.y) {
+                    fore = ch.background;
+                    back = ch.foreground;
+                }
+                self.ansi_buffer.set_color(fore, back);
+                self.ansi_buffer.set_char_flags(ch.flags);
             }
-            self.ansi_buffer.set_color(fore, back);
-            self.ansi_buffer.set_char_flags(ch.flags);
             if ch.code <= ' ' {
                 self.ansi_buffer.write_char(' ');
             } else {
                 self.ansi_buffer.write_char(ch.code);
             }
-            self.ansi_buffer.reset_color();
-            self.ansi_buffer.set_char_flags(CharFlags::None);
+            if use_colors {
+                self.ansi_buffer.reset_color();
+                self.ansi_buffer.set_char_flags(CharFlags::None);
+            }
             x += 1;
             if x == self.size.width {
                 if (y as i32) == self.mouse_pos.y {
-                    println!("|\x1b[97m\x1b[41m{:>3} \x1b[0m| {} |", y, self.ansi_buffer.text());
+                    if use_colors {
+                        println!("|\x1b[97m\x1b[41m{:>3} \x1b[0m| {} |", y, self.ansi_buffer.text());
+                    } else {
+                        println!("|{:>3} | {} |", y, self.ansi_buffer.text());
+                    }
                 } else {
                     println!("|{:>3} | {} |", y, self.ansi_buffer.text());
                 }
@@ -266,12 +316,7 @@ impl DebugTerminal {
             // no need to paint --> just a check hash command
             self.paint = false;
             if hash_to_test != surface_hash {
-                if self.errors_disabled {
-                    println!("\x1b[91;40m[Error] Invalid hash: (expecting: 0x{hash_to_test:X} but found 0x{surface_hash:X})\x1b[0m");
-                    //println!("        at: {}",&self.paint_title);
-                } else {
-                    panic!("Invalid hash for surface (expecting: 0x{hash_to_test:X} but found 0x{surface_hash:X})");
-                }
+                self.raise_assert_error(format!("Invalid hash: (expecting: 0x{hash_to_test:X} but found 0x{surface_hash:X})").as_str());
             }
         }
 
@@ -283,11 +328,9 @@ impl DebugTerminal {
                 let cursor_repr = if cursor.x < 0 { "Hidden" } else { cursor_pos.as_str() };
                 let point_pos = format!("({},{})", point.x, point.y);
                 let point_repr = if point.x < 0 { "Hidden" } else { point_pos.as_str() };
-                if self.errors_disabled {
-                    println!("\x1b[91;40m[Error] Invalid cursor position. Expectig the cursor to be {point_repr}, but found {cursor_repr}\x1b[0m");
-                } else {
-                    panic!("Invalid cursor position. Expectig the cursor to be {point_repr}, but found {cursor_repr}");
-                }
+                self.raise_assert_error(
+                    format!("Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}").as_str(),
+                );
             }
         }
 
@@ -301,16 +344,18 @@ impl Backend for DebugTerminal {
     }
 
     fn update_screen(&mut self, surface: &Surface) {
-        let mut surface_hash = 0u64;
-        if self.checks_are_enabled {
-            surface_hash = self.check_screen(surface);
+        let mut surface_hash: Option<u64> = None;
+        if self.settings.assert_policy != AssertPolicy::Ignore {
+            surface_hash = Some(self.check_screen(surface));
             self.hash_to_test = None;
             self.cursor_point_to_check = None;
         }
         // only paint if requested
         if self.paint {
             self.paint = false;
-            self.print_screen(surface, surface_hash);
+            // if the hash was not computed (assertions are ignored) --> compute it now, so that the printed hash is always correct
+            let hash = surface_hash.unwrap_or_else(|| DebugTerminal::compute_surface_hash(surface));
+            self.print_screen(surface, hash);
         }
     }
 
@@ -357,7 +402,7 @@ impl Backend for DebugTerminal {
         if let Some(cmd) = self.commands.pop_front() {
             cmd.generate_event(self.mouse_pos, self.keymodifier_state, &mut self.sys_events);
             // check for paint command
-            if !self.ignore_paint_command {
+            if self.settings.screen_visible {
                 if let Some(title) = cmd.get_paint_command_title() {
                     self.paint_title = title;
                     RuntimeManager::get().request_repaint();
@@ -366,43 +411,31 @@ impl Backend for DebugTerminal {
                 }
             }
             match cmd {
-                Command::MouseHold(_)
+                Command::MousePress(_)
                 | Command::MouseRelease(_)
                 | Command::MouseClick(_)
                 | Command::MouseDoubleClick(_)
                 | Command::MouseMove(_)
                 | Command::MouseDrag(_)
-                | Command::MouseWheel(_)
-                | Command::Paint(_)
-                | Command::Resize(_)
-                | Command::KeyPresed(_)
-                | Command::KeyModifier(_)
-                | Command::KeyTypeText(_) => {
+                | Command::MouseScroll(_)
+                | Command::ScreenPaint(_)
+                | Command::TerminalResize(_)
+                | Command::KeyboardPress(_)
+                | Command::KeyboardSetModifiers(_)
+                | Command::KeyboardTypeText(_) => {
                     return None;
                 }
-                Command::PaintEnable(obj) => {
-                    self.ignore_paint_command = !obj.is_paint_enabled();
-                    return None;
-                }
-                Command::DisableChecks(_) => {
-                    self.checks_are_enabled = false;
-                    return None;
-                }
-                Command::ForceRepaint(_) => {
+                Command::ScreenRepaint(_) => {
                     RuntimeManager::get().request_repaint();
                     return None;
                 }
-                Command::ErrorDisable(obj) => {
-                    self.errors_disabled = obj.is_error_disabled();
-                    return None;
-                }
-                Command::CheckHash(obj) => {
+                Command::ScreenAssert(obj) => {
                     self.paint = false; // I don't want to paint anything --> just store the hash
                     self.hash_to_test = Some(obj.get_hash()); // next time I paint --> I will check it
                     RuntimeManager::get().request_repaint();
                     return None;
                 }
-                Command::CheckCursor(obj) => {
+                Command::CursorAssert(obj) => {
                     self.paint = false; // I don't want to paint anything --> just store the hash
                     self.cursor_point_to_check = Some(obj.get_point()); // next time I paint --> I will check it
                     RuntimeManager::get().request_repaint();
@@ -417,21 +450,16 @@ impl Backend for DebugTerminal {
                     self.set_clipboard_text("");
                     return None;
                 }
-                Command::CheckClipboardText(obj) => {
-                    if self.checks_are_enabled && obj.get_text() != self.clipboard_text {
-                        if self.errors_disabled {
-                            println!(
-                                "\x1b[91;40m[Error] Invalid clipboard text: (expecting: '{}' but found '{}')\x1b[0m",
-                                obj.get_text(),
-                                self.clipboard_text
-                            );
-                        } else {
-                            panic!(
+                Command::ClipboardAssert(obj) => {
+                    if obj.get_text() != self.clipboard_text {
+                        self.raise_assert_error(
+                            format!(
                                 "Invalid clipboard text: (expecting: '{}' but found '{}')",
                                 obj.get_text(),
                                 self.clipboard_text
-                            );
-                        }
+                            )
+                            .as_str(),
+                        );
                     }
                     return None;
                 }

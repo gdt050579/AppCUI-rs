@@ -3,12 +3,12 @@ use crate::prelude::*;
 #[test]
 fn check_multi_window_app() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Two windows (Right is focused)')
-        CheckHash(0xEE2D4597125B108A)
+        { screen.visible = false }
+        Screen.Paint('1. Two windows (Right is focused)')
+        Screen.Assert(0xEE2D4597125B108A)
         Mouse.Click(5,3,left)
-        Paint('2. Left window focused')
-        CheckHash(0x5D488BE0D9FF0282)
+        Screen.Paint('2. Left window focused')
+        Screen.Assert(0x5D488BE0D9FF0282)
     ";
     App::new()
         .size(Size::new(60, 12))
@@ -59,12 +59,12 @@ fn check_single_window_app() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1. Single window fills the desktop')
-        CheckHash(0x9F379C6284FD168A)
-        Key.Pressed(F1)
-        Paint('2. Command bar action updated the label')
-        CheckHash(0xC80BD2A39DFC42BA)
+        { screen.visible = false }
+        Screen.Paint('1. Single window fills the desktop')
+        Screen.Assert(0x9F379C6284FD168A)
+        Keyboard.Press(F1)
+        Screen.Paint('2. Command bar action updated the label')
+        Screen.Assert(0xC80BD2A39DFC42BA)
     ";
     App::main_window(DemoWindow::new)
         .size(Size::new(40, 10))
@@ -98,21 +98,21 @@ fn check_main_window_on_cancel() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial main window')
-        CheckHash(0xBFF76BD46D05AFA0)
-        Key.Pressed(Escape)
-        Paint('2. Exit question')
-        CheckHash(0xF2BE1C5B4F33C872)
-        Key.Pressed(Escape)
-        Paint('3. Dialog dismissed, app still running')
-        CheckHash(0xBFF76BD46D05AFA0)
-        Key.Pressed(Escape)
-        Paint('4. Exit question again')
-        CheckHash(0xF2BE1C5B4F33C872)
-        Key.Pressed(Alt+Y)
-        Paint('5. App should already be closed')
-        CheckHash(0x0)
+        { screen.visible = false }
+        Screen.Paint('1. Initial main window')
+        Screen.Assert(0xBFF76BD46D05AFA0)
+        Keyboard.Press(Escape)
+        Screen.Paint('2. Exit question')
+        Screen.Assert(0xF2BE1C5B4F33C872)
+        Keyboard.Press(Escape)
+        Screen.Paint('3. Dialog dismissed, app still running')
+        Screen.Assert(0xBFF76BD46D05AFA0)
+        Keyboard.Press(Escape)
+        Screen.Paint('4. Exit question again')
+        Screen.Assert(0xF2BE1C5B4F33C872)
+        Keyboard.Press(Alt+Y)
+        Screen.Paint('5. App should already be closed')
+        Screen.Assert(0x0)
     ";
     App::main_window(DemoWindow::new)
         .size(Size::new(40, 10))
@@ -140,12 +140,12 @@ fn check_frame_app() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial frame')
-        CheckHash(0xBFFBEFDBE38A038D)
-        Key.Pressed(Space)
-        Paint('2. After Space')
-        CheckHash(0x5B85D6B71128F54A)
+        { screen.visible = false }
+        Screen.Paint('1. Initial frame')
+        Screen.Assert(0xBFFBEFDBE38A038D)
+        Keyboard.Press(Space)
+        Screen.Paint('2. After Space')
+        Screen.Assert(0x5B85D6B71128F54A)
     ";
     App::frame_app(Demo { message: "Waiting..." })
         .size(Size::new(40, 10))
@@ -187,15 +187,15 @@ fn check_input_app() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial input surface')
-        CheckHash(0x584EAE4CD6A78BB3)
-        Key.Pressed(Enter)
-        Paint('2. After Enter')
-        CheckHash(0xAB25ECE3B88FEB18)
+        { screen.visible = false }
+        Screen.Paint('1. Initial input surface')
+        Screen.Assert(0x584EAE4CD6A78BB3)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. After Enter')
+        Screen.Assert(0xAB25ECE3B88FEB18)
         Mouse.Click(8,6,left)
-        Paint('3. After mouse click')
-        CheckHash(0x93C5ABD2F47381A)
+        Screen.Paint('3. After mouse click')
+        Screen.Assert(0x93C5ABD2F47381A)
     ";
     App::input_app(Demo {
         message: "Waiting...".to_string(),
@@ -224,19 +224,19 @@ fn check_frame_app_dialog() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial frame')
-        CheckHash(0xAE9496644F04E6EF)
-        Key.Pressed(Escape)
-        Paint('2. Quit dialog')
-        CheckHash(0x386C2EC1F28985CC)
-        Key.Pressed(Escape)
-        Paint('3. Dialog dismissed')
-        CheckHash(0xAE9496644F04E6EF)
-        Key.Pressed(Escape)
-        Paint('4. Quit dialog again')
-        CheckHash(0x386C2EC1F28985CC)
-        Key.Pressed(Alt+Y)
+        { screen.visible = false }
+        Screen.Paint('1. Initial frame')
+        Screen.Assert(0xAE9496644F04E6EF)
+        Keyboard.Press(Escape)
+        Screen.Paint('2. Quit dialog')
+        Screen.Assert(0x386C2EC1F28985CC)
+        Keyboard.Press(Escape)
+        Screen.Paint('3. Dialog dismissed')
+        Screen.Assert(0xAE9496644F04E6EF)
+        Keyboard.Press(Escape)
+        Screen.Paint('4. Quit dialog again')
+        Screen.Assert(0x386C2EC1F28985CC)
+        Keyboard.Press(Alt+Y)
     ";
     App::frame_app(Demo {})
         .size(Size::new(40, 10))
@@ -268,19 +268,19 @@ fn check_input_app_dialog() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial input surface')
-        CheckHash(0xAE9496644F04E6EF)
-        Key.Pressed(Escape)
-        Paint('2. Quit dialog')
-        CheckHash(0x386C2EC1F28985CC)
-        Key.Pressed(Escape)
-        Paint('3. Dialog dismissed')
-        CheckHash(0xAE9496644F04E6EF)
-        Key.Pressed(Escape)
-        Paint('4. Quit dialog again')
-        CheckHash(0x386C2EC1F28985CC)
-        Key.Pressed(Alt+Y)
+        { screen.visible = false }
+        Screen.Paint('1. Initial input surface')
+        Screen.Assert(0xAE9496644F04E6EF)
+        Keyboard.Press(Escape)
+        Screen.Paint('2. Quit dialog')
+        Screen.Assert(0x386C2EC1F28985CC)
+        Keyboard.Press(Escape)
+        Screen.Paint('3. Dialog dismissed')
+        Screen.Assert(0xAE9496644F04E6EF)
+        Keyboard.Press(Escape)
+        Screen.Paint('4. Quit dialog again')
+        Screen.Assert(0x386C2EC1F28985CC)
+        Keyboard.Press(Alt+Y)
     ";
     App::input_app(Demo {})
         .size(Size::new(40, 10))

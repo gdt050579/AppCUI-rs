@@ -784,9 +784,9 @@ fn ferris_image() -> Image {
 #[test]
 fn check_create() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x63C1CCFA05E9F034)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x63C1CCFA05E9F034)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:8");
@@ -821,9 +821,9 @@ fn check_create() {
 #[test]
 fn check_smallbloacks_scaling() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x4332083E0CD9C530)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x4332083E0CD9C530)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -862,9 +862,9 @@ fn check_smallbloacks_scaling() {
 #[test]
 fn check_macro_creation() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x30560D8DDECA6294)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x30560D8DDECA6294)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -876,9 +876,9 @@ fn check_macro_creation() {
 #[test]
 fn check_macro_creation_2() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x7BFA1CEEF2BAD91)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x7BFA1CEEF2BAD91)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -892,9 +892,9 @@ fn check_macro_creation_2() {
 #[test]
 fn check_ferris_ascii_art() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x36815E6258204EF7)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x36815E6258204EF7)
     ";
     App::new().size(Size::new(60, 30)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -908,54 +908,54 @@ fn check_ferris_ascii_art() {
 #[test]
 fn check_keyboard() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x94D17F66BF54FEE5)
-        Key.Pressed(Right)
-        Paint('2')
-        CheckHash(0x7EE878283B359509)
-        Key.Pressed(Right,3)
-        Paint('3')
-        CheckHash(0x5296F3AFE641F43D)
-        Key.Pressed(Right,2)
-        Paint('4 (no changed)')
-        CheckHash(0x5296F3AFE641F43D)
-        Key.Pressed(Right,100)
-        Paint('4 (already at margin)')
-        CheckHash(0x5296F3AFE641F43D)
-        Key.Pressed(Left,3)
-        Paint('5')
-        CheckHash(0x94D17F66BF54FEE5)
-        Key.Pressed(Left,2)
-        Paint('Back to initial state')
-        CheckHash(0x94D17F66BF54FEE5)
-        Key.Pressed(Down,2)
-        Paint('6')
-        CheckHash(0x1DFAA0414C283D59)
-        Key.Pressed(Down,4)
-        Paint('7')
-        CheckHash(0x1E45A6115FEC15FD)
-        Key.Pressed(Up,2)
-        Paint('8')
-        CheckHash(0xC2578DA73AEE46E5)
-        Key.Pressed(Shift+Up)
-        Paint('Back to initial state')
-        CheckHash(0x94D17F66BF54FEE5)
-        Key.Pressed(Shift+Right)
-        Paint('Right top margin')
-        CheckHash(0x5296F3AFE641F43D)
-        Key.Pressed(Shift+Down)
-        Paint('9')
-        CheckHash(0x52BF4FAAE6446859)
-        Key.Pressed(Shift+Left)
-        Paint('10')
-        CheckHash(0x121A6149F0F96621)
-        Key.Pressed(Home)
-        Paint('Back to initial state')
-        CheckHash(0x94D17F66BF54FEE5)
-        Key.Pressed(End)
-        Paint('11')
-        CheckHash(0x52BF4FAAE6446859)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x94D17F66BF54FEE5)
+        Keyboard.Press(Right)
+        Screen.Paint('2')
+        Screen.Assert(0x7EE878283B359509)
+        Keyboard.Press(Right,3)
+        Screen.Paint('3')
+        Screen.Assert(0x5296F3AFE641F43D)
+        Keyboard.Press(Right,2)
+        Screen.Paint('4 (no changed)')
+        Screen.Assert(0x5296F3AFE641F43D)
+        Keyboard.Press(Right,100)
+        Screen.Paint('4 (already at margin)')
+        Screen.Assert(0x5296F3AFE641F43D)
+        Keyboard.Press(Left,3)
+        Screen.Paint('5')
+        Screen.Assert(0x94D17F66BF54FEE5)
+        Keyboard.Press(Left,2)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x94D17F66BF54FEE5)
+        Keyboard.Press(Down,2)
+        Screen.Paint('6')
+        Screen.Assert(0x1DFAA0414C283D59)
+        Keyboard.Press(Down,4)
+        Screen.Paint('7')
+        Screen.Assert(0x1E45A6115FEC15FD)
+        Keyboard.Press(Up,2)
+        Screen.Paint('8')
+        Screen.Assert(0xC2578DA73AEE46E5)
+        Keyboard.Press(Shift+Up)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x94D17F66BF54FEE5)
+        Keyboard.Press(Shift+Right)
+        Screen.Paint('Right top margin')
+        Screen.Assert(0x5296F3AFE641F43D)
+        Keyboard.Press(Shift+Down)
+        Screen.Paint('9')
+        Screen.Assert(0x52BF4FAAE6446859)
+        Keyboard.Press(Shift+Left)
+        Screen.Paint('10')
+        Screen.Assert(0x121A6149F0F96621)
+        Keyboard.Press(Home)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x94D17F66BF54FEE5)
+        Keyboard.Press(End)
+        Screen.Paint('11')
+        Screen.Assert(0x52BF4FAAE6446859)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -969,51 +969,51 @@ fn check_keyboard() {
 #[test]
 fn check_keyboard_2() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x60098108CD0E3264)
-        Key.Pressed(Ctrl+Right)
-        Paint('2')
-        CheckHash(0xBDD4D382150CE403)
-        Key.Pressed(Ctrl+Right)
-        Paint('3')
-        CheckHash(0xC24A272BCAEAD1A2)
-        Key.Pressed(Ctrl+Right)
-        Paint('4 (reach right margin)')
-        CheckHash(0x8B8EDFA9A280DE46)
-        Key.Pressed(Ctrl+Right)
-        Paint('5 (already right margin)')
-        CheckHash(0x8B8EDFA9A280DE46)
-        Key.Pressed(Ctrl+Down)
-        Paint('6')
-        CheckHash(0x16C704A015E2F159)
-        Key.Pressed(Ctrl+Down)
-        Paint('7')
-        CheckHash(0xEA880B193F3C9EE1)
-        Key.Pressed(Ctrl+Down)
-        Paint('8 (reached bottom-right margin')
-        CheckHash(0x87E2AAEA69FC94D6)
-        Key.Pressed(Ctrl+Down)
-        Paint('9 (already ay bottom-right margin')
-        CheckHash(0x87E2AAEA69FC94D6)
-        Key.Pressed(Ctrl+Left)
-        Paint('10')
-        CheckHash(0xDBBA5B4A45BE839)
-        Key.Pressed(Ctrl+Left,2)
-        Paint('11 (reached bottom-left margin)')
-        CheckHash(0x8A98F61F935C6D)
-        Key.Pressed(Ctrl+Left)
-        Paint('12 (already at bottom-left margin)')
-        CheckHash(0x8A98F61F935C6D)
-        Key.Pressed(Ctrl+Up)
-        Paint('13')
-        CheckHash(0xD4C7CB5BC2EF6CF0)
-        Key.Pressed(Ctrl+Up,2)
-        Paint('14 (initial state)')
-        CheckHash(0x60098108CD0E3264)
-        Key.Pressed(Ctrl+Up,100)
-        Paint('15 (already at initial state)')
-        CheckHash(0x60098108CD0E3264)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x60098108CD0E3264)
+        Keyboard.Press(Ctrl+Right)
+        Screen.Paint('2')
+        Screen.Assert(0xBDD4D382150CE403)
+        Keyboard.Press(Ctrl+Right)
+        Screen.Paint('3')
+        Screen.Assert(0xC24A272BCAEAD1A2)
+        Keyboard.Press(Ctrl+Right)
+        Screen.Paint('4 (reach right margin)')
+        Screen.Assert(0x8B8EDFA9A280DE46)
+        Keyboard.Press(Ctrl+Right)
+        Screen.Paint('5 (already right margin)')
+        Screen.Assert(0x8B8EDFA9A280DE46)
+        Keyboard.Press(Ctrl+Down)
+        Screen.Paint('6')
+        Screen.Assert(0x16C704A015E2F159)
+        Keyboard.Press(Ctrl+Down)
+        Screen.Paint('7')
+        Screen.Assert(0xEA880B193F3C9EE1)
+        Keyboard.Press(Ctrl+Down)
+        Screen.Paint('8 (reached bottom-right margin')
+        Screen.Assert(0x87E2AAEA69FC94D6)
+        Keyboard.Press(Ctrl+Down)
+        Screen.Paint('9 (already ay bottom-right margin')
+        Screen.Assert(0x87E2AAEA69FC94D6)
+        Keyboard.Press(Ctrl+Left)
+        Screen.Paint('10')
+        Screen.Assert(0xDBBA5B4A45BE839)
+        Keyboard.Press(Ctrl+Left,2)
+        Screen.Paint('11 (reached bottom-left margin)')
+        Screen.Assert(0x8A98F61F935C6D)
+        Keyboard.Press(Ctrl+Left)
+        Screen.Paint('12 (already at bottom-left margin)')
+        Screen.Assert(0x8A98F61F935C6D)
+        Keyboard.Press(Ctrl+Up)
+        Screen.Paint('13')
+        Screen.Assert(0xD4C7CB5BC2EF6CF0)
+        Keyboard.Press(Ctrl+Up,2)
+        Screen.Paint('14 (initial state)')
+        Screen.Assert(0x60098108CD0E3264)
+        Keyboard.Press(Ctrl+Up,100)
+        Screen.Paint('15 (already at initial state)')
+        Screen.Assert(0x60098108CD0E3264)
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -1027,9 +1027,9 @@ fn check_keyboard_2() {
 #[test]
 fn check_clear_background() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x30560D8DDECA6294)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x30560D8DDECA6294)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -1043,31 +1043,31 @@ fn check_clear_background() {
 #[test]
 fn check_mouse_events() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xED76A422E6CB3285)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xED76A422E6CB3285)
         Mouse.Drag(56,8,5,1)
-        Paint('Image dragged')
-        CheckHash(0x17BAE689F1E3CB60)
-        Mouse.Wheel(56,8,right,10)
-        Paint('Image Scrolled to Right')
-        CheckHash(0xCF76DD326D61240C)
-        Mouse.Wheel(56,8,down,10)
-        Paint('Image Scrolled to Bottom')
-        CheckHash(0x61C0591EDE7E5719)
+        Screen.Paint('Image dragged')
+        Screen.Assert(0x17BAE689F1E3CB60)
+        Mouse.Scroll(56,8,right,10)
+        Screen.Paint('Image Scrolled to Right')
+        Screen.Assert(0xCF76DD326D61240C)
+        Mouse.Scroll(56,8,down,10)
+        Screen.Paint('Image Scrolled to Bottom')
+        Screen.Assert(0x61C0591EDE7E5719)
         Mouse.Drag(59,4,59,7)
-        Paint('Full scroll to bottom-right corner')
-        CheckHash(0xA297AF7162A3F19D)
+        Screen.Paint('Full scroll to bottom-right corner')
+        Screen.Assert(0xA297AF7162A3F19D)
         Mouse.Move(58,0)
-        Paint('Mouse over [X] button')
-        CheckHash(0x7BFD5A8867DC230A)
-        Mouse.Wheel(56,8,up,2)
-        Mouse.Wheel(56,8,left,2)
-        Paint('Scroll 2 position towards top-left corner')
-        CheckHash(0xF13E7EE85932A59C)
+        Screen.Paint('Mouse over [X] button')
+        Screen.Assert(0x7BFD5A8867DC230A)
+        Mouse.Scroll(56,8,up,2)
+        Mouse.Scroll(56,8,left,2)
+        Screen.Paint('Scroll 2 position towards top-left corner')
+        Screen.Assert(0xF13E7EE85932A59C)
         Mouse.DoubleClick(30,10,left)
-        Paint('Double clicked on image - nothing happens')
-        CheckHash(0xF13E7EE85932A59C)
+        Screen.Paint('Double clicked on image - nothing happens')
+        Screen.Assert(0xF13E7EE85932A59C)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,d:f");
@@ -1180,41 +1180,41 @@ fn check_resize() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xDBFA88F598B502BA)
-        Key.Pressed(End);
-        Paint('Bottom-right view')
-        CheckHash(0xA56EF6CC91E81FBD)
-        Key.Pressed(F1)
-        Paint('Scale 50% - still right-bottom corner')
-        CheckHash(0x5C34A89DAFC2FBE0)
-        Key.Pressed(F1)
-        Paint('Scale 33% - full image')
-        CheckHash(0x1922A63CED49D756)
-        Key.Pressed(F2,2)
-        Paint('Scale 33% - Dithered')
-        CheckHash(0x79C0A19A6402DB04)
-        Key.Pressed(End)
-        Paint('Scale 33% - Dithered - right-bottom corner')
-        CheckHash(0x3F9AD72804C3B080)
-        Key.Pressed(F1)
-        Paint('Scale 25% - Dithered - right bottom corner')
-        CheckHash(0x5AEA3AE234C60C4B)
-        Key.Pressed(F1)
-        Paint('Scale 20% - Dithered - right bottom corner')
-        CheckHash(0x6FC57DB6B79141A6)
-        Key.Pressed(F1)
-        Paint('Scale 10% - Dithered - full image')
-        CheckHash(0x625A032508153453)
-        Key.Pressed(F2)
-        Key.Pressed(F1,2)
-        Paint('Scale 100% - Braille - full image')
-        CheckHash(0xA63ACEF5DC372010)
-        Key.Pressed(F2)
-        Key.Pressed(F1,3)
-        Paint('Scale 25% - Ascii')
-        CheckHash(0x2B595BD9AB869F26)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xDBFA88F598B502BA)
+        Keyboard.Press(End);
+        Screen.Paint('Bottom-right view')
+        Screen.Assert(0xA56EF6CC91E81FBD)
+        Keyboard.Press(F1)
+        Screen.Paint('Scale 50% - still right-bottom corner')
+        Screen.Assert(0x5C34A89DAFC2FBE0)
+        Keyboard.Press(F1)
+        Screen.Paint('Scale 33% - full image')
+        Screen.Assert(0x1922A63CED49D756)
+        Keyboard.Press(F2,2)
+        Screen.Paint('Scale 33% - Dithered')
+        Screen.Assert(0x79C0A19A6402DB04)
+        Keyboard.Press(End)
+        Screen.Paint('Scale 33% - Dithered - right-bottom corner')
+        Screen.Assert(0x3F9AD72804C3B080)
+        Keyboard.Press(F1)
+        Screen.Paint('Scale 25% - Dithered - right bottom corner')
+        Screen.Assert(0x5AEA3AE234C60C4B)
+        Keyboard.Press(F1)
+        Screen.Paint('Scale 20% - Dithered - right bottom corner')
+        Screen.Assert(0x6FC57DB6B79141A6)
+        Keyboard.Press(F1)
+        Screen.Paint('Scale 10% - Dithered - full image')
+        Screen.Assert(0x625A032508153453)
+        Keyboard.Press(F2)
+        Keyboard.Press(F1,2)
+        Screen.Paint('Scale 100% - Braille - full image')
+        Screen.Assert(0xA63ACEF5DC372010)
+        Keyboard.Press(F2)
+        Keyboard.Press(F1,3)
+        Screen.Paint('Scale 25% - Ascii')
+        Screen.Assert(0x2B595BD9AB869F26)
     ";
 
     App::new().size(Size::new(90, 20)).debug_script(script).command_bar().window(MyWin::new).run().unwrap();

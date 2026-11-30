@@ -3,18 +3,18 @@ use crate::prelude::*;
 #[test]
 fn check_commands() {
     let script = "
-        Paint.Enable(false)
-        Paint('initial state')
-        CheckHash(0x8F46035284DF4B04)
-        Key.Pressed(F1)
-        Paint('MyWin-1-CMD-1 pressed')
-        CheckHash(0x4CDD9A1678E2E012)
+        { screen.visible = false }
+        Screen.Paint('initial state')
+        Screen.Assert(0x8F46035284DF4B04)
+        Keyboard.Press(F1)
+        Screen.Paint('MyWin-1-CMD-1 pressed')
+        Screen.Assert(0x4CDD9A1678E2E012)
         Mouse.Move(29,9);
-        Paint('MyWin-1-CMD-2 hovered')
-        CheckHash(0x1EC6A227F348D572)
+        Screen.Paint('MyWin-1-CMD-2 hovered')
+        Screen.Assert(0x1EC6A227F348D572)
         Mouse.Click(29,9,left)
-        Paint('MyWin-1-CMD-2 clicked')
-        CheckHash(0xCF24F44D8821A501)        
+        Screen.Paint('MyWin-1-CMD-2 clicked')
+        Screen.Assert(0xCF24F44D8821A501)        
     ";
 
     #[Window(events = CommandBarEvents, internal=true,commands=[Command1,Command2])]
@@ -57,21 +57,21 @@ fn check_commands() {
 #[test]
 fn check_state_commands() {
     let script = "
-        Paint.Enable(false)
-        Paint('F1 State: Hidden')
-        CheckHash(0x548C746494090210)
-        Key.Pressed(F1)
-        Paint('F1 State: Visible   F2 Option: OFF')
-        CheckHash(0xEF008634FADFABDE)
-        Key.Pressed(F2)
-        Paint('F1 State: Visible   F2 Option: ON')
-        CheckHash(0xBBF7A34221338C40)
-        Key.Pressed(F1)
-        Paint('F1 State: Hidden')
-        CheckHash(0x548C746494090210)
-        Key.Pressed(F1)
-        Paint('F1 State: Visible   F2 Option: ON')
-        CheckHash(0xBBF7A34221338C40)
+        { screen.visible = false }
+        Screen.Paint('F1 State: Hidden')
+        Screen.Assert(0x548C746494090210)
+        Keyboard.Press(F1)
+        Screen.Paint('F1 State: Visible   F2 Option: OFF')
+        Screen.Assert(0xEF008634FADFABDE)
+        Keyboard.Press(F2)
+        Screen.Paint('F1 State: Visible   F2 Option: ON')
+        Screen.Assert(0xBBF7A34221338C40)
+        Keyboard.Press(F1)
+        Screen.Paint('F1 State: Hidden')
+        Screen.Assert(0x548C746494090210)
+        Keyboard.Press(F1)
+        Screen.Paint('F1 State: Visible   F2 Option: ON')
+        Screen.Assert(0xBBF7A34221338C40)
     ";
 
     #[Window(events = CommandBarEvents, internal=true,commands=[ChangeOption,ShowState])]
@@ -117,21 +117,21 @@ fn check_state_commands() {
 #[test]
 fn check_mouse_selection() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xBCC08015A93E5C3D)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xBCC08015A93E5C3D)
         Mouse.Move(10,9)
-        Paint('Mouse over F1 command')
-        CheckHash(0x5DDF2DEC0A8B0785)
+        Screen.Paint('Mouse over F1 command')
+        Screen.Assert(0x5DDF2DEC0A8B0785)
         Mouse.Click(10,9,left)
-        Paint('Mouse over F1 command - F1 command should be selected')
-        CheckHash(0x71DB394D82332DCF)
+        Screen.Paint('Mouse over F1 command - F1 command should be selected')
+        Screen.Assert(0x71DB394D82332DCF)
         Mouse.Move(18,9)        
-        Paint('Mouse moved F1 command - F1 command should be selected')
-        CheckHash(0x71DB394D82332DCF)
+        Screen.Paint('Mouse moved F1 command - F1 command should be selected')
+        Screen.Assert(0x71DB394D82332DCF)
         Mouse.Click(18,9,left)
-        Paint('Mouse OUTISIDE F1 command - F1 command should NOT be selected')
-        CheckHash(0xBCC08015A93E5C3D)
+        Screen.Paint('Mouse OUTISIDE F1 command - F1 command should NOT be selected')
+        Screen.Assert(0xBCC08015A93E5C3D)
     ";
 
     #[Window(events = CommandBarEvents, internal=true,commands=A)]

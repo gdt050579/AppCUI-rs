@@ -5,25 +5,25 @@ use crate::{
     system::{KeyPressedEvent, SystemEvent},
 };
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
-pub(super) struct KeyPressedCommand {
+pub(crate) struct KeyboardPressCommand {
     key: Key,
     times: u32,
 }
 
-impl KeyPressedCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+impl KeyboardPressCommand {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         let pcount = parser.get_params_count();
         if (pcount != 1) && (pcount != 2) {
             return Err(ParserError::new(
-                "KeyPress command requires one or two parameters",
+                "Keyboard.Press command requires one or two parameters",
             ));
         }
         let k = parser.get_key(0);
         if k.is_none() {
             return Err(ParserError::new(
-                "First parameter for KeyPress must a know key or key combination",
+                "First parameter for Keyboard.Press must be a known key or key combination",
             ));
         }
         if pcount == 2 {
@@ -31,12 +31,12 @@ impl KeyPressedCommand {
 
             if t.is_none() {
                 return Err(ParserError::new(
-                "Second parameter for KeyPress (if present) is the number of times (must be a numerical value)",
+                "Second parameter for Keyboard.Press (if present) is the number of times (must be a numerical value)",
             ));
             }
             if t.unwrap() < 1 {
                 return Err(ParserError::new(
-                    "Number of times a key should be send must be a positive (>=1) number",
+                    "Number of times a key should be sent must be a positive (>=1) number",
                 ));
             }
             Ok(Self {
@@ -50,7 +50,7 @@ impl KeyPressedCommand {
             })
         }
     }
-    pub(super) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, sys_events: &mut VecDeque<SystemEvent>) {
         let mut ch = '\0';
         if self.key.modifier == KeyModifier::None {
             if ((self.key.code as u8) >= (KeyCode::A as u8))

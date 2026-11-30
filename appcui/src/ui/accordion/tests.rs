@@ -3,27 +3,27 @@ use crate::prelude::*;
 #[test]
 fn check_control_reposition() {
     let script = "
-        Paint.Enable(false) 
-        Paint('Initial state')   
-        CheckHash(0x59375A32B72A3ACA)
+        { screen.visible = false } 
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x59375A32B72A3ACA)
         Mouse.Click(6,1,left)
-        Paint('Maximized window')
-        CheckHash(0x13C58E8EFB3C0782)
+        Screen.Paint('Maximized window')
+        Screen.Assert(0x13C58E8EFB3C0782)
         Mouse.Move(10,12)
-        Paint('Hover over second page')
-        CheckHash(0x35F8EDC3268D2518)
+        Screen.Paint('Hover over second page')
+        Screen.Assert(0x35F8EDC3268D2518)
         Mouse.Click(10,12,left)
-        Paint('Second page selected')
-        CheckHash(0x4F7D31365BB4312)
+        Screen.Paint('Second page selected')
+        Screen.Assert(0x4F7D31365BB4312)
         Mouse.Click(2,0,left)
-        Paint('Return to original size')
-        CheckHash(0xA450FC3636F665B2)
+        Screen.Paint('Return to original size')
+        Screen.Assert(0xA450FC3636F665B2)
         Mouse.Click(40,11,left)
-        Paint('3rd page selected')
-        CheckHash(0x6C08EA349DACC442)
+        Screen.Paint('3rd page selected')
+        Screen.Assert(0x6C08EA349DACC442)
         Mouse.Click(7,1,left)
-        Paint('Maximize again')
-        CheckHash(0x2D8DF67B09FC3F82)
+        Screen.Paint('Maximize again')
+        Screen.Assert(0x2D8DF67B09FC3F82)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -50,27 +50,27 @@ fn check_control_reposition() {
 #[test]
 fn check_keys() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x59375A32B72A3ACA)
-        Key.Pressed(Ctrl+Tab)
-        Paint('Second panel selected')   
-        CheckHash(0xA450FC3636F665B2)
-        Key.Pressed(Ctrl+Tab)
-        Paint('3rd panel selected')   
-        CheckHash(0x6C08EA349DACC442)
-        Key.Pressed(Ctrl+Shift+Tab,2)
-        Paint('1st panel selected')   
-        CheckHash(0x59375A32B72A3ACA)
-        Key.Pressed(Alt+2)
-        Paint('Second panel selected')   
-        CheckHash(0xA450FC3636F665B2)
-        Key.Pressed(Alt+1)
-        Paint('1st panel re-selected')   
-        CheckHash(0x59375A32B72A3ACA)
-        Key.Pressed(Alt+3)
-        Paint('3rd panel selected')   
-        CheckHash(0x6C08EA349DACC442)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x59375A32B72A3ACA)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('Second panel selected')   
+        Screen.Assert(0xA450FC3636F665B2)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('3rd panel selected')   
+        Screen.Assert(0x6C08EA349DACC442)
+        Keyboard.Press(Ctrl+Shift+Tab,2)
+        Screen.Paint('1st panel selected')   
+        Screen.Assert(0x59375A32B72A3ACA)
+        Keyboard.Press(Alt+2)
+        Screen.Paint('Second panel selected')   
+        Screen.Assert(0xA450FC3636F665B2)
+        Keyboard.Press(Alt+1)
+        Screen.Paint('1st panel re-selected')   
+        Screen.Assert(0x59375A32B72A3ACA)
+        Keyboard.Press(Alt+3)
+        Screen.Paint('3rd panel selected')   
+        Screen.Assert(0x6C08EA349DACC442)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -97,9 +97,9 @@ fn check_keys() {
 #[test]
 fn check_focus() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xF8B8FB1A7C6A4324)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xF8B8FB1A7C6A4324)
     ";
     App::new()
         .size(Size::new(80, 15))
@@ -136,12 +136,12 @@ fn check_focus() {
 #[test]
 fn check_macro() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x59375A32B72A3ACA)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x59375A32B72A3ACA)
         Mouse.Click(20,10,left)
-        Paint('Second panel')
-        CheckHash(0xA450FC3636F665B2)
+        Screen.Paint('Second panel')
+        Screen.Assert(0xA450FC3636F665B2)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -165,9 +165,9 @@ fn check_macro() {
 #[test]
 fn check_transparent_background() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xA1CFB89BF40E15DA)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xA1CFB89BF40E15DA)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -187,30 +187,30 @@ fn check_transparent_background() {
 #[test]
 fn check_panel_caption_methods() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state with first panel selected')   
-        CheckHash(0x78692C9C0A6DE6BF)
-        Key.Pressed(Alt+2)
-        Paint('Second panel selected')   
-        CheckHash(0x473964A3F8A36110)
-        Key.Pressed(F1)
-        Paint('Second panel caption modified')   
-        CheckHash(0xC24FAFD8AF0898DE)
-        Key.Pressed(Alt+3)
-        Paint('Third panel selected')   
-        CheckHash(0xEC7547FE4ECDF8F7)
-        Key.Pressed(F2)
-        Paint('Third panel caption modified')   
-        CheckHash(0xED7B71552EA39A84)
-        Key.Pressed(Alt+1)
-        Paint('First panel selected')   
-        CheckHash(0x5D75C84BED87F85A)
-        Key.Pressed(Alt+4)
-        Paint('Fourth panel selected')   
-        CheckHash(0x4CA226EB7A9D7B23)
-        Key.Pressed(F3)
-        Paint('Panel information displayed')   
-        CheckHash(0x5CB1016FE86004B6)
+        { screen.visible = false }
+        Screen.Paint('Initial state with first panel selected')   
+        Screen.Assert(0x78692C9C0A6DE6BF)
+        Keyboard.Press(Alt+2)
+        Screen.Paint('Second panel selected')   
+        Screen.Assert(0x473964A3F8A36110)
+        Keyboard.Press(F1)
+        Screen.Paint('Second panel caption modified')   
+        Screen.Assert(0xC24FAFD8AF0898DE)
+        Keyboard.Press(Alt+3)
+        Screen.Paint('Third panel selected')   
+        Screen.Assert(0xEC7547FE4ECDF8F7)
+        Keyboard.Press(F2)
+        Screen.Paint('Third panel caption modified')   
+        Screen.Assert(0xED7B71552EA39A84)
+        Keyboard.Press(Alt+1)
+        Screen.Paint('First panel selected')   
+        Screen.Assert(0x5D75C84BED87F85A)
+        Keyboard.Press(Alt+4)
+        Screen.Paint('Fourth panel selected')   
+        Screen.Assert(0x4CA226EB7A9D7B23)
+        Keyboard.Press(F3)
+        Screen.Paint('Panel information displayed')   
+        Screen.Assert(0x5CB1016FE86004B6)
     ";
 
     #[Window(events=CommandBarEvents,commands:A+B+C, internal:true)]
@@ -325,19 +325,19 @@ fn check_panel_caption_methods() {
 #[test]
 fn check_not_process_input() {
     let script = "
-        Paint.Enable(false) 
-        Paint('Initial state')   
-        CheckHash(0x59375A32B72A3ACA)
-        Key.Pressed('F1')
-        Key.Pressed('F2')
+        { screen.visible = false } 
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x59375A32B72A3ACA)
+        Keyboard.Press('F1')
+        Keyboard.Press('F2')
         Mouse.DoubleClick(20,2,left)
         Mouse.Drag(20,2,40,2)
-        Mouse.Wheel(20,2,up,1)
-        Mouse.Wheel(20,2,down,1)
-        Mouse.Wheel(20,2,left,1)
-        Mouse.Wheel(20,2,right,1)
-        Paint('Nothing changes - no input processing')   
-        CheckHash(0x59375A32B72A3ACA)
+        Mouse.Scroll(20,2,up,1)
+        Mouse.Scroll(20,2,down,1)
+        Mouse.Scroll(20,2,left,1)
+        Mouse.Scroll(20,2,right,1)
+        Screen.Paint('Nothing changes - no input processing')   
+        Screen.Assert(0x59375A32B72A3ACA)
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -370,18 +370,18 @@ fn check_not_process_input() {
 #[test]
 fn check_events() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state with first panel selected')   
-        CheckHash(0xA4066CC38F5343F2)
-        Key.Pressed(Alt+3)
-        Paint('2. 3rd panel selected (New:2, Old:0)')   
-        CheckHash(0x74301CAF6DB078D5)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state with first panel selected')   
+        Screen.Assert(0xA4066CC38F5343F2)
+        Keyboard.Press(Alt+3)
+        Screen.Paint('2. 3rd panel selected (New:2, Old:0)')   
+        Screen.Assert(0x74301CAF6DB078D5)
         Mouse.Click(20,4,left)
-        Paint('3. 2nd panel selected (New:1, Old:2)')   
-        CheckHash(0x784FFF55A62C24F5)
-        Key.Pressed(Alt+2)
-        Paint('4. Nothing changed')   
-        CheckHash(0x784FFF55A62C24F5)
+        Screen.Paint('3. 2nd panel selected (New:1, Old:2)')   
+        Screen.Assert(0x784FFF55A62C24F5)
+        Keyboard.Press(Alt+2)
+        Screen.Paint('4. Nothing changed')   
+        Screen.Assert(0x784FFF55A62C24F5)
     ";
 
     #[Window(events=AccordionEvents,internal:true)]

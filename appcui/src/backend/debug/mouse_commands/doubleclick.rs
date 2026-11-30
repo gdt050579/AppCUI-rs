@@ -6,16 +6,16 @@ use crate::{
     system::{MouseDoubleClickEvent, MouseMoveEvent, SystemEvent},
 };
 
-use super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
-pub(super) struct MouseDoubleClickCommand {
+pub(crate) struct MouseDoubleClickCommand {
     x: i32,
     y: i32,
     button: MouseButton,
 }
 
 impl MouseDoubleClickCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 3 {
             return Err(ParserError::new("Mouse.DoubleClick command requires 3 parameters"));
         }
@@ -24,17 +24,17 @@ impl MouseDoubleClickCommand {
         let b = parser.get_mouse_button(2);
         if x.is_none() {
             return Err(ParserError::new(
-                "First parameter for Mouse.DoubleClick command should an integer (x value)",
+                "First parameter for Mouse.DoubleClick command should be an integer (x value)",
             ));
         }
         if y.is_none() {
             return Err(ParserError::new(
-                "Second parameter for Mouse.DoubleClick command should an integer (y value)",
+                "Second parameter for Mouse.DoubleClick command should be an integer (y value)",
             ));
         }
         if b.is_none() {
             return Err(ParserError::new(
-                "Third parameter for Mouse.DoubleClick command should an mouse button (left, right or cente)",
+                "Third parameter for Mouse.DoubleClick command should be a mouse button (left, right or center)",
             ));
         }
         Ok(Self {
@@ -43,7 +43,7 @@ impl MouseDoubleClickCommand {
             button: b.unwrap(),
         })
     }
-    pub(super) fn generate_event(&self, mouse_pos: Point, sys_events: &mut VecDeque<SystemEvent>) {
+    pub(crate) fn generate_event(&self, mouse_pos: Point, sys_events: &mut VecDeque<SystemEvent>) {
         if (mouse_pos.x != self.x) || (mouse_pos.y != self.y) {
             sys_events.push_back(SystemEvent::MouseMove(MouseMoveEvent {
                 x: self.x,

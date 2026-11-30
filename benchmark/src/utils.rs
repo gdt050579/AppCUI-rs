@@ -2,20 +2,14 @@ use crate::benchmark::{Benchmark, BenchmarkResult};
 use appcui::prelude::*;
 
 pub(crate) fn script(show_screen: bool) -> String {
-    let mut script = "DisableChecks\n".to_string();
-    if show_screen {
-        script += "Paint.Enable(true)\n";
-    } else {
-        script += "Paint.Enable(false)\n";
-    }
-    script
+    format!("{{ screen.visible = {show_screen}, assert.policy = ignore }}\n")
 }
 pub(crate) fn basic_paint_script(times: u32, show_screen: bool) -> String {
     let mut script = script(show_screen);
     if show_screen {
-        script += "Paint\n".repeat(times as usize).as_str();
+        script += "Screen.Paint()\n".repeat(times as usize).as_str();
     } else {
-        script += "ForceRepaint\n".repeat(times as usize).as_str();
+        script += "Screen.Repaint()\n".repeat(times as usize).as_str();
     }
     script
 }

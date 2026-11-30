@@ -11,9 +11,9 @@ impl Benchmark for TestTextFieldInsertion {
         self.size = params.screen_size;
         let mut script = utils::script(params.show_screen);
         for i in 0..params.times {
-            script += format!("Key.TypeText('{}')\n", ((i % 26) as u8 + b'A') as char).as_str();
+            script += format!("Keyboard.TypeText('{}')\n", ((i % 26) as u8 + b'A') as char).as_str();
             if params.show_screen {
-                script += "Paint\n";
+                script += "Screen.Paint()\n";
             }
         }
         let _ = App::new()

@@ -56,12 +56,12 @@ fn check_theme_update() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xFAE7599256AB44D1) 
-        Key.Pressed(F1)
-        Paint('Theme changed to green')   
-        CheckHash(0xFD09CB2F64B6B15) 
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xFAE7599256AB44D1) 
+        Keyboard.Press(F1)
+        Screen.Paint('Theme changed to green')   
+        Screen.Assert(0xFD09CB2F64B6B15) 
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -190,11 +190,11 @@ impl AppBarEvents for WindowWithTheme {
 #[test]
 fn check_default_theme() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
-        CheckHash(0x1CEEE10D9F754FA4) 
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x1CEEE10D9F754FA4) 
     ";
     App::new()
         .size(Size::new(120, 24))
@@ -210,11 +210,11 @@ fn check_default_theme() {
 #[test]
 fn check_darkgray_theme() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
-        CheckHash(0xE2767D86935FBB7F) 
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xE2767D86935FBB7F) 
     ";
     App::new()
         .size(Size::new(120, 24))
@@ -230,11 +230,11 @@ fn check_darkgray_theme() {
 #[test]
 fn check_light_theme() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
-        CheckHash(0xE906AAA8E7503FBC) 
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xE906AAA8E7503FBC) 
     ";
     App::new()
         .size(Size::new(120, 24))
@@ -250,11 +250,11 @@ fn check_light_theme() {
 #[test]
 fn check_high_contrast_theme() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
-        CheckHash(0xCC07B2E5CD2546C) 
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xCC07B2E5CD2546C) 
     ";
     App::new()
         .size(Size::new(120, 24))

@@ -325,28 +325,41 @@ macro_rules! impl_terminal_builder_methods {
         /// # Parameters
         /// * `script` - Commands to execute, one per line.
         ///
+        /// # Settings
+        ///
+        /// A script can start with an optional settings block, written between `{` and `}`, that is read once before any command runs.
+        /// Entries (`key = value`) are separated by commas or new lines:
+        ///
+        /// * `screen.visible` (`true` | `false`, default `true`) - if `false`, `Screen.Paint` does nothing.
+        /// * `screen.output` (`ansi` | `text`, default `ansi`) - print the screen with ANSI colors or as plain text.
+        /// * `assert.policy` (`panic` | `print` | `ignore`, default `panic`) - what happens when an assertion fails (`ignore` skips all assertion work).
+        ///
+        /// In scripts built with `format!`, the braces of the block must be escaped as `{{` and `}}`.
+        ///
         /// # Debug commands
         ///
         /// **Mouse related commands**
-        /// * `Mouse.Hold(x,y,button)` simulates an event where the mouse button is being pressed while the mouse is located at a specific position on screen. The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center`
-        /// * `Mouse.Release(x,y)` simulates the release of all mouse buttons while the mouse is located at a specific screen position.
+        /// * `Mouse.Press(x,y,button)` simulates an event where the mouse button is being pressed while the mouse is located at a specific position on screen. The parameters `x` and `y` are a screen position, while the parameter `button` is one of `left`, `right` or `center`
+        /// * `Mouse.Release(x,y,button)` simulates the release of a mouse button while the mouse is located at a specific screen position. The parameter `button` is one of `left`, `right` or `center`
         /// * `Mouse.Click(x,y,button)` simulates a click (hold an release)
         /// * `Mouse.Move(x,y)` simulates the movement of a mouse to coordonates (x,y). No mouse button are being pressed.
         /// * `Mouse.Drag(x1,y1,x2,y2)` simulates the movement of a mouse from (x1,y1) to (x2,y2) while the left button is being pressed
-        /// * `Mouse.Wheel(x,y,direction,times)` simulates the wheel mouse being rotated into a direction (one of `top`, `bottom`, `left`, `right`) for a number of times. The `times` parameter must be biggen than 0.
+        /// * `Mouse.Scroll(x,y,direction,times)` simulates the wheel mouse being rotated into a direction (one of `top`, `bottom`, `left`, `right`) for a number of times. The `times` parameter must be biggen than 0.
         ///
         /// **Key related commands**
-        /// * `Key.Pressed(key)` where key can be any combination of keys
+        /// * `Keyboard.Press(key)` where key can be any combination of keys
+        /// * `Keyboard.SetModifiers(modifiers)` where modifiers can be any combination of modifiers (e.g. Ctrl+Shift)
+        /// * `Keyboard.TypeText(text)` where text is a string of text to type
         ///
-        /// **Paint related commands**
-        /// * `Paint(name)` paints the current virtual screen into the current screen using ANSI codes.
-        /// * `Paint.Enable(value)` enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored.
+        /// **Screen related commands**
+        /// * `Screen.Paint([name])` paints the current virtual screen into the current screen using ANSI codes. It is ignored if the `screen.visible` setting is `false`.
+        /// * `Screen.Repaint()` requests a repaint of the virtual screen without printing it.
         ///
         /// **System events**
-        /// * `Resize(width,height)` simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters
+        /// * `Terminal.Resize(width,height)` simulates a resize of the virtual terminal to the size represented by `width` and `height` parameters
         ///
         /// **Validation commands**
-        /// * `CheckHash(hash)` checks if the hash computer over the current virtual screen is as expected. If not it will panic. This is useful for unit testing.
+        /// * `Screen.Assert(hash)` checks if the hash computer over the current virtual screen is as expected. If not it will panic. This is useful for unit testing.
         ///
         /// # Examples
         ///
@@ -354,8 +367,8 @@ macro_rules! impl_terminal_builder_methods {
         /// use appcui::prelude::*;
         ///
         /// let script = "
-        ///     Paint(initial)
-        ///     Key.Pressed(Escape)
+        ///     Screen.Paint(initial)
+        ///     Keyboard.Press(Escape)
         /// ";
         /// App::new()
         ///     .size(Size::new(60, 10))

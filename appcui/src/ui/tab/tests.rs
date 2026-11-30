@@ -3,27 +3,27 @@ use crate::prelude::*;
 #[test]
 fn check_control_reposition() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x52DCC8DF3E55C403)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x52DCC8DF3E55C403)
         Mouse.Click(6,2,left)
-        Paint('Maximized window')
-        CheckHash(0x800E288E7DB0F28B)
+        Screen.Paint('Maximized window')
+        Screen.Assert(0x800E288E7DB0F28B)
         Mouse.Move(20,1)
-        Paint('Hover over second page')
-        CheckHash(0x7D995CC4CB874301)
+        Screen.Paint('Hover over second page')
+        Screen.Assert(0x7D995CC4CB874301)
         Mouse.Click(20,1,left)
-        Paint('Second page selected')
-        CheckHash(0x565503C15E91F6DB)
+        Screen.Paint('Second page selected')
+        Screen.Assert(0x565503C15E91F6DB)
         Mouse.Click(2,0,left)
-        Paint('Return to original size')
-        CheckHash(0x44CDC0ABE77E55F3)
+        Screen.Paint('Return to original size')
+        Screen.Assert(0x44CDC0ABE77E55F3)
         Mouse.Click(40,3,left)
-        Paint('3rd page selected')
-        CheckHash(0x4D5C8439170A28E7)
+        Screen.Paint('3rd page selected')
+        Screen.Assert(0x4D5C8439170A28E7)
         Mouse.Click(6,2,left)
-        Paint('Maximize again')
-        CheckHash(0x8FB38F9341D9899F)
+        Screen.Paint('Maximize again')
+        Screen.Assert(0x8FB38F9341D9899F)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7,flags: Sizeable");
@@ -46,36 +46,36 @@ fn check_control_reposition() {
 #[test]
 fn check_key_control() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x52DCC8DF3E55C403)
-        Key.Pressed(Ctrl+Tab)
-        Paint('2nd page')
-        CheckHash(0x44CDC0ABE77E55F3)
-        Key.Pressed(Ctrl+Tab)
-        Paint('3rd page')
-        CheckHash(0x4D5C8439170A28E7)
-        Key.Pressed(Ctrl+Tab)
-        Paint('first page')
-        CheckHash(0x52DCC8DF3E55C403)
-        Key.Pressed(Ctrl+Shift+Tab)
-        Paint('3rd page again')
-        CheckHash(0x4D5C8439170A28E7)
-        Key.Pressed(Ctrl+Tab,2)
-        Paint('2nd page (again)')
-        CheckHash(0x44CDC0ABE77E55F3)
-        Key.Pressed(Ctrl+Shift+Tab)
-        Paint('first page again')
-        CheckHash(0x52DCC8DF3E55C403)
-        Key.Pressed(Alt+3)
-        Paint('3rd page again (hotkey)')
-        CheckHash(0x4D5C8439170A28E7)
-        Key.Pressed(Alt+2)
-        Paint('2nd page - hotkey')
-        CheckHash(0x44CDC0ABE77E55F3)
-        Key.Pressed(Alt+1)
-        Paint('1st page - hotkey')
-        CheckHash(0x52DCC8DF3E55C403)        
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x52DCC8DF3E55C403)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('2nd page')
+        Screen.Assert(0x44CDC0ABE77E55F3)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('3rd page')
+        Screen.Assert(0x4D5C8439170A28E7)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('first page')
+        Screen.Assert(0x52DCC8DF3E55C403)
+        Keyboard.Press(Ctrl+Shift+Tab)
+        Screen.Paint('3rd page again')
+        Screen.Assert(0x4D5C8439170A28E7)
+        Keyboard.Press(Ctrl+Tab,2)
+        Screen.Paint('2nd page (again)')
+        Screen.Assert(0x44CDC0ABE77E55F3)
+        Keyboard.Press(Ctrl+Shift+Tab)
+        Screen.Paint('first page again')
+        Screen.Assert(0x52DCC8DF3E55C403)
+        Keyboard.Press(Alt+3)
+        Screen.Paint('3rd page again (hotkey)')
+        Screen.Assert(0x4D5C8439170A28E7)
+        Keyboard.Press(Alt+2)
+        Screen.Paint('2nd page - hotkey')
+        Screen.Assert(0x44CDC0ABE77E55F3)
+        Keyboard.Press(Alt+1)
+        Screen.Paint('1st page - hotkey')
+        Screen.Assert(0x52DCC8DF3E55C403)        
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7,flags: Sizeable");
@@ -98,24 +98,24 @@ fn check_key_control() {
 #[test]
 fn check_switch_between_tabcontrols() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state - cancel button has focus')   
-        CheckHash(0xE80270A89ED9265B)
-        Key.Pressed(Tab)
-        Paint('First tab has focus (T1-1-A)')
-        CheckHash(0xD4F10F62888C0B67)
-        Key.Pressed(Tab)
-        Paint('First tab has focus (T1-1-B)')
-        CheckHash(0x99DDF4F12CE42523)
-        Key.Pressed(Ctrl+Tab)
-        Paint('Change Tab1 focus - Page 2 (T1-2-B)')
-        CheckHash(0x79A2DE7C7976B3D7)
-        Key.Pressed(Tab)
-        Paint('Tab2 focus (T2-1-A)')
-        CheckHash(0x5BCE19978646CF83)
-        Key.Pressed(Tab,2)
-        Paint('OK button has focus')
-        CheckHash(0xFBE8E74E4A5AD143)           
+        { screen.visible = false }
+        Screen.Paint('Initial state - cancel button has focus')   
+        Screen.Assert(0xE80270A89ED9265B)
+        Keyboard.Press(Tab)
+        Screen.Paint('First tab has focus (T1-1-A)')
+        Screen.Assert(0xD4F10F62888C0B67)
+        Keyboard.Press(Tab)
+        Screen.Paint('First tab has focus (T1-1-B)')
+        Screen.Assert(0x99DDF4F12CE42523)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('Change Tab1 focus - Page 2 (T1-2-B)')
+        Screen.Assert(0x79A2DE7C7976B3D7)
+        Keyboard.Press(Tab)
+        Screen.Paint('Tab2 focus (T2-1-A)')
+        Screen.Assert(0x5BCE19978646CF83)
+        Keyboard.Press(Tab,2)
+        Screen.Paint('OK button has focus')
+        Screen.Assert(0xFBE8E74E4A5AD143)           
     ";
     App::new().size(Size::new(100, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f");
@@ -152,9 +152,9 @@ fn check_switch_between_tabcontrols() {
 #[test]
 fn check_tab_on_top() {
     let script = "
-        Paint.Enable(false)
-        Paint('Tab on top')   
-        CheckHash(0x3C196343BA4C5BCD)
+        { screen.visible = false }
+        Screen.Paint('Tab on top')   
+        Screen.Assert(0x3C196343BA4C5BCD)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -172,15 +172,15 @@ fn check_tab_on_top() {
 #[test]
 fn check_tab_on_bottom() {
     let script = "
-        Paint.Enable(false)
-        Paint('Tab on top')   
-        CheckHash(0x453AC0EB4A1EA2E1)
+        { screen.visible = false }
+        Screen.Paint('Tab on top')   
+        Screen.Assert(0x453AC0EB4A1EA2E1)
         Mouse.Move(27,7)
-        Paint('Hover over 2nd tab')
-        CheckHash(0xFEF7E7949F3FBFE3)
+        Screen.Paint('Hover over 2nd tab')
+        Screen.Assert(0xFEF7E7949F3FBFE3)
         Mouse.Move(40,7)
-        Paint('Hover over 3rd tab')
-        CheckHash(0xAEC0A0FB2C29E77)
+        Screen.Paint('Hover over 3rd tab')
+        Screen.Assert(0xAEC0A0FB2C29E77)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -198,9 +198,9 @@ fn check_tab_on_bottom() {
 #[test]
 fn check_macro_build() {
     let script = "
-        Paint.Enable(false)
-        Paint('build with macro')   
-        CheckHash(0x453AC0EB4A1EA2E1)
+        { screen.visible = false }
+        Screen.Paint('build with macro')   
+        Screen.Assert(0x453AC0EB4A1EA2E1)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -272,15 +272,15 @@ fn check_page_width() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xB4726EB88590481A)   
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xB4726EB88590481A)   
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
-        Paint('tab width is 8')  
-        CheckHash(0x78CB6547CD105637)
+        Screen.Paint('tab width is 8')  
+        Screen.Assert(0x78CB6547CD105637)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
@@ -289,12 +289,12 @@ fn check_page_width() {
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
-        Paint('tab width is 3 (limited)')   
-        CheckHash(0x4C78D070BF0DB674)
+        Screen.Paint('tab width is 3 (limited)')   
+        Screen.Assert(0x4C78D070BF0DB674)
         Mouse.Click(12,1,left)
         Mouse.Click(12,1,left)
-        Paint('tab width is 5')   
-        CheckHash(0xC837D11F2D6F8AA2)
+        Screen.Paint('tab width is 5')   
+        Screen.Assert(0xC837D11F2D6F8AA2)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -302,9 +302,9 @@ fn check_page_width() {
 #[test]
 fn check_tab_width_macro() {
     let script = "
-        Paint.Enable(false)
-        Paint('build with macro')   
-        CheckHash(0x7B4F15E5D50B4816)
+        { screen.visible = false }
+        Screen.Paint('build with macro')   
+        Screen.Assert(0x7B4F15E5D50B4816)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -316,18 +316,18 @@ fn check_tab_width_macro() {
 #[test]
 fn check_tab_on_left() {
     let script = "
-        Paint.Enable(false)
-        Paint('Tab on top')   
-        CheckHash(0xCE96D04271FC5A04)
+        { screen.visible = false }
+        Screen.Paint('Tab on top')   
+        Screen.Assert(0xCE96D04271FC5A04)
         Mouse.Move(10,5)
-        Paint('Hover over 2nd tab')
-        CheckHash(0x1D451DFD9954A596)
+        Screen.Paint('Hover over 2nd tab')
+        Screen.Assert(0x1D451DFD9954A596)
         Mouse.Move(10,6)
-        Paint('Hover over 3rd tab')
-        CheckHash(0x19AFCD73D259E49A)
+        Screen.Paint('Hover over 3rd tab')
+        Screen.Assert(0x19AFCD73D259E49A)
         Mouse.Click(10,6,left)
-        Paint('3rd page selected')
-        CheckHash(0x51F4F150FE86E9D2)
+        Screen.Paint('3rd page selected')
+        Screen.Assert(0x51F4F150FE86E9D2)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -342,9 +342,9 @@ fn check_tab_on_left() {
 #[test]
 fn check_tabsbar_on_top() {
     let script = "
-        Paint.Enable(false)
-        Paint('TabBar - on top')   
-        CheckHash(0x72410B54ADF4591B)
+        { screen.visible = false }
+        Screen.Paint('TabBar - on top')   
+        Screen.Assert(0x72410B54ADF4591B)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -356,9 +356,9 @@ fn check_tabsbar_on_top() {
 #[test]
 fn check_tabsbar_on_bottom() {
     let script = "
-        Paint.Enable(false)
-        Paint('TabBar - on bottom')   
-        CheckHash(0x1537B92659C4B71B)
+        { screen.visible = false }
+        Screen.Paint('TabBar - on bottom')   
+        Screen.Assert(0x1537B92659C4B71B)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -369,9 +369,9 @@ fn check_tabsbar_on_bottom() {
 #[test]
 fn check_tabsbar_on_left() {
     let script = "
-        Paint.Enable(false)
-        Paint('TabBar - on left')   
-        CheckHash(0x2AD3E362406BFC73)
+        { screen.visible = false }
+        Screen.Paint('TabBar - on left')   
+        Screen.Assert(0x2AD3E362406BFC73)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -444,15 +444,15 @@ fn check_page_width_on_left() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xFF8140618A335809)   
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xFF8140618A335809)   
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
-        Paint('tab width is 8')  
-        CheckHash(0x8798CB1908367490)
+        Screen.Paint('tab width is 8')  
+        Screen.Assert(0x8798CB1908367490)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
@@ -461,12 +461,12 @@ fn check_page_width_on_left() {
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
         Mouse.Click(2,1,left)
-        Paint('tab width is 3 (limited)')   
-        CheckHash(0x3D8CC6BFA80BD404)
+        Screen.Paint('tab width is 3 (limited)')   
+        Screen.Assert(0x3D8CC6BFA80BD404)
         Mouse.Click(12,1,left)
         Mouse.Click(12,1,left)
-        Paint('tab width is 5')   
-        CheckHash(0xEC90EDD06FC8B9E)
+        Screen.Paint('tab width is 5')   
+        Screen.Assert(0xEC90EDD06FC8B9E)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -474,15 +474,15 @@ fn check_page_width_on_left() {
 #[test]
 fn check_tab_caption() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x24D39A4A0C5E00DD)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x24D39A4A0C5E00DD)
         Mouse.Click(38,3,left)
-        Paint('Second page selected')
-        CheckHash(0xE8E1404229A7AE4E)
+        Screen.Paint('Second page selected')
+        Screen.Assert(0xE8E1404229A7AE4E)
         Mouse.Click(72,3,left)
-        Paint('3rd page selected')
-        CheckHash(0x7BEF7089EBF9BCC2)
+        Screen.Paint('3rd page selected')
+        Screen.Assert(0x7BEF7089EBF9BCC2)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:70,h:17,flags: Sizeable");
@@ -533,9 +533,9 @@ fn check_tab_caption() {
 #[test]
 fn check_hidden_tabs() {
     let script = "
-        Paint.Enable(false)
-        Paint('Tabs ar hidden')   
-        CheckHash(0x434174D1EB8F39A3)
+        { screen.visible = false }
+        Screen.Paint('Tabs ar hidden')   
+        Screen.Assert(0x434174D1EB8F39A3)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:7");
@@ -607,24 +607,24 @@ fn check_hiddentabs_changepage() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xA8ADF7FC20FDF239)   
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xA8ADF7FC20FDF239)   
         Mouse.Click(6,1,left)
-        Paint('2nd page')  
-        CheckHash(0x490AC90BF6434117)
+        Screen.Paint('2nd page')  
+        Screen.Assert(0x490AC90BF6434117)
         Mouse.Click(6,1,left)
-        Paint('3nd page')  
-        CheckHash(0x533625E8A00AF0A7)
+        Screen.Paint('3nd page')  
+        Screen.Assert(0x533625E8A00AF0A7)
         Mouse.Click(6,1,left)
-        Paint('4th page')  
-        CheckHash(0xE4E96057767B106F)
+        Screen.Paint('4th page')  
+        Screen.Assert(0xE4E96057767B106F)
         Mouse.Click(6,1,left)
-        Paint('4th page (reached the limit) - now button > has the focus')  
-        CheckHash(0xC44447C148857AD8)
+        Screen.Paint('4th page (reached the limit) - now button > has the focus')  
+        Screen.Assert(0xC44447C148857AD8)
         Mouse.Click(2,1,left)
-        Paint('3rd page')  
-        CheckHash(0x8DB5DEA9AA3BE6F7)
+        Screen.Paint('3rd page')  
+        Screen.Assert(0x8DB5DEA9AA3BE6F7)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -632,33 +632,33 @@ fn check_hiddentabs_changepage() {
 #[test]
 fn check_tab_mouse_events() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0xCA9EC0919796934C)
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0xCA9EC0919796934C)
         Mouse.Move(38,3)
-        Paint('Hover over third tab')
-        CheckHash(0x63EE66308B70BFE8)
+        Screen.Paint('Hover over third tab')
+        Screen.Assert(0x63EE66308B70BFE8)
         Mouse.Move(60,1)
         Mouse.Move(60,3)
-        Paint('Hover over tab bar')
-        CheckHash(0xCA9EC0919796934C)
+        Screen.Paint('Hover over tab bar')
+        Screen.Assert(0xCA9EC0919796934C)
         Mouse.Move(60,1)
-        Paint('Mouse leaving tab bar')
-        CheckHash(0xCA9EC0919796934C)
+        Screen.Paint('Mouse leaving tab bar')
+        Screen.Assert(0xCA9EC0919796934C)
         Mouse.Drag(23,3,38,3)
-        Paint('Drag from second to third tab (second tab is selected)')
-        CheckHash(0x8809C1E94AAD75C)
+        Screen.Paint('Drag from second to third tab (second tab is selected)')
+        Screen.Assert(0x8809C1E94AAD75C)
         Mouse.DoubleClick(12,3,left)
-        Paint('Double click on first tab (second tab is selected, first tab is hovered)')
-        CheckHash(0x8497EC7EABF633E8)
-        Mouse.Wheel(22,3,left,1)
-        Paint('Mouse wheel on second tab (no hover as we are over the second tab)')
-        CheckHash(0x8809C1E94AAD75C)
+        Screen.Paint('Double click on first tab (second tab is selected, first tab is hovered)')
+        Screen.Assert(0x8497EC7EABF633E8)
+        Mouse.Scroll(22,3,left,1)
+        Screen.Paint('Mouse wheel on second tab (no hover as we are over the second tab)')
+        Screen.Assert(0x8809C1E94AAD75C)
         Mouse.Move(60,1)
         Mouse.Move(60,3)
         Mouse.Click(60,3,left)
-        Paint('Click on tab bar (but not on a tab - second tab remains selected)')
-        CheckHash(0x8809C1E94AAD75C)
+        Screen.Paint('Click on tab bar (but not on a tab - second tab remains selected)')
+        Screen.Assert(0x8809C1E94AAD75C)
     ";
     App::new().size(Size::new(80, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:70,h:7,flags: Sizeable");
@@ -677,18 +677,18 @@ fn check_tab_mouse_events() {
 #[test]
 fn check_events() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state with first tab selected')   
-        CheckHash(0x56513933A0D8A2C3)
-        Key.Pressed(Alt+3)
-        Paint('2. 3rd tab selected (New:2, Old:0)')   
-        CheckHash(0x980DFE27F56B0768)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state with first tab selected')   
+        Screen.Assert(0x56513933A0D8A2C3)
+        Keyboard.Press(Alt+3)
+        Screen.Paint('2. 3rd tab selected (New:2, Old:0)')   
+        Screen.Assert(0x980DFE27F56B0768)
         Mouse.Click(20,3,left)
-        Paint('3. 2nd tab selected (New:1, Old:2)')   
-        CheckHash(0xB82C1E607518A880)
-        Key.Pressed(Alt+2)
-        Paint('4. Nothing changed')   
-        CheckHash(0xB82C1E607518A880)
+        Screen.Paint('3. 2nd tab selected (New:1, Old:2)')   
+        Screen.Assert(0xB82C1E607518A880)
+        Keyboard.Press(Alt+2)
+        Screen.Paint('4. Nothing changed')   
+        Screen.Assert(0xB82C1E607518A880)
     ";
 
     #[Window(events=TabEvents,internal:true)]

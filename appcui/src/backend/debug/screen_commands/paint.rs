@@ -1,13 +1,13 @@
-use super::command_parser::{CommandParser, ParserError};
+use super::super::{CommandParser, ParserError};
 
-pub(super) struct PaintCommand {
+pub(crate) struct ScreenPaintCommand {
     title: String,
 }
 
-impl PaintCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+impl ScreenPaintCommand {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() > 1 {
-            return Err(ParserError::new("Paint command has one or no parameters !"));
+            return Err(ParserError::new("Screen.Paint command has one optional parameter (the title) !"));
         }
         if parser.get_params_count() == 1 {
             Ok(Self {
@@ -19,7 +19,7 @@ impl PaintCommand {
             })
         }
     }
-    pub(super) fn get_title(&self) -> &str {
+    pub(crate) fn get_title(&self) -> &str {
         &self.title
     }
 }

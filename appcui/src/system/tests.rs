@@ -261,24 +261,24 @@ fn check_mouse_keymodifier_mouse() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x614245CC84C42969)   
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x614245CC84C42969)   
         Mouse.Drag(1,1,3,3);
-        Paint('Simple Drag')   
-        CheckHash(0x72F1BAC32695526E)  
-        Key.Modifier(Ctrl) 
+        Screen.Paint('Simple Drag')   
+        Screen.Assert(0x72F1BAC32695526E)  
+        Keyboard.SetModifiers(Ctrl) 
         Mouse.Drag(3,3,5,5);
-        Paint('Simple Drag (with ctrl - value 2)')   
-        CheckHash(0x6595486EEC0578BC)  
-        Key.Modifier(Ctrl+Shift) 
+        Screen.Paint('Simple Drag (with ctrl - value 2)')   
+        Screen.Assert(0x6595486EEC0578BC)  
+        Keyboard.SetModifiers(Ctrl+Shift) 
         Mouse.Drag(5,5,7,7);
-        Paint('Simple Drag (with ctrl+shift - value 6)')   
-        CheckHash(0x81760858B7A9C498)  
-        Key.Modifier(None) 
+        Screen.Paint('Simple Drag (with ctrl+shift - value 6)')   
+        Screen.Assert(0x81760858B7A9C498)  
+        Keyboard.SetModifiers(None) 
         Mouse.Drag(7,7,1,1);
-        Paint('Simple Drag (with no modifier - value 0)')   
-        CheckHash(0x6959C1EA263F8E6E)          
+        Screen.Paint('Simple Drag (with no modifier - value 0)')   
+        Screen.Assert(0x6959C1EA263F8E6E)          
     ";
     App::new()
         .size(Size::new(60, 10))
@@ -296,7 +296,7 @@ fn check_mouse_keymodifier_mouse() {
 fn check_clipboard_api() {
     App::new()
         .size(Size::new(60, 10))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ screen.visible = false }")
         .runtime_check(|| {
             Clipboard::set_text("Hello, world!");
             assert_eq!(Clipboard::text(), Some("Hello, world!".to_string()));
@@ -324,7 +324,7 @@ fn check_clipboard_api_without_app_initialization() {
 fn check_app_create_with_title() {
     App::new()
         .size(Size::new(60, 10))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ screen.visible = false }")
         .title("Some title")
         .run()
         .unwrap();
@@ -332,14 +332,14 @@ fn check_app_create_with_title() {
 
 #[test]
 fn check_app_create_with_size() {
-    App::new().size(Size::new(60, 10)).debug_script("Paint.Enable(false)").run().unwrap();
+    App::new().size(Size::new(60, 10)).debug_script("{ screen.visible = false }").run().unwrap();
 }
 
 #[test]
 fn check_app_create_with_invalid_size() {
     let a = App::new()
         .size(Size::new(60, 10))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ screen.visible = false }")
         .size(Size::new(0, 0))
         .run();
     assert!(a.is_err());
@@ -357,7 +357,7 @@ fn check_app_create_with_invalid_size() {
 fn check_app_create_with_timers_count() {
     App::new()
         .size(Size::new(60, 10))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ screen.visible = false }")
         .timers_count(10)
         .run()
         .unwrap();

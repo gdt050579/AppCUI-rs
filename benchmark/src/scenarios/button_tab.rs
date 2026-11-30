@@ -14,9 +14,9 @@ impl Benchmark for TestButtonTab {
         let count = params.elements_count;
         let mut script = utils::script(params.show_screen);
         for _ in 0..params.times {
-            script += "Key.Pressed(Tab)\n";
+            script += "Keyboard.Press(Tab)\n";
             if params.show_screen {
-                script += "Paint\n";
+                script += "Screen.Paint()\n";
             }
         }
         let button_width = format!("{}", count.saturating_sub(1)).chars().count() as u32 + 2;

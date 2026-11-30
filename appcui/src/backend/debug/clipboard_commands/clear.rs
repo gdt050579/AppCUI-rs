@@ -1,0 +1,12 @@
+use super::super::{CommandParser, ParserError};
+
+pub(crate) struct ClipboardClearCommand {}
+
+impl ClipboardClearCommand {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+        if parser.get_params_count() != 0 {
+            return Err(ParserError::new("Clipboard.Clear command does not have any parameters !"));
+        }
+        Ok(Self {})
+    }
+}
