@@ -17,6 +17,7 @@ use crate::backend::debug::mouse_commands::MouseReleaseCommand;
 use crate::backend::debug::mouse_commands::MouseScrollCommand;
 
 use super::command_parser::CommandParser;
+use super::{AssertPolicy, ScreenOutputFormat, Settings};
 use super::terminal_commands::TerminalResizeCommand;
 
 #[test]
@@ -497,3 +498,163 @@ fn check_screen_repaint_errors() {
     assert!(ScreenRepaintCommand::new(&CommandParser::new("Screen.Repaint()").unwrap()).is_ok());
 }
 
+
+// ---------------------------------------------------------------------------
+// settings block ( { key = value, ... } )
+// ---------------------------------------------------------------------------
+
+fn settings_error(text: &str) -> String {
+    match Settings::new(text) {
+        Ok(_) => panic!("Expecting an error for settings: {text:?}"),
+        Err(e) => e.get_error().to_string(),
+    }
+}
+
+#[test]
+fn check_settings_defaults_without_block() {
+    for text in ["", "   \n\t ", "Screen.Paint()", "\n    Screen.Paint('x')\n    Screen.Assert(0x1)", "// comment\n{ screen.visible = false }"] {
+        let s = Settings::new(text).unwrap();
+        assert!(s.screen_visible);
+        assert_eq!(s.screen_output_format, ScreenOutputFormat::Ansi);
+        assert_eq!(s.assert_policy, AssertPolicy::Panic);
+        assert_eq!(s.settings_section_end_index, 0);
+    }
+}
+
+#[test]
+fn check_settings_empty_block() {
+    let text = "  { }\nScreen.Paint()";
+    let s = Settings::new(text).unwrap();
+    assert!(s.screen_visible);
+    assert_eq!(s.screen_output_format, ScreenOutputFormat::Ansi);
+    assert_eq!(s.assert_policy, AssertPolicy::Panic);
+    assert_eq!(s.settings_section_end_index, text.find('}').unwrap() + 1);
+    let s = Settings::new("{}").unwrap();
+    assert_eq!(s.settings_section_end_index, 2);
+}
+
+#[test]
+fn check_settings_screen_visible() {
+    assert!(!Settings::new("{ screen.visible = false }").unwrap().screen_visible);
+    assert!(Settings::new("{ screen.visible = true }").unwrap().screen_visible);
+}
+
+#[test]
+fn check_settings_screen_output() {
+    assert_eq!(Settings::new("{ screen.output = ansi }").unwrap().screen_output_format, ScreenOutputFormat::Ansi);
+    assert_eq!(Settings::new("{ screen.output = text }").unwrap().screen_output_format, ScreenOutputFormat::Text);
+}
+
+#[test]
+fn check_settings_assert_policy() {
+    assert_eq!(Settings::new("{ assert.policy = panic }").unwrap().assert_policy, AssertPolicy::Panic);
+    assert_eq!(Settings::new("{ assert.policy = print }").unwrap().assert_policy, AssertPolicy::Print);
+    assert_eq!(Settings::new("{ assert.policy = ignore }").unwrap().assert_policy, AssertPolicy::Ignore);
+}
+
+#[test]
+fn check_settings_values_are_case_insensitive() {
+    let s = Settings::new("{ screen.visible = FALSE, screen.output = Text, assert.policy = IGNORE }").unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.screen_output_format, ScreenOutputFormat::Text);
+    assert_eq!(s.assert_policy, AssertPolicy::Ignore);
+}
+
+#[test]
+fn check_settings_separators() {
+    // commas only
+    let s = Settings::new("{ screen.visible = false, screen.output = text, assert.policy = print }").unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.screen_output_format, ScreenOutputFormat::Text);
+    assert_eq!(s.assert_policy, AssertPolicy::Print);
+    // new lines only
+    let s = Settings::new("{\n    screen.visible = false\n    screen.output = text\n    assert.policy = print\n}").unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.screen_output_format, ScreenOutputFormat::Text);
+    assert_eq!(s.assert_policy, AssertPolicy::Print);
+    // commas and new lines
+    let s = Settings::new("{\n    screen.visible = false,\n    screen.output = text,\n    assert.policy = print,\n}").unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.screen_output_format, ScreenOutputFormat::Text);
+    assert_eq!(s.assert_policy, AssertPolicy::Print);
+    // windows line endings
+    let s = Settings::new("{\r\n    screen.visible = false\r\n    assert.policy = ignore\r\n}\r\n").unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.assert_policy, AssertPolicy::Ignore);
+}
+
+#[test]
+fn check_settings_trailing_comma_and_spaces() {
+    let s = Settings::new("{ screen.visible = false, }").unwrap();
+    assert!(!s.screen_visible);
+    // spaces and tabs before a new line must not be a problem
+    let s = Settings::new("{\n\tscreen.visible = false   \t\n   assert.policy = print  \n}").unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.assert_policy, AssertPolicy::Print);
+}
+
+#[test]
+fn check_settings_comments_and_blank_lines() {
+    let text = "
+        {
+            // a comment line
+            screen.visible = false   // comment after a value
+
+            # another comment
+            ; and another one
+            assert.policy = print
+            //assert.policy = ignore
+        }
+        Screen.Paint()
+    ";
+    let s = Settings::new(text).unwrap();
+    assert!(!s.screen_visible);
+    assert_eq!(s.assert_policy, AssertPolicy::Print);
+    assert!(text[s.settings_section_end_index..].trim_start().starts_with("Screen.Paint()"));
+}
+
+#[test]
+fn check_settings_end_index() {
+    let text = "{ screen.visible = false }\nScreen.Paint()\nScreen.Assert(0x1)";
+    let s = Settings::new(text).unwrap();
+    assert_eq!(&text[s.settings_section_end_index..], "\nScreen.Paint()\nScreen.Assert(0x1)");
+    // leading white-spaces are allowed before the block
+    let text = "\n\t  { assert.policy = print }\nScreen.Paint()";
+    let s = Settings::new(text).unwrap();
+    assert_eq!(&text[s.settings_section_end_index..], "\nScreen.Paint()");
+}
+
+#[test]
+fn check_settings_unknown_key() {
+    assert!(settings_error("{ screen.hidden = true }").contains("Invalid settings key"));
+    assert!(settings_error("{ paint = false }").contains("Invalid settings key"));
+    assert!(settings_error("{ screen.visible = true, assert = print }").contains("Invalid settings key"));
+}
+
+#[test]
+fn check_settings_invalid_values() {
+    assert!(settings_error("{ screen.visible = yes }").contains("screen.visible"));
+    assert!(settings_error("{ screen.visible = 1 }").contains("screen.visible"));
+    assert!(settings_error("{ screen.output = html }").contains("screen.output"));
+    assert!(settings_error("{ assert.policy = fail }").contains("assert.policy"));
+    assert!(settings_error("{ assert.policy = off }").contains("assert.policy"));
+}
+
+#[test]
+fn check_settings_syntax_errors() {
+    // block not closed
+    assert!(settings_error("{ screen.visible = false").contains("not closed"));
+    // a command inside the block (the block was not closed before the commands)
+    assert!(settings_error("{\n  screen.visible = false\n  Screen.Paint()").contains("equal sign"));
+    // missing parts
+    assert!(settings_error("{ screen.visible true }").contains("equal sign"));
+    assert!(settings_error("{ screen.visible = }").contains("unexpectedly"));
+    assert!(settings_error("{ screen.visible =\n true }").contains("Expected a value"));
+    assert!(settings_error("{ = true }").contains("Expected a key name"));
+    assert!(settings_error("{ screen.visible }").contains("unexpectedly"));
+    assert!(settings_error("{ screen.visible\n= true }").contains("equal sign"));
+    // two entries without a separator
+    assert!(settings_error("{ screen.visible = false assert.policy = print }").contains("separator"));
+    // doubled braces (a format! escape used in a plain string)
+    assert!(settings_error("{{ screen.visible = false }}").contains("Expected a key name"));
+}
