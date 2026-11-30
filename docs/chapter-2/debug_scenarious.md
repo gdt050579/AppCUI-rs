@@ -73,9 +73,11 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
      
 ## Screen related commands
 
-| Command                 | Purpose                                                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Screen.Assert(hash)`   | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
+| Command                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Screen.Assert(hash)`         | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                                                                                                                                                                                                                                        |
+| `Screen.Paint([state_name])`` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The optional parameter `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Screen.Paint` commands are being used and you need to differentiate between them. |
+| `Screen.Repaint()`            | forces a repaint of the current virtua screen (mostly used for benchmarking)                                                                                                                                                                                                                                                                                                               |
 
 
 ## Cursor related commands
@@ -88,10 +90,9 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 ## Paint related commands
 
-| Command                                | Purpose                                                                                                                                                                                                                                                                                                                                                          |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Screen.Paint(state_name)`<br>or<br>`Screen.Paint()` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Paint` commands are being used and you need to differentiate between them. |
-| `Paint.Enable(value)`                  | enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored. By default, all paints are enabled.                                                                                                                                                               |
+| Command               | Purpose                                                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Paint.Enable(value)` | enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored. By default, all paints are enabled. |
 
 ## System events
 
@@ -109,9 +110,9 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 ## Validation commands
 
-| Command                 | Purpose                                                                                                                                                             |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Error.Disable(value)`  | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
+| Command                | Purpose                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Error.Disable(value)` | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
 
 ## Example
 

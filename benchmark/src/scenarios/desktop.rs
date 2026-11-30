@@ -15,7 +15,7 @@ impl Benchmark for TestEmptyDesktop {
         utils::update_times_for_runtime_execution(self, params.times, results);
     }
     fn name(&self) -> &'static str {
-        "Desktop::Screen.Repaint"
+        "Desktop::ForceRepaint"
     }
     fn description(&self) -> &'static str {
         "An empty desktop"
