@@ -54,7 +54,7 @@ enum Command {
     MouseWheel(MouseWheel),
     MouseClick(MouseClick),
     MouseDrag(MouseDrag),
-    Screen.Paint(PaintCommand),
+    ScreenPaint(PaintCommand),
     ScreenAssert(u64),
 }
 impl Display for Command {
@@ -81,7 +81,7 @@ impl Display for Command {
                     write!(f, "Mouse.Scroll({},{},{})\n", cmd.x, cmd.y, cmd.dir.name())
                 }
             }
-            Command::Screen.Paint(cmd) => write!(f, "Screen.Paint('{}')\n", cmd.state_name),
+            Command::ScreenPaint(cmd) => write!(f, "Screen.Paint('{}')\n", cmd.state_name),
             Command::ScreenAssert(hash) => write!(f, "Screen.Assert(0x{:x})\n", hash),
         };
         var_name
@@ -147,7 +147,7 @@ impl EventRecorder {
             self.last_hash = hash;
             self.state_id += 1;
             let state_id = self.state_id;
-            self.commands.push(Command::Screen.Paint(PaintCommand {
+            self.commands.push(Command::ScreenPaint(PaintCommand {
                 state_name: format!("State_{}", state_id),
             }));
             self.commands.push(Command::ScreenAssert(hash));
@@ -369,7 +369,7 @@ impl EventRecorder {
                         }
                         key!("Enter") => {
                             self.state_id += 1;
-                            self.commands.push(Command::Screen.Paint(PaintCommand { state_name }));
+                            self.commands.push(Command::ScreenPaint(PaintCommand { state_name }));
                             self.commands.push(Command::ScreenAssert(EventRecorder::compute_surface_hash(surface)));
                             return;
                         }

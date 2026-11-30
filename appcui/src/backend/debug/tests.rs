@@ -3,6 +3,8 @@ use crate::backend::debug::clipboard_commands::ClipboardClearCommand;
 use crate::backend::debug::clipboard_commands::ClipboardSetTextCommand;
 use crate::backend::debug::cursor_commands::CursorAssertCommand;
 use crate::backend::debug::screen_commands::ScreenAssertCommand;
+use crate::backend::debug::screen_commands::ScreenPaintCommand;
+use crate::backend::debug::screen_commands::ScreenRepaintCommand;
 use crate::backend::debug::error_disable_command::ErrorDisableCommand;
 use crate::backend::debug::keyboard_commands::KeyboardSetModifiersCommand;
 use crate::backend::debug::keyboard_commands::KeyboardPressCommand;
@@ -374,7 +376,7 @@ fn check_clipboard_assert_errors() {
 }
 
 #[test]
-fn check_checkhash_errors() {
+fn check_screen_assert_errors() {
     // invalid number of parameters
     assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert(1,2,3,4)").unwrap()).is_err());
     assert!(ScreenAssertCommand::new(&CommandParser::new("Screen.Assert(1,2,3)").unwrap()).is_err());
@@ -496,3 +498,22 @@ fn check_mouse_commands_case_insensitive_params() {
     let cp = CommandParser::new("Mouse.Scroll(10,5,forward,3)").unwrap();
     assert!(MouseScrollCommand::new(&cp).is_err());
 }
+
+
+#[test]
+fn check_screen_paint_errors() {
+    // too many parameters
+    assert!(ScreenPaintCommand::new(&CommandParser::new("Screen.Paint(1,2)").unwrap()).is_err());
+    assert!(ScreenPaintCommand::new(&CommandParser::new("Screen.Paint(1,2,3,4)").unwrap()).is_err());
+    // valid forms
+    assert!(ScreenPaintCommand::new(&CommandParser::new("Screen.Paint()").unwrap()).is_ok());
+    assert!(ScreenPaintCommand::new(&CommandParser::new("Screen.Paint('title')").unwrap()).is_ok());
+}
+
+#[test]
+fn check_screen_repaint_errors() {
+    assert!(ScreenRepaintCommand::new(&CommandParser::new("Screen.Repaint(1)").unwrap()).is_err());
+    assert!(ScreenRepaintCommand::new(&CommandParser::new("Screen.Repaint(1,2)").unwrap()).is_err());
+    assert!(ScreenRepaintCommand::new(&CommandParser::new("Screen.Repaint()").unwrap()).is_ok());
+}
+

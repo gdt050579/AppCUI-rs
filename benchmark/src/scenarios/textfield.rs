@@ -13,7 +13,7 @@ impl Benchmark for TestTextFieldInsertion {
         for i in 0..params.times {
             script += format!("Keyboard.TypeText('{}')\n", ((i % 26) as u8 + b'A') as char).as_str();
             if params.show_screen {
-                script += "Paint\n";
+                script += "Screen.Paint()\n";
             }
         }
         let _ = App::new()

@@ -7,7 +7,7 @@ pub(crate) struct ScreenAssertCommand {
 impl ScreenAssertCommand {
     pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 1 {
-            return Err(ParserError::new("Screen.Assert command has one parameters !"));
+            return Err(ParserError::new("Screen.Assert command has one parameter !"));
         }
         if let Some(hash) = parser.get_hash(0) {
             Ok(Self { value: hash })

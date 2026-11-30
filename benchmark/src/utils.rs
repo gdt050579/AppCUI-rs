@@ -13,7 +13,7 @@ pub(crate) fn script(show_screen: bool) -> String {
 pub(crate) fn basic_paint_script(times: u32, show_screen: bool) -> String {
     let mut script = script(show_screen);
     if show_screen {
-        script += "Paint\n".repeat(times as usize).as_str();
+        script += "Screen.Paint()\n".repeat(times as usize).as_str();
     } else {
         script += "Screen.Repaint()\n".repeat(times as usize).as_str();
     }
