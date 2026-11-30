@@ -8,6 +8,7 @@ enum Expect {
 }
 pub(super) struct Settings {
     pub(super) paint_enabled: bool,
+    pub(super) settings_secion_end_index: usize,
 }
 impl Settings {
     pub(super) fn new(text: &str) -> Result<Self, ParserError> {
@@ -17,6 +18,16 @@ impl Settings {
         let mut me = Self::default();
         let buf = text.as_bytes();
         let mut idx = 0;
+        // skip all white-spaces and see if we have a {
+        while (idx < buf.len()) && (buf[idx].is_ascii_whitespace()) {
+            idx += 1;
+        }
+        if idx < buf.len() && buf[idx] != b'{' {
+            // return the default settings
+            return Ok(me);
+        }
+        let settings_section_start_index = idx;
+        idx += 1;
         let mut expect = Expect::Key;
         let mut start_key = 0;
         let mut end_key = 0;
@@ -26,11 +37,24 @@ impl Settings {
                 b' ' | b'\t' => {
                     idx = Self::skip_spaces(buf, idx);
                 }
-                b'/' if idx+1 < buf.len() && buf[idx+1] == b'/' => {
+                b'/' if idx + 1 < buf.len() && buf[idx + 1] == b'/' => {
                     idx = Self::skip_comment(buf, idx);
                 }
                 b'#' => {
                     idx = Self::skip_comment(buf, idx);
+                }
+                b'}' => {
+                    if (expect == Expect::Separator) || (expect == Expect::Key) {
+                        me.settings_secion_end_index = idx + 1;
+                        return Ok(me);
+                    } else {
+                        return Err(ParserError::from_text(
+                            "The settings section finished unexpectedly !",
+                            text,
+                            start,
+                            start + 1,
+                        ));
+                    }
                 }
                 b'a'..=b'z' | b'A'..=b'Z' => {
                     idx = Self::parse_word(buf, idx);
@@ -74,8 +98,12 @@ impl Settings {
                 }
             }
         }
-
-        Ok(me)
+        Err(ParserError::from_text(
+            "The settings section was not closed !",
+            text,
+            settings_section_start_index,
+            settings_section_start_index + 1,
+        ))
     }
     fn process_key_value(&mut self, text: &str, start_key: usize, end_key: usize, start_value: usize, end_value: usize) -> Result<(), ParserError> {
         todo!()
@@ -111,6 +139,9 @@ impl Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Self { paint_enabled: true }
+        Self {
+            paint_enabled: true,
+            settings_secion_end_index: 0,
+        }
     }
 }
