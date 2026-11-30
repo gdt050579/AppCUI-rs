@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_empty_combobox() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xD3338F888B5B6D69)
         Keyboard.Press(Space)
@@ -21,7 +21,7 @@ fn check_empty_combobox() {
 #[test]
 fn check_show_description() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x6B9CEEE64BE5336A)
         Keyboard.Press(Space)
@@ -44,7 +44,7 @@ fn check_show_description() {
 #[test]
 fn check_macro_creation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xDFFF12815B314ED0)
         Keyboard.Press(Space)
@@ -71,7 +71,7 @@ fn check_macro_creation() {
 #[test]
 fn check_open_unselected_combobox() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xD3338F888B5B6D69)
         Keyboard.Press(Space)
@@ -104,7 +104,7 @@ fn check_open_unselected_combobox() {
 #[test]
 fn check_select_item_from_unselected() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xD3338F888B5B6D69)
         Keyboard.Press(Space)
@@ -161,7 +161,7 @@ fn check_clear_items_when_closed() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (option 2)')   
         Screen.Assert(0x677F305E06C6CC2A)
         Keyboard.Press(F1)
@@ -207,7 +207,7 @@ fn check_clear_items_when_opened() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (option 2)')   
         Screen.Assert(0x677F305E06C6CC2A)
         Keyboard.Press(Space)
@@ -280,7 +280,7 @@ fn check_complex_behavior() {
     }
 
     let script = "
-            Paint.Enable(false)
+            { paint = false }
             Screen.Paint('Initial state')
             Screen.Assert(0xEF14CE41B51A027A)
             Mouse.Move(27,3)
@@ -427,7 +427,7 @@ fn check_complex_behavior() {
 #[test]
 fn check_value_and_try_value() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state with selected value')   
         Screen.Assert(0x25A5B9F75E16317D)
         Keyboard.Press(Down)
@@ -530,7 +530,7 @@ fn check_value_and_try_value() {
 #[test]
 fn check_selected_item_and_index() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state with option 2 selected')   
         Screen.Assert(0x7363825F4B6E3EB3)
         Keyboard.Press(Down)

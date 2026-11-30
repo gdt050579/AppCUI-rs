@@ -33,7 +33,7 @@ fn check_order_parameter() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial order - Help should be first, then Edit, then File')
         Screen.Assert(0xF06F449DDF16C472)
     ";
@@ -173,7 +173,7 @@ fn check_order_parameter_multi_controls() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state - Desktop(0), Window(1), Control(2)')
         Screen.Assert(0x38778794A1D87753)
     ";
@@ -314,7 +314,7 @@ fn check_order_parameter_multi_controls_reversed() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state - Control(2), Window(1), Desktop(0)')
         Screen.Assert(0x47F641E3D761FF9B)
     ";
@@ -465,7 +465,7 @@ fn check_update_multiple_menus() {
         }
     }
     let script = "
-            Paint.Enable(false)
+            { paint = false }
             Screen.Paint('initial_state')
             Screen.Assert(0xdcba473356cabc6)
             Keyboard.Press(Tab)
@@ -628,7 +628,7 @@ fn check_with_keys() {
     }
 
     let script = "
-            Paint.Enable(false)
+            { paint = false }
             Screen.Paint('Initial state')
             Screen.Assert(0x91b83be85febb5c)
             Screen.Paint('State_3')
@@ -907,7 +907,7 @@ fn check_recursive_shortcuts() {
     }
 
     let script = "
-            Paint.Enable(false)
+            { paint = false }
             Screen.Paint('Initial State')
             Screen.Assert(0x91b83be85febb5c)
             Screen.Paint('State_3')
@@ -1021,7 +1021,7 @@ fn check_side_parameter() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial order - File,Edit on left, Help or Right')
         Screen.Assert(0x57E37E1F8A5C816A)
         Mouse.Move(59,0)
@@ -1046,7 +1046,7 @@ fn check_side_parameter() {
 #[test]
 fn check_enable_disable() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state')
         Screen.Assert(0xB1A6546E0A2D22B6)
         Keyboard.Press(F1)
@@ -1113,7 +1113,7 @@ fn check_enable_disable() {
 #[test]
 fn check_mouse_over_disable() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state order:(File,Option,Editor ... Help,About)')
         Screen.Assert(0xA38A52B34C90BD7C)
         Mouse.Move(3,0)
@@ -1187,7 +1187,7 @@ fn check_mouse_over_disable() {
 #[test]
 fn check_mouse_click_and_hover_disable() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state order:(File,Option,Editor ... Help,About)')
         Screen.Assert(0xA38A52B34C90BD7C)
         Mouse.Click(3,0,left)
@@ -1262,7 +1262,7 @@ fn check_mouse_click_and_hover_disable() {
 #[test]
 fn check_separator() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state order:(File | Option)')
         Screen.Assert(0x6B9252EAA3B8099)    
         Mouse.Move(3,0)
@@ -1321,7 +1321,7 @@ fn check_separator() {
 #[test]
 fn check_label() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state order:(File ++123++ Option )')
         Screen.Assert(0xD552B3F72E3CC4D1)    
         Mouse.Move(3,0)
@@ -1380,7 +1380,7 @@ fn check_label() {
 #[test]
 fn check_label_tooltip() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state order:(File ++123++ Option )')
         Screen.Assert(0xD552B3F72E3CC4D1)    
         Mouse.Move(3,0)
@@ -1441,7 +1441,7 @@ fn check_label_tooltip() {
 #[test]
 fn check_move_left_right() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state Left:(M-1,M-2,L-1,|), Right:(M-5,B-1,M-4,M-3)')
         Screen.Assert(0x7E08D0E9FC227B2C)   
         Mouse.Click(2,0,left)    
@@ -1604,7 +1604,7 @@ fn check_button_with_menu_opened() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state : File | < 2/5 >')
         Screen.Assert(0x6B79439B12DD53E3)  
         Mouse.Click(3,0,left)             
@@ -1717,7 +1717,7 @@ fn check_menu_aligned_right_opened() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state : Left ...... Color Option')
         Screen.Assert(0x696029ACD06801A3)  
         Mouse.Click(3,0,left)             
@@ -1805,7 +1805,7 @@ fn check_menu_aligned_right_opened_large_secondary_right_most_menu() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state : Left ...... Color Option')
         Screen.Assert(0x696029ACD06801A3)  
         Mouse.Click(3,0,left)             
@@ -1868,7 +1868,7 @@ fn check_desktop_resize() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - LM-1,LM-2,RM-2,RM-1')
         Screen.Assert(0x23B78E48A70060F5)
         Terminal.Resize(50,10)
@@ -1923,7 +1923,7 @@ fn check_menu_button_api() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - menu name is <Menu+1>')
         Screen.Assert(0xADA1CFB8DAF362DC)
     ";
@@ -1969,7 +1969,7 @@ fn check_label_api() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - menu name is <Label+1>')
         Screen.Assert(0xF0C393E648D75BAD)
     ";
@@ -2018,7 +2018,7 @@ fn check_button_api() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - menu name is <Button+1>')
         Screen.Assert(0xBB16027424F5097D)
         Mouse.Move(3,0)
@@ -2076,7 +2076,7 @@ fn check_button_shortcut() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xCF08088F9E5191F9)
         Keyboard.Press(Alt+A)
@@ -2152,7 +2152,7 @@ fn check_toggle_button() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. initial state : B, I and U not checked')
         Screen.Assert(0x9A3ED2DA126C8874)  
         Mouse.Move(2,0)
@@ -2224,7 +2224,7 @@ fn check_togglebutton_api() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - menu name is <ogleButton+1>')
         Screen.Assert(0x903A5C75FD798E9C)
         Mouse.Move(3,0)
@@ -2297,7 +2297,7 @@ fn check_toggle_button_shortcut() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state (Status,?,DoNothing)')
         Screen.Assert(0xE00B56C7D04BECFD)
         Keyboard.Press(Alt+S)
@@ -2394,7 +2394,7 @@ fn check_switch_button() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //Error.Disable(true)
         Screen.Paint('1. initial state ')
         Screen.Assert(0x34199CEF8A70B116)  
@@ -2467,7 +2467,7 @@ fn check_switchbutton_api() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - menu name is <ogleButton+1>')
         Screen.Assert(0xFAEAE5E5E717F22E)
         Mouse.Move(3,0)
@@ -2512,7 +2512,7 @@ fn check_switchbutton_hotkey() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state - State is B')
         Screen.Assert(0x47A646967FF5C3C9)
         Keyboard.Press(Alt+B)

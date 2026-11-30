@@ -8,7 +8,7 @@ use super::{
 #[test]
 fn check_window_just_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect: ╔═════ 123456 ═════╗
         Screen.Paint('123456 centered')
         Screen.Assert(0x87AACF295BE859E6)
@@ -24,7 +24,7 @@ fn check_window_just_title() {
 #[test]
 fn check_window_pos() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Centered')
         Screen.Assert(0x361C1A2F695D024B)
     ";
@@ -39,7 +39,7 @@ fn check_window_pos() {
 #[test]
 fn check_window_pos_using_layout_builder() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Centered')
         Screen.Assert(0x361C1A2F695D024B)
     ";
@@ -60,7 +60,7 @@ fn check_window_pos_using_layout_builder() {
 #[test]
 fn check_window_left_aligned_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('borderless title starts at the left')
         Screen.Assert(0x83A4065E30EE721A)
     ";
@@ -83,7 +83,7 @@ fn check_window_left_aligned_title() {
 #[test]
 fn check_window_just_large_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ 0123456789ABCD ═╗
         Screen.Paint('0123456789ABCD centered')
         Screen.Assert(0x21339488E2980718)
@@ -98,7 +98,7 @@ fn check_window_just_large_title() {
 #[test]
 fn check_window_just_oversized_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ 01234...CDEFGH ═╗
         Screen.Paint('012345...BCDEFGH')
         Screen.Assert(0x8AD5C306676ACF04)
@@ -113,7 +113,7 @@ fn check_window_just_oversized_title() {
 #[test]
 fn check_window_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect:  ╔════ Title ════[x]╗
         Screen.Paint('title')
         Screen.Assert(0xA0CFD68A45B1786C)
@@ -128,7 +128,7 @@ fn check_window_title() {
 #[test]
 fn check_window_full_title_1() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect:  ╔═ 1234567890A ═[x]╗
         Screen.Paint('full title')
         Screen.Assert(0xF410B9650F4ADF18)
@@ -143,7 +143,7 @@ fn check_window_full_title_1() {
 #[test]
 fn check_window_full_title_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔════ Title ════[x]╗
         Screen.Paint('full title')
         Screen.Assert(0xA0CFD68A45B1786C)
@@ -158,7 +158,7 @@ fn check_window_full_title_2() {
 #[test]
 fn check_window_full_title_3() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ ABC ═[x]╗
         Screen.Paint('full title')
         Screen.Assert(0xEEBF652BB26E9C4C)
@@ -173,7 +173,7 @@ fn check_window_full_title_3() {
 #[test]
 fn check_window_title_close_button_and_minimize_button() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[↑]══ 123456 ══[x]╗
         Screen.Paint('full title')
         Screen.Assert(0xEF7A5C3AFD21BD32)
@@ -188,7 +188,7 @@ fn check_window_title_close_button_and_minimize_button() {
 #[test]
 fn check_window_minimize_title_1() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ ABCD...IJKL ═[x]╗
         Screen.Paint('Title = ABCD...IJKL')
         Screen.Assert(0x671DB3CA4AD392AE)
@@ -203,7 +203,7 @@ fn check_window_minimize_title_1() {
 #[test]
 fn check_window_minimize_title_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ AB...KL ═[x]╗
         Screen.Paint('Title = AB...KL')
         Screen.Assert(0x7F7F1F564130F50E)
@@ -218,7 +218,7 @@ fn check_window_minimize_title_2() {
 #[test]
 fn check_window_minimize_title_3() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ A...L ═[x]
         Screen.Paint('Title = A...L')
         Screen.Assert(0x6CB0EAB5DDA0E087)
@@ -233,7 +233,7 @@ fn check_window_minimize_title_3() {
 #[test]
 fn check_window_minimize_title_4() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔═ A…L ═[x]╗
         Screen.Paint('Short title')
         Screen.Assert(0x3A1C142AE9968A2F)
@@ -249,7 +249,7 @@ fn check_window_minimize_title_4() {
 #[test]
 fn check_multiple_items_top_bar() {
     let script = "
-    Paint.Enable(false)
+    { paint = false }
     //expect on top   : ╔[↑]═[F1]═[ABC]═[Lb-1|Lb-2]═[Single]═══ Title ═══[AB]═[Lb-2|Lb-1]═[x]╗
     //expect on bottom: ╚[Lb-1|Lb-2]═[Single]══════════════════════════════[AB]═[Lb-2|Lb-1]═─┘
     Screen.Paint('Multiple items on top and bottom bar')
@@ -291,7 +291,7 @@ fn check_multiple_items_top_bar() {
 #[test]
 fn check_window_tag_1() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[AB]══ Title ══[x]╗
         Screen.Paint('Tag=AB + Title')
         Screen.Assert(0x3A2846E4BAE2A1A1)
@@ -310,7 +310,7 @@ fn check_window_tag_1() {
 #[test]
 fn check_window_tag_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[ABCD]═ Title ═[x]╗
         Screen.Paint('title should be visible')
         Screen.Assert(0xE2CB87CCC6FD9E4A)
@@ -329,7 +329,7 @@ fn check_window_tag_2() {
 #[test]
 fn check_window_tag_and_split_title_1() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect: ╔[ABCDE]═ T…le ═[x]╗
         Screen.Paint('title split with 3 special chars')
         Screen.Assert(0x34902E0B6D58F035)
@@ -348,7 +348,7 @@ fn check_window_tag_and_split_title_1() {
 #[test]
 fn check_window_tag_and_split_title_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[ABCDEF]═ T…e ═[x]╗
         Screen.Paint('╔[ABCDEF]═ T…e ═[x]╗')
         Screen.Assert(0xA52995587B045766)
@@ -367,7 +367,7 @@ fn check_window_tag_and_split_title_2() {
 #[test]
 fn check_window_tag_and_title_first_letter() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[ABCDEFG]═ T… ═[x]╗
         Screen.Paint('title first letter and special char with 3 points')
         Screen.Assert(0x6F914F802B3B7B5D)
@@ -386,7 +386,7 @@ fn check_window_tag_and_title_first_letter() {
 #[test]
 fn check_window_tag_and_title_not_visible() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[ABCDEFGH]═════[x]╗
         Screen.Paint('title not visible')
         Screen.Assert(0xA2C91CB6A1484009)
@@ -436,7 +436,7 @@ fn check_window_toolbar_title_pos_recompute() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect on top:    ╔[?]══════ 12345678 ══════[x]╗
         // expect on bottom: ╚[Change Info Size]══════════╝ 
         Screen.Paint('initial state')
@@ -452,7 +452,7 @@ fn check_window_toolbar_title_pos_recompute() {
 #[test]
 fn check_window_hotkey_1() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[F1]══ Title ══[x]╗
         Screen.Paint('hotkey')
         Screen.Assert(0x4454159FD9AA73E9)
@@ -471,7 +471,7 @@ fn check_window_hotkey_1() {
 #[test]
 fn check_window_hotkey_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[Enter]═ T…le ═[x]╗
         Screen.Paint('hotkey')
         Screen.Assert(0xC9D2F0E450475385)
@@ -491,7 +491,7 @@ fn check_window_hotkey_2() {
 #[test]
 fn check_window_hotkey_and_tag() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[1]═[XYZ]═ T… ═[x]╗
         Screen.Paint('hotkey & tag')
         Screen.Assert(0x8F6D9DF3500A2D7A)
@@ -512,7 +512,7 @@ fn check_window_hotkey_and_tag() {
 #[test]
 fn check_window_resize() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0x4BA8D83661491642)
         Mouse.Move(39,7)
@@ -546,7 +546,7 @@ fn check_window_resize() {
 #[test]
 fn check_window_move() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Move(30,3)
         Screen.Paint('over the title')
         Screen.Assert(0xB13AACDBDB5FD18C)
@@ -574,7 +574,7 @@ fn check_window_move() {
 #[test]
 fn check_window_move_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)
@@ -634,7 +634,7 @@ fn check_window_on_layout_changed() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial (pos=10,2 with 40x7)')
         Screen.Assert(0x303678F286D0D033)
         Mouse.Move(49,8)
@@ -686,7 +686,7 @@ fn check_window_on_activate_deactivate() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (left=no-state,right=activated)')
         Screen.Assert(0x28340BCAB3DD9C4E)
         Mouse.Click(10,1,left)
@@ -708,7 +708,7 @@ fn check_window_on_activate_deactivate() {
 #[test]
 fn check_window_toolbar_label() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect on bottom: ╚[Label 1|Label 2]════════════[Label 3]╝
         Screen.Paint('multiple label')
         Screen.Assert(0xDF61C8FA80CF037F)
@@ -734,7 +734,7 @@ fn check_window_toolbar_label() {
 #[test]
 fn check_window_toolbar_label_tooltip() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Move(12,8)
         Screen.Paint('Tooltip shown for the first label')
         Screen.Assert(0xAA0FA9F4B624EF51)
@@ -762,7 +762,7 @@ fn check_window_toolbar_label_tooltip() {
 #[test]
 fn check_window_toolbar_button() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect on bottom: ╚[Start|Stop]════════════════════[Exit]╝
         Screen.Paint('buttons')
         Screen.Assert(0xDF332807DB1EA7F9)
@@ -837,7 +837,7 @@ fn check_window_toolbar_button_click() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('value = 10')
         Screen.Assert(0x93866D3CDC262038)
         Mouse.Move(47,7)
@@ -906,7 +906,7 @@ fn check_window_toolbar_button_events() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect on bottom: ╚[Run|Stop|Exit]═══════════════════════╝
         Screen.Paint('initial state (no button pressed)')
         Screen.Assert(0xBA8D94B2CED24515)
@@ -940,7 +940,7 @@ fn check_window_toolbar_button_events() {
 #[test]
 fn check_window_toolbar_checkbox() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╚[√ Task 1|  Task 2]═════[  Enable All]╝
         Screen.Paint('Task1 is checkes, Task2 + Enable all are not')
         Screen.Assert(0xF3733435595ED5E4)
@@ -1005,7 +1005,7 @@ fn check_window_toolbar_checkbox_events() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect: ╔[  No State]══════════════ Win ══════════════[x]╗
         Screen.Paint('checbox = <No State>, NOT hovered')
         Screen.Assert(0x20443FB3C98F025C)
@@ -1033,7 +1033,7 @@ fn check_window_toolbar_checkbox_events() {
 #[test]
 fn check_window_toolbar_single_choice() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect on bottom: ╚[Opt 1|Opt 2|Opt 3]══════════════════[Opt C|Opt B|Opt A]╝
         Screen.Paint('2 groupse of options (opt 1,2,3) and (opt A,B,C)')
         Screen.Assert(0x9A4788CCD67E31CC)
@@ -1126,7 +1126,7 @@ fn check_window_toolbar_singlechoice_events() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // expect: ╚[Opt 1|Opt 2|Opt 3]══════════════════[Opt C|Opt B|Opt A]╝
         Screen.Paint('original status - nothing set up')
         Screen.Assert(0x5922FFDD9B712DD4)
@@ -1146,7 +1146,7 @@ fn check_window_toolbar_singlechoice_events() {
 #[test]
 fn check_window_toolbar_maximize_restore() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect on top: ╔[↑]═════════════ Title ════════════[x]╗▒
         Screen.Paint('initial state')
         Screen.Assert(0x85955D7DF379551A)
@@ -1250,7 +1250,7 @@ fn check_window_toolbar_item_visibility() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect on top    : ╔════════ My Win ═══════[Bin:11000]═[x]╗
         //expect on bottom : ╚[Dec:24|Hex:18]═══════════════════════╝
         Screen.Paint('initial state')
@@ -1300,7 +1300,7 @@ fn check_window_toolbar_item_visibility() {
 #[test]
 fn check_window_move_and_resize_via_keys() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0x85955D7DF379551A)
         Keyboard.Press(Ctrl+Alt+M)
@@ -1419,7 +1419,7 @@ fn check_modal_window() {
     }
 
     let script = "
-    Paint.Enable(false)
+    { paint = false }
     Screen.Paint('initial state (no window)')
     Screen.Assert(0x172AA26FB2F2488C)
     Keyboard.Press(F1);    
@@ -1473,7 +1473,7 @@ fn check_modal_window() {
 #[test]
 fn check_window_fixed_pos() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('centered window')
         Screen.Assert(0x47625E4DA1A7B38F)
         Mouse.Drag(12,1,10,0)
@@ -1495,7 +1495,7 @@ fn check_window_fixed_pos() {
 #[test]
 fn check_window_macro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('two windows')
         Screen.Assert(0x88E8AE83D20D73A7)
     ";
@@ -1511,7 +1511,7 @@ fn check_window_macro() {
 #[test]
 fn check_window_resize_mode_keys() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('centered window')
         Screen.Assert(0x7062D4CC2F7219DA)
         Keyboard.Press(Ctrl+Alt+M)
@@ -1557,7 +1557,7 @@ fn check_window_resize_mode_keys() {
 #[test]
 fn check_window_move_when_larger_than_terminal() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Normal window enabled')
         Screen.Assert(0x8A08E884EB4DC7F7)
         Keyboard.Press(Ctrl+Alt+M)
@@ -1590,7 +1590,7 @@ fn check_window_move_when_larger_than_terminal() {
 #[test]
 fn check_window_background() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,2,left)
         Screen.Paint('Normal window enabled')
         Screen.Assert(0xCB2510920C66FDB)
@@ -1653,7 +1653,7 @@ fn check_window_on_cancel_callback() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('tries: 4')
         Screen.Assert(0x37BC6BC2CBE19B06)
         Mouse.Click(42,2,left)
@@ -1689,7 +1689,7 @@ fn check_window_enter_resize_mode() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0x4CAC2CA20D555971)
         Keyboard.Press(Enter)
@@ -1769,7 +1769,7 @@ fn check_window_keybeforechildren() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0xB78356C77DB102B1)
         Keyboard.Press(Left)
@@ -1795,7 +1795,7 @@ fn check_window_keybeforechildren() {
 #[test]
 fn check_window_on_close_default() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Two windows')
         Screen.Assert(0x782B90B5A3044A22)
         Mouse.Click(57,0,left)
@@ -1838,7 +1838,7 @@ fn check_window_close() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0x9E8F35BB0431A941)
         Mouse.Click(30,4,left)
@@ -1902,7 +1902,7 @@ fn check_modal_window_close() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0xF724A64E6A51AC9E)
         Mouse.Click(30,4,left)
@@ -1956,7 +1956,7 @@ fn check_window_close_with_commandbar_and_menu() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (F1 Do something is visible, File menu is visible)')
         Screen.Assert(0x3BC0083FFBDD10CF)
         Keyboard.Press(Escape)
@@ -1978,7 +1978,7 @@ fn check_window_close_with_commandbar_and_menu() {
 #[test]
 fn check_procmacro_tag() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // ╔[myWin]══════ Test ══════[x]╗
         Screen.Paint('has myWin tag')
         Screen.Assert(0x68F0A3E0FB3C4F91)
@@ -1994,7 +1994,7 @@ fn check_procmacro_tag() {
 #[test]
 fn check_procmacro_hotkey() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // ┌[3]──────── Test ────────[x]┐╔[F10]═══════ Test ═══════[x]╗
         Screen.Paint('hot keys')
         Screen.Assert(0xD9C42D40B16A6F46)
@@ -2011,7 +2011,7 @@ fn check_procmacro_hotkey() {
 #[test]
 fn check_procmacro_auto_hotkey() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // ┌[1]─── Test ───[x]┐┌[2]─── Test ───[x]┐┌[3]─── Test ───[x]┐╔[4]═══ Test ═══[x]╗
         Screen.Paint('hot keys (1 to 4) - 4th window selected')
         Screen.Assert(0x293B1966B54D22E6)
@@ -2033,7 +2033,7 @@ fn check_procmacro_auto_hotkey() {
 #[test]
 fn check_single_window() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (full-screen)')
         Screen.Assert(0x70DB7F5F830E5A25)
     ";
@@ -2048,7 +2048,7 @@ fn check_single_window() {
 #[test]
 fn check_single_window_with_commandbar() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (full-screen,command bar visible)')
         Screen.Assert(0x73B4E6B5DCDC4925)
     ";
@@ -2064,7 +2064,7 @@ fn check_single_window_with_commandbar() {
 #[test]
 fn check_single_window_with_menubar() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (full-screen,app bar visible)')
         Screen.Assert(0x2CDFEAD5181F4925)
     ";
@@ -2080,7 +2080,7 @@ fn check_single_window_with_menubar() {
 #[test]
 fn check_single_window_with_menu_and_command_bar() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state (full-screen,menu and command bar visible)')
         Screen.Assert(0x2FB9522B71ED3825)
     ";
@@ -2097,7 +2097,7 @@ fn check_single_window_with_menu_and_command_bar() {
 #[test]
 fn check_multiple_windows_focus() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0x97D61849202889DF)
         Mouse.Click(18,4,left)
@@ -2123,7 +2123,7 @@ fn check_multiple_windows_focus() {
 #[test]
 fn check_window_toolbar_single_choice_caption() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         //expect on bottom: ╚[Option 1|Option 2]═══════════════════════╝
         Screen.Paint('Initial state - Option 1 selected')
         Screen.Assert(0x6A43F6EA0169CF5B)
@@ -2154,7 +2154,7 @@ fn check_window_toolbar_single_choice_caption() {
 #[test]
 fn check_resize_mode_keys() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xFB90C0EC876B3F5)
         Mouse.Click(12,3,left)
@@ -2199,7 +2199,7 @@ fn check_resize_mode_keys() {
 #[test]
 fn check_window_type_classic() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x40447F81353AA2DB)
         Mouse.Move(38,1)
@@ -2234,7 +2234,7 @@ fn check_window_type_classic() {
 #[test]
 fn check_window_type_rounded() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x880DD092C6551CA)
         Mouse.Move(38,1)
@@ -2269,7 +2269,7 @@ fn check_window_type_rounded() {
 #[test]
 fn check_window_type_panel() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x54E4E9E4F80D4578)
         Mouse.Move(38,1)
@@ -2304,7 +2304,7 @@ fn check_window_type_panel() {
 #[test]
 fn check_window_type_panel_background_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0x2F512DBD8B02E368)
         Mouse.Move(38,1)
@@ -2339,7 +2339,7 @@ fn check_window_type_panel_background_error() {
 #[test]
 fn check_borderless_window_flags_none() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Borderless: Flags = None')
         Screen.Assert(0xD97439E9F2EF20D1)
     ";
@@ -2362,7 +2362,7 @@ fn check_borderless_window_flags_none() {
 #[test]
 fn check_borderless_window_flags_sizeable() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Borderless: Flags = Sizeable')
         Screen.Assert(0x11F1929DD34CA9D6)
     ";
@@ -2385,7 +2385,7 @@ fn check_borderless_window_flags_sizeable() {
 #[test]
 fn check_borderless_window_flags_all() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Borderless: Flags = Sizeable')
         Screen.Assert(0x5A5D19B3DB3D214E)
     ";
@@ -2412,7 +2412,7 @@ fn check_borderless_window_flags_all() {
 #[test]
 fn check_borderless_window_flags_no_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Borderless: Flags = NoTitle')
         Screen.Assert(0xADA07D7741AA6CAE)
     ";
@@ -2435,7 +2435,7 @@ fn check_borderless_window_flags_no_title() {
 #[test]
 fn check_classic_window_flags_no_title() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Classic: Flags = NoTitle')
         Screen.Assert(0x601AC56F34270AAB)
     ";
@@ -2458,7 +2458,7 @@ fn check_classic_window_flags_no_title() {
 #[test]
 fn check_borderless_window_flags_no_title_no_close_button() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Borderless: Flags = NoTitle + NoCloseButton')
         Screen.Assert(0xF7AD33F1B77AE5D5)
         Mouse.Drag(30,8,20,4)

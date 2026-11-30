@@ -3,7 +3,7 @@ use crate::prelude::*;
 fn in_app(test: impl FnOnce() + 'static) {
     App::new()
         .size(Size::new(40, 12))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ paint = false }")
         .window(|| {
             test();
             window!("Test,d:f")
@@ -260,7 +260,7 @@ fn check_example_chart_hover_and_keyboard() {
     // client area is 68x8, so the bar (with margins) is 66 cells wide:
     // OS 12, Apps 9, Documents 5, Media 5, Cache 2, and the rest stays free
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0x9B1E31EC5AC910D1)
         Mouse.Move(8,5)
@@ -337,7 +337,7 @@ fn check_example_chart_hover_and_click() {
     // same drive as `check_example_chart_hover_and_keyboard`, without dimming,
     // and with the value (not the percentage) in the tooltip
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0x9B1E31EC5AC910D1)
         Mouse.Move(8,5)
@@ -412,7 +412,7 @@ fn check_example_chart_hover_and_click_auto_total() {
     // the total is the sum of the segments (136), so the bar is full:
     // OS 24, Apps 18, Documents 11, Media 11, Cache 4
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0xF3D8679DB5E8339)
         Mouse.Move(13,5)
@@ -484,7 +484,7 @@ fn check_example_chart_hover_and_click_auto_total_one_row() {
     // same bar as `check_example_chart_hover_and_click_auto_total`, one cell high,
     // with the other segments dimmed while one is selected
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0x1690CEED7E9787C)
         Mouse.Move(13,1)
@@ -556,7 +556,7 @@ fn check_example_chart_hover_and_click_auto_total_two_rows() {
     // same bar as `check_example_chart_hover_and_click_auto_total_one_row`, two cells high.
     // the selection is marked with corners instead of a full border
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0x66295BCE5DDF2741)
         Mouse.Move(13,2)
@@ -628,7 +628,7 @@ fn check_example_chart_hover_and_click_auto_total_three_rows() {
     // same bar as `check_example_chart_hover_and_click_auto_total_two_rows`, three cells high.
     // the selection is a full border
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('0. nothing selected')
         Screen.Assert(0x9B335645E68166C4)
         Mouse.Move(13,2)
@@ -700,7 +700,7 @@ fn check_example_chart_disabled() {
     // same drive as `check_example_chart_hover_and_keyboard`, with the chart disabled.
     // the bar is painted with the inactive color, and a selected segment draws no border
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('disabled chart')
         Screen.Assert(0xCB9C88EFBC32B2F5)
         Mouse.Move(8,5)
@@ -762,7 +762,9 @@ fn check_label_content_hover(content: usagechart::LabelContent, os: u64, apps: u
     // the bar itself does not depend on the tooltip, so the resting hashes are shared
     let script = format!(
         "
-        Paint.Enable(false)
+        {{ 
+            paint = false 
+        }}
         Screen.Paint('0. nothing hovered')
         Screen.Assert(0x9B1E31EC5AC910D1)
         Mouse.Move(8,5)

@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_multi_window_app() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Two windows (Right is focused)')
         Screen.Assert(0xEE2D4597125B108A)
         Mouse.Click(5,3,left)
@@ -59,7 +59,7 @@ fn check_single_window_app() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Single window fills the desktop')
         Screen.Assert(0x9F379C6284FD168A)
         Keyboard.Press(F1)
@@ -98,7 +98,7 @@ fn check_main_window_on_cancel() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial main window')
         Screen.Assert(0xBFF76BD46D05AFA0)
         Keyboard.Press(Escape)
@@ -140,7 +140,7 @@ fn check_frame_app() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial frame')
         Screen.Assert(0xBFFBEFDBE38A038D)
         Keyboard.Press(Space)
@@ -187,7 +187,7 @@ fn check_input_app() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial input surface')
         Screen.Assert(0x584EAE4CD6A78BB3)
         Keyboard.Press(Enter)
@@ -224,7 +224,7 @@ fn check_frame_app_dialog() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial frame')
         Screen.Assert(0xAE9496644F04E6EF)
         Keyboard.Press(Escape)
@@ -268,7 +268,7 @@ fn check_input_app_dialog() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial input surface')
         Screen.Assert(0xAE9496644F04E6EF)
         Keyboard.Press(Escape)

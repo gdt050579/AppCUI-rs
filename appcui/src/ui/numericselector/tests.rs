@@ -5,7 +5,7 @@ use crate::ui::numericselector::NumericSelector;
 #[test]
 fn check_creation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x9C2D78D1EAF6A3C)
     ";
@@ -89,7 +89,7 @@ fn check_creation() {
 #[test]
 fn check_create_procmacro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x9C2D78D1EAF6A3C)
     ";
@@ -113,7 +113,7 @@ fn check_create_procmacro() {
 #[test]
 fn check_create_procmacro_defaults() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x9C2D78D1EAF6A3C)
     ";
@@ -137,7 +137,7 @@ fn check_create_procmacro_defaults() {
 #[test]
 fn check_min_max_by_mouse() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Mouse.Click(4,3,left)
@@ -174,7 +174,7 @@ fn check_min_max_by_mouse() {
 #[test]
 fn check_min_max_by_keyboard() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Left)
@@ -211,7 +211,7 @@ fn check_min_max_by_keyboard() {
 #[test]
 fn check_min_max_by_home_end() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Home)
@@ -231,7 +231,7 @@ fn check_min_max_by_home_end() {
 #[test]
 fn check_readonly() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0xBE164F0A76471873)
         Keyboard.Press(Home)
@@ -265,7 +265,7 @@ fn check_readonly() {
 #[test]
 fn check_edit_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Enter)
@@ -295,7 +295,7 @@ fn check_edit_mode() {
 #[test]
 fn check_exit_edit_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Enter)
@@ -338,7 +338,7 @@ fn check_events() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Mouse.Click(4,3,left)

@@ -4,7 +4,7 @@ use chrono::NaiveTime;
 #[test]
 fn check_create() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0xFFD1CBFB9AAB7083)
         Cursor.Assert(22,6)
@@ -49,7 +49,7 @@ fn check_create() {
 #[test]
 fn check_create_proc_macro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0xFFD1CBFB9AAB7083)
         Cursor.Assert(22,6)
@@ -70,7 +70,7 @@ fn check_create_proc_macro() {
 #[test]
 fn check_create_ampm() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0xCB62EDEF1A6707EB)
         Cursor.Assert(22,6)
@@ -115,7 +115,7 @@ fn check_create_ampm() {
 #[test]
 fn check_create_ampm_proc_macro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0xCB62EDEF1A6707EB)
         Cursor.Assert(22,6)
@@ -136,7 +136,7 @@ fn check_create_ampm_proc_macro() {
 #[test]
 fn check_ampm_increase_decrease() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State (12:00 AM)')
         Screen.Assert(0x19DF675B90685F2)
         Keyboard.Press(Up)
@@ -191,7 +191,7 @@ fn check_ampm_increase_decrease() {
 #[test]
 fn check_hover() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0x83A02CBD3FA27F3C)
         Mouse.Move(3,2)
@@ -242,7 +242,7 @@ fn check_hover() {
 #[test]
 fn check_hover_disabled() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0x75B2BA9BB5E7F1FE)
         Mouse.Move(3,2)
@@ -299,7 +299,7 @@ fn check_hover_disabled() {
 #[test]
 fn check_click_disabled() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0x75B2BA9BB5E7F1FE)
         Mouse.Click(3,2,left)
@@ -356,7 +356,7 @@ fn check_click_disabled() {
 #[test]
 fn check_click() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0x83A02CBD3FA27F3C)
         Mouse.Click(3,2,left)
@@ -407,7 +407,7 @@ fn check_click() {
 #[test]
 fn check_mouse_wheel() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')
         Screen.Assert(0x2145A7390DE6C876)
         Mouse.Click(3,4,left)
@@ -449,7 +449,7 @@ fn check_mouse_wheel() {
 #[test]
 fn check_api() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State (12:35:57 PM)')
         Screen.Assert(0x680415F8F44A3404)
     ";
@@ -473,7 +473,7 @@ fn check_api() {
 #[test]
 fn check_navigate() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. [12]:34:56 PM')
         Screen.Assert(0x83A02CBD3FA27F3C)
         Keyboard.Press(Right)
@@ -548,7 +548,7 @@ fn check_navigate() {
 #[test]
 fn check_change_time() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. [12]:34:56 PM')
         Screen.Assert(0x83A02CBD3FA27F3C)
         Keyboard.TypeText('0')
@@ -619,7 +619,7 @@ fn check_change_time() {
 #[test]
 fn check_increase_decrease_all() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State ([12]:35:56 PM)')
         Screen.Assert(0xEED06B87151F60D7)
         Keyboard.Press(Right)
@@ -674,7 +674,7 @@ fn check_increase_decrease_all() {
 #[test]
 fn check_type_all() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State ([12]:35:56)')
         Screen.Assert(0xB2A7252480733ACE)
         Keyboard.TypeText('070811')
@@ -696,7 +696,7 @@ fn check_type_all() {
 #[test]
 fn check_delete_digit() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State ([12]:35:56)')
         Screen.Assert(0xB2A7252480733ACE)
         Keyboard.TypeText('0')
@@ -727,7 +727,7 @@ fn check_delete_digit() {
 #[test]
 fn check_navigate_rotate() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State ([12]:35:56 PM)')
         Screen.Assert(0xEED06B87151F60D7)
         Keyboard.Press(Left)
@@ -752,7 +752,7 @@ fn check_navigate_rotate() {
 #[test]
 fn check_create_with_string() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State ([12]:35:56 PM)')
         Screen.Assert(0xEED06B87151F60D7)
     ";
@@ -790,7 +790,7 @@ fn check_evnts() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State [12]:34')
         Screen.Assert(0xE14433DB3BE2DA17)
         Keyboard.Press(Left)

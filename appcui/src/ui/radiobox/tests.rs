@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_radiobox_creation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('some radioboxes')   
         Screen.Assert(0xADBC43945D44CAEE)  
         Cursor.Assert(13,5) 
@@ -32,7 +32,7 @@ fn check_radiobox_creation() {
 #[test]
 fn check_radiobox_macro_creation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('some radioboxes')   
         Screen.Assert(0xADBC43945D44CAEE)  
         Cursor.Assert(13,5) 
@@ -117,7 +117,7 @@ fn check_shortkeys() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xD7E773EB5F49A999)
         Screen.Paint('State_3')
@@ -231,7 +231,7 @@ fn check_shortkeys() {
 #[test]
 fn check_radiobox_ascii_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Ascii mode')   
         Screen.Assert(0x7ECA8EE81C4146D5)  
         Cursor.Assert(8,4)
@@ -248,7 +248,7 @@ fn check_radiobox_ascii_mode() {
 #[test]
 fn check_radiobox_circle_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Circle mode')   
         Screen.Assert(0x176C684A28254301)  
         Cursor.Assert(7,4)
@@ -265,7 +265,7 @@ fn check_radiobox_circle_mode() {
 #[test]
 fn check_radiobox_diamond_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Diamond mode')   
         Screen.Assert(0xAA65B0D6A6E73527)  
         Cursor.Assert(7,4)
@@ -282,7 +282,7 @@ fn check_radiobox_diamond_mode() {
 #[test]
 fn check_radiobox_bullet_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Bullet mode')   
         Screen.Assert(0x45256EA616AA01D2)  
         Cursor.Assert(7,4)
@@ -299,7 +299,7 @@ fn check_radiobox_bullet_mode() {
 #[test]
 fn check_radiobox_target_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Target mode')   
         Screen.Assert(0xB5D3F04A3579075F)  
         Cursor.Assert(7,4)
@@ -316,7 +316,7 @@ fn check_radiobox_target_mode() {
 #[test]
 fn check_radiobox_is_selected() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xAA65B0D6A6E73527)  
         Cursor.Assert(7,4)
@@ -337,7 +337,7 @@ fn check_radiobox_is_selected() {
 #[test]
 fn check_radiobox_set_caption() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xF4D4B61AB48E7B81)  
     ";
@@ -355,7 +355,7 @@ fn check_radiobox_set_caption() {
 #[test]
 fn check_radiobox_show_tooltip() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state => ( ) A real')   
         Screen.Assert(0xB4EB92A5F09397A6)  
         Mouse.Move(15,3)

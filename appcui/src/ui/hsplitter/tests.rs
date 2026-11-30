@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_create() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xEFFB94F1E8AA29ED)
     ";
@@ -20,7 +20,7 @@ fn check_create() {
 #[test]
 fn check_create_procmacro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xEFFB94F1E8AA29ED)
     ";
@@ -37,7 +37,7 @@ fn check_create_procmacro() {
 #[test]
 fn check_keyboard_movement() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:15)')   
         Screen.Assert(0xA9EBF9E5AF1C996E)
         Keyboard.Press(Ctrl+Alt+Up)
@@ -74,7 +74,7 @@ fn check_keyboard_movement() {
 #[test]
 fn check_keyboard_movement_with_procmacro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:15)')   
         Screen.Assert(0xA9EBF9E5AF1C996E)
         Keyboard.Press(Ctrl+Alt+Up)
@@ -109,7 +109,7 @@ fn check_keyboard_movement_with_procmacro() {
 #[test]
 fn check_mouse_buttons() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:15)')   
         Screen.Assert(0xA9EBF9E5AF1C996E)
         Mouse.Move(7,15)
@@ -140,7 +140,7 @@ fn check_mouse_buttons() {
 #[test]
 fn check_mouse_drag() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:15)')   
         Screen.Assert(0xA9EBF9E5AF1C996E)
         Mouse.Move(10,15)
@@ -186,7 +186,7 @@ fn check_mouse_drag() {
 #[test]
 fn check_resize_preserve_aspect_ratio() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:9)')   
         Screen.Assert(0x86FBFACC75BE4F5D)
         Mouse.Drag(54,19,54,8)
@@ -203,7 +203,7 @@ fn check_resize_preserve_aspect_ratio() {
 #[test]
 fn check_resize_preserve_bottom_size() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:13) - bottom height = 5')   
         Screen.Assert(0x73FBA06DE697449D)
         Mouse.Drag(54,19,54,8)
@@ -220,7 +220,7 @@ fn check_resize_preserve_bottom_size() {
 #[test]
 fn check_resize_preserve_top_size() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (spliter at y:5) - top height = 4')   
         Screen.Assert(0xB75D3BE3E241C5D)
         Mouse.Drag(54,19,54,8)
@@ -237,7 +237,7 @@ fn check_resize_preserve_top_size() {
 #[test]
 fn check_merge_borders() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0xC91D70C78B2CEABC)
     ";

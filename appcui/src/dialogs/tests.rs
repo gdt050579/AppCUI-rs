@@ -175,7 +175,7 @@ impl ButtonEvents for FolderSelectDialog {
 #[test]
 fn check_small_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -193,7 +193,7 @@ fn check_small_error() {
 #[test]
 fn check_large_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -208,7 +208,7 @@ fn check_large_error() {
 #[test]
 fn check_very_large_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -226,7 +226,7 @@ fn check_very_large_error() {
 #[test]
 fn check_too_large_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -243,7 +243,7 @@ fn check_too_large_error() {
 #[test]
 fn check_multi_line_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x7948D22070789869)
         Keyboard.Press(Enter)
@@ -256,7 +256,7 @@ fn check_multi_line_error() {
 #[test]
 fn check_return_from_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -272,7 +272,7 @@ fn check_return_from_error() {
 #[test]
 fn check_retry_error() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -312,7 +312,7 @@ fn check_retry_error() {
 #[test]
 fn check_alert() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -325,7 +325,7 @@ fn check_alert() {
 #[test]
 fn check_proceed() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -367,7 +367,7 @@ fn check_proceed() {
 #[test]
 fn check_message() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -380,7 +380,7 @@ fn check_message() {
 #[test]
 fn check_validate() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -422,7 +422,7 @@ fn check_validate() {
 #[test]
 fn check_validate_or_cancel() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
@@ -466,7 +466,7 @@ fn check_validate_or_cancel() {
 #[test]
 fn check_save_dialog_select_existent() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -501,7 +501,7 @@ fn check_save_dialog_select_existent() {
 #[test]
 fn check_save_dialog_cancelt_existent() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -536,7 +536,7 @@ fn check_save_dialog_cancelt_existent() {
 #[test]
 fn check_save_dialog_select_existent_with_validate_overwrite() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -576,7 +576,7 @@ fn check_save_dialog_select_existent_with_validate_overwrite() {
 #[test]
 fn check_open_dialog_hardcoded_relative_path() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -598,7 +598,7 @@ fn check_open_dialog_hardcoded_relative_path() {
 #[test]
 fn check_open_dialog_hardcoded_absolute_path() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -620,7 +620,7 @@ fn check_open_dialog_hardcoded_absolute_path() {
 #[test]
 fn check_open_dialog_invalid_path_with_validation_flag() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -648,7 +648,7 @@ fn check_open_dialog_invalid_path_with_validation_flag() {
 #[test]
 fn check_open_dialog_last_path() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -681,7 +681,7 @@ fn check_open_dialog_last_path() {
 #[test]
 fn check_open_dialog_select_drive() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -707,7 +707,7 @@ fn check_open_dialog_select_drive() {
 #[test]
 fn check_open_dialog_change_path_manually() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -736,7 +736,7 @@ fn check_open_dialog_change_path_manually() {
 #[test]
 fn check_open_dialog_select_drive_with_mouse() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -769,7 +769,7 @@ fn check_open_dialog_select_drive_with_mouse() {
 #[test]
 fn check_save_dialog_navigate() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -824,7 +824,7 @@ fn check_save_dialog_navigate() {
 #[test]
 fn check_create_folder_select_dialog() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -847,7 +847,7 @@ fn check_create_folder_select_dialog() {
 #[test]
 fn check_expand_collapse_select_dialog() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -886,7 +886,7 @@ fn check_expand_collapse_select_dialog() {
 #[test]
 fn check_folder_select_dialog_with_icons() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -904,7 +904,7 @@ fn check_folder_select_dialog_with_icons() {
 #[test]
 fn check_folder_select_dialog_cancel() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -927,7 +927,7 @@ fn check_folder_select_dialog_cancel() {
 #[test]
 fn check_folder_select_dialog_cancel_via_button() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -951,7 +951,7 @@ fn check_folder_select_dialog_cancel_via_button() {
 #[test]
 fn check_folder_select_dialog_ok_via_button() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -975,7 +975,7 @@ fn check_folder_select_dialog_ok_via_button() {
 #[test]
 fn check_folder_select_dialog_navigator() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -1002,7 +1002,7 @@ fn check_folder_select_dialog_navigator() {
 #[test]
 fn check_folder_select_dialog_mouse_usage() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
@@ -1122,7 +1122,7 @@ fn check_extension_list() {
 #[test]
 fn check_input_no_validation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x126FE1C3874DA20C)
         Keyboard.Press(Space)
@@ -1203,7 +1203,7 @@ fn check_input_no_validation() {
 #[test]
 fn check_input_validation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x126FE1C3874DA20C)
         Keyboard.Press(Space)
@@ -1265,7 +1265,7 @@ fn check_input_validation() {
 #[test]
 fn check_input_with_initial_value() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x126FE1C3874DA20C)
         Keyboard.Press(Space)
@@ -1304,7 +1304,7 @@ fn check_input_with_initial_value() {
 #[test]
 fn check_save_select_extension() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -1337,7 +1337,7 @@ fn check_save_select_extension() {
 #[test]
 fn check_save_select_extension_but_quit() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -1370,7 +1370,7 @@ fn check_save_select_extension_but_quit() {
 #[test]
 fn check_save_select_extension_different() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -1404,7 +1404,7 @@ fn check_save_select_extension_different() {
 #[test]
 fn check_save_select_extension_do_not_change() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -1438,7 +1438,7 @@ fn check_save_select_extension_do_not_change() {
 #[test]
 fn check_save_select_extension_not_called_due_to_correct_extension() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -1464,7 +1464,7 @@ fn check_save_select_extension_not_called_due_to_correct_extension() {
 #[test]
 fn check_save_select_extension_not_called_due_one_extension() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
@@ -1496,7 +1496,7 @@ fn check_save_select_extension_not_called_due_one_extension() {
 #[test]
 fn check_save_select_extension_not_called_due_all_files_mask() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)

@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_three_state_box_simple() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xD52344AB78EF21D2)   
     ";
@@ -31,7 +31,7 @@ fn check_three_state_box_simple() {
 #[test]
 fn check_three_state_box_macro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xC4D48739A6B596DE)   
     ";
@@ -82,7 +82,7 @@ impl ThreeStateBoxEvents for MyWindow {
     }
 }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('InitialState (unknown)')   
         Screen.Assert(0x8EAE904E2D1BDB2D)
         Keyboard.Press(Enter)
@@ -101,7 +101,7 @@ impl ThreeStateBoxEvents for MyWindow {
 #[test]
 fn check_methods() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x3FA2ED544BE2898A)   
     ";
@@ -122,7 +122,7 @@ fn check_methods() {
 #[test]
 fn check_threestatebox_plusminus_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Mode: PlusMinus')   
         Screen.Assert(0xFB01E18C872A6FAC)  
         Cursor.Assert(7,7)
@@ -143,7 +143,7 @@ fn check_threestatebox_plusminus_mode() {
 #[test]
 fn check_threestatebox_ascii_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Mode: Ascii')   
         Screen.Assert(0xD0B1AF4745F5E714)  
         Cursor.Assert(8,7)
@@ -163,7 +163,7 @@ fn check_threestatebox_ascii_mode() {
 #[test]
 fn check_threestatebox_checkbox_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Mode: Checkbox')   
         Screen.Assert(0x5E5E498E662812C4)  
         Cursor.Assert(7,7)
@@ -183,7 +183,7 @@ fn check_threestatebox_checkbox_mode() {
 #[test]
 fn check_threestatebox_checkmark_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Mode: Checkmark')   
         Screen.Assert(0xE0405A261573BF34)  
         Cursor.Assert(7,7)
@@ -203,7 +203,7 @@ fn check_threestatebox_checkmark_mode() {
 #[test]
 fn check_threestatebox_fill_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Mode: FilledBox')   
         Screen.Assert(0x328C09CF38889778)  
         Cursor.Assert(7,7)
@@ -223,7 +223,7 @@ fn check_threestatebox_fill_mode() {
 #[test]
 fn check_threestatebox_yes_no_mode() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Mode: YesNo')   
         Screen.Assert(0xB7778A06B2B9C2B4)  
         Cursor.Assert(8,7)
@@ -243,7 +243,7 @@ fn check_threestatebox_yes_no_mode() {
 #[test]
 fn check_three_state_box_hot_key() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xC8C53061F55AA476)   
     ";
@@ -260,7 +260,7 @@ fn check_three_state_box_hot_key() {
 #[test]
 fn check_mouse_events() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xB6BB128869977206)   
         Mouse.Move(10,3)

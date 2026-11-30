@@ -51,7 +51,7 @@ fn check_view() {
         }
     }
     let script = "
-    Paint.Enable(false)
+    { paint = false }
     Screen.Paint('initial state')
     Screen.Assert(0x2d58dca91073d56a)
     Mouse.Move(1,0)
@@ -121,7 +121,7 @@ fn check_scroll_button_activation() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x8a3517e84f3258c3)
         Mouse.Move(3,0)
@@ -232,7 +232,7 @@ fn check_submenus_open() {
         }
     }
     let script = "
-    Paint.Enable(false)    
+    { paint = false }    
     Screen.Paint('initial state')
     Screen.Assert(0xf51c6661294d459a)
     Mouse.Move(3,0)
@@ -341,7 +341,7 @@ fn check_dynamic_change_menu() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('initial state')
         Screen.Assert(0xf788ef470502e34a)
         Mouse.Move(6,0)
@@ -409,7 +409,7 @@ fn check_dynamic_change_menu_2() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('State_2')
         Screen.Assert(0xf788ef470502e34a)
         Mouse.Move(8,0)
@@ -603,7 +603,7 @@ fn check_popup_menu() {
         }
     }
     let script = "
-            Paint.Enable(false)
+            { paint = false }
             Screen.Paint('initial_state')
             Screen.Assert(0xD8785911D8A3E144)
             Mouse.Move(39,13)
@@ -796,7 +796,7 @@ fn check_popup_menu_with_keys() {
         }
     }
     let script = "
-            Paint.Enable(false)
+            { paint = false }
             Screen.Paint('initial_state')
             Screen.Assert(0xD8785911D8A3E144)
             Mouse.Click(39,13,right)
@@ -874,7 +874,7 @@ fn check_menu_checkbox_methods() {
         }        
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial state')
         Screen.Assert(0x769320EBFCBC2E03)
         Mouse.Click(4,0,left)
@@ -939,7 +939,7 @@ fn check_menu_singlechoice_methods() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial state')
         Screen.Assert(0x769320EBFCBC2E03)
         Mouse.Click(4,0,left)
@@ -1005,7 +1005,7 @@ fn check_menu_set_status_checkbox_and_singlechoice() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial state')
         Screen.Assert(0x769320EBFCBC2E03)
         Mouse.Click(4,0,left)
@@ -1061,7 +1061,7 @@ fn check_menu_command_methods() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial state')
         Screen.Assert(0x769320EBFCBC2E03)
         Mouse.Click(4,0,left)
@@ -1107,7 +1107,7 @@ fn check_more_than_128_selectable_items_keyboard_navigation() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')
         Screen.Assert(0xF8DE3D7F827850B3)
         Mouse.Click(3,0,left)

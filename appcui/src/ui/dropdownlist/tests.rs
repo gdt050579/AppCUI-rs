@@ -21,7 +21,7 @@ enum MathOp {
 #[test]
 fn check_symbol_paint() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
@@ -48,7 +48,7 @@ fn check_symbol_paint() {
 #[test]
 fn check_create_with_macro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
@@ -75,7 +75,7 @@ fn check_create_with_macro() {
 #[test]
 fn check_no_symbols() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
@@ -98,7 +98,7 @@ fn check_no_symbols() {
 #[test]
 fn check_allow_none() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (should be None)')   
         Screen.Assert(0xC716BFA675C55B4B) 
         Keyboard.Press(Space)
@@ -119,7 +119,7 @@ fn check_allow_none() {
 #[test]
 fn check_none_with_different_name() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (should be Select Something)')   
         Screen.Assert(0x6A430F7BD6933C21) 
         Keyboard.Press(Space)
@@ -169,7 +169,7 @@ fn check_events() {
         }
     }
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
@@ -222,7 +222,7 @@ fn check_selected_item_and_index_methods() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state - no selection')   
         Screen.Assert(0xAC537C8AB81C7B1A)
         Keyboard.Press(Down)
@@ -397,7 +397,7 @@ fn check_has_selection_and_count_with_mouse() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state - no selection')   
         Screen.Assert(0xE5D46AEA90B3EC9F)
         Mouse.Click(30,3,left)
@@ -579,7 +579,7 @@ fn check_item_and_item_mut_methods() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state with 3 items')   
         Screen.Assert(0x601857CCB7559B9)
         Keyboard.Press(F1)

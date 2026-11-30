@@ -7,7 +7,7 @@ static HEATMAP_EVENTS: Mutex<Vec<Option<(u32, u32)>>> = Mutex::new(Vec::new());
 fn in_app(test: impl FnOnce() + 'static) {
     App::new()
         .size(Size::new(40, 12))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ paint = false }")
         .window(|| {
             test();
             window!("Test,d:f")
@@ -271,7 +271,7 @@ fn check_selection_events() {
     }
     HEATMAP_EVENTS.lock().unwrap().clear();
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(1,1,left)
         Mouse.Click(3,1,left)
         Keyboard.Press(Right)
@@ -427,7 +427,7 @@ fn check_fill_with() {
     // row 0 is Dots at 0, 25, 50, 75, 100 → " ·•●●"
     // row 1 leaves the ends empty and paints shades at 0, 50, 100
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('fill_with')
         Screen.Assert(0x5E35E9574F918DC7)
     ";
@@ -482,7 +482,7 @@ fn check_fill_with() {
 fn check_clear_default_fill() {
     // after the clear, cells with no fill of their own use shades: " ▒█" and the last cell keeps stars "✹"
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('clear default fill')
         Screen.Assert(0xB6E0E51E9AAC0912)
     ";
@@ -527,7 +527,7 @@ fn check_clear_default_fill() {
 fn hover_script(title: &str, moves: &[(i32, i32, &str)], hashes: &[u64]) -> String {
     let mut script = format!(
         "
-        Paint.Enable(false)
+        {{ paint = false }}
         Screen.Paint('{title}')
         Screen.Assert(0x{idle:X})
     ",
@@ -685,7 +685,7 @@ fn check_percentage() {
 fn paint_selection(title: &str, flags: heatmap::Flags, height: u32, y: i32, left_x: i32, right_x: i32, hashes: [u64; 3]) {
     let script = format!(
         "
-        Paint.Enable(false)
+        {{ paint = false }}
         Screen.Paint('{title}')
         Screen.Assert(0x{idle:X})
         Mouse.Click({left_x},{y},left)
@@ -751,7 +751,7 @@ fn scrollable_map() -> HeatMap<i32> {
 fn step_script(steps: &[(&str, &str)], hashes: &[u64]) -> String {
     let mut script = format!(
         "
-        Paint.Enable(false)
+        {{ paint = false }}
         Screen.Paint('start')
         Screen.Assert(0x{idle:X})
     ",
@@ -849,7 +849,7 @@ fn check_mouse_wheel() {
 fn paint_ramp(title: &str, hash: u64, setup: impl Fn(&mut HeatMap<i32>) + 'static) {
     let script = format!(
         "
-        Paint.Enable(false)
+        {{ paint = false }}
         Screen.Paint('{title}')
         Screen.Assert(0x{hash:X})
     "

@@ -483,7 +483,7 @@ fn check_container_add() {
 fn container_add_registers_children_and_focuses_the_latest_input_control() {
     App::new()
         .size(Size::new(40, 10))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ paint = false }")
         .runtime_check(check_container_add)
         .run()
         .unwrap();

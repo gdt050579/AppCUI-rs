@@ -105,7 +105,7 @@ impl EventRecorder {
     pub(super) fn save(&self) {
         let mut content = String::with_capacity(self.commands.len() * 32);
         let mut step = String::with_capacity(256);
-        content.push_str("Paint.Enable(false)\n");
+        content.push_str("{ paint = false }\n");
         for cmd in &self.commands {
             step += cmd.to_string().as_str();
             match cmd {

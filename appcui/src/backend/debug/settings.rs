@@ -27,7 +27,8 @@ impl Settings {
             return Ok(me);
         }
         if idx >= buf.len() {
-            return Err(ParserError::new("Empty script !"));
+            // return the default settings
+            return Ok(me);
         }
         let settings_section_start_index = idx;
         idx += 1;

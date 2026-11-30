@@ -38,7 +38,7 @@ fn markdown_like_colors_for_tests(t: &mut richtextfield::AttributeText, _theme: 
 #[test]
 fn check_move_left_right() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('cursor at end')   
@@ -71,7 +71,7 @@ fn check_move_left_right() {
 #[test]
 fn check_select_all() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('cursor at end')   
@@ -96,7 +96,7 @@ fn check_select_all() {
 #[test]
 fn check_select_left_right() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('cursor at end')   
@@ -135,7 +135,7 @@ fn check_select_left_right() {
 #[test]
 fn check_move_up_down() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('Text: [orld ... field], cursor after field')   
@@ -213,7 +213,7 @@ fn check_move_up_down() {
 #[test]
 fn check_scroll_left_right() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('Text: [ext field], cursor after field')   
@@ -266,7 +266,7 @@ fn check_scroll_left_right() {
 #[test]
 fn check_home_end() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('Text:  ▶-〓 world|| (initial state - cursor is last)')   
@@ -291,7 +291,7 @@ fn check_home_end() {
 #[test]
 fn check_delete() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Screen.Paint('Text: [Hello ❤╬▶-]')   
         Screen.Assert(0x5B8CEEE9E9B5B8F8)
@@ -356,7 +356,7 @@ fn check_delete() {
 #[test]
 fn check_delete_from_end() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Left)
         Screen.Paint('Text: ▶-〓 worl|d|')   
         Screen.Assert(0xB5F2856A17C1B50D)
@@ -380,7 +380,7 @@ fn check_delete_from_end() {
 #[test]
 fn check_delete_after_selection() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,2)
         Keyboard.Press(Shift+Right,4)
@@ -406,7 +406,7 @@ fn check_delete_after_selection() {
 #[test]
 fn check_backspace() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,3)
         Screen.Paint('Text: Hel|l|o ❤╬▶-')   
@@ -455,7 +455,7 @@ fn check_backspace() {
 #[test]
 fn check_backspace_from_end() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // pressed Right arrow to remove selection
         Keyboard.Press(Right)
         Screen.Paint('1. Text: ▶-〓 world||')   
@@ -528,7 +528,7 @@ fn check_backspace_from_end() {
 #[test]
 fn check_backspace_after_selection() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,2)
         Keyboard.Press(Shift+Right,4)
@@ -554,7 +554,7 @@ fn check_backspace_after_selection() {
 #[test]
 fn check_write_text() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.No text')   
         Screen.Assert(0x45BA2529A16D4D14)
         Cursor.Assert(13,3)
@@ -589,7 +589,7 @@ fn check_write_text() {
 #[test]
 fn check_write_unicode_text() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.No text')   
         Screen.Assert(0x45BA2529A16D4D14)
         Cursor.Assert(13,3)
@@ -624,7 +624,7 @@ fn check_write_unicode_text() {
 #[test]
 fn check_parser_markdown_like_delimiters() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial parser render with `code`, **bold** and *italic*')
         Screen.Assert(0xE59B5E76D2C8A969)
         Keyboard.Press(Home)
@@ -648,7 +648,7 @@ fn check_parser_markdown_like_delimiters() {
 #[test]
 fn check_parser_markdown_like_after_edit() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial render: parse markers around code/bold/italic')
         Screen.Assert(0x6B86137C740A8DFD)
         Keyboard.Press(End)
@@ -672,7 +672,7 @@ fn check_parser_markdown_like_after_edit() {
 #[test]
 fn check_write_multiline_text() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.No text')   
         Screen.Assert(0x51B7DD250957FD14)
         Cursor.Assert(13,3)
@@ -715,7 +715,7 @@ fn check_write_multiline_text() {
 #[test]
 fn check_insert_text() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1.Initial state (llo world)')   
         Screen.Assert(0x483E309A3C03D9D2)
         Cursor.Assert(22,3)
@@ -748,7 +748,7 @@ fn check_insert_text() {
 #[test]
 fn check_insert_text_over_selection() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,2) 
         Screen.Paint('1.Initial state (He|l|lo worl)')   
@@ -789,7 +789,7 @@ fn check_insert_text_over_selection() {
 #[test]
 fn check_move_to_next_word() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Screen.Paint('1.Visible:  |H|ello   world,〓❤,123,  test.set')   
         Screen.Assert(0x2D7A431271FF0AE0)
@@ -870,7 +870,7 @@ fn check_move_to_next_word() {
 #[test]
 fn check_move_to_previous_word() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(End)
         Screen.Paint('1.Visible:    test.set    uni〓code  twice    ||')   
         Screen.Assert(0x188AC9EB95C89126)
@@ -951,7 +951,7 @@ fn check_move_to_previous_word() {
 #[test]
 fn check_readonly_flag() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Left,4)
         Screen.Paint('1.Visible: Hello   w|o|rld')   
         Screen.Assert(0x320354CF1FEFAEB4)
@@ -987,7 +987,7 @@ fn check_readonly_flag() {
 #[test]
 fn check_autoselect_on_focus() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Text-3 focused')   
         Screen.Assert(0xBD293603FEBD93F4)
         Keyboard.Press(Tab)
@@ -1042,7 +1042,7 @@ fn check_validation_event() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x615B7D42C0680A1E)   
         Keyboard.TypeText('Hello world')
@@ -1058,7 +1058,7 @@ fn check_validation_event() {
 #[test]
 fn check_mouse_click() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xCA13991A964D78E7)
         Cursor.Assert(25,3)
@@ -1089,7 +1089,7 @@ fn check_mouse_click() {
 #[test]
 fn check_mouse_click_multi_line() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x1D939C7615CD409F)
         Cursor.Assert(17,4)
@@ -1120,7 +1120,7 @@ fn check_mouse_click_multi_line() {
 #[test]
 fn check_mouse_click_outside_bounds() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0xCA13991A964D78E7)
         Cursor.Assert(25,3)
@@ -1151,7 +1151,7 @@ fn check_mouse_click_outside_bounds() {
 #[test]
 fn check_mouse_selection() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Right)
         Screen.Paint('1. Text: - I ❤ Rust Language :)')   
         Screen.Assert(0x480A380B10C2094C)
@@ -1175,7 +1175,7 @@ fn check_mouse_selection() {
 #[test]
 fn check_double_click_selection() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Right)
         Screen.Paint('1. Text: - I ❤ Rust Language :)')   
         Screen.Assert(0xC612D5EC66D395F)
@@ -1195,7 +1195,7 @@ fn check_double_click_selection() {
 #[test]
 fn check_select_word_for_upper_and_lowercase() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,8)
         Screen.Paint('1. Hello world, I ❤ Rust Language :)')   
@@ -1220,7 +1220,7 @@ fn check_select_word_for_upper_and_lowercase() {
 #[test]
 fn check_mouse_hover() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')   
         Screen.Assert(0x830F7BB11593414E)
         Mouse.Move(30,3)
@@ -1252,7 +1252,7 @@ fn check_mouse_hover() {
 #[test]
 fn check_paste() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,6)
         Screen.Paint('1. Hello , I ❤ Rust Language :)')   
@@ -1278,7 +1278,7 @@ fn check_paste() {
 #[test]
 fn check_copy_cut() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Home)
         Keyboard.Press(Right,8)
         Screen.Paint('1. Hello , I ❤ Rust Language :)')   
@@ -1344,7 +1344,7 @@ fn check_text_changed_event() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x615B7D42C0680A1E)   
         Keyboard.TypeText('Hello world')
@@ -1421,7 +1421,7 @@ fn check_text_changed_event_readonly() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('1. Initial state')   
         Screen.Assert(0x615B7D42C0680A1E)   
         Keyboard.TypeText('Hello world')
@@ -1461,7 +1461,7 @@ fn check_undo_redo_insert() {
     // Typing a run of same-class characters should merge into a single undo entry,
     // so a single Ctrl+Z undoes the whole run. Ctrl+Y (and Ctrl+Shift+Z) redo it.
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // Focus auto-selects the initial text; Right clears the selection and moves to the end
         Keyboard.Press(Right)
         Screen.Paint('1. Initial: Hello||')
@@ -1509,7 +1509,7 @@ fn check_undo_redo_delete() {
     // Each Backspace / Delete on a single character produces its own undo entry,
     // so undo reverses them one-by-one.
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Keyboard.Press(Right)
         Screen.Paint('1. Initial: abc||')
         Screen.Assert(0x1B38B865FFC06BC4)
@@ -1548,7 +1548,7 @@ fn check_undo_redo_type_over_selection() {
     // selected range, and the subsequent character insertion. Two undos fully revert
     // and the selection gets restored when the deletion entry is undone.
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         // On focus the whole 'Hello' is auto-selected
         Screen.Paint('1. Initial with Hello auto-selected')
         Screen.Assert(0x6F3147EEEE5049C5)

@@ -4,7 +4,7 @@ use crate::prelude::*;
 #[test]
 fn check_create(){
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xB375CF2B6D717392)
     ";
@@ -20,7 +20,7 @@ fn check_create(){
 #[test]
 fn check_procmacro(){
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')
         Screen.Assert(0xB375CF2B6D717392)
     ";
@@ -36,7 +36,7 @@ fn check_procmacro(){
 #[test]
 fn check_merge_borders(){
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial State')
         Screen.Assert(0x17B0E89C8C223D61)
     ";

@@ -784,7 +784,7 @@ fn ferris_image() -> Image {
 #[test]
 fn check_create() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x63C1CCFA05E9F034)
     ";
@@ -821,7 +821,7 @@ fn check_create() {
 #[test]
 fn check_smallbloacks_scaling() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x4332083E0CD9C530)
     ";
@@ -862,7 +862,7 @@ fn check_smallbloacks_scaling() {
 #[test]
 fn check_macro_creation() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x30560D8DDECA6294)
     ";
@@ -876,7 +876,7 @@ fn check_macro_creation() {
 #[test]
 fn check_macro_creation_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x7BFA1CEEF2BAD91)
     ";
@@ -892,7 +892,7 @@ fn check_macro_creation_2() {
 #[test]
 fn check_ferris_ascii_art() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x36815E6258204EF7)
     ";
@@ -908,7 +908,7 @@ fn check_ferris_ascii_art() {
 #[test]
 fn check_keyboard() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x94D17F66BF54FEE5)
         Keyboard.Press(Right)
@@ -969,7 +969,7 @@ fn check_keyboard() {
 #[test]
 fn check_keyboard_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x60098108CD0E3264)
         Keyboard.Press(Ctrl+Right)
@@ -1027,7 +1027,7 @@ fn check_keyboard_2() {
 #[test]
 fn check_clear_background() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x30560D8DDECA6294)
     ";
@@ -1043,7 +1043,7 @@ fn check_clear_background() {
 #[test]
 fn check_mouse_events() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xED76A422E6CB3285)
         Mouse.Drag(56,8,5,1)
@@ -1180,7 +1180,7 @@ fn check_resize() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xDBFA88F598B502BA)
         Keyboard.Press(End);

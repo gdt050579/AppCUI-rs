@@ -3,7 +3,7 @@ use crate::prelude::*;
 #[test]
 fn check_create() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x6063E984F2B99F35)
@@ -28,7 +28,7 @@ fn check_create() {
 #[test]
 fn check_create_with_macro_1() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x6063E984F2B99F35)
@@ -49,7 +49,7 @@ fn check_create_with_macro_1() {
 #[test]
 fn check_create_with_macro_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0xB00B42A9B1771A31)
@@ -67,7 +67,7 @@ fn check_create_with_macro_2() {
 #[test]
 fn check_create_with_macro_3() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (White is selected,Red is the first item)')
         Screen.Assert(0xE2D9A09340BE3EFD)
     ";
@@ -82,7 +82,7 @@ fn check_create_with_macro_3() {
 #[test]
 fn check_create_with_macro_4() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (White is selected,Red is the first item)')
         Screen.Assert(0xAD52FAF15DEBDF73)
     ";
@@ -97,7 +97,7 @@ fn check_create_with_macro_4() {
 #[test]
 fn check_movement_keys() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x6063E984F2B99F35)
@@ -158,7 +158,7 @@ fn check_movement_keys() {
 #[test]
 fn check_horizontal_scroll_keys() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(20,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x48187EA7A323BEB9)
@@ -204,7 +204,7 @@ fn check_horizontal_scroll_keys() {
 #[test]
 fn check_horizontal_scroll_keys_no_checkboxes() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(20,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x8E353010059659F2)
@@ -247,7 +247,7 @@ fn check_horizontal_scroll_keys_no_checkboxes() {
 #[test]
 fn check_search() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x6063E984F2B99F35)
@@ -320,7 +320,7 @@ fn check_search() {
 #[test]
 fn check_resize() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x6063E984F2B99F35)
@@ -387,7 +387,7 @@ fn check_resize() {
 #[test]
 fn check_search_ignore_case() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xB158DD83CDC989A2)
         Keyboard.TypeText('green')
@@ -422,7 +422,7 @@ fn check_search_ignore_case() {
 #[test]
 fn check_search_use_space() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x711F311CB5D1D016)
         Keyboard.Press(Space)
@@ -509,7 +509,7 @@ fn check_events() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,1,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x869E551D2A656160)
@@ -555,7 +555,7 @@ fn check_autoscroll() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0x50250C606662391B)
         Keyboard.Press(Enter)
@@ -606,7 +606,7 @@ fn check_clear() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xF6AD8317293168DA)
         Keyboard.Press(Tab)
@@ -629,7 +629,7 @@ fn check_clear() {
 #[test]
 fn check_autoscroll_on_create() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (15 should be selected and on the bottom of the window)')
         Screen.Assert(0x64D5987E9F212984)
     ";
@@ -645,7 +645,7 @@ fn check_autoscroll_on_create() {
 #[test]
 fn check_empty_list_message() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x5D6BE4A96323ECD6)
@@ -669,7 +669,7 @@ fn check_empty_list_message() {
 #[test]
 fn check_empty_list_message_with_macro() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state')
         Screen.Assert(0xA2D72BDE0BE182DC)
@@ -718,7 +718,7 @@ fn check_sort() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xC02891D8E535215)
         Keyboard.Press(Tab)
@@ -768,7 +768,7 @@ fn check_sort_by() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state')
         Screen.Assert(0xC02891D8E535215)
         Keyboard.Press(Tab)
@@ -791,7 +791,7 @@ fn check_sort_by() {
 #[test]
 fn check_empty_highlight_selected_when_inactive() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state (1st item highlighed)')
         Screen.Assert(0x8BF3E970899BE985)
@@ -819,7 +819,7 @@ fn check_empty_highlight_selected_when_inactive() {
 #[test]
 fn check_empty_highlight_selected_when_inactive_2() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,3,left)
         Screen.Paint('Initial state (1st item highlighed)')
         Screen.Assert(0xD162FF2B84F7A4D5)
@@ -896,7 +896,7 @@ fn check_items_checked_with_mouse() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Mouse.Click(10,1,left)
         Screen.Paint('Initial state')
         Screen.Assert(0x869E551D2A656160)
@@ -919,7 +919,7 @@ fn check_items_checked_with_mouse() {
 #[test]
 fn check_scroll_from_scrollbar() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (White is selected,Red is the first item)')
         Screen.Assert(0x77D7DB5C1EE81C58)
         Mouse.Click(29,7,left)
@@ -949,7 +949,7 @@ fn check_scroll_from_scrollbar() {
 #[test]
 fn check_scroll_from_mouse_wheel() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial state (White is selected,Red is the first item)')
         Screen.Assert(0x77D7DB5C1EE81C58)
         Mouse.Scroll(20,5,down,1)
@@ -1005,7 +1005,7 @@ fn check_search_enter_on_empty_or_cleared_list_does_not_overflow() {
 #[test]
 fn check_search_enter_on_empty_list_ui() {
     let script = "
-        Paint.Enable(false)
+        { paint = false }
         Screen.Paint('Initial empty list')
         Screen.Assert(0x66C560163CE331EB)
         Keyboard.TypeText('a')
