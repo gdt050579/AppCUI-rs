@@ -9,6 +9,7 @@ use super::{
     cursor_commands::CursorAssertCommand, 
     screen_commands::ScreenAssertCommand, 
     screen_commands::ScreenPaintCommand,
+    screen_commands::ScreenRepaintCommand,
     clipboard_commands::ClipboardClearCommand, 
     clipboard_commands::ClipboardSetTextCommand, 
     clipboard_commands::ClipboardAssertCommand,
@@ -27,7 +28,6 @@ use super::{
     error_disable_command::ErrorDisableCommand, 
     paint_enable_command::PaintEnableCommand, 
     disable_checks_command::DisableChecks,
-    force_repaint_command::ForceRepaint,
 };
 
 pub(super) enum Command {
@@ -51,7 +51,7 @@ pub(super) enum Command {
     ClipboardClear(ClipboardClearCommand),
     ClipboardAssert(ClipboardAssertCommand),
     DisableChecks(DisableChecks),
-    ForceRepaint(ForceRepaint),
+    ScreenRepaint(ScreenRepaintCommand),
 }
 impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
@@ -89,6 +89,10 @@ impl Command {
                 let variant = ScreenPaintCommand::new(&cp)?;
                 Ok(Command::ScreenPaint(variant))
             }
+            "Screen.Repaint" => {
+                let variant = ScreenRepaintCommand::new(&cp)?;
+                Ok(Command::ScreenRepaint(variant))
+            }
             "Screen.Assert" => {
                 let variant = ScreenAssertCommand::new(&cp)?;
                 Ok(Command::ScreenAssert(variant))
@@ -100,10 +104,6 @@ impl Command {
             "DisableChecks" => {
                 let variant = DisableChecks::new(&cp)?;
                 Ok(Command::DisableChecks(variant))
-            }
-            "ForceRepaint" => {
-                let variant = ForceRepaint::new(&cp)?;
-                Ok(Command::ForceRepaint(variant))
             }
             "Cursor.Assert" => {
                 let variant = CursorAssertCommand::new(&cp)?;
@@ -164,7 +164,7 @@ impl Command {
             Command::ScreenPaint(_) => {}
             Command::PaintEnable(_) => {}
             Command::DisableChecks(_) => {}
-            Command::ForceRepaint(_) => {}
+            Command::ScreenRepaint(_) => {}
             Command::ErrorDisable(_) => {}
             Command::ScreenAssert(_) => {}
             Command::CursorAssert(_) => {},

@@ -388,7 +388,7 @@ impl Backend for DebugTerminal {
                     self.checks_are_enabled = false;
                     return None;
                 }
-                Command::ForceRepaint(_) => {
+                Command::ScreenRepaint(_) => {
                     RuntimeManager::get().request_repaint();
                     return None;
                 }

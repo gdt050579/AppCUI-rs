@@ -15,7 +15,7 @@ pub(crate) fn basic_paint_script(times: u32, show_screen: bool) -> String {
     if show_screen {
         script += "Paint\n".repeat(times as usize).as_str();
     } else {
-        script += "ForceRepaint\n".repeat(times as usize).as_str();
+        script += "Screen.Repaint()\n".repeat(times as usize).as_str();
     }
     script
 }
