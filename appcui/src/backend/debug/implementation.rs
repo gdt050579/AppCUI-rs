@@ -284,9 +284,9 @@ impl DebugTerminal {
                 let point_pos = format!("({},{})", point.x, point.y);
                 let point_repr = if point.x < 0 { "Hidden" } else { point_pos.as_str() };
                 if self.errors_disabled {
-                    println!("\x1b[91;40m[Error] Invalid cursor position. Expectig the cursor to be {point_repr}, but found {cursor_repr}\x1b[0m");
+                    println!("\x1b[91;40m[Error] Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}\x1b[0m");
                 } else {
-                    panic!("Invalid cursor position. Expectig the cursor to be {point_repr}, but found {cursor_repr}");
+                    panic!("Invalid cursor position. Expecting the cursor to be {point_repr}, but found {cursor_repr}");
                 }
             }
         }

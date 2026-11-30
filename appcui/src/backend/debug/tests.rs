@@ -385,7 +385,7 @@ fn check_checkhash_errors() {
 }
 
 #[test]
-fn check_checkcursor_errors() {
+fn check_cursor_assert_errors() {
     // invalid number of parameters
     assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(1,2,3,4)").unwrap()).is_err());
     assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(1,2,3)").unwrap()).is_err());
