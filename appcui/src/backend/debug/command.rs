@@ -26,7 +26,6 @@ use super::{
     
     {CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
-    paint_enable_command::PaintEnableCommand, 
     disable_checks_command::DisableChecks,
 };
 
@@ -50,7 +49,6 @@ pub(super) enum Command {
     ClipboardClear(ClipboardClearCommand),
     ClipboardAssert(ClipboardAssertCommand),
 
-    PaintEnable(PaintEnableCommand),
     ErrorDisable(ErrorDisableCommand),
     DisableChecks(DisableChecks),
 }
@@ -98,10 +96,6 @@ impl Command {
                 let variant = ScreenAssertCommand::new(&cp)?;
                 Ok(Command::ScreenAssert(variant))
             }            
-            "Paint.Enable" => {
-                let variant = PaintEnableCommand::new(&cp)?;
-                Ok(Command::PaintEnable(variant))
-            }
             "DisableChecks" => {
                 let variant = DisableChecks::new(&cp)?;
                 Ok(Command::DisableChecks(variant))
@@ -163,7 +157,6 @@ impl Command {
             Command::KeyboardTypeText(cmd) => cmd.generate_event(sys_events),
             Command::KeyboardSetModifiers(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::ScreenPaint(_) => {}
-            Command::PaintEnable(_) => {}
             Command::DisableChecks(_) => {}
             Command::ScreenRepaint(_) => {}
             Command::ErrorDisable(_) => {}

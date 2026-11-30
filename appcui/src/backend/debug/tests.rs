@@ -16,7 +16,6 @@ use crate::backend::debug::mouse_commands::MousePressCommand;
 use crate::backend::debug::mouse_commands::MouseMoveCommand;
 use crate::backend::debug::mouse_commands::MouseReleaseCommand;
 use crate::backend::debug::mouse_commands::MouseScrollCommand;
-use crate::backend::debug::paint_enable_command::PaintEnableCommand;
 
 use super::command_parser::CommandParser;
 use super::terminal_commands::TerminalResizeCommand;
@@ -189,13 +188,6 @@ fn check_resize_errors() {
     assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,3)").unwrap()).is_err());
     assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,4)").unwrap()).is_err());
     assert!(TerminalResizeCommand::new(&CommandParser::new("Terminal.Resize(10,10001)").unwrap()).is_err());
-}
-
-
-#[test]
-fn check_paint_enable_errors() {
-    // invalid bool constanta
-    assert!(PaintEnableCommand::new(&CommandParser::new("Paint.Enable(blablabla)").unwrap()).is_err());
 }
 
 #[test]

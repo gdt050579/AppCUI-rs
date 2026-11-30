@@ -388,10 +388,6 @@ impl Backend for DebugTerminal {
                 | Command::KeyboardTypeText(_) => {
                     return None;
                 }
-                Command::PaintEnable(obj) => {
-                    //self.ignore_paint_command = !obj.is_paint_enabled();
-                    return None;
-                }
                 Command::DisableChecks(_) => {
                     self.checks_are_enabled = false;
                     return None;
