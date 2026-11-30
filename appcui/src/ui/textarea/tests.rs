@@ -6,14 +6,14 @@ fn check_move_left_right_1() {
         Paint.Enable(false)        
         Paint('Initial State')
         Screen.Assert(0xA7E1DBC20D842008)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
 
         // pressed Right arrow 4 times
         Keyboard.Press(Right, 4)
 
         Paint('Cursor on space')
         Screen.Assert(0xA7E1DBC20D842008)
-        CheckCursor(5, 1)
+        Cursor.Assert(5, 1)
     ";
 
     let text_print = "Unit Test 1";    
@@ -42,7 +42,7 @@ fn check_move_left_right_2() {
 
         Paint('Cursor on space')
         Screen.Assert(0x4F5508D58B910808)
-        CheckCursor(9, 1)
+        Cursor.Assert(9, 1)
     ";
 
     let text_print = "Unit Test 2";    
@@ -76,7 +76,7 @@ fn check_move_left_right_3() {
 
         Paint('Cursor on t')
         Screen.Assert(0x4114051D9BA975C9)
-        CheckCursor(8,0)
+        Cursor.Assert(8,0)
     ";
 
     let text_print = "Unit Test 3";    
@@ -101,7 +101,7 @@ fn check_newline_parsing_move_right_next_line() {
 
         Paint('Text with newlines, cursor on N')
         Screen.Assert(0x27515333FFC2FBA2)
-        CheckCursor(5, 1)
+        Cursor.Assert(5, 1)
     ";
 
     let text_print = "Unit Test 4\nNewline test";    
@@ -149,7 +149,7 @@ fn check_newline_parsing_move_right_next_line_left_move_back() {
 
         Paint('Text with newlines, cursor on t')
         Screen.Assert(0x27515333FFC2FBA2)
-        CheckCursor(13, 0)
+        Cursor.Assert(13, 0)
     ";
 
     let text_print = "Unit Test 4\nNewline test";    
@@ -173,7 +173,7 @@ fn check_selection_1() {
 
         Paint('Selection 1')
         Screen.Assert(0x9B960662CA00857C)
-        CheckCursor(5, 1)
+        Cursor.Assert(5, 1)
     ";
 
     let text_print = "Unit Test Selection 1";    
@@ -200,7 +200,7 @@ fn check_selection_2() {
 
         Paint('Selection 2')
         Screen.Assert(0xA0DC8380AD0B4EA3)
-        CheckCursor(7, 1)
+        Cursor.Assert(7, 1)
     ";
 
     let text_print = "Unit Test Selection 3";    
@@ -227,7 +227,7 @@ fn check_selection_3() {
 
         Paint('Selection 3')
         Screen.Assert(0xF020E9F24E406958)
-        CheckCursor(2, 1)
+        Cursor.Assert(2, 1)
     ";
 
     let text_print = "Unit Test Selection 3";    
@@ -249,7 +249,7 @@ fn check_select_all() {
         Keyboard.Press(Ctrl+A)
         Paint('Select All')
         Screen.Assert(0x6B8761F8A495FFD3)
-        CheckCursor(21, 1)
+        Cursor.Assert(21, 1)
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Unit Test Select All\\n')
     ";
@@ -278,7 +278,7 @@ fn check_selection_4_copy() {
 
         Paint('Selection 4')
         Screen.Assert(0xA72E33B3E94A4838)
-        CheckCursor(2, 1)
+        Cursor.Assert(2, 1)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('ni')
@@ -308,7 +308,7 @@ fn check_selection_5_delete() {
 
         Paint('Selection 5')
         Screen.Assert(0x77162F75F8756D8)
-        CheckCursor(5, 1)
+        Cursor.Assert(5, 1)
     ";
 
     let text_print = "Unitzzzzzz Test Selection 5";    
@@ -335,7 +335,7 @@ fn check_selection_7_mouse_backspace() {
         Paint('After Backspace')
 
         Screen.Assert(0x92C8C8286CABDAB0)
-        CheckCursor(11, 1)
+        Cursor.Assert(11, 1)
     ";
 
     let text_print = "Unit Test zzzzSelection 7 - Mouse";    
@@ -359,7 +359,7 @@ fn check_selection_8_mouse() {
 
         Paint('Selection 8')
         Screen.Assert(0x2CCE8D8E09989690)
-        CheckCursor(3, 2)
+        Cursor.Assert(3, 2)
     ";
 
     let text_print = "Unit Test zz\nzzSelection 8 - Mouse";    
@@ -386,7 +386,7 @@ fn check_selection_shift_1() {
 
         Paint('Selection 8')
         Screen.Assert(0xF993DA08BB70241D)
-        CheckCursor(3, 3)
+        Cursor.Assert(3, 3)
     ";
 
     let text_print = "Unit Test Selection 8\nMultiline Selection\nUsing Shift Key";    
@@ -421,7 +421,7 @@ fn check_selection_shift_2() {
         Paint('Selection After Shift+Up')
 
         Screen.Assert(0x67306E884E6584E6)
-        CheckCursor(15, 2)
+        Cursor.Assert(15, 2)
     ";
 
     let text_print = "Unit Test Selection Shift 2\nMultiline Selection\nUsing Shift Key";    
@@ -456,7 +456,7 @@ fn check_selection_shift_3() {
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Test')
 
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
     ";
 
     let text_print = "Unit Test Selection Shift 3\nMultiline Selection\nUsing Shift Key";    
@@ -481,7 +481,7 @@ fn check_selection_multi_line() {
 
         Paint('Selection Multi-Line')
         Screen.Assert(0x8D7285F22873A690)
-        CheckCursor(10, 2)
+        Cursor.Assert(10, 2)
     ";
 
     let text_print = "Unit Test Selection\nMultiline Selection\nUsing Shift Key";    
@@ -508,7 +508,7 @@ fn check_paste_1() {
 
         Paint('Selection 4')
         Screen.Assert(0xA72E33B3E94A4838)
-        CheckCursor(2, 1)
+        Cursor.Assert(2, 1)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('ni')
@@ -539,7 +539,7 @@ fn check_paste_2() {
 
         Paint('Paste 2')
         Screen.Assert(0x122326FBF473D824)
-        CheckCursor(7, 2)
+        Cursor.Assert(7, 2)
     ";
 
     let text_print = "Unit2";    
@@ -568,7 +568,7 @@ fn check_paste_3() {
 
         Paint('Paste Test No Newline')
         Screen.Assert(0x7637BD61981C32F3)
-        CheckCursor(16, 1)
+        Cursor.Assert(16, 1)
     ";
 
     let text_print = "Unit";    
@@ -593,7 +593,7 @@ fn check_scrolling_1() {
 
         Paint('Scrolling 1')
         Screen.Assert(0x895AF80E2463D0D0)
-        CheckCursor(58, 1)
+        Cursor.Assert(58, 1)
     ";
 
     let text_print = "Unit Test Scrolling, where I try to scroll as much as possible outside the displayed area\nof the text, to see test if the whole display moves";    
@@ -618,7 +618,7 @@ fn check_scrolling_2() {
 
         Paint('Scrolling 2')
         Screen.Assert(0xA26661F3D512433)
-        CheckCursor(48, 1)
+        Cursor.Assert(48, 1)
     ";
 
     let text_print = "Unit Test Scrolling, where I try to scroll as much as possible outside the displayed area\nof the text, to see test if the whole display moves";    
@@ -648,7 +648,7 @@ fn check_scrolling_3() {
         Paint('After Left Move')
 
         Screen.Assert(0x487B386668755E06)
-        CheckCursor(43, 2)
+        Cursor.Assert(43, 2)
     ";
 
     let text_print = "Unit Test Scrolling, where I try to scroll as much as possible outside the displayed area\nof the text, to see test if the whole display moves";    
@@ -675,7 +675,7 @@ fn check_scrolling_4() {
 
         Paint('Scrolling 4')
         Screen.Assert(0x50C85D3044D20B5C)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit Test Scrolling, where I try to scroll as much as possible outside the displayed area\nof the text, to see test if the whole display moves";    
@@ -700,7 +700,7 @@ fn check_scrolling_enter_1() {
 
         Paint('Unit Test Enter Key')
         Screen.Assert(0x15DF1159B8CBC33C)
-        CheckCursor(1, 2)
+        Cursor.Assert(1, 2)
     ";
 
     let text_print = "Unit Test Enter Key 1";    
@@ -726,7 +726,7 @@ fn check_scrolling_backspace_1() {
 
         Paint('Unit Test Enter Key')
         Screen.Assert(0x8B7F8B1872D06ADC)
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
     ";
 
     let text_print = "Unit Test\n Enter Key 2";    
@@ -752,7 +752,7 @@ fn check_scrolling_backspace_2() {
 
         Paint('Unit Test Enter Key')
         Screen.Assert(0x8B7F8B1872D06ADC)
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
     ";
 
     let text_print = "Unit Test \n Enter Key 2";    
@@ -778,7 +778,7 @@ fn check_scrolling_delete_1() {
         Paint('Unit Test Delete newline')
         
         Screen.Assert(0x2BFA0D26576AE2D4)
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
     ";
 
     let text_print = "Unit Test \n Delete Key";    
@@ -804,7 +804,7 @@ fn check_scrolling_delete_2() {
         Paint('Unit Test Delete newline')
         
         Screen.Assert(0x53FFA5BFCB0C00F0)
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
     ";
 
     let text_print = "Unit Test \n Delete Key\n\n\n\n\n\n\n\nTest 2";    
@@ -827,7 +827,7 @@ fn check_line_number_1() {
 
         Paint('Text with newlines and line numbers, cursor on U')
         Screen.Assert(0x30F87B74D74AE698)
-        CheckCursor(3, 1)
+        Cursor.Assert(3, 1)
     ";
 
     let text_print = "Unit Test 5\nLineNumber test";    
@@ -851,7 +851,7 @@ fn check_move_up_down_1() {
 
         Paint('Cursor on Scrolling')
         Screen.Assert(0xE697965D60DC9F74)
-        CheckCursor(1, 9)
+        Cursor.Assert(1, 9)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\nDown";    
@@ -876,7 +876,7 @@ fn check_move_up_down_2() {
 
         Paint('Cursor on Test')
         Screen.Assert(0xE697965D60DC9F74)
-        CheckCursor(1, 4)
+        Cursor.Assert(1, 4)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\nDown";    
@@ -901,7 +901,7 @@ fn check_move_up_down_3() {
 
         Paint('Cursor on Test')
         Screen.Assert(0x26DEF31B780D274C)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\nDown";    
@@ -926,7 +926,7 @@ fn check_move_up_down_4() {
 
         Paint('Cursor on Scrolling')
         Screen.Assert(0xE697965D60DC9F74)
-        CheckCursor(1, 9)
+        Cursor.Assert(1, 9)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\nDown";    
@@ -950,7 +950,7 @@ fn check_move_up_down_5() {
 
         Paint('Cursor on Down')
         Screen.Assert(0x2AFAEA882ADB0DD0)
-        CheckCursor(1, 9)
+        Cursor.Assert(1, 9)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\n...\nDown";    
@@ -981,7 +981,7 @@ fn check_move_up_down_6() {
         Paint('Cursor on Test')
         Screen.Assert(0x26DEF31B780D274C)
 
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\nDown";    
@@ -1013,7 +1013,7 @@ fn check_move_up_down_7() {
         Paint('Cursor on Unit')
         Screen.Assert(0x4453FC08BE22CFE7)
 
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit\n...\n...\n...\n...\nTest\n...\n...\n...\n...\nScrolling\n...\n...\n...\n...\nDown";    
@@ -1048,7 +1048,7 @@ fn check_write_1() {
 
         Paint('Text Write')
         Screen.Assert(0x27E9105FE0C5638)
-        CheckCursor(6, 2)
+        Cursor.Assert(6, 2)
     ";
 
     let text_print = "Unit ";    
@@ -1076,7 +1076,7 @@ fn check_write_2() {
 
         Paint('Text Write')
         Screen.Assert(0xC40F747070F53B2A)
-        CheckCursor(6, 2)
+        Cursor.Assert(6, 2)
     ";
 
     let text_print = "Unit 2";    
@@ -1111,7 +1111,7 @@ fn check_mouse_drag_1() {
         Clipboard.Assert('Tes')
 
         Screen.Assert(0xD5F8DC8568E16C25)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1140,7 +1140,7 @@ fn check_mouse_drag_2() {
         // Clipboard.Assert('t\\nMou')
 
         Screen.Assert(0xA02D97F65F1989C9)
-        CheckCursor(9, 1)
+        Cursor.Assert(9, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1167,7 +1167,7 @@ fn check_mouse_drag_3() {
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = " Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1199,7 +1199,7 @@ fn check_selection_down_left_1() {
         Paint('After Shift+Down')
 
         Screen.Assert(0x8637EADB203A8AFA)
-        CheckCursor(8, 5)
+        Cursor.Assert(8, 5)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1233,7 +1233,7 @@ fn check_selection_down_left_2() {
         Clipboard.Assert('ud')
 
         Screen.Assert(0x7EAD0B31C0DDA26E)
-        CheckCursor(3, 4)
+        Cursor.Assert(3, 4)
     ";
   
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1264,7 +1264,7 @@ fn check_selection_down_left_3() {
         Clipboard.Assert('Cargo et Rust')
 
         Screen.Assert(0xA3B9684803AAD769)
-        CheckCursor(19, 5)
+        Cursor.Assert(19, 5)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1291,14 +1291,14 @@ fn test_scrollbar_1() {
         Paint('View After 1 Click Down')
 
         Screen.Assert(0x7B432D113EA7EFF4)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
 
         Mouse.Click(59, 1, left)
 
         Paint('View After 1 Click Up')
 
         Screen.Assert(0xA83691DB58C957EC)
-        CheckCursor(1, 2)
+        Cursor.Assert(1, 2)
     ";
 
     let text_print = "Laus Cargo et Rust\n tipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris.\nNisi ut aliquip ex ea commodo consequat. Duis aute irure dolor.\nIn reprehenderit in voluptate velit esse cillum dolore eu fugiat.\nNulla pariatur. Excepteur sint occaecat cupidatat non proident.\nSunt in culpa qui officia deserunt mollit anim id est laborum.\nPraesent malesuada eros ut felis efficitur, vitae tincidunt velit.\nCurabitur nec nisl a odio euismod fringilla non nec risus.\nMorbi sit amet nulla ac nisi faucibus tempus sit amet a justo.";
@@ -1328,7 +1328,7 @@ fn test_scrollbar_2() {
         Paint('View After 3 Clicks Right')
 
         Screen.Assert(0x41F9155618775A5B)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
 
         Mouse.Click(1, 10, left)
         Mouse.Click(1, 10, left)
@@ -1336,7 +1336,7 @@ fn test_scrollbar_2() {
         Paint('View After 2 Clicks Left')
 
         Screen.Assert(0x97613F6F9E73A50)
-        CheckCursor(3, 1)
+        Cursor.Assert(3, 1)
     ";
 
     let text_print = "Laus Cargo et Rust\n tipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris.\nNisi ut aliquip ex ea commodo consequat. Duis aute irure dolor.\nIn reprehenderit in voluptate velit esse cillum dolore eu fugiat.\nNulla pariatur. Excepteur sint occaecat cupidatat non proident.\nSunt in culpa qui officia deserunt mollit anim id est laborum.\nPraesent malesuada eros ut felis efficitur, vitae tincidunt velit.\nCurabitur nec nisl a odio euismod fringilla non nec risus.\nMorbi sit amet nulla ac nisi faucibus tempus sit amet a justo.";
@@ -1372,7 +1372,7 @@ fn test_scrollbar_3() {
         Paint('View After 4 Click Rights')
 
         Screen.Assert(0xDB65790755BAFE5)
-        CheckCursor(54, 2)
+        Cursor.Assert(54, 2)
 
         Mouse.Click(1, 10, left)
         Mouse.Click(1, 10, left)
@@ -1380,7 +1380,7 @@ fn test_scrollbar_3() {
         Paint('View After 2 Clicks Left')
 
         Screen.Assert(0xE1C77CA3A506A0EA)
-        CheckCursor(56, 2)
+        Cursor.Assert(56, 2)
     ";
 
     let text_print = "Laus Cargo et Rust\n tipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.\nUt enim ad minim veniam, quis nostrud exercitation ullamco laboris.\nNisi ut aliquip ex ea commodo consequat. Duis aute irure dolor.\nIn reprehenderit in voluptate velit esse cillum dolore eu fugiat.\nNulla pariatur. Excepteur sint occaecat cupidatat non proident.\nSunt in culpa qui officia deserunt mollit anim id est laborum.\nPraesent malesuada eros ut felis efficitur, vitae tincidunt velit.\nCurabitur nec nisl a odio euismod fringilla non nec risus.\nMorbi sit amet nulla ac nisi faucibus tempus sit amet a justo.";
@@ -1410,7 +1410,7 @@ fn check_mouse_drag_delete() {
         Paint('After Backspace')
 
         Screen.Assert(0xF670818DB593C749)
-        CheckCursor(5, 1)
+        Cursor.Assert(5, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1447,7 +1447,7 @@ fn check_mouse_drag_4() {
         Paint('After Backspace')
 
         Screen.Assert(0xCDA423FD5EBA7168)
-        CheckCursor(4, 2)
+        Cursor.Assert(4, 2)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1473,7 +1473,7 @@ fn check_selection_copy_unicode() {
 
         Paint('Selection Unicode')
         Screen.Assert(0x4CFC4AF356572440)
-        CheckCursor(11, 2)
+        Cursor.Assert(11, 2)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('♡ love ♡')
@@ -1505,7 +1505,7 @@ fn check_selection_7_mouse_backspace_2() {
         Paint('After Backspace')
 
         Screen.Assert(0xEE8927570D0DE206)
-        CheckCursor(13, 1)
+        Cursor.Assert(13, 1)
     ";
 
     let text_print = "Unit Test zzzzSelection 7 - Mouse";    
@@ -1526,18 +1526,18 @@ fn show_line_number_increase() {
 
         Paint('Initial State')
         Screen.Assert(0x4E9A5E71C0DB16C1)
-        CheckCursor(3, 1)
+        Cursor.Assert(3, 1)
 
         Keyboard.Press(Right, 4)
 
         Paint('Cursor on space')
-        CheckCursor(7, 1)
+        Cursor.Assert(7, 1)
 
         Keyboard.Press(Enter)
 
         Paint('Cursor on space, new line')
         Screen.Assert(0xA96EF9168B8DFBB7)
-        CheckCursor(4, 2)
+        Cursor.Assert(4, 2)
     ";
 
     let text_print = "Unit Test\n\n\n\n\n\n\n\nShowLineNumber";    
@@ -1558,17 +1558,17 @@ fn show_line_number_decrease() {
 
         Paint('Initial State')
         Screen.Assert(0x601AF9C95E6A93B7)
-        CheckCursor(4, 1)
+        Cursor.Assert(4, 1)
 
         Keyboard.Press(Down, 1)
 
-        CheckCursor(4, 2)
+        Cursor.Assert(4, 2)
 
         Keyboard.Press(Backspace)
 
         Paint('Cursor at the end of the line')
         Screen.Assert(0x4E9A5E71C0DB16C1)
-        CheckCursor(12, 1)
+        Cursor.Assert(12, 1)
     ";
 
     let text_print = "Unit Test\n\n\n\n\n\n\n\n\nShowLineNumber";    
@@ -1593,7 +1593,7 @@ fn ctrl_right() {
         Paint('After Move to end of Test')
 
         Screen.Assert(0x57840FC2539DCB6E)
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1619,7 +1619,7 @@ fn ctrl_right_left() {
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0x57840FC2539DCB6E)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1644,7 +1644,7 @@ fn ctrl_shift_right() {
         Paint('After Move to end of Test')
 
         Screen.Assert(0xC20834940D3C8385)
-        CheckCursor(10, 1)
+        Cursor.Assert(10, 1)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Unit Test')
@@ -1673,7 +1673,7 @@ fn ctrl_shift_right_shift_left() {
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0xA4F9F46A799AAF21)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Unit ')
@@ -1702,7 +1702,7 @@ fn ctrl_right_shift_left() {
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0x5567B86FCDC7C972)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Test')
@@ -1735,7 +1735,7 @@ fn ctrl_shift_left_shift_right() {
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0x5567B86FCDC7C972)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
 
         Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Test')
@@ -1763,7 +1763,7 @@ fn ctrl_delete() {
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1789,7 +1789,7 @@ fn ctrl_right_ctrl_delete_1() {
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1815,7 +1815,7 @@ fn ctrl_right_ctrl_delete_2() {
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1841,7 +1841,7 @@ fn ctrl_backspace() {
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1869,7 +1869,7 @@ fn ctrl_right_ctrl_backspace_1() {
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Unit Test\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1900,7 +1900,7 @@ fn ctrl_selection_unicode_1() {
         Paint('After Delete')
 
         Screen.Assert(0x2ECEFCF1AAE2C608)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Tȅst\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1931,7 +1931,7 @@ fn ctrl_selection_unicode_2() {
         Paint('After Delete')
 
         Screen.Assert(0x2ECEFCF1AAE2C608)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Tȅst\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1962,7 +1962,7 @@ fn ctrl_selection_unicode_3() {
         Paint('After Delete')
 
         Screen.Assert(0x2ECEFCF1AAE2C608)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Ꭲȅst\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -1993,7 +1993,7 @@ fn ctrl_selection_unicode_4() {
         Paint('After Delete')
 
         Screen.Assert(0x2ECEFCF1AAE2C608)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Ꭲȅst\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -2024,7 +2024,7 @@ fn ctrl_selection_unicode_5() {
         Paint('After Delete')
 
         Screen.Assert(0x2ECEFCF1AAE2C608)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Ꭲȅst𓀀\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -2055,7 +2055,7 @@ fn ctrl_selection_unicode_6() {
         Paint('After Delete')
 
         Screen.Assert(0x2ECEFCF1AAE2C608)
-        CheckCursor(6, 1)
+        Cursor.Assert(6, 1)
     ";
 
     let text_print = "Unit Ꭲȅst𓀀\nMouse Drag\nLorem Ipsum\nLaudate Solem\nLaus Cargo et Rust";    
@@ -2079,13 +2079,13 @@ fn ctrl_right_last_word() {
 
         Paint('Before Ctrl+Right')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(16, 1)
+        Cursor.Assert(16, 1)
 
         Keyboard.Press(Ctrl+Right, 3)
 
         Paint('After Ctrl+Right')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(19, 1)
+        Cursor.Assert(19, 1)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2109,13 +2109,13 @@ fn move_up_first_row() {
 
         Paint('Before Up')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(16, 1)
+        Cursor.Assert(16, 1)
 
         Keyboard.Press(Up)
 
         Paint('After Up')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2139,13 +2139,13 @@ fn move_down_last_row() {
 
         Paint('Before Down')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(16, 1)
+        Cursor.Assert(16, 1)
 
         Keyboard.Press(Down)
 
         Paint('After Down')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(19, 1)
+        Cursor.Assert(19, 1)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2169,13 +2169,13 @@ fn move_right_new_row_1() {
 
         Paint('Before Right')
         Screen.Assert(0x167D2194D362A3F4)
-        CheckCursor(18, 1)
+        Cursor.Assert(18, 1)
 
         Keyboard.Press(Right, 2)
 
         Paint('After Right')
         Screen.Assert(0xC9B3FE9E35DFC75A)
-        CheckCursor(1, 2)
+        Cursor.Assert(1, 2)
     ";
 
     let text_print = "Laus Cargo et Rust,\nLingua fortis, codi fust,\nMem'riam sacram curat bene,\nNulla bug nec error plene.\n\nFerrum solidum, verbum clarum,\nNulla segfault, nil amarum,\nTypi fortes, vita laeta,\nNulla poena, nulla peta.\n\nConcurrentia sine metu,\nOwnership est sacrum fretu,\nIterum atque iterum scriptum,\nCompile-time servat victum.\n\nSic ad astra, sic ad gloriam,\nRust regnat in memoriam! 🚀🦀";    
@@ -2200,13 +2200,13 @@ fn move_right_new_row_2() {
 
         Paint('Before Right')
         Screen.Assert(0x167D2194D362A3F4)
-        CheckCursor(18, 9)
+        Cursor.Assert(18, 9)
 
         Keyboard.Press(Right, 7)
 
         Paint('After Right')
         Screen.Assert(0x6C1FC2EDFEA2CCAA)
-        CheckCursor(1, 9)
+        Cursor.Assert(1, 9)
     ";
 
     let text_print = "Laus Cargo et Rust,\nLingua fortis, codi fust,\nMem'riam sacram curat bene,\nNulla bug nec error plene.\n\nFerrum solidum, verbum clarum,\nNulla segfault, nil amarum,\nTypi fortes, vita laeta,\nNulla poena, nulla peta.\nConcurrentia sine metu,\nOwnership est sacrum fretu,\nIterum atque iterum scriptum,\nCompile-time servat victum.\n\nSic ad astra, sic ad gloriam,\nRust regnat in memoriam! 🚀🦀";    
@@ -2242,7 +2242,7 @@ fn enter_text_longer_line() {
 
         Paint('After Write')
         Screen.Assert(0xA21DBA7AFD486D8A)
-        CheckCursor(27, 4)
+        Cursor.Assert(27, 4)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2268,7 +2268,7 @@ fn delete_last_char() {
 
         Paint('After Delete')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(19, 1)
+        Cursor.Assert(19, 1)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2292,7 +2292,7 @@ fn backspace_first_char() {
 
         Paint('After Delete')
         Screen.Assert(0x5E5CD4BA23ACAD98)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2317,7 +2317,7 @@ fn out_ouf_bounds_mouse_click() {
 
         Paint('After Click')
         Screen.Assert(0xAFD43010ED21E34F)
-        CheckCursor(19, 1)
+        Cursor.Assert(19, 1)
     ";
 
     let text_print = "Laus Cargo et Rust";    
@@ -2343,7 +2343,7 @@ fn test_empty_file() {
         Paint('After movement')
 
         Screen.Assert(0x8E9825D0A94B134)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "";    
@@ -2369,7 +2369,7 @@ fn test_paste_ascii_art() {
         Paint('After Paste')
 
         Screen.Assert(0xDBB8C89D945A64C8)
-        CheckCursor(25, 6)
+        Cursor.Assert(25, 6)
     ";
 
     let text_print = "";    
@@ -2395,7 +2395,7 @@ fn test_paste_ascii_art_crlf() {
         Paint('After Paste')
 
         Screen.Assert(0xDBB8C89D945A64C8)
-        CheckCursor(25, 6)
+        Cursor.Assert(25, 6)
     ";
 
     let text_print = "";    
@@ -2425,7 +2425,7 @@ fn test_paste_ascii_art_crlf_ctrl_back() {
         Keyboard.Press(Right, 5)
 
         Screen.Assert(0x8E9825D0A94B134)
-        CheckCursor(1, 1)
+        Cursor.Assert(1, 1)
     ";
 
     let text_print = "";    
@@ -2451,7 +2451,7 @@ fn scroll_with_scrollbars_and_linenumbers() {
 
         Paint('After moving')
         Screen.Assert(0x3BD6EA5E0E57E262)
-        CheckCursor(58, 1)
+        Cursor.Assert(58, 1)
     ";
 
     let text_print = "Issue #85 TextArea with LineNumber and ScrollBars enabled, causes lines to be shorter\nPlease fix";    
@@ -2547,7 +2547,7 @@ fn pub_fn_move_set_cursor_position() {
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
-        CheckCursor(20, 1)
+        Cursor.Assert(20, 1)
     ";
 
     #[Window(events=ButtonEvents, internal=true)]
@@ -2597,7 +2597,7 @@ fn pub_fn_move_set_cursor_position_2() {
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
-        CheckCursor(20, 1)
+        Cursor.Assert(20, 1)
     ";
 
     #[Window(events=ButtonEvents, internal=true)]
@@ -2647,7 +2647,7 @@ fn pub_fn_remove_text() {
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
-        CheckCursor(23, 1)
+        Cursor.Assert(23, 1)
         Screen.Assert(0xE9B4911842E8EC73)
     ";
 
@@ -2693,7 +2693,7 @@ fn pub_fn_select_text() {
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
-        CheckCursor(34, 1)
+        Cursor.Assert(34, 1)
     ";
 
     #[Window(events=ButtonEvents, internal=true)]
@@ -2743,7 +2743,7 @@ fn pub_fn_delete_selection() {
 
         Mouse.Click(50, 8, right)
         Paint('After Click')
-        CheckCursor(23, 1)
+        Cursor.Assert(23, 1)
         Screen.Assert(0xE9B4911842E8EC73)
     ";
 
@@ -2792,7 +2792,7 @@ fn display_text_with_tabs_script_no_panic() {
         Screen.Assert(0xCDEAC84662E26DB7)
         Keyboard.Press(Right, 8)
         Paint('After 8 Right')
-        CheckCursor(13, 1)
+        Cursor.Assert(13, 1)
         Screen.Assert(0xCDEAC84662E26DB7)
     ";
 
@@ -2903,7 +2903,7 @@ fn check_mouse_click_outside_text() {
         Mouse.Click(10, 5, left)
         Paint('Cursor at the end of the text')
         Screen.Assert(0x1F061AF79FD979F6)
-        CheckCursor(16, 4)
+        Cursor.Assert(16, 4)
     ";
 
     let mut ta = TextArea::new("", layout!("l:1,t:1,r:1,b:3"), textarea::Flags::ShowLineNumber);
@@ -2930,7 +2930,7 @@ fn delete_selection_after_multibyte_cursor_column() {
         Keyboard.Press(Shift+Right, 5)
         Keyboard.Press(Backspace)
         Paint('After deleting hello')
-        CheckCursor(3, 1)
+        Cursor.Assert(3, 1)
         Screen.Assert(0x6E10362D92DE705B)
     ";
 
@@ -2951,7 +2951,7 @@ fn delete_selection_after_cjk_cursor_column() {
         Keyboard.Press(Shift+Right, 2)
         Keyboard.Press(Delete)
         Paint('After deleting xx')
-        CheckCursor(3, 1)
+        Cursor.Assert(3, 1)
         Screen.Assert(0x147C2B824033A0FF)
     ";
 
@@ -2971,7 +2971,7 @@ fn paint_horizontal_scroll_multibyte_uses_char_columns() {
         Paint.Enable(false)
         Keyboard.Press(Right, 20)
         Paint('Scrolled past window over CJK')
-        CheckCursor(18, 1)
+        Cursor.Assert(18, 1)
         Screen.Assert(0x9D9531C91F91044)
     ";
 

@@ -125,7 +125,7 @@ fn check_threestatebox_plusminus_mode() {
         Paint.Enable(false)
         Paint('Mode: PlusMinus')   
         Screen.Assert(0xFB01E18C872A6FAC)  
-        CheckCursor(7,7)
+        Cursor.Assert(7,7)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:10"), window::Flags::None);
@@ -146,7 +146,7 @@ fn check_threestatebox_ascii_mode() {
         Paint.Enable(false)
         Paint('Mode: Ascii')   
         Screen.Assert(0xD0B1AF4745F5E714)  
-        CheckCursor(8,7)
+        Cursor.Assert(8,7)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:10"), window::Flags::None);
@@ -166,7 +166,7 @@ fn check_threestatebox_checkbox_mode() {
         Paint.Enable(false)
         Paint('Mode: Checkbox')   
         Screen.Assert(0x5E5E498E662812C4)  
-        CheckCursor(7,7)
+        Cursor.Assert(7,7)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:10"), window::Flags::None);
@@ -186,7 +186,7 @@ fn check_threestatebox_checkmark_mode() {
         Paint.Enable(false)
         Paint('Mode: Checkmark')   
         Screen.Assert(0xE0405A261573BF34)  
-        CheckCursor(7,7)
+        Cursor.Assert(7,7)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:10"), window::Flags::None);
@@ -206,7 +206,7 @@ fn check_threestatebox_fill_mode() {
         Paint.Enable(false)
         Paint('Mode: FilledBox')   
         Screen.Assert(0x328C09CF38889778)  
-        CheckCursor(7,7)
+        Cursor.Assert(7,7)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:10"), window::Flags::None);
@@ -226,7 +226,7 @@ fn check_threestatebox_yes_no_mode() {
         Paint.Enable(false)
         Paint('Mode: YesNo')   
         Screen.Assert(0xB7778A06B2B9C2B4)  
-        CheckCursor(8,7)
+        Cursor.Assert(8,7)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:10"), window::Flags::None);

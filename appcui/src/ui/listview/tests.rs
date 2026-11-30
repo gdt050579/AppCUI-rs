@@ -2553,7 +2553,7 @@ fn check_filter_details_without_groups() {
         Keyboard.TypeText('mi')
         Paint('2. Cursor on Mike, [Mike,Mihai and Gheorghe are visible]')
         Screen.Assert(0x5707D2B5B51914B3)
-        CheckCursor(4,11)
+        Cursor.Assert(4,11)
         Keyboard.Press(Escape)  
         Paint('3. All items (curson on Mike)')
         Screen.Assert(0x24EE099411C373FD)  
@@ -2564,7 +2564,7 @@ fn check_filter_details_without_groups() {
         Keyboard.TypeText('Bucharest')
         Paint('5. Cursor on Ion, [Ion and Marin are visible]')
         Screen.Assert(0x5C51D19861045FDD)
-        CheckCursor(11,11)
+        Cursor.Assert(11,11)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2584,7 +2584,7 @@ fn check_filter_details_with_groups() {
         Keyboard.TypeText('mi')
         Paint('2. Cursor on Mike, USA and Romania groups are visible')
         Screen.Assert(0x72A1E99690D4D151)
-        CheckCursor(4,11)
+        Cursor.Assert(4,11)
         Keyboard.Press(Escape)  
         Paint('3. All items (curson on Mike)')
         Screen.Assert(0x93075CC668AB036B)  
@@ -2595,7 +2595,7 @@ fn check_filter_details_with_groups() {
         Keyboard.TypeText('Bucharest')
         Paint('5. Cursor on Ion, Romania group is visible with two items')
         Screen.Assert(0x4DC512A82409096)
-        CheckCursor(11,11)
+        Cursor.Assert(11,11)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");

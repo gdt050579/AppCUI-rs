@@ -152,16 +152,16 @@ fn check_colorpicker_cursor_on_transparent() {
         Keyboard.Press(Space)
         Paint('Opened')
         Screen.Assert(0x81B57ECA929B2BAD)
-        CheckCursor(23,4)
+        Cursor.Assert(23,4)
         Keyboard.Press(Left)
         Paint('Teal color')
         Screen.Assert(0xCA074786AF1579B4)
-        CheckCursor(hidden)    
+        Cursor.Assert(hidden)    
         Keyboard.Press(Right) 
         Keyboard.Press(Escape)  
         Paint('Transparent color') 
         Screen.Assert(0x62D1C24D1EB6AB17)
-        CheckCursor(hidden)
+        Cursor.Assert(hidden)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:50,h:11");

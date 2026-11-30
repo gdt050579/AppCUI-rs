@@ -1,7 +1,7 @@
 use crate::backend::debug::clipboard_commands::ClipboardAssertCommand;
 use crate::backend::debug::clipboard_commands::ClipboardClearCommand;
 use crate::backend::debug::clipboard_commands::ClipboardSetTextCommand;
-use crate::backend::debug::check_cursor_command::CheckCursorCommand;
+use crate::backend::debug::cursor_commands::CursorAssertCommand;
 use crate::backend::debug::screen_assert_command::ScreenAssertCommand;
 use crate::backend::debug::error_disable_command::ErrorDisableCommand;
 use crate::backend::debug::keyboard_commands::KeyboardSetModifiersCommand;
@@ -387,14 +387,14 @@ fn check_checkhash_errors() {
 #[test]
 fn check_checkcursor_errors() {
     // invalid number of parameters
-    assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(1,2,3,4)").unwrap()).is_err());
-    assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(1,2,3)").unwrap()).is_err());
-    assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor()").unwrap()).is_err());
+    assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(1,2,3,4)").unwrap()).is_err());
+    assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(1,2,3)").unwrap()).is_err());
+    assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert()").unwrap()).is_err());
     // invalid one-parameter value (should be hidden or false)
-    assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(blablabla)").unwrap()).is_err());
+    assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(blablabla)").unwrap()).is_err());
     // invalid position values (integers)
-    assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(x,0)").unwrap()).is_err());
-    assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(0,y)").unwrap()).is_err());
+    assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(x,0)").unwrap()).is_err());
+    assert!(CursorAssertCommand::new(&CommandParser::new("Cursor.Assert(0,y)").unwrap()).is_err());
 }
 
 #[test]

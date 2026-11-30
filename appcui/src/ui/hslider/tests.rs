@@ -252,7 +252,7 @@ fn check_keyboard_step() {
         //Error.Disable(true)
         Paint('initial state, value 5')
         Screen.Assert(0x556B92331A5FB8F5)
-        CheckCursor(hidden)
+        Cursor.Assert(hidden)
         Keyboard.Press(Right)
         Paint('value 6')
         Screen.Assert(0x667E0BA40D9C3E7D)

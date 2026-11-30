@@ -6,19 +6,19 @@ fn check_radiobox_creation() {
         Paint.Enable(false)
         Paint('some radioboxes')   
         Screen.Assert(0xADBC43945D44CAEE)  
-        CheckCursor(13,5) 
+        Cursor.Assert(13,5) 
         Keyboard.Press(Space)
         Paint('third radiobox checked')  
         Screen.Assert(0x349455E173D3F586) 
-        CheckCursor(13,5) 
+        Cursor.Assert(13,5) 
         Keyboard.Press(Tab,2)
         Paint('second radiobox selected')  
         Screen.Assert(0xAA97B2213D654C16) 
-        CheckCursor(13,4) 
+        Cursor.Assert(13,4) 
         Keyboard.Press(Space)
         Paint('second radiobox checked')  
         Screen.Assert(0x3BA39654D6BE3162)
-        CheckCursor(13,4) 
+        Cursor.Assert(13,4) 
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -35,19 +35,19 @@ fn check_radiobox_macro_creation() {
         Paint.Enable(false)
         Paint('some radioboxes')   
         Screen.Assert(0xADBC43945D44CAEE)  
-        CheckCursor(13,5) 
+        Cursor.Assert(13,5) 
         Keyboard.Press(Space)
         Paint('third radiobox checked')  
         Screen.Assert(0x349455E173D3F586) 
-        CheckCursor(13,5) 
+        Cursor.Assert(13,5) 
         Keyboard.Press(Tab,2)
         Paint('second radiobox selected')  
         Screen.Assert(0xAA97B2213D654C16) 
-        CheckCursor(13,4) 
+        Cursor.Assert(13,4) 
         Keyboard.Press(Space)
         Paint('second radiobox checked')  
         Screen.Assert(0x3BA39654D6BE3162)
-        CheckCursor(13,4) 
+        Cursor.Assert(13,4) 
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
@@ -234,7 +234,7 @@ fn check_radiobox_ascii_mode() {
         Paint.Enable(false)
         Paint('Ascii mode')   
         Screen.Assert(0x7ECA8EE81C4146D5)  
-        CheckCursor(8,4)
+        Cursor.Assert(8,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);
@@ -251,7 +251,7 @@ fn check_radiobox_circle_mode() {
         Paint.Enable(false)
         Paint('Circle mode')   
         Screen.Assert(0x176C684A28254301)  
-        CheckCursor(7,4)
+        Cursor.Assert(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);
@@ -268,7 +268,7 @@ fn check_radiobox_diamond_mode() {
         Paint.Enable(false)
         Paint('Diamond mode')   
         Screen.Assert(0xAA65B0D6A6E73527)  
-        CheckCursor(7,4)
+        Cursor.Assert(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);
@@ -285,7 +285,7 @@ fn check_radiobox_bullet_mode() {
         Paint.Enable(false)
         Paint('Bullet mode')   
         Screen.Assert(0x45256EA616AA01D2)  
-        CheckCursor(7,4)
+        Cursor.Assert(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);
@@ -302,7 +302,7 @@ fn check_radiobox_target_mode() {
         Paint.Enable(false)
         Paint('Target mode')   
         Screen.Assert(0xB5D3F04A3579075F)  
-        CheckCursor(7,4)
+        Cursor.Assert(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);
@@ -319,7 +319,7 @@ fn check_radiobox_is_selected() {
         Paint.Enable(false)
         Paint('Initial state')   
         Screen.Assert(0xAA65B0D6A6E73527)  
-        CheckCursor(7,4)
+        Cursor.Assert(7,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);

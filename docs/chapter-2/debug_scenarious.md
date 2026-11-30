@@ -85,8 +85,8 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 | Command                | Purpose                                                                                                                                                             |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Screen.Assert(hash)`  | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                 |
-| `CheckCursor(x,y)`     | checks if the cursor (caret) is at a specific position                                                                                                              |
-| `CheckCursor(hidden)`  | checks if the cursor (caret) is hidden (not visible). You can also check this by using `false` instead of `hidden`.                                                 |
+| `Cursor.Assert(x,y)`     | checks if the cursor (caret) is at a specific position                                                                                                              |
+| `Cursor.Assert(hidden)`  | checks if the cursor (caret) is hidden (not visible). You can also check this by using `false` instead of `hidden`.                                                 |
 | `Error.Disable(value)` | enables or disables errors when testing the hashes or cursor position. `value` is a boolean value (**true** or **false**). By default, errors are **NOT** disabled. |
 
 ## Example

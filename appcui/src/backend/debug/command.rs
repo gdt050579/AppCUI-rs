@@ -5,7 +5,7 @@ use crate::system::SystemEvent;
 use crate::input::KeyModifier;
 
 use super::{
-    check_cursor_command::CheckCursorCommand, 
+    cursor_commands::CursorAssertCommand, 
     screen_assert_command::ScreenAssertCommand, 
 
     clipboard_commands::ClipboardClearCommand, 
@@ -43,7 +43,7 @@ pub(super) enum Command {
     PaintEnable(PaintEnableCommand),
     ErrorDisable(ErrorDisableCommand),
     ScreenAssert(ScreenAssertCommand),
-    CheckCursor(CheckCursorCommand),
+    CursorAssert(CursorAssertCommand),
     Resize(ResizeCommand),
     KeyboardPress(KeyboardPressCommand),
     KeyboardSetModifiers(KeyboardSetModifiersCommand),
@@ -106,9 +106,9 @@ impl Command {
                 let variant = ScreenAssertCommand::new(&cp)?;
                 Ok(Command::ScreenAssert(variant))
             }
-            "CheckCursor" => {
-                let variant = CheckCursorCommand::new(&cp)?;
-                Ok(Command::CheckCursor(variant))
+            "Cursor.Assert" => {
+                let variant = CursorAssertCommand::new(&cp)?;
+                Ok(Command::CursorAssert(variant))
             }          
             "Error.Disable" => {
                 let variant = ErrorDisableCommand::new(&cp)?;
@@ -168,7 +168,7 @@ impl Command {
             Command::ForceRepaint(_) => {}
             Command::ErrorDisable(_) => {}
             Command::ScreenAssert(_) => {}
-            Command::CheckCursor(_) => {},
+            Command::CursorAssert(_) => {},
             Command::ClipboardAssert(_) => {},
             Command::ClipboardSetText(_) => {},
             Command::ClipboardClear(_) => {},

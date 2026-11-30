@@ -402,7 +402,7 @@ impl Backend for DebugTerminal {
                     RuntimeManager::get().request_repaint();
                     return None;
                 }
-                Command::CheckCursor(obj) => {
+                Command::CursorAssert(obj) => {
                     self.paint = false; // I don't want to paint anything --> just store the hash
                     self.cursor_point_to_check = Some(obj.get_point()); // next time I paint --> I will check it
                     RuntimeManager::get().request_repaint();

@@ -7,7 +7,7 @@ fn check_create() {
         Paint.Enable(false)
         Paint('1. Initial State')
         Screen.Assert(0xFFD1CBFB9AAB7083)
-        CheckCursor(22,6)
+        Cursor.Assert(22,6)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("TimePicker,d:fill");
@@ -52,7 +52,7 @@ fn check_create_proc_macro() {
         Paint.Enable(false)
         Paint('1. Initial State')
         Screen.Assert(0xFFD1CBFB9AAB7083)
-        CheckCursor(22,6)
+        Cursor.Assert(22,6)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("TimePicker,d:fill");
@@ -73,7 +73,7 @@ fn check_create_ampm() {
         Paint.Enable(false)
         Paint('1. Initial State')
         Screen.Assert(0xCB62EDEF1A6707EB)
-        CheckCursor(22,6)
+        Cursor.Assert(22,6)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("TimePicker,d:fill");
@@ -118,7 +118,7 @@ fn check_create_ampm_proc_macro() {
         Paint.Enable(false)
         Paint('1. Initial State')
         Screen.Assert(0xCB62EDEF1A6707EB)
-        CheckCursor(22,6)
+        Cursor.Assert(22,6)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("TimePicker,d:fill");
@@ -554,24 +554,24 @@ fn check_change_time() {
         Keyboard.TypeText('0')
         Paint('2. [02]:34:56 PM')
         Screen.Assert(0xD8346764C90F384C)
-        CheckCursor(4,8)
+        Cursor.Assert(4,8)
         Keyboard.Press(Tab)
         Paint('3. [12]:34')
         Screen.Assert(0x31E27232BB1AEC7C)
-        CheckCursor(3,2)
+        Cursor.Assert(3,2)
         Keyboard.TypeText('2312')
         Paint('4. [23]:12')
         Screen.Assert(0x8E94DDEA55D3486E)
-        CheckCursor(3,2)
+        Cursor.Assert(3,2)
         Keyboard.Press(Tab)
         Keyboard.TypeText('111')
         Paint('5. 11:[14]:56')
         Screen.Assert(0x10B2A67452174DE7)
-        CheckCursor(7,4)
+        Cursor.Assert(7,4)
         Keyboard.TypeText('9')
         Paint('6. 11:19:[56] (nothing happens)')
         Screen.Assert(0xF9D4D25F0B3FA7A6)
-        CheckCursor(9,4)
+        Cursor.Assert(9,4)
         Keyboard.Press(Right)
         Paint('7. [11]:19:56')
         Screen.Assert(0xDACE1E3FB44C23F6)
@@ -588,7 +588,7 @@ fn check_change_time() {
         // 2 is valid for the first digit, but 2 follow by 9 is not so it will be normalized to 23
         Paint('11. [23]:19:56')
         Screen.Assert(0x197F2C35E0E53D1B)
-        CheckCursor(4,4)
+        Cursor.Assert(4,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("TimePicker,d:fill");
@@ -702,15 +702,15 @@ fn check_delete_digit() {
         Keyboard.TypeText('0')
         Paint('2. [02]:35:56')
         Screen.Assert(0xC5759BE5B8776213)
-        CheckCursor(4,4)
+        Cursor.Assert(4,4)
         Keyboard.Press(Backspace)
         Paint('3. [02]:35:56')
         Screen.Assert(0xC5759BE5B8776213)
-        CheckCursor(3,4)
+        Cursor.Assert(3,4)
         Keyboard.TypeText('2')
         Paint('4. [22]:35:56')
         Screen.Assert(0xFECE992CDAFDEDE5)
-        CheckCursor(4,4)
+        Cursor.Assert(4,4)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("TimePicker,d:fill");
