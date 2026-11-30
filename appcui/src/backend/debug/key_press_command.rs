@@ -23,7 +23,7 @@ impl KeyPressCommand {
         let k = parser.get_key(0);
         if k.is_none() {
             return Err(ParserError::new(
-                "First parameter for Key.Press must a know key or key combination",
+                "First parameter for Key.Press must be a known key or key combination",
             ));
         }
         if pcount == 2 {
@@ -36,7 +36,7 @@ impl KeyPressCommand {
             }
             if t.unwrap() < 1 {
                 return Err(ParserError::new(
-                    "Number of times a key should be send must be a positive (>=1) number",
+                    "Number of times a key should be sent must be a positive (>=1) number",
                 ));
             }
             Ok(Self {
