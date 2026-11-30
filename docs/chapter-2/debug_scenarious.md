@@ -76,8 +76,8 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 | Command                       | Purpose                                                                                                                                                                                                                                                                                                                                                                                    |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `Screen.Assert(hash)`         | checks if the hash computed over the current virtual screen is as expected. If not, it will panic. This is useful for unit testing.                                                                                                                                                                                                                                                        |
-| `Screen.Paint([state_name])`` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The optional parameter `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Screen.Paint` commands are being used and you need to differentiate between them. |
-| `Screen.Repaint()`            | forces a repaint of the current virtua screen (mostly used for benchmarking)                                                                                                                                                                                                                                                                                                               |
+| `Screen.Paint([state_name])` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The optional parameter `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Screen.Paint` commands are being used and you need to differentiate between them. |
+| `Screen.Repaint()`            | requests a repaint of the current virtual screen without printing it. Unlike `Screen.Paint`, it is not ignored when painting is disabled (mostly used for benchmarking).                                                                                                                                                                                                                                                                                                               |
 
 
 ## Cursor related commands
@@ -92,7 +92,7 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 | Command               | Purpose                                                                                                                                                                                            |
 | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Paint.Enable(value)` | enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored. By default, all paints are enabled. |
+| `Paint.Enable(value)` | enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Screen.Paint` will be ignored. By default, all paints are enabled. |
 
 ## System events
 
@@ -162,7 +162,7 @@ Let's break the event script in pieces and see exactly what is supposed to happe
 ```
 We can inspect whether the position of the window is correct. We can also see the hash computed for the entire virtual screen: `0xB1471A30B30F5C6C` (this can help us perform further checks).
 
-2. `Screen.Assert(0xB1471A30B30F5C6C)` - this computes the hash for the entire virtual screen and then checks it against the expected one. The usual scenario here is that we first apply a `Paint` command, validate it, and then write the `Screen.Assert` command with the hash obtained from the `Paint` command. This way, if something changes in the logic or code of the program, the new hash will be different. **If the hash for the virtual screen is not as expected, the application will panic**. If used in a test, this behavior will fail the test.
+2. `Screen.Assert(0xB1471A30B30F5C6C)` - this computes the hash for the entire virtual screen and then checks it against the expected one. The usual scenario here is that we first apply a `Screen.Paint` command, validate it, and then write the `Screen.Assert` command with the hash obtained from the `Screen.Paint` command. This way, if something changes in the logic or code of the program, the new hash will be different. **If the hash for the virtual screen is not as expected, the application will panic**. If used in a test, this behavior will fail the test.
 
 3. `Mouse.Drag(30,3,35,5)` this command does the following:
     - moves the mouse to the **(30,3)** coordinate (over the title of the window)
@@ -196,7 +196,7 @@ We can inspect whether the position of the window is correct. We can also see th
 
 5. `Screen.Assert(0x419533D4BBEFE538)` - finally we check the new hash to see if it matches the one we expect.
 
-**Remark:** Using unit tests (while it works with the `Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add another command at the beginning of the script: `Paint.Enable(false)`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
+**Remark:** Using unit tests (while it works with the `Screen.Paint` command activated) might look strange on the actual screen (especially if all you need is to validate an example). As such, it is best that after an example such as the previous one has been validated, you add another command at the beginning of the script: `Paint.Enable(false)`. This will not change the logic of the script; instead, it will not print anything on the screen. The final test function should then look like this:
 
 ```rs
 use appcui::prelude::*;
