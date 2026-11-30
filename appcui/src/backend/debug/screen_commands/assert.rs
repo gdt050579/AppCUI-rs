@@ -1,11 +1,11 @@
-use super::command_parser::{CommandParser, ParserError};
+use super::super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct ScreenAssertCommand {
+pub(crate) struct ScreenAssertCommand {
     value: u64,
 }
 
 impl ScreenAssertCommand {
-    pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
+    pub(crate) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         if parser.get_params_count() != 1 {
             return Err(ParserError::new("Screen.Assert command has one parameters !"));
         }
@@ -15,7 +15,7 @@ impl ScreenAssertCommand {
             Err(ParserError::new("Screen.Assert (invalid hash) --> use a hexadecimal format 0x...."))
         }
     }
-    pub(super) fn get_hash(&self) -> u64 {
+    pub(crate) fn get_hash(&self) -> u64 {
         self.value
     }
 }

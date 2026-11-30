@@ -6,7 +6,7 @@ use crate::input::KeyModifier;
 
 use super::{
     cursor_commands::CursorAssertCommand, 
-    screen_assert_command::ScreenAssertCommand, 
+    screen_commands::ScreenAssertCommand, 
 
     clipboard_commands::ClipboardClearCommand, 
     clipboard_commands::ClipboardSetTextCommand, 
