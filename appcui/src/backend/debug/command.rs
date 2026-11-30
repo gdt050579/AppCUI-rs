@@ -39,9 +39,8 @@ pub(super) enum Command {
     MouseDrag(MouseDragCommand),
     MouseScroll(MouseScrollCommand),
     ScreenPaint(ScreenPaintCommand),
-    PaintEnable(PaintEnableCommand),
-    ErrorDisable(ErrorDisableCommand),
     ScreenAssert(ScreenAssertCommand),
+    ScreenRepaint(ScreenRepaintCommand),
     CursorAssert(CursorAssertCommand),
     TerminalResize(TerminalResizeCommand),
     KeyboardPress(KeyboardPressCommand),
@@ -50,8 +49,10 @@ pub(super) enum Command {
     ClipboardSetText(ClipboardSetTextCommand),
     ClipboardClear(ClipboardClearCommand),
     ClipboardAssert(ClipboardAssertCommand),
+
+    PaintEnable(PaintEnableCommand),
+    ErrorDisable(ErrorDisableCommand),
     DisableChecks(DisableChecks),
-    ScreenRepaint(ScreenRepaintCommand),
 }
 impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
