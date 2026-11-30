@@ -120,7 +120,7 @@ impl Settings {
             }
             return Err(ParserError::from_text("Invalid 'paint' value (should be true or false)", text, start_value, end_value));
         }
-        Err(ParserError::from_text("Invalid key", text, start_key, end_key))
+        Err(ParserError::from_text("Invalid settings key (accepted keys are 'paint')", text, start_key, end_key))
     }
     fn skip_comment(buf: &[u8], idx: usize) -> usize {
         let mut idx = idx;

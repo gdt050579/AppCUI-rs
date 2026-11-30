@@ -22,7 +22,6 @@ pub(crate) struct DebugTerminal {
     commands: VecDeque<Command>,
     sys_events: VecDeque<SystemEvent>,
     paint: bool,
-    ignore_paint_command: bool,
     checks_are_enabled: bool,
     paint_title: String,
     hash_to_test: Option<u64>,
@@ -77,7 +76,6 @@ impl DebugTerminal {
             commands,
             sys_events: VecDeque::with_capacity(8),
             paint: false,
-            ignore_paint_command: false,
             errors_disabled: false,
             checks_are_enabled: true,
             paint_title: String::new(),
@@ -367,7 +365,7 @@ impl Backend for DebugTerminal {
         if let Some(cmd) = self.commands.pop_front() {
             cmd.generate_event(self.mouse_pos, self.keymodifier_state, &mut self.sys_events);
             // check for paint command
-            if !self.ignore_paint_command {
+            if self.settings.paint_enabled {
                 if let Some(title) = cmd.get_paint_command_title() {
                     self.paint_title = title;
                     RuntimeManager::get().request_repaint();
@@ -391,7 +389,7 @@ impl Backend for DebugTerminal {
                     return None;
                 }
                 Command::PaintEnable(obj) => {
-                    self.ignore_paint_command = !obj.is_paint_enabled();
+                    //self.ignore_paint_command = !obj.is_paint_enabled();
                     return None;
                 }
                 Command::DisableChecks(_) => {
