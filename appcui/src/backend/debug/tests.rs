@@ -5,8 +5,8 @@ use crate::backend::debug::clipboard_clear_command::ClipboardClearCommand;
 use crate::backend::debug::clipboard_settext_command::ClipboardSetTextCommand;
 use crate::backend::debug::error_disable_command::ErrorDisableCommand;
 use crate::backend::debug::keymodifier_command::KeyModifierCommand;
-use crate::backend::debug::key_press_command::KeyPressCommand;
-use crate::backend::debug::keytypetext_command::KeyTypeTextCommand;
+use crate::backend::debug::key_press_command::KeyboardPressCommand;
+use crate::backend::debug::keytypetext_command::KeyboardTypeTextCommand;
 use crate::backend::debug::mouse_click_command::MouseClickCommand;
 use crate::backend::debug::mouse_doubleclick_command::MouseDoubleClickCommand;
 use crate::backend::debug::mouse_drag_command::MouseDragCommand;
@@ -304,23 +304,23 @@ fn check_mouse_drag_errors() {
 #[test]
 fn check_key_type_text_errors() {
     // invalid number of parameters
-    assert!(KeyTypeTextCommand::new(&CommandParser::new("Key.TypeText(1,2,3,4)").unwrap()).is_err());
-    assert!(KeyTypeTextCommand::new(&CommandParser::new("Key.TypeText(1,2)").unwrap()).is_err());
-    assert!(KeyTypeTextCommand::new(&CommandParser::new("Key.TypeText(1,2,3)").unwrap()).is_err());
-    assert!(KeyTypeTextCommand::new(&CommandParser::new("Key.TypeText()").unwrap()).is_err());
+    assert!(KeyboardTypeTextCommand::new(&CommandParser::new("Keyboard.TypeText(1,2,3,4)").unwrap()).is_err());
+    assert!(KeyboardTypeTextCommand::new(&CommandParser::new("Keyboard.TypeText(1,2)").unwrap()).is_err());
+    assert!(KeyboardTypeTextCommand::new(&CommandParser::new("Keyboard.TypeText(1,2,3)").unwrap()).is_err());
+    assert!(KeyboardTypeTextCommand::new(&CommandParser::new("Keyboard.TypeText()").unwrap()).is_err());
 }
 
 #[test]
 fn check_key_pressed_errors() {
     // invalid number of parameters
-    assert!(KeyPressCommand::new(&CommandParser::new("Key.Press(1,2,3,4)").unwrap()).is_err());
-    assert!(KeyPressCommand::new(&CommandParser::new("Key.Press(1,2,3)").unwrap()).is_err());
-    assert!(KeyPressCommand::new(&CommandParser::new("Key.Press()").unwrap()).is_err());
+    assert!(KeyboardPressCommand::new(&CommandParser::new("Keyboard.Press(1,2,3,4)").unwrap()).is_err());
+    assert!(KeyboardPressCommand::new(&CommandParser::new("Keyboard.Press(1,2,3)").unwrap()).is_err());
+    assert!(KeyboardPressCommand::new(&CommandParser::new("Keyboard.Press()").unwrap()).is_err());
     // ivalid key
-    assert!(KeyPressCommand::new(&CommandParser::new("Key.Press(blablabla)").unwrap()).is_err());
+    assert!(KeyboardPressCommand::new(&CommandParser::new("Keyboard.Press(blablabla)").unwrap()).is_err());
     // invalid number of times
-    assert!(KeyPressCommand::new(&CommandParser::new("Key.Press(Enter,blablabla)").unwrap()).is_err());
-    assert!(KeyPressCommand::new(&CommandParser::new("Key.Press(Enter,0)").unwrap()).is_err());
+    assert!(KeyboardPressCommand::new(&CommandParser::new("Keyboard.Press(Enter,blablabla)").unwrap()).is_err());
+    assert!(KeyboardPressCommand::new(&CommandParser::new("Keyboard.Press(Enter,0)").unwrap()).is_err());
 }
 
 #[test]

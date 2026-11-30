@@ -336,7 +336,7 @@ macro_rules! impl_terminal_builder_methods {
         /// * `Mouse.Scroll(x,y,direction,times)` simulates the wheel mouse being rotated into a direction (one of `top`, `bottom`, `left`, `right`) for a number of times. The `times` parameter must be biggen than 0.
         ///
         /// **Key related commands**
-        /// * `Key.Press(key)` where key can be any combination of keys
+        /// * `Keyboard.Press(key)` where key can be any combination of keys
         ///
         /// **Paint related commands**
         /// * `Paint(name)` paints the current virtual screen into the current screen using ANSI codes.
@@ -355,7 +355,7 @@ macro_rules! impl_terminal_builder_methods {
         ///
         /// let script = "
         ///     Paint(initial)
-        ///     Key.Press(Escape)
+        ///     Keyboard.Press(Escape)
         /// ";
         /// App::new()
         ///     .size(Size::new(60, 10))

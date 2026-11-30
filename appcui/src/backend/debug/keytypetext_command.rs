@@ -7,16 +7,16 @@ use crate::{
 
 use super::command_parser::{CommandParser, ParserError};
 
-pub(super) struct KeyTypeTextCommand {
+pub(super) struct KeyboardTypeTextCommand {
     text: String
 }
 
-impl KeyTypeTextCommand {
+impl KeyboardTypeTextCommand {
     pub(super) fn new(parser: &CommandParser) -> Result<Self, ParserError> {
         let pcount = parser.get_params_count();
         if pcount != 1 {
             return Err(ParserError::new(
-                "Key.TypeText command requires one parameter (the text that needs to be entered)",
+                "Keyboard.TypeText command requires one parameter (the text that needs to be entered)",
             ));
         }
         Ok(Self {

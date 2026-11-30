@@ -9,7 +9,7 @@ fn check_move_left_right_1() {
         CheckCursor(1, 1)
 
         // pressed Right arrow 4 times
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
 
         Paint('Cursor on space')
         Screen.Assert(0xA7E1DBC20D842008)
@@ -35,10 +35,10 @@ fn check_move_left_right_2() {
         Paint.Enable(false)
 
         // pressed Left arrow 3 times, this should not change the cursor
-        Key.Press(Left, 3)
+        Keyboard.Press(Left, 3)
         
         // pressed Right arrow 4 times
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
 
         Paint('Cursor on space')
         Screen.Assert(0x4F5508D58B910808)
@@ -63,16 +63,16 @@ fn check_move_left_right_3() {
         Paint.Enable(false)
 
         // pressed Left arrow 3 times, this should not change the cursor
-        Key.Press(Left, 3)
+        Keyboard.Press(Left, 3)
         
         // pressed Right arrow 4 times
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
 
         // pressed Left arrow 3 times
-        Key.Press(Left, 3)
+        Keyboard.Press(Left, 3)
 
         // pressed Right arrow 2 times
-        Key.Press(Right, 2)
+        Keyboard.Press(Right, 2)
 
         Paint('Cursor on t')
         Screen.Assert(0x4114051D9BA975C9)
@@ -97,7 +97,7 @@ fn check_newline_parsing_move_right_next_line() {
         Paint.Enable(false)
 
         // pressed Right arrow 4 times
-        Key.Press(Right, 12)
+        Keyboard.Press(Right, 12)
 
         Paint('Text with newlines, cursor on N')
         Screen.Assert(0x27515333FFC2FBA2)
@@ -143,9 +143,9 @@ fn check_newline_parsing_move_right_next_line_left_move_back() {
         Paint.Enable(false)
 
         // pressed Right arrow 12 times
-        Key.Press(Right, 12)
+        Keyboard.Press(Right, 12)
 
-        Key.Press(Left, 4)
+        Keyboard.Press(Left, 4)
 
         Paint('Text with newlines, cursor on t')
         Screen.Assert(0x27515333FFC2FBA2)
@@ -169,7 +169,7 @@ fn check_selection_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Shift+Right, 4)
+        Keyboard.Press(Shift+Right, 4)
 
         Paint('Selection 1')
         Screen.Assert(0x9B960662CA00857C)
@@ -193,10 +193,10 @@ fn check_selection_2() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 3)
-        Key.Press(Shift+Right, 6)
+        Keyboard.Press(Right, 3)
+        Keyboard.Press(Shift+Right, 6)
 
-        Key.Press(Shift+Left, 3)
+        Keyboard.Press(Shift+Left, 3)
 
         Paint('Selection 2')
         Screen.Assert(0xA0DC8380AD0B4EA3)
@@ -220,10 +220,10 @@ fn check_selection_3() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 3)
-        Key.Press(Shift+Right, 6)
+        Keyboard.Press(Right, 3)
+        Keyboard.Press(Shift+Right, 6)
 
-        Key.Press(Shift+Left, 8)
+        Keyboard.Press(Shift+Left, 8)
 
         Paint('Selection 3')
         Screen.Assert(0xF020E9F24E406958)
@@ -245,12 +245,12 @@ fn check_selection_3() {
 fn check_select_all() {
     let script = "
         Paint.Enable(false)
-        Key.Press(Right, 5)
-        Key.Press(Ctrl+A)
+        Keyboard.Press(Right, 5)
+        Keyboard.Press(Ctrl+A)
         Paint('Select All')
         Screen.Assert(0x6B8761F8A495FFD3)
         CheckCursor(21, 1)
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Unit Test Select All\\n')
     ";
 
@@ -271,16 +271,16 @@ fn check_selection_4_copy() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 3)
-        Key.Press(Shift+Right, 6)
+        Keyboard.Press(Right, 3)
+        Keyboard.Press(Shift+Right, 6)
 
-        Key.Press(Shift+Left, 8)
+        Keyboard.Press(Shift+Left, 8)
 
         Paint('Selection 4')
         Screen.Assert(0xA72E33B3E94A4838)
         CheckCursor(2, 1)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('ni')
     ";
 
@@ -301,10 +301,10 @@ fn check_selection_5_delete() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 4)
-        Key.Press(Shift+Right, 6)
+        Keyboard.Press(Right, 4)
+        Keyboard.Press(Shift+Right, 6)
 
-        Key.Press(Backspace)
+        Keyboard.Press(Backspace)
 
         Paint('Selection 5')
         Screen.Assert(0x77162F75F8756D8)
@@ -331,7 +331,7 @@ fn check_selection_7_mouse_backspace() {
         Mouse.Drag(11,1,15,1)
         Paint('Before Backspace')
 
-        Key.Press(Backspace)
+        Keyboard.Press(Backspace)
         Paint('After Backspace')
 
         Screen.Assert(0x92C8C8286CABDAB0)
@@ -379,10 +379,10 @@ fn check_selection_shift_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 3)
-        Key.Press(Shift+Down, 2)
+        Keyboard.Press(Right, 3)
+        Keyboard.Press(Shift+Down, 2)
 
-        Key.Press(Shift+Left, 1)
+        Keyboard.Press(Shift+Left, 1)
 
         Paint('Selection 8')
         Screen.Assert(0xF993DA08BB70241D)
@@ -406,18 +406,18 @@ fn check_selection_shift_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 3)
-        Key.Press(Shift+Right, 3)
+        Keyboard.Press(Right, 3)
+        Keyboard.Press(Shift+Right, 3)
         Paint('Selection After Shift+Right')
 
-        Key.Press(Shift+Down, 3)
+        Keyboard.Press(Shift+Down, 3)
         Paint('Selection After Shift+Down')
 
 
-        Key.Press(Shift+Left, 1)
+        Keyboard.Press(Shift+Left, 1)
         Paint('Selection After Shift+Left')
 
-        Key.Press(Shift+Up, 1)
+        Keyboard.Press(Shift+Up, 1)
         Paint('Selection After Shift+Up')
 
         Screen.Assert(0x67306E884E6584E6)
@@ -441,19 +441,19 @@ fn check_selection_shift_3() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 5)
-        Key.Press(Shift+Right, 3)
-        Key.Press(Shift+Down, 3)
+        Keyboard.Press(Right, 5)
+        Keyboard.Press(Shift+Right, 3)
+        Keyboard.Press(Shift+Down, 3)
 
         Paint('Selection Shift 3.1')
 
-        Key.Press(Shift+Left, 6)
-        Key.Press(Shift+Up, 2)
+        Keyboard.Press(Shift+Left, 6)
+        Keyboard.Press(Shift+Up, 2)
 
         Paint('Selection Shift 3.2')
         Screen.Assert(0x2983C948E70A1252)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Test')
 
         CheckCursor(10, 1)
@@ -476,8 +476,8 @@ fn check_selection_multi_line() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 5)
-        Key.Press(Shift+Right, 24)
+        Keyboard.Press(Right, 5)
+        Keyboard.Press(Shift+Right, 24)
 
         Paint('Selection Multi-Line')
         Screen.Assert(0x8D7285F22873A690)
@@ -501,16 +501,16 @@ fn check_paste_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 3)
-        Key.Press(Shift+Right, 6)
+        Keyboard.Press(Right, 3)
+        Keyboard.Press(Shift+Right, 6)
 
-        Key.Press(Shift+Left, 8)
+        Keyboard.Press(Shift+Left, 8)
 
         Paint('Selection 4')
         Screen.Assert(0xA72E33B3E94A4838)
         CheckCursor(2, 1)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('ni')
     ";
 
@@ -531,11 +531,11 @@ fn check_paste_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
         Paint('Before Paste')
 
         Clipboard.SetText(' Test\\nPaste ')
-        Key.Press(Ctrl+V)
+        Keyboard.Press(Ctrl+V)
 
         Paint('Paste 2')
         Screen.Assert(0x122326FBF473D824)
@@ -559,12 +559,12 @@ fn check_paste_3() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
 
         Paint('Paste Test No Newline before Paste')
 
         Clipboard.SetText(' Test Paste')
-        Key.Press(Ctrl+V)
+        Keyboard.Press(Ctrl+V)
 
         Paint('Paste Test No Newline')
         Screen.Assert(0x7637BD61981C32F3)
@@ -589,7 +589,7 @@ fn check_scrolling_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 65)
+        Keyboard.Press(Right, 65)
 
         Paint('Scrolling 1')
         Screen.Assert(0x895AF80E2463D0D0)
@@ -613,8 +613,8 @@ fn check_scrolling_2() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 65)
-        Key.Press(Left, 10)
+        Keyboard.Press(Right, 65)
+        Keyboard.Press(Left, 10)
 
         Paint('Scrolling 2')
         Screen.Assert(0xA26661F3D512433)
@@ -638,13 +638,13 @@ fn check_scrolling_3() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 65)
+        Keyboard.Press(Right, 65)
         Paint('After Right Moves')
 
-        Key.Press(Down, 1)
+        Keyboard.Press(Down, 1)
         Paint('After Down Moves')
 
-        Key.Press(Left, 1)
+        Keyboard.Press(Left, 1)
         Paint('After Left Move')
 
         Screen.Assert(0x487B386668755E06)
@@ -670,8 +670,8 @@ fn check_scrolling_4() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 75)
-        Key.Press(Left, 70)
+        Keyboard.Press(Right, 75)
+        Keyboard.Press(Left, 70)
 
         Paint('Scrolling 4')
         Screen.Assert(0x50C85D3044D20B5C)
@@ -695,8 +695,8 @@ fn check_scrolling_enter_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 10)
-        Key.Press(Enter, 1)
+        Keyboard.Press(Right, 10)
+        Keyboard.Press(Enter, 1)
 
         Paint('Unit Test Enter Key')
         Screen.Assert(0x15DF1159B8CBC33C)
@@ -720,9 +720,9 @@ fn check_scrolling_backspace_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 10)
+        Keyboard.Press(Right, 10)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('Unit Test Enter Key')
         Screen.Assert(0x8B7F8B1872D06ADC)
@@ -746,9 +746,9 @@ fn check_scrolling_backspace_2() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 11)
+        Keyboard.Press(Right, 11)
 
-        Key.Press(Backspace, 2)
+        Keyboard.Press(Backspace, 2)
 
         Paint('Unit Test Enter Key')
         Screen.Assert(0x8B7F8B1872D06ADC)
@@ -772,9 +772,9 @@ fn check_scrolling_delete_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 9)
+        Keyboard.Press(Right, 9)
         Paint('Unit Test before Delete newline')
-        Key.Press(Delete, 2)
+        Keyboard.Press(Delete, 2)
         Paint('Unit Test Delete newline')
         
         Screen.Assert(0x2BFA0D26576AE2D4)
@@ -798,9 +798,9 @@ fn check_scrolling_delete_2() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 9)
+        Keyboard.Press(Right, 9)
         Paint('Unit Test before Delete newline')
-        Key.Press(Delete, 2)
+        Keyboard.Press(Delete, 2)
         Paint('Unit Test Delete newline')
         
         Screen.Assert(0x53FFA5BFCB0C00F0)
@@ -847,7 +847,7 @@ fn check_move_up_down_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Down, 10)
+        Keyboard.Press(Down, 10)
 
         Paint('Cursor on Scrolling')
         Screen.Assert(0xE697965D60DC9F74)
@@ -871,8 +871,8 @@ fn check_move_up_down_2() {
         
         Paint.Enable(false)
 
-        Key.Press(Down, 10)
-        Key.Press(Up, 5)
+        Keyboard.Press(Down, 10)
+        Keyboard.Press(Up, 5)
 
         Paint('Cursor on Test')
         Screen.Assert(0xE697965D60DC9F74)
@@ -896,8 +896,8 @@ fn check_move_up_down_3() {
         
         Paint.Enable(false)
 
-        Key.Press(Down, 15)
-        Key.Press(Up, 10)
+        Keyboard.Press(Down, 15)
+        Keyboard.Press(Up, 10)
 
         Paint('Cursor on Test')
         Screen.Assert(0x26DEF31B780D274C)
@@ -921,8 +921,8 @@ fn check_move_up_down_4() {
         
         Paint.Enable(false)
 
-        Key.Press(Down, 2)
-        Key.Press(PageDown, 1)
+        Keyboard.Press(Down, 2)
+        Keyboard.Press(PageDown, 1)
 
         Paint('Cursor on Scrolling')
         Screen.Assert(0xE697965D60DC9F74)
@@ -946,7 +946,7 @@ fn check_move_up_down_5() {
         
         //Paint.Enable(false)
 
-        Key.Press(PageDown, 2)
+        Keyboard.Press(PageDown, 2)
 
         Paint('Cursor on Down')
         Screen.Assert(0x2AFAEA882ADB0DD0)
@@ -970,13 +970,13 @@ fn check_move_up_down_6() {
         
         // Paint.Enable(false)
 
-        Key.Press(PageDown, 2)
+        Keyboard.Press(PageDown, 2)
 
         Paint('Cursor on Down')
         Screen.Assert(0xF931EEE2A34103F8)
 
-        Key.Press(Up, 2)
-        Key.Press(PageUp, 1)
+        Keyboard.Press(Up, 2)
+        Keyboard.Press(PageUp, 1)
 
         Paint('Cursor on Test')
         Screen.Assert(0x26DEF31B780D274C)
@@ -1001,14 +1001,14 @@ fn check_move_up_down_7() {
         
         // Paint.Enable(false)
 
-        Key.Press(Down, 2)
-        Key.Press(PageDown, 3)
+        Keyboard.Press(Down, 2)
+        Keyboard.Press(PageDown, 3)
 
         Paint('Cursor on Down')
         Screen.Assert(0xF931EEE2A34103F8)
 
-        Key.Press(Up, 2)
-        Key.Press(PageUp, 3)
+        Keyboard.Press(Up, 2)
+        Keyboard.Press(PageUp, 3)
 
         Paint('Cursor on Unit')
         Screen.Assert(0x4453FC08BE22CFE7)
@@ -1033,18 +1033,18 @@ fn check_write_1() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 5)
+        Keyboard.Press(Right, 5)
 
-        Key.Press(T)
-        Key.Press(E)
-        Key.Press(S)
-        Key.Press(T)
-        Key.Press(Enter)
-        Key.Press(W)
-        Key.Press(R)
-        Key.Press(I)
-        Key.Press(T)
-        Key.Press(E)
+        Keyboard.Press(T)
+        Keyboard.Press(E)
+        Keyboard.Press(S)
+        Keyboard.Press(T)
+        Keyboard.Press(Enter)
+        Keyboard.Press(W)
+        Keyboard.Press(R)
+        Keyboard.Press(I)
+        Keyboard.Press(T)
+        Keyboard.Press(E)
 
         Paint('Text Write')
         Screen.Assert(0x27E9105FE0C5638)
@@ -1068,11 +1068,11 @@ fn check_write_2() {
         
         Paint.Enable(false)
 
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
 
-        Key.TypeText(' Test')
-        Key.Press(Enter)
-        Key.TypeText('Write')
+        Keyboard.TypeText(' Test')
+        Keyboard.Press(Enter)
+        Keyboard.TypeText('Write')
 
         Paint('Text Write')
         Screen.Assert(0xC40F747070F53B2A)
@@ -1107,7 +1107,7 @@ fn check_mouse_drag_1() {
 
         Mouse.Release(6,1,left)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Tes')
 
         Screen.Assert(0xD5F8DC8568E16C25)
@@ -1136,7 +1136,7 @@ fn check_mouse_drag_2() {
 
         Paint('Mouse Drag')
 
-        // Key.Press(Ctrl+C)
+        // Keyboard.Press(Ctrl+C)
         // Clipboard.Assert('t\\nMou')
 
         Screen.Assert(0xA02D97F65F1989C9)
@@ -1163,7 +1163,7 @@ fn check_mouse_drag_3() {
         Mouse.Drag(1,1,7,1)
         Paint('Mouse Drag')
 
-        Key.Press(Delete)
+        Keyboard.Press(Delete)
         Paint('After Delete')
 
         Screen.Assert(0xAB1C34EA8C6AA8F8)
@@ -1188,14 +1188,14 @@ fn check_selection_down_left_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 4)        
-        Key.Press(Down, 3)
+        Keyboard.Press(Right, 4)        
+        Keyboard.Press(Down, 3)
         Paint('After Before Shift+Left')
 
-        Key.Press(Shift+Left, 20)        
+        Keyboard.Press(Shift+Left, 20)        
         Paint('Before Shift+Down')
 
-        Key.Press(Shift+Down, 3)        
+        Keyboard.Press(Shift+Down, 3)        
         Paint('After Shift+Down')
 
         Screen.Assert(0x8637EADB203A8AFA)
@@ -1219,17 +1219,17 @@ fn check_selection_down_left_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 4)        
-        Key.Press(Down, 3)
+        Keyboard.Press(Right, 4)        
+        Keyboard.Press(Down, 3)
         Paint('After Before Shift+Left')
 
-        Key.Press(Shift+Left, 25)        
+        Keyboard.Press(Shift+Left, 25)        
         Paint('Before Shift+Down')
 
-        Key.Press(Shift+Down, 2)        
+        Keyboard.Press(Shift+Down, 2)        
         Paint('After Shift+Down')
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('ud')
 
         Screen.Assert(0x7EAD0B31C0DDA26E)
@@ -1253,14 +1253,14 @@ fn check_selection_down_left_3() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 5)        
-        Key.Press(Down, 4)      
+        Keyboard.Press(Right, 5)        
+        Keyboard.Press(Down, 4)      
         Paint('Before Shift+Down')
 
-        Key.Press(Shift+Down, 2)        
+        Keyboard.Press(Shift+Down, 2)        
         Paint('After Shift+Down')
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Cargo et Rust')
 
         Screen.Assert(0xA3B9684803AAD769)
@@ -1359,8 +1359,8 @@ fn test_scrollbar_3() {
    
         Paint('Initial View')
 
-        Key.Press(Down)
-        Key.Press(Right, 70)
+        Keyboard.Press(Down)
+        Keyboard.Press(Right, 70)
 
         Paint('View After Some Right Moves')
 
@@ -1405,7 +1405,7 @@ fn check_mouse_drag_delete() {
 
         Paint('Mouse Drag')
 
-        Key.Press(Backspace)
+        Keyboard.Press(Backspace)
 
         Paint('After Backspace')
 
@@ -1442,7 +1442,7 @@ fn check_mouse_drag_4() {
 
         Paint('Mouse Drag')
 
-        Key.Press(Backspace)
+        Keyboard.Press(Backspace)
 
         Paint('After Backspace')
 
@@ -1467,15 +1467,15 @@ fn check_selection_copy_unicode() {
         
         Paint.Enable(false)
 
-        Key.Press(Down, 1)
-        Key.Press(Right, 2)
-        Key.Press(Shift+Right, 8)
+        Keyboard.Press(Down, 1)
+        Keyboard.Press(Right, 2)
+        Keyboard.Press(Shift+Right, 8)
 
         Paint('Selection Unicode')
         Screen.Assert(0x4CFC4AF356572440)
         CheckCursor(11, 2)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('♡ love ♡')
     ";
 
@@ -1496,12 +1496,12 @@ fn check_selection_7_mouse_backspace_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Left, 3)
+        Keyboard.Press(Left, 3)
 
         Mouse.Drag(13,1,17,1)
         Paint('Before Backspace')
 
-        Key.Press(Backspace)
+        Keyboard.Press(Backspace)
         Paint('After Backspace')
 
         Screen.Assert(0xEE8927570D0DE206)
@@ -1528,12 +1528,12 @@ fn show_line_number_increase() {
         Screen.Assert(0x4E9A5E71C0DB16C1)
         CheckCursor(3, 1)
 
-        Key.Press(Right, 4)
+        Keyboard.Press(Right, 4)
 
         Paint('Cursor on space')
         CheckCursor(7, 1)
 
-        Key.Press(Enter)
+        Keyboard.Press(Enter)
 
         Paint('Cursor on space, new line')
         Screen.Assert(0xA96EF9168B8DFBB7)
@@ -1560,11 +1560,11 @@ fn show_line_number_decrease() {
         Screen.Assert(0x601AF9C95E6A93B7)
         CheckCursor(4, 1)
 
-        Key.Press(Down, 1)
+        Keyboard.Press(Down, 1)
 
         CheckCursor(4, 2)
 
-        Key.Press(Backspace)
+        Keyboard.Press(Backspace)
 
         Paint('Cursor at the end of the line')
         Screen.Assert(0x4E9A5E71C0DB16C1)
@@ -1588,7 +1588,7 @@ fn ctrl_right() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Right, 3)
 
         Paint('After Move to end of Test')
 
@@ -1613,8 +1613,8 @@ fn ctrl_right_left() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
-        Key.Press(Ctrl+Left, 1)
+        Keyboard.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Left, 1)
 
         Paint('After Move to beginning of Test')
 
@@ -1639,14 +1639,14 @@ fn ctrl_shift_right() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Shift+Right, 3)
+        Keyboard.Press(Ctrl+Shift+Right, 3)
 
         Paint('After Move to end of Test')
 
         Screen.Assert(0xC20834940D3C8385)
         CheckCursor(10, 1)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Unit Test')
     ";
 
@@ -1667,15 +1667,15 @@ fn ctrl_shift_right_shift_left() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Shift+Right, 3)
-        Key.Press(Ctrl+Shift+Left, 1)
+        Keyboard.Press(Ctrl+Shift+Right, 3)
+        Keyboard.Press(Ctrl+Shift+Left, 1)
 
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0xA4F9F46A799AAF21)
         CheckCursor(6, 1)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Unit ')
     ";
 
@@ -1696,15 +1696,15 @@ fn ctrl_right_shift_left() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
-        Key.Press(Ctrl+Shift+Left, 1)
+        Keyboard.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Shift+Left, 1)
 
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0x5567B86FCDC7C972)
         CheckCursor(6, 1)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Test')
     ";
 
@@ -1726,18 +1726,18 @@ fn ctrl_shift_left_shift_right() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Right, 3)
         Paint('After Move to end of Test')
-        Key.Press(Ctrl+Shift+Left, 2)
+        Keyboard.Press(Ctrl+Shift+Left, 2)
         Paint('After Move to end of Unit')
-        Key.Press(Ctrl+Shift+Right, 1)
+        Keyboard.Press(Ctrl+Shift+Right, 1)
 
         Paint('After Move to beginning of Test')
 
         Screen.Assert(0x5567B86FCDC7C972)
         CheckCursor(6, 1)
 
-        Key.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+C)
         Clipboard.Assert('Test')
     ";
 
@@ -1758,7 +1758,7 @@ fn ctrl_delete() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Delete, 2)
+        Keyboard.Press(Ctrl+Delete, 2)
 
         Paint('After Delete')
 
@@ -1783,8 +1783,8 @@ fn ctrl_right_ctrl_delete_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Shift+Right, 1)
-        Key.Press(Ctrl+Delete, 2)
+        Keyboard.Press(Ctrl+Shift+Right, 1)
+        Keyboard.Press(Ctrl+Delete, 2)
 
         Paint('After Delete')
 
@@ -1809,8 +1809,8 @@ fn ctrl_right_ctrl_delete_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Shift+Right, 2)
-        Key.Press(Ctrl+Delete, 1)
+        Keyboard.Press(Ctrl+Shift+Right, 2)
+        Keyboard.Press(Ctrl+Delete, 1)
 
         Paint('After Delete')
 
@@ -1835,8 +1835,8 @@ fn ctrl_backspace() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 2)
-        Key.Press(Ctrl+Backspace, 2)
+        Keyboard.Press(Ctrl+Right, 2)
+        Keyboard.Press(Ctrl+Backspace, 2)
 
         Paint('After Delete')
 
@@ -1861,10 +1861,10 @@ fn ctrl_right_ctrl_backspace_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Shift+Right, 2)
+        Keyboard.Press(Ctrl+Shift+Right, 2)
         Paint('After Delete')
 
-        Key.Press(Ctrl+Backspace, 1)
+        Keyboard.Press(Ctrl+Backspace, 1)
 
         Paint('After Delete')
 
@@ -1889,13 +1889,13 @@ fn ctrl_selection_unicode_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 2)
-        Key.Press(Ctrl+Shift+Right, 1)
+        Keyboard.Press(Ctrl+Right, 2)
+        Keyboard.Press(Ctrl+Shift+Right, 1)
 
         Paint('Before Delete')
         Screen.Assert(0x7CEB5463C45970B4)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('After Delete')
 
@@ -1920,13 +1920,13 @@ fn ctrl_selection_unicode_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
-        Key.Press(Ctrl+Shift+Left, 1)
+        Keyboard.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Shift+Left, 1)
 
         Paint('Before Delete')
         Screen.Assert(0x7CEB5463C45970B4)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('After Delete')
 
@@ -1951,13 +1951,13 @@ fn ctrl_selection_unicode_3() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 2)
-        Key.Press(Ctrl+Shift+Right, 1)
+        Keyboard.Press(Ctrl+Right, 2)
+        Keyboard.Press(Ctrl+Shift+Right, 1)
 
         Paint('Before Delete')
         Screen.Assert(0xD8BDA97726B8B7A7)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('After Delete')
 
@@ -1982,13 +1982,13 @@ fn ctrl_selection_unicode_4() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
-        Key.Press(Ctrl+Shift+Left, 1)
+        Keyboard.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Shift+Left, 1)
 
         Paint('Before Delete')
         Screen.Assert(0xD8BDA97726B8B7A7)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('After Delete')
 
@@ -2013,13 +2013,13 @@ fn ctrl_selection_unicode_5() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 2)
-        Key.Press(Ctrl+Shift+Right, 1)
+        Keyboard.Press(Ctrl+Right, 2)
+        Keyboard.Press(Ctrl+Shift+Right, 1)
 
         Paint('Before Delete')
         Screen.Assert(0x14830EC1D7487311)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('After Delete')
 
@@ -2044,13 +2044,13 @@ fn ctrl_selection_unicode_6() {
         
         // Paint.Enable(false)
 
-        Key.Press(Ctrl+Right, 3)
-        Key.Press(Ctrl+Shift+Left, 1)
+        Keyboard.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Shift+Left, 1)
 
         Paint('Before Delete')
         Screen.Assert(0x14830EC1D7487311)
 
-        Key.Press(Backspace, 1)
+        Keyboard.Press(Backspace, 1)
 
         Paint('After Delete')
 
@@ -2075,13 +2075,13 @@ fn ctrl_right_last_word() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 15)
+        Keyboard.Press(Right, 15)
 
         Paint('Before Ctrl+Right')
         Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(16, 1)
 
-        Key.Press(Ctrl+Right, 3)
+        Keyboard.Press(Ctrl+Right, 3)
 
         Paint('After Ctrl+Right')
         Screen.Assert(0x5E5CD4BA23ACAD98)
@@ -2105,13 +2105,13 @@ fn move_up_first_row() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 15)
+        Keyboard.Press(Right, 15)
 
         Paint('Before Up')
         Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(16, 1)
 
-        Key.Press(Up)
+        Keyboard.Press(Up)
 
         Paint('After Up')
         Screen.Assert(0x5E5CD4BA23ACAD98)
@@ -2135,13 +2135,13 @@ fn move_down_last_row() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 15)
+        Keyboard.Press(Right, 15)
 
         Paint('Before Down')
         Screen.Assert(0x5E5CD4BA23ACAD98)
         CheckCursor(16, 1)
 
-        Key.Press(Down)
+        Keyboard.Press(Down)
 
         Paint('After Down')
         Screen.Assert(0x5E5CD4BA23ACAD98)
@@ -2165,13 +2165,13 @@ fn move_right_new_row_1() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 18)
+        Keyboard.Press(Right, 18)
 
         Paint('Before Right')
         Screen.Assert(0x167D2194D362A3F4)
         CheckCursor(18, 1)
 
-        Key.Press(Right, 2)
+        Keyboard.Press(Right, 2)
 
         Paint('After Right')
         Screen.Assert(0xC9B3FE9E35DFC75A)
@@ -2195,14 +2195,14 @@ fn move_right_new_row_2() {
         
         // Paint.Enable(false)
 
-        Key.Press(Down, 8)
-        Key.Press(Right, 18)
+        Keyboard.Press(Down, 8)
+        Keyboard.Press(Right, 18)
 
         Paint('Before Right')
         Screen.Assert(0x167D2194D362A3F4)
         CheckCursor(18, 9)
 
-        Key.Press(Right, 7)
+        Keyboard.Press(Right, 7)
 
         Paint('After Right')
         Screen.Assert(0x6C1FC2EDFEA2CCAA)
@@ -2226,19 +2226,19 @@ fn enter_text_longer_line() {
         
         // Paint.Enable(false)
 
-        Key.Press(Down)
+        Keyboard.Press(Down)
 
-        Key.Press(Enter)
+        Keyboard.Press(Enter)
 
-        Key.TypeText('Lingua fortis, codi fust,')
+        Keyboard.TypeText('Lingua fortis, codi fust,')
 
-        Key.Press(Enter)
+        Keyboard.Press(Enter)
 
-        Key.TypeText('Memriam sacram curat bene,')
+        Keyboard.TypeText('Memriam sacram curat bene,')
 
-        Key.Press(Enter)
+        Keyboard.Press(Enter)
 
-        Key.TypeText('Nulla bug nec error plene.')
+        Keyboard.TypeText('Nulla bug nec error plene.')
 
         Paint('After Write')
         Screen.Assert(0xA21DBA7AFD486D8A)
@@ -2262,9 +2262,9 @@ fn delete_last_char() {
         
         // Paint.Enable(false)
 
-        Key.Press(Down)
+        Keyboard.Press(Down)
 
-        Key.Press(Delete, 10)
+        Keyboard.Press(Delete, 10)
 
         Paint('After Delete')
         Screen.Assert(0x5E5CD4BA23ACAD98)
@@ -2288,7 +2288,7 @@ fn backspace_first_char() {
         
         // Paint.Enable(false)
 
-        Key.Press(Backspace, 10)
+        Keyboard.Press(Backspace, 10)
 
         Paint('After Delete')
         Screen.Assert(0x5E5CD4BA23ACAD98)
@@ -2337,8 +2337,8 @@ fn test_empty_file() {
         
         // Paint.Enable(false)
 
-        Key.Press(Right, 5)
-        Key.Press(Left, 5)
+        Keyboard.Press(Right, 5)
+        Keyboard.Press(Left, 5)
 
         Paint('After movement')
 
@@ -2364,7 +2364,7 @@ fn test_paste_ascii_art() {
         // Paint.Enable(false)
 
         Clipboard.SetText('  █████╗ ██████╗ ██████╗\\n██╔══██╗██╔══██╗██╔════╝\\n███████║██████╔╝██║\\n██╔══██║██╔══██╗██║\\n██║  ██║██████╔╝╚██████╗\\n╚═╝  ╚═╝╚═════╝  ╚═════╝')
-        Key.Press(Ctrl+V)
+        Keyboard.Press(Ctrl+V)
 
         Paint('After Paste')
 
@@ -2390,7 +2390,7 @@ fn test_paste_ascii_art_crlf() {
         // Paint.Enable(false)
 
         Clipboard.SetText('  █████╗ ██████╗ ██████╗\r\\n██╔══██╗██╔══██╗██╔════╝\r\\n███████║██████╔╝██║\r\\n██╔══██║██╔══██╗██║\r\\n██║  ██║██████╔╝╚██████╗\r\\n╚═╝  ╚═╝╚═════╝  ╚═════╝')
-        Key.Press(Ctrl+V)
+        Keyboard.Press(Ctrl+V)
 
         Paint('After Paste')
 
@@ -2416,13 +2416,13 @@ fn test_paste_ascii_art_crlf_ctrl_back() {
         // Paint.Enable(false)
 
         Clipboard.SetText('  █████╗ ██████╗ ██████╗\r\\n██╔══██╗██╔══██╗██╔════╝\r\\n███████║██████╔╝██║\r\\n██╔══██║██╔══██╗██║\r\\n██║  ██║██████╔╝╚██████╗\r\\n╚═╝  ╚═╝╚═════╝  ╚═════╝')
-        Key.Press(Ctrl+V)
+        Keyboard.Press(Ctrl+V)
 
-        Key.Press(Ctrl+Backspace, 1)
+        Keyboard.Press(Ctrl+Backspace, 1)
 
         Paint('After Delete, empty file')
 
-        Key.Press(Right, 5)
+        Keyboard.Press(Right, 5)
 
         Screen.Assert(0x8E9825D0A94B134)
         CheckCursor(1, 1)
@@ -2447,7 +2447,7 @@ fn scroll_with_scrollbars_and_linenumbers() {
         Paint('Before moving')
         Screen.Assert(0x90B478864909CDF8)
 
-        Key.Press(Right, 57)
+        Keyboard.Press(Right, 57)
 
         Paint('After moving')
         Screen.Assert(0x3BD6EA5E0E57E262)
@@ -2790,7 +2790,7 @@ fn display_text_with_tabs_script_no_panic() {
         Paint.Enable(false)
         Paint('Initial: line1 tab line2 tab - X and Y aligned')
         Screen.Assert(0xCDEAC84662E26DB7)
-        Key.Press(Right, 8)
+        Keyboard.Press(Right, 8)
         Paint('After 8 Right')
         CheckCursor(13, 1)
         Screen.Assert(0xCDEAC84662E26DB7)
@@ -2926,9 +2926,9 @@ fn check_mouse_click_outside_text() {
 fn delete_selection_after_multibyte_cursor_column() {
     let script = "
         Paint.Enable(false)
-        Key.Press(Right, 2)
-        Key.Press(Shift+Right, 5)
-        Key.Press(Backspace)
+        Keyboard.Press(Right, 2)
+        Keyboard.Press(Shift+Right, 5)
+        Keyboard.Press(Backspace)
         Paint('After deleting hello')
         CheckCursor(3, 1)
         Screen.Assert(0x6E10362D92DE705B)
@@ -2947,9 +2947,9 @@ fn delete_selection_after_multibyte_cursor_column() {
 fn delete_selection_after_cjk_cursor_column() {
     let script = "
         Paint.Enable(false)
-        Key.Press(Right, 2)
-        Key.Press(Shift+Right, 2)
-        Key.Press(Delete)
+        Keyboard.Press(Right, 2)
+        Keyboard.Press(Shift+Right, 2)
+        Keyboard.Press(Delete)
         Paint('After deleting xx')
         CheckCursor(3, 1)
         Screen.Assert(0x147C2B824033A0FF)
@@ -2969,7 +2969,7 @@ fn delete_selection_after_cjk_cursor_column() {
 fn paint_horizontal_scroll_multibyte_uses_char_columns() {
     let script = "
         Paint.Enable(false)
-        Key.Press(Right, 20)
+        Keyboard.Press(Right, 20)
         Paint('Scrolled past window over CJK')
         CheckCursor(18, 1)
         Screen.Assert(0x9D9531C91F91044)

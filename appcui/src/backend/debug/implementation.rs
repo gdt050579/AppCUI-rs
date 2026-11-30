@@ -375,9 +375,9 @@ impl Backend for DebugTerminal {
                 | Command::MouseScroll(_)
                 | Command::Paint(_)
                 | Command::Resize(_)
-                | Command::KeyPress(_)
-                | Command::KeyModifier(_)
-                | Command::KeyTypeText(_) => {
+                | Command::KeyboardPress(_)
+                | Command::KeyboardModifier(_)
+                | Command::KeyboardTypeText(_) => {
                     return None;
                 }
                 Command::PaintEnable(obj) => {

@@ -12,8 +12,8 @@ use super::{
     clipboard_assert_command::ClipboardAssertCommand,
     command_parser::{CommandParser, ParserError}, 
     error_disable_command::ErrorDisableCommand, 
-    key_press_command::KeyPressCommand, 
-    keytypetext_command::KeyTypeTextCommand, 
+    key_press_command::KeyboardPressCommand, 
+    keytypetext_command::KeyboardTypeTextCommand, 
     mouse_click_command::MouseClickCommand, 
     mouse_doubleclick_command::MouseDoubleClickCommand, 
     mouse_drag_command::MouseDragCommand, 
@@ -43,9 +43,9 @@ pub(super) enum Command {
     ScreenAssert(ScreenAssertCommand),
     CheckCursor(CheckCursorCommand),
     Resize(ResizeCommand),
-    KeyPress(KeyPressCommand),
-    KeyModifier(KeyModifierCommand),
-    KeyTypeText(KeyTypeTextCommand),
+    KeyboardPress(KeyboardPressCommand),
+    KeyboardModifier(KeyModifierCommand),
+    KeyboardTypeText(KeyboardTypeTextCommand),
     ClipboardSetText(ClipboardSetTextCommand),
     ClipboardClear(ClipboardClearCommand),
     ClipboardAssert(ClipboardAssertCommand),
@@ -116,17 +116,17 @@ impl Command {
                 let variant = ResizeCommand::new(&cp)?;
                 Ok(Command::Resize(variant))
             }
-            "Key.Press" => {
-                let variant = KeyPressCommand::new(&cp)?;
-                Ok(Command::KeyPress(variant))
+            "Keyboard.Press" => {
+                let variant = KeyboardPressCommand::new(&cp)?;
+                Ok(Command::KeyboardPress(variant))
             }
-            "Key.TypeText" => {
-                let variant = KeyTypeTextCommand::new(&cp)?;
-                Ok(Command::KeyTypeText(variant))
+            "Keyboard.TypeText" => {
+                let variant = KeyboardTypeTextCommand::new(&cp)?;
+                Ok(Command::KeyboardTypeText(variant))
             }
             "Key.Modifier" => {
                 let variant = KeyModifierCommand::new(&cp)?;
-                Ok(Command::KeyModifier(variant))
+                Ok(Command::KeyboardModifier(variant))
             }
             "Clipboard.SetText" => {
                 let variant = ClipboardSetTextCommand::new(&cp)?;
@@ -157,9 +157,9 @@ impl Command {
             Command::MouseDrag(cmd) => cmd.generate_event(sys_events),
             Command::MouseScroll(cmd) => cmd.generate_event(mouse_pos, sys_events),
             Command::Resize(cmd) => cmd.generate_event(sys_events),
-            Command::KeyPress(cmd) => cmd.generate_event(sys_events),
-            Command::KeyTypeText(cmd) => cmd.generate_event(sys_events),
-            Command::KeyModifier(cmd) => cmd.generate_event(sys_events, key_modifier_state),
+            Command::KeyboardPress(cmd) => cmd.generate_event(sys_events),
+            Command::KeyboardTypeText(cmd) => cmd.generate_event(sys_events),
+            Command::KeyboardModifier(cmd) => cmd.generate_event(sys_events, key_modifier_state),
             Command::Paint(_) => {}
             Command::PaintEnable(_) => {}
             Command::DisableChecks(_) => {}

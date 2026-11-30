@@ -62,9 +62,9 @@ impl Display for Command {
         let var_name = match self {
             Command::KeyPressed(cmd) => {
                 if cmd.times > 1 {
-                    write!(f, "Key.Press({},{})\n", cmd.key, cmd.times)
+                    write!(f, "Keyboard.Press({},{})\n", cmd.key, cmd.times)
                 } else {
-                    write!(f, "Key.Press({})\n", cmd.key)
+                    write!(f, "Keyboard.Press({})\n", cmd.key)
                 }
             }
             Command::Resize(sz) => write!(f, "Resize({},{})\n", sz.width, sz.height),

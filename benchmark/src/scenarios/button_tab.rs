@@ -14,7 +14,7 @@ impl Benchmark for TestButtonTab {
         let count = params.elements_count;
         let mut script = utils::script(params.show_screen);
         for _ in 0..params.times {
-            script += "Key.Press(Tab)\n";
+            script += "Keyboard.Press(Tab)\n";
             if params.show_screen {
                 script += "Paint\n";
             }
