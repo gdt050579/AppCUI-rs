@@ -16,7 +16,7 @@ impl KeyboardSetModifiersCommand {
         let pcount = parser.get_params_count();
         if pcount != 1 {
             return Err(ParserError::new(
-                "KeyModifier command requires one parameter - a string that is a combination between `'Ctrl'`, `'Alt'`, `'Shift'` separated by `+` or `'None'`",
+                "Keyboard.SetModifiers command requires one parameter - a string that is a combination between `'Ctrl'`, `'Alt'`, `'Shift'` separated by `+` or `'None'`",
             ));
         }
         let k = parser.get_keymodifier(0);
@@ -24,7 +24,7 @@ impl KeyboardSetModifiersCommand {
             Ok(Self { modifier })
         } else {
             Err(ParserError::new(
-                "First parameter for KeyModifier is a not a valid combination (it must be a combination between `'Ctrl'`, `'Alt'`, `'Shift'` separated by `+` or `'None'`)",
+                "First parameter for Keyboard.SetModifiers is not a valid combination (it must be a combination between `'Ctrl'`, `'Alt'`, `'Shift'` separated by `+` or `'None'`)",
             ))
         }
     }

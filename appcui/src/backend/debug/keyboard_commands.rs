@@ -2,6 +2,6 @@ mod press;
 mod typetext;
 mod set_modifiers;
 
-pub(crate) use press::KeyboardPressCommand;
-pub(crate) use typetext::KeyboardTypeTextCommand;
-pub(crate) use set_modifiers::KeyboardSetModifiersCommand;
+pub(super) use press::KeyboardPressCommand;
+pub(super) use typetext::KeyboardTypeTextCommand;
+pub(super) use set_modifiers::KeyboardSetModifiersCommand;
