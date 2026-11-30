@@ -22,7 +22,7 @@ impl MouseScrollCommand {
         }
         let x = parser.get_i32(0);
         let y = parser.get_i32(1);
-        let d = parser.get_mouse_wheel(2);
+        let d = parser.get_scroll_direction(2);
         let t = parser.get_i32(3);
         if x.is_none() {
             return Err(ParserError::new("First parameter for Mouse.Scroll command should be an integer (x value)"));

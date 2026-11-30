@@ -1,4 +1,4 @@
-use crate::input::{MouseButton, MouseWheelDirection, Key, KeyModifier, KeyCode};
+use crate::input::{Key, KeyCode, KeyModifier, MouseButton, MouseWheelDirection};
 
 #[derive(Debug)]
 pub(super) struct ParserError {
@@ -91,28 +91,27 @@ impl<'a> CommandParser<'a> {
     pub(super) fn get_params_count(&self) -> usize {
         self.count
     }
-    pub(super) fn get_string(&self, index: usize)->Option<String> {
-        if index >= self.count {    
+    pub(super) fn get_string(&self, index: usize) -> Option<String> {
+        if index >= self.count {
             return None;
         }
-        let s = String::from(self.params[index]).replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\");
+        let s = String::from(self.params[index])
+            .replace("\\n", "\n")
+            .replace("\\t", "\t")
+            .replace("\\\\", "\\");
         Some(s)
     }
     pub(super) fn get_param(&self, index: usize) -> Option<&'a str> {
-        if index >= self.count {    
+        if index >= self.count {
             return None;
         }
         Some(self.params[index])
     }
     pub(super) fn get_bool(&self, index: usize) -> Option<bool> {
-        if index >= self.count {
-            return None;
-        }
-        match self.params[index] {
-            "true" => Some(true),
-            "false" => Some(false),
-            _ => None,
-        }
+        self.parameter_to_type(index, &[
+            ("true",  true),
+            ("false", false),
+        ])
     }
     pub(super) fn get_keymodifier(&self, index: usize) -> Option<KeyModifier> {
         if index >= self.count {
@@ -125,11 +124,12 @@ impl<'a> CommandParser<'a> {
                 "Alt" => k |= KeyModifier::Alt,
                 "Shift" => k |= KeyModifier::Shift,
                 "None" => k = KeyModifier::None,
-                _ => { return None; }
+                _ => {
+                    return None;
+                }
             }
-
-        }   
-        Some(k)   
+        }
+        Some(k)
     }
 
     pub(super) fn get_key(&self, index: usize) -> Option<Key> {
@@ -205,34 +205,27 @@ impl<'a> CommandParser<'a> {
                 "7" => k.code = KeyCode::N7,
                 "8" => k.code = KeyCode::N8,
                 "9" => k.code = KeyCode::N9,
-                _ => { return None; }
+                _ => {
+                    return None;
+                }
             }
-
-        }   
-        Some(k)   
+        }
+        Some(k)
     }
     pub(super) fn get_mouse_button(&self, index: usize) -> Option<MouseButton> {
-        if index >= self.count {
-            return None;
-        }
-        match self.params[index] {
-            "left" => Some(MouseButton::Left),
-            "right" => Some(MouseButton::Right),
-            "center" => Some(MouseButton::Center),
-            _ => None,
-        }
+        self.parameter_to_type(index, &[
+            ("left",  MouseButton::Left),
+            ("right", MouseButton::Right),
+            ("center", MouseButton::Center),
+        ])
     }
-    pub(super) fn get_mouse_wheel(&self, index: usize) -> Option<MouseWheelDirection> {
-        if index >= self.count {
-            return None;
-        }
-        match self.params[index] {
-            "left" => Some(MouseWheelDirection::Left),
-            "right" => Some(MouseWheelDirection::Right),
-            "up" => Some(MouseWheelDirection::Up),
-            "down" => Some(MouseWheelDirection::Down),
-            _ => None,
-        }
+    pub(super) fn get_scroll_direction(&self, index: usize) -> Option<MouseWheelDirection> {
+        self.parameter_to_type(index, &[
+            ("left",  MouseWheelDirection::Left),
+            ("right", MouseWheelDirection::Right),
+            ("up",    MouseWheelDirection::Up),
+            ("down",  MouseWheelDirection::Down),
+        ])
     }
     pub(super) fn get_i32(&self, index: usize) -> Option<i32> {
         if index >= self.count {
@@ -251,7 +244,7 @@ impl<'a> CommandParser<'a> {
         if !txt.starts_with("0x") {
             return None;
         }
-        if let Ok(value) = u64::from_str_radix(&txt[2..],16) {
+        if let Ok(value) = u64::from_str_radix(&txt[2..], 16) {
             return Some(value);
         }
         None
@@ -315,12 +308,7 @@ impl<'a> CommandParser<'a> {
                 }
                 b'a'..=b'z' | b'A'..=b'Z' | b'0'..=b'9' | b'-' | b'+' => {
                     if self.count >= 4 {
-                        return Err(ParserError::from_parser(
-                            "Too many parameters (max allowed is 4)",
-                            command,
-                            None,
-                            None,
-                        ));
+                        return Err(ParserError::from_parser("Too many parameters (max allowed is 4)", command, None, None));
                     }
                     let next = CommandParser::skip(buf, poz, CommandParser::is_word);
                     self.params[self.count] = &command[poz..next];
@@ -352,12 +340,7 @@ impl<'a> CommandParser<'a> {
                         ));
                     }
                     if self.count >= 4 {
-                        return Err(ParserError::from_parser(
-                            "Too many parameters (max allowed is 4)",
-                            command,
-                            None,
-                            None,
-                        ));
+                        return Err(ParserError::from_parser("Too many parameters (max allowed is 4)", command, None, None));
                     }
                     self.params[self.count] = &command[poz + 1..next];
                     //println!("FOUND STRING: {}", self.params[self.count]);
@@ -379,5 +362,12 @@ impl<'a> CommandParser<'a> {
                 poz += 1;
             }
         }
+    }
+    fn parameter_to_type<T: Copy>(&self, index: usize, table: &[(&str, T)]) -> Option<T> {
+        if index >= self.count {
+            return None;
+        }
+        let p = self.params[index];
+        table.iter().find(|(name, _)| p.eq_ignore_ascii_case(name)).map(|(_, v)| *v)
     }
 }
