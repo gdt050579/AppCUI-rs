@@ -396,3 +396,103 @@ fn check_checkcursor_errors() {
     assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(x,0)").unwrap()).is_err());
     assert!(CheckCursorCommand::new(&CommandParser::new("CheckCursor(0,y)").unwrap()).is_err());
 }
+
+#[test]
+fn check_command_parser_bool_params_case_insensitive() {
+    let cp = CommandParser::new("validate(TRUE,False,tRuE,FALSE)").unwrap();
+    assert_eq!(cp.get_bool(0), Some(true));
+    assert_eq!(cp.get_bool(1), Some(false));
+    assert_eq!(cp.get_bool(2), Some(true));
+    assert_eq!(cp.get_bool(3), Some(false));
+}
+
+#[test]
+fn check_command_parser_bool_params_invalid() {
+    let cp = CommandParser::new("validate(yes,tru,0,truee)").unwrap();
+    assert_eq!(cp.get_bool(0), None);
+    assert_eq!(cp.get_bool(1), None);
+    assert_eq!(cp.get_bool(2), None);
+    assert_eq!(cp.get_bool(3), None);
+    // out of range
+    assert_eq!(cp.get_bool(4), None);
+}
+
+#[test]
+fn check_command_parser_mouse_button_case_insensitive() {
+    use crate::input::MouseButton;
+    let cp = CommandParser::new("click(left,Left,LEFT,lEfT)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_mouse_button(i), Some(MouseButton::Left));
+    }
+    let cp = CommandParser::new("click(right,Right,RIGHT,rIgHt)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_mouse_button(i), Some(MouseButton::Right));
+    }
+    let cp = CommandParser::new("click(center,Center,CENTER,cEnTeR)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_mouse_button(i), Some(MouseButton::Center));
+    }
+}
+
+#[test]
+fn check_command_parser_mouse_button_invalid() {
+    let cp = CommandParser::new("click(middle,lef,leftt,none)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_mouse_button(i), None);
+    }
+    // out of range
+    assert_eq!(cp.get_mouse_button(4), None);
+}
+
+#[test]
+fn check_command_parser_scroll_direction_case_insensitive() {
+    use crate::input::MouseWheelDirection;
+    let cp = CommandParser::new("scroll(up,Up,UP,uP)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_scroll_direction(i), Some(MouseWheelDirection::Up));
+    }
+    let cp = CommandParser::new("scroll(down,Down,DOWN,dOwN)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_scroll_direction(i), Some(MouseWheelDirection::Down));
+    }
+    let cp = CommandParser::new("scroll(left,Left,LEFT,lEfT)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_scroll_direction(i), Some(MouseWheelDirection::Left));
+    }
+    let cp = CommandParser::new("scroll(right,Right,RIGHT,rIgHt)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_scroll_direction(i), Some(MouseWheelDirection::Right));
+    }
+}
+
+#[test]
+fn check_command_parser_scroll_direction_invalid() {
+    let cp = CommandParser::new("scroll(center,upp,dow,none)").unwrap();
+    for i in 0..4 {
+        assert_eq!(cp.get_scroll_direction(i), None);
+    }
+    // out of range
+    assert_eq!(cp.get_scroll_direction(4), None);
+}
+
+#[test]
+fn check_mouse_commands_case_insensitive_params() {
+    // the commands themselves should accept the case-insensitive buttons / directions
+    let cp = CommandParser::new("Mouse.Click(10,5,LEFT)").unwrap();
+    assert!(MouseClickCommand::new(&cp).is_ok());
+    let cp = CommandParser::new("Mouse.Press(10,5,Right)").unwrap();
+    assert!(MousePressCommand::new(&cp).is_ok());
+    let cp = CommandParser::new("Mouse.Release(10,5,CeNtEr)").unwrap();
+    assert!(MouseReleaseCommand::new(&cp).is_ok());
+    let cp = CommandParser::new("Mouse.DoubleClick(10,5,Left)").unwrap();
+    assert!(MouseDoubleClickCommand::new(&cp).is_ok());
+    let cp = CommandParser::new("Mouse.Scroll(10,5,DOWN,3)").unwrap();
+    assert!(MouseScrollCommand::new(&cp).is_ok());
+    let cp = CommandParser::new("Mouse.Scroll(10,5,Up,3)").unwrap();
+    assert!(MouseScrollCommand::new(&cp).is_ok());
+    // invalid values are still rejected
+    let cp = CommandParser::new("Mouse.Click(10,5,middle)").unwrap();
+    assert!(MouseClickCommand::new(&cp).is_err());
+    let cp = CommandParser::new("Mouse.Scroll(10,5,forward,3)").unwrap();
+    assert!(MouseScrollCommand::new(&cp).is_err());
+}
