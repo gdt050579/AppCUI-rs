@@ -25,14 +25,14 @@ impl MouseScrollCommand {
         let d = parser.get_mouse_wheel(2);
         let t = parser.get_i32(3);
         if x.is_none() {
-            return Err(ParserError::new("First parameter for Mouse.Scroll command should an integer (x value)"));
+            return Err(ParserError::new("First parameter for Mouse.Scroll command should be an integer (x value)"));
         }
         if y.is_none() {
-            return Err(ParserError::new("Second parameter for Mouse.Scroll command should an integer (y value)"));
+            return Err(ParserError::new("Second parameter for Mouse.Scroll command should be an integer (y value)"));
         }
         if d.is_none() {
             return Err(ParserError::new(
-                "Third parameter for Mouse.Scroll command should a direction (one of left,right,up,down)",
+                "Third parameter for Mouse.Scroll command should be a direction (one of left,right,up,down)",
             ));
         }
         if t.is_none() {

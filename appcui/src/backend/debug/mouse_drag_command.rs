@@ -21,16 +21,16 @@ impl MouseDragCommand {
         let x2 = parser.get_i32(2);
         let y2 = parser.get_i32(3);
         if x1.is_none() {
-            return Err(ParserError::new("First parameter for Mouse.Drag command should an integer (x value) - starting point"));
+            return Err(ParserError::new("First parameter for Mouse.Drag command should be an integer (x value) - starting point"));
         }
         if y1.is_none() {
-            return Err(ParserError::new("Second parameter for Mouse.Drag command should an integer (y value) - starting point"));
+            return Err(ParserError::new("Second parameter for Mouse.Drag command should be an integer (y value) - starting point"));
         }
         if x2.is_none() {
-            return Err(ParserError::new("Third parameter for Mouse.Drag command should an integer (x value) - ending point"));
+            return Err(ParserError::new("Third parameter for Mouse.Drag command should be an integer (x value) - ending point"));
         }
         if y2.is_none() {
-            return Err(ParserError::new("Fourth parameter for Mouse.Drag command should an integer (y value) - ending point"));
+            return Err(ParserError::new("Fourth parameter for Mouse.Drag command should be an integer (y value) - ending point"));
         }
         Ok(Self {
             x1: x1.unwrap(),

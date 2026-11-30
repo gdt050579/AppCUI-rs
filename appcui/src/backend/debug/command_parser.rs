@@ -381,12 +381,3 @@ impl<'a> CommandParser<'a> {
         }
     }
 }
-// impl<'a> Default for CommandParser<'a> {
-//     fn default() -> Self {
-//         Self {
-//             command: "",
-//             params: ["", "", "", ""],
-//             count: 0,
-//         }
-//     }
-// }

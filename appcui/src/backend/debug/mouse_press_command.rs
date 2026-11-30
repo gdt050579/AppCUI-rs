@@ -23,14 +23,14 @@ impl MousePressCommand {
         let y = parser.get_i32(1);
         let b = parser.get_mouse_button(2);
         if x.is_none() {
-            return Err(ParserError::new("First parameter for Mouse.Press command should an integer (x value)"));
+            return Err(ParserError::new("First parameter for Mouse.Press command should be an integer (x value)"));
         }
         if y.is_none() {
-            return Err(ParserError::new("Second parameter for Mouse.Press command should an integer (y value)"));
+            return Err(ParserError::new("Second parameter for Mouse.Press command should be an integer (y value)"));
         }
         if b.is_none() {
             return Err(ParserError::new(
-                "Third parameter for Mouse.Press command should an mouse button (left, right or center)",
+                "Third parameter for Mouse.Press command should be a mouse button (left, right or center)",
             ));
         }
         Ok(Self {

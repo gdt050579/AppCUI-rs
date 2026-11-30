@@ -24,17 +24,17 @@ impl MouseDoubleClickCommand {
         let b = parser.get_mouse_button(2);
         if x.is_none() {
             return Err(ParserError::new(
-                "First parameter for Mouse.DoubleClick command should an integer (x value)",
+                "First parameter for Mouse.DoubleClick command should be an integer (x value)",
             ));
         }
         if y.is_none() {
             return Err(ParserError::new(
-                "Second parameter for Mouse.DoubleClick command should an integer (y value)",
+                "Second parameter for Mouse.DoubleClick command should be an integer (y value)",
             ));
         }
         if b.is_none() {
             return Err(ParserError::new(
-                "Third parameter for Mouse.DoubleClick command should an mouse button (left, right or cente)",
+                "Third parameter for Mouse.DoubleClick command should be a mouse button (left, right or center)",
             ));
         }
         Ok(Self {

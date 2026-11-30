@@ -17,10 +17,10 @@ impl MouseMoveCommand {
         let x = parser.get_i32(0);
         let y = parser.get_i32(1);
         if x.is_none() {
-            return Err(ParserError::new("First parameter for Mouse.Move command should an integer (x value)"));
+            return Err(ParserError::new("First parameter for Mouse.Move command should be an integer (x value)"));
         }
         if y.is_none() {
-            return Err(ParserError::new("Second parameter for Mouse.Move command should an integer (y value)"));
+            return Err(ParserError::new("Second parameter for Mouse.Move command should be an integer (y value)"));
         }
         Ok(Self {
             x: x.unwrap(),
