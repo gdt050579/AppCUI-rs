@@ -365,12 +365,12 @@ fn check_clipboard_clear_errors() {
 }
 
 #[test]
-fn check_checkclipboardtext_errors() {
+fn check_clipboard_assert_errors() {
     // invalid number of parameters
-    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText(1,2,3,4)").unwrap()).is_err());
-    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText(1,2,3)").unwrap()).is_err());
-    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText(1,2)").unwrap()).is_err());
-    assert!(ClipboardAssertCommand::new(&CommandParser::new("CheckClipboatfText()").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("Clipboard.Assert(1,2,3,4)").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("Clipboard.Assert(1,2,3)").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("Clipboard.Assert(1,2)").unwrap()).is_err());
+    assert!(ClipboardAssertCommand::new(&CommandParser::new("Clipboard.Assert()").unwrap()).is_err());
 }
 
 #[test]
