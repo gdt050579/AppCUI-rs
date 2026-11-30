@@ -3,6 +3,7 @@ use std::collections::VecDeque;
 use super::super::Backend;
 use super::super::Surface;
 use super::command::Command;
+use super::Settings;
 use crate::backend::utils::AnsiFlags;
 use crate::backend::utils::AnsiFormatter;
 use crate::graphics::Color;
@@ -11,6 +12,7 @@ use crate::graphics::Size;
 use crate::input::KeyModifier;
 use crate::prelude::CharFlags;
 use crate::system::Error;
+use crate::system::ErrorKind;
 use crate::system::SystemEvent;
 use crate::system::{PaintMethods, RuntimeManager};
 
@@ -29,6 +31,7 @@ pub(crate) struct DebugTerminal {
     keymodifier_state: KeyModifier,
     errors_disabled: bool,
     clipboard_text: String,
+    settings: Settings,
 }
 impl DebugTerminal {
     fn build_commands(script: &str) -> VecDeque<Command> {
@@ -54,7 +57,13 @@ impl DebugTerminal {
         let mut h = builder.size.map(|s| s.height).unwrap_or(40);
         w = w.clamp(10, 1000);
         h = h.clamp(10, 1000);
-        let commands = DebugTerminal::build_commands(builder.debug_script.as_ref().unwrap().as_str());
+        let script = builder.debug_script.as_ref().unwrap().as_str();
+        let settings = match Settings::new(script) {
+            Ok(settings) => settings,
+            Err(err) => return Err(Error::new(ErrorKind::InitializationFailure, err.as_string())),
+        };
+        let script = &script[settings.settings_secion_end_index..];
+        let commands = DebugTerminal::build_commands(script);
         Ok(DebugTerminal {
             size: Size::new(w, h),
             ansi_buffer: AnsiFormatter::new(
@@ -77,6 +86,7 @@ impl DebugTerminal {
             mouse_pos: Point::new(0, 0),
             keymodifier_state: KeyModifier::None,
             clipboard_text: String::new(),
+            settings
         })
     }
 

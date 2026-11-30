@@ -15,7 +15,15 @@ impl ParserError {
         }
     }
     pub(super) fn from_text(error: &str, text: &str, start: usize, end: usize) -> Self {
-        todo!()
+        let mut start_line = start;
+        while start_line > 0 && (text.as_bytes()[start_line-1] != b'\n') && (text.as_bytes()[start_line-1] != b'\r') {
+            start_line -= 1;
+        }
+        let mut end_line = end;
+        while end_line < text.len() && (text.as_bytes()[end_line] != b'\n') && (text.as_bytes()[end_line] != b'\r') {
+            end_line += 1;
+        }
+        Self::from_parser(error, &text[start_line..end_line], Some(start - start_line), Some(end - start_line))
     }
     pub(super) fn new(error: &str) -> Self {
         Self {
