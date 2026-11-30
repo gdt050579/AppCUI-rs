@@ -763,7 +763,7 @@ fn check_label_content_hover(content: usagechart::LabelContent, os: u64, apps: u
     let script = format!(
         "
         {{ 
-     = false 
+            screen.visible = false 
         }}
         Screen.Paint('0. nothing hovered')
         Screen.Assert(0x9B1E31EC5AC910D1)
