@@ -190,7 +190,7 @@ fn check_clear() {
 #[test]
 fn check_in_window() {
     let script = "
-        {{ paint = false }}
+        { paint = false }
         Screen.Paint('empty chart')
     ";
     App::new()
@@ -381,7 +381,7 @@ fn check_largest_remainder() {
 #[test]
 fn check_surface_paint() {
     let script = "
-        {{ paint = false }}
+        { paint = false }
         Screen.Paint('pie with 1/3 and 2/3 drawn on the chart background')
         Screen.Assert(0xD8E8A7FF19EBA5CE)
     ";
@@ -508,7 +508,7 @@ fn check_slice_colors() {
 #[test]
 fn check_explicit_color() {
     let script = "
-        {{ paint = false }}
+        { paint = false }
         Screen.Paint('red and green halves')
         Screen.Assert(0x1FF0F62AA7C23C99)
     ";
@@ -572,7 +572,7 @@ fn check_render_many_slices() {
 #[test]
 fn check_render_disabled() {
     let script = "
-        {{ paint = false }}
+        { paint = false }
         Screen.Paint('disabled: gray silhouette')
         Screen.Assert(0xC2B786151B233A29)
     ";
@@ -595,7 +595,7 @@ fn check_render_disabled() {
 #[test]
 fn check_render_after_set_value() {
     let script = "
-        {{ paint = false }}
+        { paint = false }
         Screen.Paint('after set_value: 1/4 and 3/4')
         Screen.Assert(0x6E8CB6E15B0ECAAD)
     ";
