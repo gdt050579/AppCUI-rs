@@ -22,14 +22,14 @@ enum MathOp {
 fn check_symbol_paint() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state (closed)')   
+        Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
-        Paint('Opened')   
+        Screen.Paint('Opened')   
         Screen.Assert(0x40CE2546F1948D43) 
         Keyboard.Press(Down)
         Keyboard.Press(Enter)
-        Paint('Sum selected')   
+        Screen.Paint('Sum selected')   
         Screen.Assert(0xFE59E5136C4A00BD) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
@@ -49,14 +49,14 @@ fn check_symbol_paint() {
 fn check_create_with_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state (closed)')   
+        Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
-        Paint('Opened')   
+        Screen.Paint('Opened')   
         Screen.Assert(0x40CE2546F1948D43) 
         Keyboard.Press(Down)
         Keyboard.Press(Enter)
-        Paint('Sum selected')   
+        Screen.Paint('Sum selected')   
         Screen.Assert(0xFE59E5136C4A00BD) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
@@ -76,10 +76,10 @@ fn check_create_with_macro() {
 fn check_no_symbols() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state (closed)')   
+        Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
-        Paint('Opened')   
+        Screen.Paint('Opened')   
         Screen.Assert(0x1CFE19F59CB0D41A) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
@@ -99,10 +99,10 @@ fn check_no_symbols() {
 fn check_allow_none() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state (should be None)')   
+        Screen.Paint('Initial state (should be None)')   
         Screen.Assert(0xC716BFA675C55B4B) 
         Keyboard.Press(Space)
-        Paint('Opened - None should be selected')   
+        Screen.Paint('Opened - None should be selected')   
         Screen.Assert(0xAA1D368EE131B77B) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
@@ -120,10 +120,10 @@ fn check_allow_none() {
 fn check_none_with_different_name() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state (should be Select Something)')   
+        Screen.Paint('Initial state (should be Select Something)')   
         Screen.Assert(0x6A430F7BD6933C21) 
         Keyboard.Press(Space)
-        Paint('Opened - Select Something should be selected')   
+        Screen.Paint('Opened - Select Something should be selected')   
         Screen.Assert(0xF30519060AA60813) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
@@ -170,16 +170,16 @@ fn check_events() {
     }
     let script = "
         Paint.Enable(false)
-        Paint('Initial state (closed)')   
+        Screen.Paint('Initial state (closed)')   
         Screen.Assert(0x2A53E5A0DF2E4049) 
         Keyboard.Press(Space)
-        Paint('Opened')   
+        Screen.Paint('Opened')   
         Screen.Assert(0x40CE2546F1948D43) 
         Keyboard.Press(Down)
-        Paint('Sum selected (on title window)')   
+        Screen.Paint('Sum selected (on title window)')   
         Screen.Assert(0x277171A9375683CA) 
         Keyboard.Press(Down)
-        Paint('Product selected (on title window)')   
+        Screen.Paint('Product selected (on title window)')   
         Screen.Assert(0x7035C003A73ED604) 
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(MyWindow::new).run().unwrap();
@@ -223,24 +223,24 @@ fn check_selected_item_and_index_methods() {
 
     let script = "
         Paint.Enable(false)
-        Paint('Initial state - no selection')   
+        Screen.Paint('Initial state - no selection')   
         Screen.Assert(0xAC537C8AB81C7B1A)
         Keyboard.Press(Down)
-        Paint('First item selected')   
+        Screen.Paint('First item selected')   
         Screen.Assert(0xB70E672AA50C7A89)
         Keyboard.Press(F1)
-        Paint('First item modified')   
+        Screen.Paint('First item modified')   
         Screen.Assert(0x2DBD0CE963E6B2A)
         Keyboard.Press(Space)
         Keyboard.Press(Down,2)
         Keyboard.Press(Enter)
-        Paint('Third item selected')   
+        Screen.Paint('Third item selected')   
         Screen.Assert(0xEA821AAC0F94116A)
         Keyboard.Press(F2)
-        Paint('Set back to first item')   
+        Screen.Paint('Set back to first item')   
         Screen.Assert(0x2DBD0CE963E6B2A)
         Keyboard.Press(F3)
-        Paint('No items, no selection')   
+        Screen.Paint('No items, no selection')   
         Screen.Assert(0xAC537C8AB81C7B1A)
     ";
 
@@ -398,28 +398,28 @@ fn check_has_selection_and_count_with_mouse() {
 
     let script = "
         Paint.Enable(false)
-        Paint('Initial state - no selection')   
+        Screen.Paint('Initial state - no selection')   
         Screen.Assert(0xE5D46AEA90B3EC9F)
         Mouse.Click(30,3,left)
-        Paint('Dropdown expanded')   
+        Screen.Paint('Dropdown expanded')   
         Screen.Assert(0xACCC1F715B85846D)
         Mouse.Click(10,5,left)
-        Paint('Item 1 selected')   
+        Screen.Paint('Item 1 selected')   
         Screen.Assert(0x7E0444B15FFEC84E)
         Keyboard.Press(F1)
-        Paint('Added new item (Item One remains selected)')   
+        Screen.Paint('Added new item (Item One remains selected)')   
         Screen.Assert(0xCBC37D4886B91F11)
         Keyboard.Press(F2)
-        Paint('Removed one item (two remains - no selection)')   
+        Screen.Paint('Removed one item (two remains - no selection)')   
         Screen.Assert(0xEE6F6E2D1DA04DA)
         Mouse.Click(30,3,left)
-        Paint('Dropdown expanded with fewer items')   
+        Screen.Paint('Dropdown expanded with fewer items')   
         Screen.Assert(0xEB2C3C4A89F5E259)
         Mouse.Click(10,6,left)
-        Paint('Selected the last item (Item Three)')   
+        Screen.Paint('Selected the last item (Item Three)')   
         Screen.Assert(0xCA37DC16E4F0F96D)
         Keyboard.Press(F3)
-        Paint('Cleared all items - no selection')   
+        Screen.Paint('Cleared all items - no selection')   
         Screen.Assert(0x72980CD7C579ADDC)
     ";
 
@@ -580,22 +580,22 @@ fn check_item_and_item_mut_methods() {
 
     let script = "
         Paint.Enable(false)
-        Paint('Initial state with 3 items')   
+        Screen.Paint('Initial state with 3 items')   
         Screen.Assert(0x601857CCB7559B9)
         Keyboard.Press(F1)
-        Paint('First item modified directly (no items selected)')   
+        Screen.Paint('First item modified directly (no items selected)')   
         Screen.Assert(0xB911AC31F37A6CB)
         Keyboard.Press(F2)
-        Paint('Items examined by index')   
+        Screen.Paint('Items examined by index')   
         Screen.Assert(0xC6E3DA636E6EDD9D)
         Keyboard.Press(F3)
-        Paint('Access to out-of-bounds items attempted')   
+        Screen.Paint('Access to out-of-bounds items attempted')   
         Screen.Assert(0x125A2A04C6663246)
         Keyboard.Press(F4)
-        Paint('Clear all items')   
+        Screen.Paint('Clear all items')   
         Screen.Assert(0x45F14B7717A22EF8)
         Keyboard.Press(F5)
-        Paint('Try to access items from empty list')   
+        Screen.Paint('Try to access items from empty list')   
         Screen.Assert(0x6D4AE24F419E4FE1)
     ";
     

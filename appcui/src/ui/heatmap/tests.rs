@@ -428,7 +428,7 @@ fn check_fill_with() {
     // row 1 leaves the ends empty and paints shades at 0, 50, 100
     let script = "
         Paint.Enable(false)
-        Paint('fill_with')
+        Screen.Paint('fill_with')
         Screen.Assert(0x5E35E9574F918DC7)
     ";
     App::new()
@@ -483,7 +483,7 @@ fn check_clear_default_fill() {
     // after the clear, cells with no fill of their own use shades: " ▒█" and the last cell keeps stars "✹"
     let script = "
         Paint.Enable(false)
-        Paint('clear default fill')
+        Screen.Paint('clear default fill')
         Screen.Assert(0xB6E0E51E9AAC0912)
     ";
     App::new()
@@ -528,14 +528,14 @@ fn hover_script(title: &str, moves: &[(i32, i32, &str)], hashes: &[u64]) -> Stri
     let mut script = format!(
         "
         Paint.Enable(false)
-        Paint('{title}')
+        Screen.Paint('{title}')
         Screen.Assert(0x{idle:X})
     ",
         idle = hashes[0]
     );
     for (index, (x, y, name)) in moves.iter().enumerate() {
         script.push_str(&format!(
-            "        Mouse.Move({x},{y})\n        Paint('{title}: {name}')\n        Screen.Assert(0x{hash:X})\n",
+            "        Mouse.Move({x},{y})\n        Screen.Paint('{title}: {name}')\n        Screen.Assert(0x{hash:X})\n",
             hash = hashes[index + 1]
         ));
     }
@@ -686,13 +686,13 @@ fn paint_selection(title: &str, flags: heatmap::Flags, height: u32, y: i32, left
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('{title}')
+        Screen.Paint('{title}')
         Screen.Assert(0x{idle:X})
         Mouse.Click({left_x},{y},left)
-        Paint('{title} left')
+        Screen.Paint('{title} left')
         Screen.Assert(0x{left:X})
         Mouse.Click({right_x},{y},left)
-        Paint('{title} right')
+        Screen.Paint('{title} right')
         Screen.Assert(0x{right:X})
         ",
         idle = hashes[0],
@@ -752,14 +752,14 @@ fn step_script(steps: &[(&str, &str)], hashes: &[u64]) -> String {
     let mut script = format!(
         "
         Paint.Enable(false)
-        Paint('start')
+        Screen.Paint('start')
         Screen.Assert(0x{idle:X})
     ",
         idle = hashes[0]
     );
     for (index, (command, name)) in steps.iter().enumerate() {
         script.push_str(&format!(
-            "        {command}\n        Paint('{name}')\n        Screen.Assert(0x{hash:X})\n",
+            "        {command}\n        Screen.Paint('{name}')\n        Screen.Assert(0x{hash:X})\n",
             hash = hashes[index + 1]
         ));
     }
@@ -850,7 +850,7 @@ fn paint_ramp(title: &str, hash: u64, setup: impl Fn(&mut HeatMap<i32>) + 'stati
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('{title}')
+        Screen.Paint('{title}')
         Screen.Assert(0x{hash:X})
     "
     );

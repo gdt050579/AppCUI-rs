@@ -4,19 +4,19 @@ use crate::prelude::*;
 fn check_keyboard_normal() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x142F4584D04C8610)
         Keyboard.Press(Tab)
-        Paint('AB has focus')   
+        Screen.Paint('AB has focus')   
         Screen.Assert(0xC693EA917E95659C)
         Keyboard.Press(Tab)
-        Paint('CD has focus')   
+        Screen.Paint('CD has focus')   
         Screen.Assert(0xE5E073DD34B95DAC)
         Keyboard.Press(Enter)
-        Paint('CD is selected')   
+        Screen.Paint('CD is selected')   
         Screen.Assert(0xC5A22BCDE79CB224)
         Keyboard.Press(Tab)
-        Paint('Back to the button')   
+        Screen.Paint('Back to the button')   
         Screen.Assert(0x4A798672ABE15E48)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
@@ -32,19 +32,19 @@ fn check_keyboard_normal() {
 fn check_keyboard_underlined() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x93A7E5D7693BF8D0)
         Keyboard.Press(Tab)
-        Paint('AB has focus')   
+        Screen.Paint('AB has focus')   
         Screen.Assert(0xB94DD2BA100CE5C)
         Keyboard.Press(Tab)
-        Paint('CD has focus')   
+        Screen.Paint('CD has focus')   
         Screen.Assert(0x69781B504B82B86C)
         Keyboard.Press(Enter)
-        Paint('CD is selected')   
+        Screen.Paint('CD is selected')   
         Screen.Assert(0x282B46F06C7E118C)
         Keyboard.Press(Tab)
-        Paint('Back to the button')   
+        Screen.Paint('Back to the button')   
         Screen.Assert(0x84C7AA7D2395DF10)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
@@ -60,13 +60,13 @@ fn check_keyboard_underlined() {
 fn check_mouse_hover_normal() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x142F4584D04C8610)
         Mouse.Move(19,3)
-        Paint('Hover over AB')
+        Screen.Paint('Hover over AB')
         Screen.Assert(0xB0F4840FAB2A1BF2)
         Mouse.Move(22,3)
-        Paint('Hover over CD')
+        Screen.Paint('Hover over CD')
         Screen.Assert(0xEF3CCBA28E4FB9BD)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
@@ -125,22 +125,22 @@ fn check_events() {
 
     let script = "
         Paint.Enable(false)
-        Paint('Button () has focus (default)')   
+        Screen.Paint('Button () has focus (default)')   
         Screen.Assert(0xB30105347DAB4CF8)   
         Keyboard.Press(Tab)
-        Paint('Button <> has focus (default)') 
+        Screen.Paint('Button <> has focus (default)') 
         Screen.Assert(0xA7AA3274BE5B67EC) 
         Keyboard.Press(Enter)
-        Paint('Message: Button <> was pressed -> true')
+        Screen.Paint('Message: Button <> was pressed -> true')
         Screen.Assert(0x144E815C6F5EC959) 
         Mouse.Move(13,6)
-        Paint('Button () is hovered')
+        Screen.Paint('Button () is hovered')
         Screen.Assert(0xAE9B6DC41EF0E793) 
         Mouse.Click(13,6,left)
-        Paint('Button () was pressed -> Button () was pressed -> true')
+        Screen.Paint('Button () was pressed -> Button () was pressed -> true')
         Screen.Assert(0x7EA0CD4C1C6DF0AE)
         Mouse.Click(13,6,left)
-        Paint('Button () was pressed -> Button () was pressed -> false')
+        Screen.Paint('Button () was pressed -> Button () was pressed -> false')
         Screen.Assert(0x146C22653FBA0A06)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -150,22 +150,22 @@ fn check_events() {
 fn check_events_single_selection() {
     let script = "
         Paint.Enable(false)
-        Paint('1.Initial State')   
+        Screen.Paint('1.Initial State')   
         Screen.Assert(0x5F20CF032E36FB91)  
         Keyboard.Press(Enter)
-        Paint('2. Update is selected (underlined)')   
+        Screen.Paint('2. Update is selected (underlined)')   
         Screen.Assert(0xC3E317298CA63C61)  
         Keyboard.Press(Tab)
         Keyboard.Press(Space)
-        Paint('3. <> is selected, () & {} are not, Update is still selected')   
+        Screen.Paint('3. <> is selected, () & {} are not, Update is still selected')   
         Screen.Assert(0xB1A37854E603B011)  
         Keyboard.Press(Tab)
         Keyboard.Press(Space)
-        Paint('4. () is selected, <> & {} are not, Update is still selected')   
+        Screen.Paint('4. () is selected, <> & {} are not, Update is still selected')   
         Screen.Assert(0x8842F6BFD83CD8A5)  
         Keyboard.Press(Tab)
         Keyboard.Press(Space)
-        Paint('5. {} is selected, () & <> are not, Update is still selected')   
+        Screen.Paint('5. {} is selected, () & <> are not, Update is still selected')   
         Screen.Assert(0xBEFCBDB7BF12FF5D)  
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {

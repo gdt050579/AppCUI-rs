@@ -176,10 +176,10 @@ impl ButtonEvents for FolderSelectDialog {
 fn check_small_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0x847C1B71CF1BAB79)
     ";
     App::new()
@@ -194,10 +194,10 @@ fn check_small_error() {
 fn check_large_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0x563DF7AC2DDD7DAE)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
@@ -209,10 +209,10 @@ fn check_large_error() {
 fn check_very_large_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0xF83F2AE0FC4EC4ED)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
@@ -227,14 +227,14 @@ fn check_very_large_error() {
 fn check_too_large_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
         // should print:
         // An error has occured while running the code.
         // Because of this certain operations are no 
         // longer possible. All connection to the
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0xD8F2736351150900)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::error("Error", "An error has occured while running the code. Because of this certain operations are no longer possible. All connection to the database have been stop and the file system has been reverted to its original state before this operation has started !"))).run().unwrap();
@@ -244,10 +244,10 @@ fn check_too_large_error() {
 fn check_multi_line_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x7948D22070789869)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0x3E34FCDDB9B49649)
     ";
     App::new().size(Size::new(60, 16)).debug_script(script).window(|| CallbackWin::new(|| dialogs::error("Error", "An error has occured during the last operarion. To recover perform the following:\n1. Run the diagnostics\n2. Restart the computer\n3. Reboot"))).run().unwrap();
@@ -257,13 +257,13 @@ fn check_multi_line_error() {
 fn check_return_from_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0x847C1B71CF1BAB79)
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::error("Error", "123"))).run().unwrap();
@@ -273,31 +273,31 @@ fn check_return_from_error() {
 fn check_retry_error() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry');
+        Screen.Paint('Retry');
         Screen.Assert(0x7C19591705072D6D)
         Keyboard.Press(Enter)
-        Paint('Back to initial State (result is cancel)')   
+        Screen.Paint('Back to initial State (result is cancel)')   
         Screen.Assert(0x937CE126B66578D9)
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry (second time)');
+        Screen.Paint('Retry (second time)');
         Screen.Assert(0x7C19591705072D6D)
         Keyboard.Press(Escape)
-        Paint('Back to initial State (after escape)')   
+        Screen.Paint('Back to initial State (after escape)')   
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry (third time)');
+        Screen.Paint('Retry (third time)');
         Screen.Assert(0x7C19591705072D6D)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('Now we need to retry');
+        Screen.Paint('Now we need to retry');
         Screen.Assert(0xC88A5ABECB445F81)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
@@ -313,10 +313,10 @@ fn check_retry_error() {
 fn check_alert() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0xBCA6A406AE5AE98E)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::alert("Error", "A problem occured while running the code."))).run().unwrap();
@@ -326,33 +326,33 @@ fn check_alert() {
 fn check_proceed() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('No (do not continue)');
+        Screen.Paint('No (do not continue)');
         Screen.Assert(0x24B39A0A49793368)
         Keyboard.Press(Enter)
-        Paint('Back to initial State (result is cancel)')   
+        Screen.Paint('Back to initial State (result is cancel)')   
         Screen.Assert(0x937CE126B66578D9)
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry (second time)');
+        Screen.Paint('Retry (second time)');
         Screen.Assert(0x24B39A0A49793368)
         Keyboard.Press(Escape)
-        Paint('Back to initial State (after escape)')   
+        Screen.Paint('Back to initial State (after escape)')   
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry (third time)');
+        Screen.Paint('Retry (third time)');
         Screen.Assert(0x24B39A0A49793368)
         Keyboard.Press(Tab)
-        Paint('Yes button selected')
+        Screen.Paint('Yes button selected')
         Screen.Assert(0x7DB1B8B269F1DAB8)
         Keyboard.Press(Enter)
-        Paint('Now we should continue');
+        Screen.Paint('Now we should continue');
         Screen.Assert(0xF8045E482E522D83)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
@@ -368,10 +368,10 @@ fn check_proceed() {
 fn check_message() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Message box');
+        Screen.Paint('Message box');
         Screen.Assert(0xE2E128A51D518819)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::message("Success", "Operation completed succesifully."))).run().unwrap();
@@ -381,33 +381,33 @@ fn check_message() {
 fn check_validate() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('No (do not start the action)');
+        Screen.Paint('No (do not start the action)');
         Screen.Assert(0xA081FA6B7B9761A1)
         Keyboard.Press(Enter)
-        Paint('Back to initial State (result is cancel)')   
+        Screen.Paint('Back to initial State (result is cancel)')   
         Screen.Assert(0x937CE126B66578D9)
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry (second time)');
+        Screen.Paint('Retry (second time)');
         Screen.Assert(0xA081FA6B7B9761A1)
         Keyboard.Press(Escape)
-        Paint('Back to initial State (after escape)')   
+        Screen.Paint('Back to initial State (after escape)')   
         Keyboard.Press(Enter)
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Retry (third time)');
+        Screen.Paint('Retry (third time)');
         Screen.Assert(0xA081FA6B7B9761A1)
         Keyboard.Press(Tab)
-        Paint('Yes button selected')
+        Screen.Paint('Yes button selected')
         Screen.Assert(0x1D8F2EAA023E3949)
         Keyboard.Press(Enter)
-        Paint('Now we should start the action');
+        Screen.Paint('Now we should start the action');
         Screen.Assert(0x893A6F5432DC3312)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
@@ -423,33 +423,33 @@ fn check_validate() {
 fn check_validate_or_cancel() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')   
+        Screen.Paint('Initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Save all files ?');
+        Screen.Paint('Save all files ?');
         Screen.Assert(0xAEC8093ED340EABD)    
         Keyboard.Press(Enter)
-        Paint('Cancel exit')  
+        Screen.Paint('Cancel exit')  
         Screen.Assert(0xE75AE21563966113)
         Keyboard.Press(Enter)   
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Save all files ?');
+        Screen.Paint('Save all files ?');
         Screen.Assert(0xAEC8093ED340EABD) 
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('Save, then exit')
+        Screen.Paint('Save, then exit')
         Screen.Assert(0xB4DED0FD1E127409) 
         Keyboard.Press(Enter)   
-        Paint('Back to initial State')   
+        Screen.Paint('Back to initial State')   
         Screen.Assert(0x90DB478C0FC0C3A9)
         Keyboard.Press(Enter)
-        Paint('Save all files ?');
+        Screen.Paint('Save all files ?');
         Screen.Assert(0xAEC8093ED340EABD) 
         Keyboard.Press(Tab,2)
         Keyboard.Press(Enter)
-        Paint('Exit without saving')
+        Screen.Paint('Exit without saving')
         Screen.Assert(0x1E7B8615E4DBEF3F)  
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
@@ -467,26 +467,26 @@ fn check_validate_or_cancel() {
 fn check_save_dialog_select_existent() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x21756A7594358988)    
         Keyboard.Press(Alt+T)
-        Paint('3. Open type list');
+        Screen.Paint('3. Open type list');
         Screen.Assert(0x45D8222BE460849C)   
         Keyboard.Press(End)
         Keyboard.Press(Enter) 
-        Paint('4. All files selected');
+        Screen.Paint('4. All files selected');
         Screen.Assert(0x5F99B748EA7DF5CD)
         Keyboard.Press(Tab,4)   
-        Paint('5. File list has focus');
+        Screen.Paint('5. File list has focus');
         Screen.Assert(0xFF7E9BC315253CE1)
         Keyboard.Press(Down,3)   
-        Paint('6. readme.txt is selected');
+        Screen.Paint('6. readme.txt is selected');
         Screen.Assert(0x66FB1C04540FF3B8)
         Keyboard.Press(Enter)   
-        Paint('7. readme.txt is chosen');
+        Screen.Paint('7. readme.txt is chosen');
         Screen.Assert(0xEB21471DE6FDA1EA)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -502,26 +502,26 @@ fn check_save_dialog_select_existent() {
 fn check_save_dialog_cancelt_existent() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x21756A7594358988)    
         Keyboard.Press(Alt+T)
-        Paint('3. Open type list');
+        Screen.Paint('3. Open type list');
         Screen.Assert(0x45D8222BE460849C)   
         Keyboard.Press(End)
         Keyboard.Press(Enter) 
-        Paint('4. All files selected');
+        Screen.Paint('4. All files selected');
         Screen.Assert(0x5F99B748EA7DF5CD)
         Keyboard.Press(Tab,4)   
-        Paint('5. File list has focus');
+        Screen.Paint('5. File list has focus');
         Screen.Assert(0xFF7E9BC315253CE1)
         Keyboard.Press(Down,3)   
-        Paint('6. readme.txt is selected');
+        Screen.Paint('6. readme.txt is selected');
         Screen.Assert(0x66FB1C04540FF3B8)
         Keyboard.Press(Escape)   
-        Paint('7. readme.txt is chosen');
+        Screen.Paint('7. readme.txt is chosen');
         Screen.Assert(0xAD065263787B818A)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -537,31 +537,31 @@ fn check_save_dialog_cancelt_existent() {
 fn check_save_dialog_select_existent_with_validate_overwrite() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x21756A7594358988)    
         Keyboard.Press(Alt+T)
-        Paint('3. Open type list');
+        Screen.Paint('3. Open type list');
         Screen.Assert(0x45D8222BE460849C)   
         Keyboard.Press(End)
         Keyboard.Press(Enter) 
-        Paint('4. All files selected');
+        Screen.Paint('4. All files selected');
         Screen.Assert(0x5F99B748EA7DF5CD)
         Keyboard.Press(Tab,4)   
-        Paint('5. File list has focus');
+        Screen.Paint('5. File list has focus');
         Screen.Assert(0xFF7E9BC315253CE1)
         Keyboard.Press(Down,3)   
-        Paint('6. readme.txt is selected');
+        Screen.Paint('6. readme.txt is selected');
         Screen.Assert(0x66FB1C04540FF3B8)
         Keyboard.Press(Enter)   
-        Paint('7. Validate overwrite question');
+        Screen.Paint('7. Validate overwrite question');
         Screen.Assert(0xCA110EB5BB5ADEAA)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)  
         Keyboard.Press(Tab)
-        Paint('8. readme.txt is chosen');
+        Screen.Paint('8. readme.txt is chosen');
         Screen.Assert(0xEB21471DE6FDA1EA)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -577,13 +577,13 @@ fn check_save_dialog_select_existent_with_validate_overwrite() {
 fn check_open_dialog_hardcoded_relative_path() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x301AEE3E32DC3466)    
         Keyboard.Press(Enter)
-        Paint('3. Selected path: Some(C:\\abc.exe)');
+        Screen.Paint('3. Selected path: Some(C:\\abc.exe)');
         Screen.Assert(0x66405B20EE6A5135)            
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
@@ -599,13 +599,13 @@ fn check_open_dialog_hardcoded_relative_path() {
 fn check_open_dialog_hardcoded_absolute_path() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x9D35411CA46289A9)    
         Keyboard.Press(Enter)
-        Paint('3. Selected path: Some(E:\\abc.exe)');
+        Screen.Paint('3. Selected path: Some(E:\\abc.exe)');
         Screen.Assert(0x1F861B0B7CF0B263)            
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
@@ -621,19 +621,19 @@ fn check_open_dialog_hardcoded_absolute_path() {
 fn check_open_dialog_invalid_path_with_validation_flag() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x9D35411CA46289A9)    
         Keyboard.Press(Enter)
-        Paint('3. Error (File E:\\abc.exe does not exists)');
+        Screen.Paint('3. Error (File E:\\abc.exe does not exists)');
         Screen.Assert(0xEF1EBEE444B0A935) 
         Keyboard.Press(Enter)
-        Paint('4. back to open dialog window');
+        Screen.Paint('4. back to open dialog window');
         Screen.Assert(0x9D35411CA46289A9)    
         Keyboard.Press(Escape)
-        Paint('5. No file selected (None)');
+        Screen.Paint('5. No file selected (None)');
         Screen.Assert(0xAD065263787B818A)    
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
@@ -649,24 +649,24 @@ fn check_open_dialog_invalid_path_with_validation_flag() {
 fn check_open_dialog_last_path() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x6D0409A7FCA6AE9B)    
         Keyboard.Press(Tab,6)
-        Paint('3. Focus on File list');
+        Screen.Paint('3. Focus on File list');
         Screen.Assert(0x7E2C45D95E26E3FB) 
         Keyboard.Press(Down)
         Keyboard.Press(Enter)
         Keyboard.Press(Tab)
-        Paint('4. Back on the file name list - folder is C:\\Program Files\\Windows');
+        Screen.Paint('4. Back on the file name list - folder is C:\\Program Files\\Windows');
         Screen.Assert(0x830F7746A03258A2) 
         Keyboard.Press(Enter)
-        Paint('5. Selected file is Some(C:\\Program Files\\Windows\\myfile.exe)');
+        Screen.Paint('5. Selected file is Some(C:\\Program Files\\Windows\\myfile.exe)');
         Screen.Assert(0x3703567C51F0C71A)                    
         Keyboard.Press(Enter)
-        Paint('6. Open the file dialog again (Directory should be C:\\Program Files\\Windows)');
+        Screen.Paint('6. Open the file dialog again (Directory should be C:\\Program Files\\Windows)');
         Screen.Assert(0xC8E329F1E80B6D04)                    
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
@@ -682,17 +682,17 @@ fn check_open_dialog_last_path() {
 fn check_open_dialog_select_drive() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x2328A3E49BBF7A06)    
         Keyboard.Press(Alt+D)
-        Paint('3. Drive selection window is chosen');
+        Screen.Paint('3. Drive selection window is chosen');
         Screen.Assert(0xB3EBC64EAA555682) 
         Keyboard.Press(Down)
         Keyboard.Press(Enter)
-        Paint('4. Now the folder is D:\');
+        Screen.Paint('4. Now the folder is D:\');
         Screen.Assert(0x9C98C24AA885FA47) 
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open_all(
@@ -708,20 +708,20 @@ fn check_open_dialog_select_drive() {
 fn check_open_dialog_change_path_manually() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x2328A3E49BBF7A06)    
         Keyboard.Press(Tab,5)
-        Paint('3. PathFinder is selected (C:\\Program Files)');
+        Screen.Paint('3. PathFinder is selected (C:\\Program Files)');
         Screen.Assert(0xCE4C8945F94D4A52) 
         // delete the entire content
         Keyboard.Press(Backspace,100)
         Keyboard.TypeText('C:\\Program Files\\Windows\\System32\\drivers')
         Keyboard.Press(Enter)
         Keyboard.Press(Tab);
-        Paint('4. Showing files from C:\\Program Files\\Windows\\System32\\drivers');
+        Screen.Paint('4. Showing files from C:\\Program Files\\Windows\\System32\\drivers');
         Screen.Assert(0xB593E849F4871BAD) 
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open_all(
@@ -737,23 +737,23 @@ fn check_open_dialog_change_path_manually() {
 fn check_open_dialog_select_drive_with_mouse() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show open dialog');
+        Screen.Paint('2. Show open dialog');
         Screen.Assert(0x2328A3E49BBF7A06)    
         Keyboard.Press(Alt+D)
-        Paint('3. Drive selection window is chosen');
+        Screen.Paint('3. Drive selection window is chosen');
         Screen.Assert(0xB3EBC64EAA555682) 
         Mouse.Click(45,20,left)
-        Paint('4. Back to open dialog');
+        Screen.Paint('4. Back to open dialog');
         Screen.Assert(0x6EA9497308742D9A) 
         Mouse.Click(10,7,left)    
-        Paint('5. Back to drive selection dialog');
+        Screen.Paint('5. Back to drive selection dialog');
         Screen.Assert(0xB3EBC64EAA555682)  
         Mouse.Click(22,13,left)
         Mouse.Click(30,20,left)          
-        Paint('6. Now the folder is D:\');
+        Screen.Paint('6. Now the folder is D:\');
         Screen.Assert(0x9C98C24AA885FA47) 
     ";
 
@@ -770,45 +770,45 @@ fn check_open_dialog_select_drive_with_mouse() {
 fn check_save_dialog_navigate() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.Press(Tab,6) 
-        Paint('3. Focus on file list');
+        Screen.Paint('3. Focus on file list');
         Screen.Assert(0x78626038BB410A89)
         Keyboard.Press(Enter)  
-        Paint('4. Now path is C:\\');
+        Screen.Paint('4. Now path is C:\\');
         Screen.Assert(0x680204A38D010F47)
         Keyboard.Press(Alt+T)
-        Paint('5. Open type list');
+        Screen.Paint('5. Open type list');
         Screen.Assert(0x787D5122AD4B01F4)
         Keyboard.Press(Down,4)
-        Paint('6. Select all files');
+        Screen.Paint('6. Select all files');
         Screen.Assert(0x16EAEE304AD5967A)
         Keyboard.Press(Enter)
         Keyboard.Press(Tab,4)
-        Paint('7. File list has focus');
+        Screen.Paint('7. File list has focus');
         Screen.Assert(0x3235F6FF0D20FA17)
         Keyboard.Press(Enter)
-        Paint('8. C:\\Program Files selected');
+        Screen.Paint('8. C:\\Program Files selected');
         Screen.Assert(0x492F4FCA68F37B10)
         Keyboard.Press(End)
         Keyboard.Press(Enter)
-        Paint('9. Check is readme.txt can be overwritten');
+        Screen.Paint('9. Check is readme.txt can be overwritten');
         Screen.Assert(0xCA110EB5BB5ADEAA)  
         Keyboard.Press(Escape)
         Keyboard.TypeText('run')
-        Paint('10. Now focus on runme.exe');
+        Screen.Paint('10. Now focus on runme.exe');
         Screen.Assert(0xC00E126B14811E14)   
         Keyboard.Press(Enter)
-        Paint('11. Ask to overwrite Runme.exe');
+        Screen.Paint('11. Ask to overwrite Runme.exe');
         Screen.Assert(0xCA110EB5BB5ADEAA)
         Keyboard.Press(Left)
         Keyboard.Press(Enter)
         Keyboard.Press(Tab)
-        Paint('12. Return with Runme.exe as selection');
+        Screen.Paint('12. Return with Runme.exe as selection');
         Screen.Assert(0xEB21471DE6FDA1EA)
     ";
 
@@ -825,19 +825,19 @@ fn check_save_dialog_navigate() {
 fn check_create_folder_select_dialog() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0xD04C3E714AC5A212)
         Keyboard.Press(Space)
-        Paint('3. Program Files expanded')   
+        Screen.Paint('3. Program Files expanded')   
         Screen.Assert(0xB4761C157E0BC65C)
         Keyboard.Press(Down)
-        Paint('4. Windows selected')   
+        Screen.Paint('4. Windows selected')   
         Screen.Assert(0x5DD2E869CAAA2C2F)
         Keyboard.Press(Enter)
-        Paint('5. `C:\\Program Files\\Windows` returned')   
+        Screen.Paint('5. `C:\\Program Files\\Windows` returned')   
         Screen.Assert(0x57FDC0A388354481)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
@@ -848,35 +848,35 @@ fn check_create_folder_select_dialog() {
 fn check_expand_collapse_select_dialog() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0xD04C3E714AC5A212)
         Keyboard.Press(Space)
-        Paint('3. Program Files expanded')   
+        Screen.Paint('3. Program Files expanded')   
         Screen.Assert(0xB4761C157E0BC65C)
         Keyboard.Press(Down)
-        Paint('4. Windows selected')   
+        Screen.Paint('4. Windows selected')   
         Screen.Assert(0x5DD2E869CAAA2C2F)
         Keyboard.Press(Space)
-        Paint('5. `Windows` expanded')   
+        Screen.Paint('5. `Windows` expanded')   
         Screen.Assert(0xE04DF44556D7054B)
         Keyboard.Press(Down)
         Keyboard.Press(Space)
-        Paint('6. `System32` expanded (no children)')   
+        Screen.Paint('6. `System32` expanded (no children)')   
         Screen.Assert(0xEC7FE1642903A5BE)
         Keyboard.Press(Down,2)
         Keyboard.Press(Space)
-        Paint('7. `D:` expanded')   
+        Screen.Paint('7. `D:` expanded')   
         Screen.Assert(0x965AB5F9A62E278C)
         Keyboard.Press(Down)
         Keyboard.Press(Space)
-        Paint('8. `Windows` from D expanded (no children)')   
+        Screen.Paint('8. `Windows` from D expanded (no children)')   
         Screen.Assert(0xCC5E647E8E8B8379)
         Keyboard.Press(Home)
         Keyboard.Press(Space)
-        Paint('9. `C` is collapsed')   
+        Screen.Paint('9. `C` is collapsed')   
         Screen.Assert(0x1EF4952E6256D245)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
@@ -887,11 +887,11 @@ fn check_expand_collapse_select_dialog() {
 fn check_folder_select_dialog_with_icons() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
         Keyboard.Press(Home)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0x541A8C33A6975193)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new(
@@ -905,19 +905,19 @@ fn check_folder_select_dialog_with_icons() {
 fn check_folder_select_dialog_cancel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0xD04C3E714AC5A212)
         Keyboard.Press(Space)
-        Paint('3. Program Files expanded')   
+        Screen.Paint('3. Program Files expanded')   
         Screen.Assert(0xB4761C157E0BC65C)
         Keyboard.Press(Down)
-        Paint('4. Windows selected')   
+        Screen.Paint('4. Windows selected')   
         Screen.Assert(0x5DD2E869CAAA2C2F)
         Keyboard.Press(Escape)
-        Paint('5. Nothing selected')   
+        Screen.Paint('5. Nothing selected')   
         Screen.Assert(0x4BA44613FC503131)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
@@ -928,20 +928,20 @@ fn check_folder_select_dialog_cancel() {
 fn check_folder_select_dialog_cancel_via_button() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0xD04C3E714AC5A212)
         Keyboard.Press(Space)
-        Paint('3. Program Files expanded')   
+        Screen.Paint('3. Program Files expanded')   
         Screen.Assert(0xB4761C157E0BC65C)
         Keyboard.Press(Down)
-        Paint('4. Windows selected')   
+        Screen.Paint('4. Windows selected')   
         Screen.Assert(0x5DD2E869CAAA2C2F)
         Keyboard.Press(Tab,2)
         Keyboard.Press(Enter)
-        Paint('5. Nothing selected')   
+        Screen.Paint('5. Nothing selected')   
         Screen.Assert(0x4BA44613FC503131)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
@@ -952,20 +952,20 @@ fn check_folder_select_dialog_cancel_via_button() {
 fn check_folder_select_dialog_ok_via_button() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0xD04C3E714AC5A212)
         Keyboard.Press(Space)
-        Paint('3. Program Files expanded')   
+        Screen.Paint('3. Program Files expanded')   
         Screen.Assert(0xB4761C157E0BC65C)
         Keyboard.Press(Down)
-        Paint('4. Windows selected')   
+        Screen.Paint('4. Windows selected')   
         Screen.Assert(0x5DD2E869CAAA2C2F)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('5. C:\\Program Files\\Windows selected')   
+        Screen.Paint('5. C:\\Program Files\\Windows selected')   
         Screen.Assert(0x57FDC0A388354481)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
@@ -976,23 +976,23 @@ fn check_folder_select_dialog_ok_via_button() {
 fn check_folder_select_dialog_navigator() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0x9F2DE0204475624D)
         Keyboard.Press(Alt+P)
         Keyboard.TypeText('Program Files\\Windows\\')
         Keyboard.Press(Enter)
-        Paint('3. C:\\Program Files\\Windows selected from Navigator')   
+        Screen.Paint('3. C:\\Program Files\\Windows selected from Navigator')   
         Screen.Assert(0x2D7EA2EA5CC21257)
         Keyboard.Press(Tab)
         Keyboard.Press(Down)
-        Paint('4. D:\\ selected')   
+        Screen.Paint('4. D:\\ selected')   
         Screen.Assert(0xBCF70255B3E29322)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('5. D:\\ selected')   
+        Screen.Paint('5. D:\\ selected')   
         Screen.Assert(0xE2640A216D7BFEDC)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("", SelectFolderDialogFlags::None)).run().unwrap();
@@ -1003,17 +1003,17 @@ fn check_folder_select_dialog_navigator() {
 fn check_folder_select_dialog_mouse_usage() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0xDC27AD6BE7A637F4)
         Keyboard.Press(Enter)
         Mouse.Scroll(40,15,up,2)
-        Paint('2. Folder Select Dialog shown')   
+        Screen.Paint('2. Folder Select Dialog shown')   
         Screen.Assert(0xDE086D26B8B708B7)
         Mouse.Click(9,9,left)
-        Paint('3. C:\\ expanded')   
+        Screen.Paint('3. C:\\ expanded')   
         Screen.Assert(0xDD33C7F7498AD706)
         Mouse.Click(15,10,left)
-        Paint('4. C:\\Program Files\\ expanded')   
+        Screen.Paint('4. C:\\Program Files\\ expanded')   
         Screen.Assert(0x6F576C7EE1F145D7)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("D:\\Windows", SelectFolderDialogFlags::None)).run().unwrap();
@@ -1123,53 +1123,53 @@ fn check_extension_list() {
 fn check_input_no_validation() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x126FE1C3874DA20C)
         Keyboard.Press(Space)
-        Paint('2. InputBox opened')   
+        Screen.Paint('2. InputBox opened')   
         Screen.Assert(0xFDF1E1D1B8DDE540)
         Keyboard.TypeText('123')
-        Paint('3. <123> value added')   
+        Screen.Paint('3. <123> value added')   
         Screen.Assert(0x43B3BF19A2CA7D30)
         Keyboard.Press(Enter)
-        Paint('4. Back to main window (title is 123)')   
+        Screen.Paint('4. Back to main window (title is 123)')   
         Screen.Assert(0x1E02C66F2D12D285)
         Keyboard.Press(Space)
-        Paint('5. InputBox opened')   
+        Screen.Paint('5. InputBox opened')   
         Screen.Assert(0xFDF1E1D1B8DDE540)
         Keyboard.Press(Escape)
-        Paint('6. Back to main window (title is canceled)')   
+        Screen.Paint('6. Back to main window (title is canceled)')   
         Screen.Assert(0x42E05DD410E2F1AD)
         Keyboard.Press(Space)
-        Paint('7. InputBox opened')   
+        Screen.Paint('7. InputBox opened')   
         Screen.Assert(0xFDF1E1D1B8DDE540)
         Keyboard.TypeText('blablabla')
-        Paint('8. <blablabla> invalid value added')   
+        Screen.Paint('8. <blablabla> invalid value added')   
         Screen.Assert(0x41A0D938CD104527)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('9. Conversion error showed')   
+        Screen.Paint('9. Conversion error showed')   
         Screen.Assert(0xC1D875ED3682CBF8)
         Keyboard.Press(Enter)
-        Paint('10. Back to the input box')   
+        Screen.Paint('10. Back to the input box')   
         Screen.Assert(0xC038D5EFF53F966E)
         Keyboard.Press(Tab,2)
         Keyboard.Press(Ctrl+A)
         Keyboard.TypeText('-1234')
-        Paint('11. <-1234> invalid value added')   
+        Screen.Paint('11. <-1234> invalid value added')   
         Screen.Assert(0x3D95BDAB623C7CD5)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('12. Back to main window (title is -1234)')   
+        Screen.Paint('12. Back to main window (title is -1234)')   
         Screen.Assert(0x925677BC32B5898)
         Keyboard.Press(Enter)
-        Paint('13. Input dialog showed')   
+        Screen.Paint('13. Input dialog showed')   
         Screen.Assert(0xFDF1E1D1B8DDE540)
         Keyboard.Press(Tab,2)
-        Paint('14. Focus on cancel button')   
+        Screen.Paint('14. Focus on cancel button')   
         Screen.Assert(0x534E994BE4EED6C9)
         Keyboard.Press(Enter)
-        Paint('15. Back to main window (title is canceled)')   
+        Screen.Paint('15. Back to main window (title is canceled)')   
         Screen.Assert(0x42E05DD410E2F1AD)
     ";
 
@@ -1204,23 +1204,23 @@ fn check_input_no_validation() {
 fn check_input_validation() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x126FE1C3874DA20C)
         Keyboard.Press(Space)
-        Paint('2. InputBox opened')   
+        Screen.Paint('2. InputBox opened')   
         Screen.Assert(0x97A2D438E0E074B1)
         Keyboard.TypeText('123')
-        Paint('3. <123> value added')   
+        Screen.Paint('3. <123> value added')   
         Screen.Assert(0xAEA3A85BCAAAE961)
         Keyboard.Press(Enter)
-        Paint('4. Validation fails with error')   
+        Screen.Paint('4. Validation fails with error')   
         Screen.Assert(0xA3ED5C76A4A16AF6)
         Keyboard.Press(Enter)
-        Paint('5. Back to input window')   
+        Screen.Paint('5. Back to input window')   
         Screen.Assert(0x117DCE6F7053870E)
         Keyboard.TypeText(50)
         Keyboard.Press(Enter)
-        Paint('6. Back t original window (title is 50)')   
+        Screen.Paint('6. Back t original window (title is 50)')   
         Screen.Assert(0x635EC263AD67AB3)
     ";
 
@@ -1266,10 +1266,10 @@ fn check_input_validation() {
 fn check_input_with_initial_value() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x126FE1C3874DA20C)
         Keyboard.Press(Space)
-        Paint('2. InputBox opened (with value 95 written)')   
+        Screen.Paint('2. InputBox opened (with value 95 written)')   
         Screen.Assert(0xD718042D771F9CCC)
     ";
 
@@ -1305,23 +1305,23 @@ fn check_input_with_initial_value() {
 fn check_save_select_extension() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
+        Screen.Paint('3. myfile without extension is typed');
         Screen.Assert(0x276FB959EE1AE207)   
         Keyboard.Press(Enter)
-        Paint('4. Validate extension selection');
+        Screen.Paint('4. Validate extension selection');
         Screen.Assert(0xDD59640B190846EE)
         Keyboard.Press(Enter)
-        Paint('5. combobox opened');
+        Screen.Paint('5. combobox opened');
         Screen.Assert(0x2840F03ECF7FFA00)           
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('6. selected extension: png -> file is: C:\\Program Files\\myfile.png');
+        Screen.Paint('6. selected extension: png -> file is: C:\\Program Files\\myfile.png');
         Screen.Assert(0x5AEDD66519EB7207)           
     ";
 
@@ -1338,23 +1338,23 @@ fn check_save_select_extension() {
 fn check_save_select_extension_but_quit() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
+        Screen.Paint('3. myfile without extension is typed');
         Screen.Assert(0x276FB959EE1AE207)   
         Keyboard.Press(Enter)
-        Paint('4. Validate extension selection');
+        Screen.Paint('4. Validate extension selection');
         Screen.Assert(0xDD59640B190846EE)
         Keyboard.Press(Enter)
-        Paint('5. combobox opened');
+        Screen.Paint('5. combobox opened');
         Screen.Assert(0x2840F03ECF7FFA00)           
         Keyboard.Press(Tab)
         Keyboard.Press(Escape)
-        Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
+        Screen.Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
         Screen.Assert(0x7F769C57E0A16CE4)           
     ";
 
@@ -1371,24 +1371,24 @@ fn check_save_select_extension_but_quit() {
 fn check_save_select_extension_different() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
+        Screen.Paint('3. myfile without extension is typed');
         Screen.Assert(0x276FB959EE1AE207)   
         Keyboard.Press(Enter)
-        Paint('4. Validate extension selection');
+        Screen.Paint('4. Validate extension selection');
         Screen.Assert(0xDD59640B190846EE)
         Keyboard.Press(Enter)
         Keyboard.Press(Down,2)
-        Paint('5. combobox opened + select jpg');
+        Screen.Paint('5. combobox opened + select jpg');
         Screen.Assert(0xCCFB713ECDD5FFB8)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('6. selected extension: jpg -> file is: C:\\Program Files\\myfile.jpg');
+        Screen.Paint('6. selected extension: jpg -> file is: C:\\Program Files\\myfile.jpg');
         Screen.Assert(0xA446E306398B35EF)           
     ";
 
@@ -1405,24 +1405,24 @@ fn check_save_select_extension_different() {
 fn check_save_select_extension_do_not_change() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
+        Screen.Paint('3. myfile without extension is typed');
         Screen.Assert(0x276FB959EE1AE207)   
         Keyboard.Press(Enter)
-        Paint('4. Validate extension selection');
+        Screen.Paint('4. Validate extension selection');
         Screen.Assert(0xDD59640B190846EE)
         Keyboard.Press(Enter)
         Keyboard.Press(Down,3)
-        Paint('5. combobox opened + select do_not_change');
+        Screen.Paint('5. combobox opened + select do_not_change');
         Screen.Assert(0x403BD91BBB561AEF)
         Keyboard.Press(Tab)
         Keyboard.Press(Enter)
-        Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
+        Screen.Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
         Screen.Assert(0x7F769C57E0A16CE4)           
     ";
 
@@ -1439,16 +1439,16 @@ fn check_save_select_extension_do_not_change() {
 fn check_save_select_extension_not_called_due_to_correct_extension() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile.png')
-        Paint('3. myfile.png typed');
+        Screen.Paint('3. myfile.png typed');
         Screen.Assert(0x1AC52ACDDC935620)   
         Keyboard.Press(Enter)
-        Paint('4. selected extension: png -> file is: C:\\Program Files\\myfile.png');
+        Screen.Paint('4. selected extension: png -> file is: C:\\Program Files\\myfile.png');
         Screen.Assert(0x5AEDD66519EB7207)           
     ";
 
@@ -1465,22 +1465,22 @@ fn check_save_select_extension_not_called_due_to_correct_extension() {
 fn check_save_select_extension_not_called_due_one_extension() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile')
-        Paint('3. myfile typed (no extension0');
+        Screen.Paint('3. myfile typed (no extension0');
         Screen.Assert(0x276FB959EE1AE207)   
         Keyboard.Press(Tab, 2)
         Keyboard.Press(Down,3)
-        Paint('4. Selected Presentation type')
+        Screen.Paint('4. Selected Presentation type')
         Screen.Assert(0x7992999EBAE045ED)           
         Keyboard.Press(Alt+O)
         Keyboard.Press(Tab)
         // selection dialog should not be triggered because there is only one selection in the Presentation category
-        Paint('5. selected extension: ppt -> file is: C:\\Program Files\\myfile.ppt');
+        Screen.Paint('5. selected extension: ppt -> file is: C:\\Program Files\\myfile.ppt');
         Screen.Assert(0x4C351F165DC22042)           
     ";
 
@@ -1497,23 +1497,23 @@ fn check_save_select_extension_not_called_due_one_extension() {
 fn check_save_select_extension_not_called_due_all_files_mask() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial State')   
+        Screen.Paint('1. Initial State')   
         Screen.Assert(0x5ED47A4336110FC4)
         Keyboard.Press(Enter)
-        Paint('2. Show save dialog');
+        Screen.Paint('2. Show save dialog');
         Screen.Assert(0x6D6E678D8633D6C1)   
         Keyboard.TypeText('myfile')
-        Paint('3. myfile typed (no extension0');
+        Screen.Paint('3. myfile typed (no extension0');
         Screen.Assert(0x276FB959EE1AE207)   
         Keyboard.Press(Tab, 2)
         // make sure that we select the 'All files' mask
         Keyboard.Press(Down,100)
-        Paint('4. Selected All Files type')
+        Screen.Paint('4. Selected All Files type')
         Screen.Assert(0xB9275C623A71C4E6)           
         Keyboard.Press(Alt+O)
         Keyboard.Press(Tab)
         // selection dialog should not be trigered because we have used the All Files mask
-        Paint('5. selected extension: None -> file is: C:\\Program Files\\myfile');
+        Screen.Paint('5. selected extension: None -> file is: C:\\Program Files\\myfile');
         Screen.Assert(0x7F769C57E0A16CE4)           
     ";
 

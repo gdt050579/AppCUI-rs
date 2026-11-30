@@ -4,7 +4,7 @@ use crate::prelude::*;
 fn check_view_zero() {
     let script = "
         Paint.Enable(false)
-        Paint('0%')   
+        Screen.Paint('0%')   
         Screen.Assert(0x1CB2372527F63465)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -19,7 +19,7 @@ fn check_view_zero() {
 fn check_view_50() {
     let script = "
         Paint.Enable(false)
-        Paint('50%')   
+        Screen.Paint('50%')   
         Screen.Assert(0xB55672AEE746FC88)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -35,7 +35,7 @@ fn check_view_50() {
 fn check_view_85_and_text() {
     let script = "
         Paint.Enable(false)
-        Paint('Running...  85%')   
+        Screen.Paint('Running...  85%')   
         Screen.Assert(0xC5FB66591549844C)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -52,7 +52,7 @@ fn check_view_85_and_text() {
 fn check_view_100_and_text() {
     let script = "
         Paint.Enable(false)
-        Paint('Completed  100%')   
+        Screen.Paint('Completed  100%')   
         Screen.Assert(0x6684876DD9D4CEAD)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -69,7 +69,7 @@ fn check_view_100_and_text() {
 fn check_view_0_items() {
     let script = "
         Paint.Enable(false)
-        Paint('---%')   
+        Screen.Paint('---%')   
         Screen.Assert(0x638F828C63689B2C)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -85,7 +85,7 @@ fn check_view_0_items() {
 fn check_methods() {
     let script = "
         Paint.Enable(false)
-        Paint('2%')   
+        Screen.Paint('2%')   
         Screen.Assert(0xED37B7847F40AB5B)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -104,7 +104,7 @@ fn check_methods() {
 fn check_large_number_of_items() {
     let script = "
         Paint.Enable(false)
-        Paint('99%')   
+        Screen.Paint('99%')   
         Screen.Assert(0x5ACEE3CF7DDDB08C)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -122,7 +122,7 @@ fn check_large_number_of_items() {
 fn check_show_eta_for_no_items() {
     let script = "
         Paint.Enable(false)
-        Paint('0% + eta')   
+        Screen.Paint('0% + eta')   
         Screen.Assert(0x47E85613777BE97)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -138,7 +138,7 @@ fn check_show_eta_for_no_items() {
 fn check_show_eta() {
     let script = "
         Paint.Enable(false)
-        Paint('20% + 00:02:40')   
+        Screen.Paint('20% + 00:02:40')   
         Screen.Assert(0xE6AB2456FCAA33CE)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -157,7 +157,7 @@ fn check_show_eta() {
 fn check_show_eta_more_than_one_week() {
     let script = "
         Paint.Enable(false)
-        Paint('10% + >1 week')   
+        Screen.Paint('10% + >1 week')   
         Screen.Assert(0xE238233C43771F70)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -174,7 +174,7 @@ fn check_show_eta_more_than_one_week() {
 fn check_show_eta_one_day() {
     let script = "
         Paint.Enable(false)
-        Paint('50% + >1 day')   
+        Screen.Paint('50% + >1 day')   
         Screen.Assert(0xC976C1D0A758949)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -191,7 +191,7 @@ fn check_show_eta_one_day() {
 fn check_show_eta_four_day() {
     let script = "
         Paint.Enable(false)
-        Paint('20% + >4 days')   
+        Screen.Paint('20% + >4 days')   
         Screen.Assert(0x699487060EFC4429)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -208,7 +208,7 @@ fn check_show_eta_four_day() {
 fn check_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xF35890A91AA2DA45)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -224,7 +224,7 @@ fn check_macro() {
 fn check_hide_percentage() {
     let script = "
         Paint.Enable(false)
-        Paint('Just running... (20% is not printed), eta is 4 seconds')   
+        Screen.Paint('Just running... (20% is not printed), eta is 4 seconds')   
         Screen.Assert(0xA5C51B4854FAD972)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -240,7 +240,7 @@ fn check_hide_percentage() {
 fn check_paused() {
     let script = "
         Paint.Enable(false)
-        Paint('Just running... (20% is not printed), and paused')   
+        Screen.Paint('Just running... (20% is not printed), and paused')   
         Screen.Assert(0x6316D1E95B82EFCB)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -256,7 +256,7 @@ fn check_paused() {
 fn check_resume() {
     let script = "
         Paint.Enable(false)
-        Paint('50%, Running... text and 10 sec ETA')    
+        Screen.Paint('50%, Running... text and 10 sec ETA')    
         Screen.Assert(0x560946B21ADA059E)   
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {

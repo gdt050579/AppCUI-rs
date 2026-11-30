@@ -90,7 +90,7 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 
 | Command                                | Purpose                                                                                                                                                                                                                                                                                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Paint(state_name)`<br>or<br>`Paint()` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Paint` commands are being used and you need to differentiate between them. |
+| `Screen.Paint(state_name)`<br>or<br>`Screen.Paint()` | paints the current virtual screen to the current screen using ANSI codes and colors. This command also computes a hash over the current virtual screen and prints it. The `state_name` is a name that can be used to reflect the current execution state. This is useful if multiple `Paint` commands are being used and you need to differentiate between them. |
 | `Paint.Enable(value)`                  | enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored. By default, all paints are enabled.                                                                                                                                                               |
 
 ## System events
@@ -121,10 +121,10 @@ Let's consider a scenario where we want to test if moving a window with a mouse 
 #[test]
 fn check_if_window_can_be_moved() {
     let script = "
-        Paint('initial state')
+        Screen.Paint('initial state')
         Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)
-        Paint('window was moved')
+        Screen.Paint('window was moved')
         Screen.Assert(0x419533D4BBEFE538)
     ";
     App::new()
@@ -137,7 +137,7 @@ fn check_if_window_can_be_moved() {
 ```
 
 Let's break the event script in pieces and see exactly what is supposed to happen:
-1. `Paint('initial state')` - this will print the virtual screen. It should look like the following (but with colors):
+1. `Screen.Paint('initial state')` - this will print the virtual screen. It should look like the following (but with colors):
 ```no_compile
     +=================================================================+
     | Name  : initial state                                           |
@@ -169,7 +169,7 @@ We can inspect whether the position of the window is correct. We can also see th
     - moves the mouse to a new position **(35,5)** (since we hold the mouse button, we expect the window to move as well)
     - releases the left mouse button
 
-4. `Paint('window was moved')` now we should see something like the following. Notice that indeed, the window was moved to a new position. We also have a new hash for the virtual screen: `0x419533D4BBEFE538`
+4. `Screen.Paint('window was moved')` now we should see something like the following. Notice that indeed, the window was moved to a new position. We also have a new hash for the virtual screen: `0x419533D4BBEFE538`
 
 ```no_compile
     +================================================================+
@@ -204,10 +204,10 @@ use appcui::prelude::*;
 fn check_if_window_can_be_moved() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')
+        Screen.Paint('initial state')
         Screen.Assert(0xB1471A30B30F5C6C)
         Mouse.Drag(30,3,35,5)
-        Paint('window was moved')
+        Screen.Paint('window was moved')
         Screen.Assert(0x419533D4BBEFE538)
     ";
     App::new()

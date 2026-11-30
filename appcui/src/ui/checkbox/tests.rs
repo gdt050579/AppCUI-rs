@@ -4,7 +4,7 @@ use crate::prelude::*;
 fn check_checkbox_creation() {
     let script = "
         Paint.Enable(false)
-        Paint('some checkboxes')   
+        Screen.Paint('some checkboxes')   
         Screen.Assert(0x9F68D7DDA0CF6014)  
         Cursor.Assert(13,5) 
     ";
@@ -69,32 +69,32 @@ fn check_checkbox_events() {
 
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0xC20CC4F5C86E807C)  
         Cursor.Assert(14,6) 
         Keyboard.Press(Tab)
         Keyboard.Press(Space)
         // the label should say: Checkbox 1 check status: true
-        Paint('1st checkbox checked')
+        Screen.Paint('1st checkbox checked')
         Screen.Assert(0x4C5E4A9F456071D)  
         Cursor.Assert(14,4) 
         Keyboard.Press(Alt+M)
         // the label should say:  Checkbox 3 check status: false
-        Paint('3st checkbox un-checked')
+        Screen.Paint('3st checkbox un-checked')
         Screen.Assert(0x627909865CF67619)  
         Cursor.Assert(14,6) 
         Keyboard.Press(Tab,2)
         Keyboard.Press(Enter)
         // the label should say: Checkbox 3 check status: true
-        Paint('3st checkbox checked')
+        Screen.Paint('3st checkbox checked')
         Screen.Assert(0x85943026144CC0B3)  
         Cursor.Assert(14,6) 
         Keyboard.Press(Alt+S)
         Mouse.Move(20,6)
-        Paint('Hover on 3rd checkbox')
+        Screen.Paint('Hover on 3rd checkbox')
         Screen.Assert(0x9C2A13455CBA7587)  
         Mouse.Click(20,6,left)
-        Paint('3rd checkbox clicked')
+        Screen.Paint('3rd checkbox clicked')
         Screen.Assert(0x55B82C4FACD71F83)  
         Cursor.Assert(14,6) 
     ";
@@ -132,15 +132,15 @@ fn check_checkbox_set_checked() {
 
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x4AAF8B869A8E1A2A)
         Keyboard.Press(Tab)
         Keyboard.Press(Space)
-        Paint('now checked')  
+        Screen.Paint('now checked')  
         Screen.Assert(0x1450786DA8CA5E16) 
         Mouse.Move(30,5)
         Mouse.Click(30,5,left)
-        Paint('now un-checked')  
+        Screen.Paint('now un-checked')  
         Screen.Assert(0x4AAF8B869A8E1A2A) 
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap(); 
@@ -150,14 +150,14 @@ fn check_checkbox_set_checked() {
 fn check_checkbox_mouse_click() {
     let script = "
         Paint.Enable(false)
-        Paint('some checkboxes')   
+        Screen.Paint('some checkboxes')   
         Screen.Assert(0x2B9842F2F866679D)  
         Cursor.Assert(13,3) 
         Mouse.Click(20,3,left)
-        Paint('checkbox-1 checked')  
+        Screen.Paint('checkbox-1 checked')  
         Screen.Assert(0x361D0DE3AC431283)   
         Mouse.Click(20,3,left)
-        Paint('checkbox-1 un-checked')  
+        Screen.Paint('checkbox-1 un-checked')  
         Screen.Assert(0x2B9842F2F866679D) 
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -172,13 +172,13 @@ fn check_checkbox_mouse_click() {
 fn check_checkbox_key_pressed() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x26DF8C4F9A5A4F70)  
         Keyboard.Press(Space)
-        Paint('checkbox-1 un-checked')  
+        Screen.Paint('checkbox-1 un-checked')  
         Screen.Assert(0x46C11E31F0B114B6)  
         Keyboard.Press(Space)
-        Paint('checkbox-1 checked') 
+        Screen.Paint('checkbox-1 checked') 
         Screen.Assert(0x26DF8C4F9A5A4F70)  
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -193,7 +193,7 @@ fn check_checkbox_key_pressed() {
 fn check_checkbox_ascii_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('Ascii mode checkbox')   
+        Screen.Paint('Ascii mode checkbox')   
         Screen.Assert(0x3CF0289824E21CFA)  
         Cursor.Assert(8,4)
     ";
@@ -211,7 +211,7 @@ fn check_checkbox_ascii_mode() {
 fn check_checkbox_checkmark_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('Ascii mode CheckMark')   
+        Screen.Paint('Ascii mode CheckMark')   
         Screen.Assert(0xE6E31959367231E6)  
         Cursor.Assert(7,4)
     ";
@@ -229,7 +229,7 @@ fn check_checkbox_checkmark_mode() {
 fn check_checkbox_checkbox_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('Ascii mode CheckBox')   
+        Screen.Paint('Ascii mode CheckBox')   
         Screen.Assert(0x408A0B79E00F07F0)  
         Cursor.Assert(7,4)
     ";
@@ -247,7 +247,7 @@ fn check_checkbox_checkbox_mode() {
 fn check_checkbox_fillbox_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('Ascii mode FilledBox')   
+        Screen.Paint('Ascii mode FilledBox')   
         Screen.Assert(0xA693D954DF65A44C)  
         Cursor.Assert(7,4)
     ";
@@ -265,7 +265,7 @@ fn check_checkbox_fillbox_mode() {
 fn check_checkbox_yesno_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('Ascii mode YesNo')   
+        Screen.Paint('Ascii mode YesNo')   
         Screen.Assert(0xE46BB51248D63FCA)  
         Cursor.Assert(8,4)
     ";
@@ -283,7 +283,7 @@ fn check_checkbox_yesno_mode() {
 fn check_checkbox_plusminux_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('Ascii mode PlusMinus')   
+        Screen.Paint('Ascii mode PlusMinus')   
         Screen.Assert(0xFA6744A14E4DCA0C)  
         Cursor.Assert(7,4)
     ";
@@ -301,7 +301,7 @@ fn check_checkbox_plusminux_mode() {
 fn check_checkbox_caption() {
     let script = "
         Paint.Enable(false)
-        Paint('Caption test')   
+        Screen.Paint('Caption test')   
         Screen.Assert(0x4BA9B547CD3BD93F)  
         Cursor.Assert(8,3)
     ";

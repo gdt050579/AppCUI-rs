@@ -5,7 +5,7 @@ use crate::prelude::*;
 fn check_create(){
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')
+        Screen.Paint('Initial State')
         Screen.Assert(0xB375CF2B6D717392)
     ";
     App::new().size(Size::new(60, 40)).debug_script(script).window(|| {
@@ -21,7 +21,7 @@ fn check_create(){
 fn check_procmacro(){
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')
+        Screen.Paint('Initial State')
         Screen.Assert(0xB375CF2B6D717392)
     ";
     App::new().size(Size::new(60, 40)).debug_script(script).window(|| {
@@ -37,7 +37,7 @@ fn check_procmacro(){
 fn check_merge_borders(){
     let script = "
         Paint.Enable(false)
-        Paint('Initial State')
+        Screen.Paint('Initial State')
         Screen.Assert(0x17B0E89C8C223D61)
     ";
     App::new().size(Size::new(60, 40)).debug_script(script).window(|| {

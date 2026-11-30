@@ -262,22 +262,22 @@ fn check_mouse_keymodifier_mouse() {
     }
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x614245CC84C42969)   
         Mouse.Drag(1,1,3,3);
-        Paint('Simple Drag')   
+        Screen.Paint('Simple Drag')   
         Screen.Assert(0x72F1BAC32695526E)  
         Keyboard.SetModifiers(Ctrl) 
         Mouse.Drag(3,3,5,5);
-        Paint('Simple Drag (with ctrl - value 2)')   
+        Screen.Paint('Simple Drag (with ctrl - value 2)')   
         Screen.Assert(0x6595486EEC0578BC)  
         Keyboard.SetModifiers(Ctrl+Shift) 
         Mouse.Drag(5,5,7,7);
-        Paint('Simple Drag (with ctrl+shift - value 6)')   
+        Screen.Paint('Simple Drag (with ctrl+shift - value 6)')   
         Screen.Assert(0x81760858B7A9C498)  
         Keyboard.SetModifiers(None) 
         Mouse.Drag(7,7,1,1);
-        Paint('Simple Drag (with no modifier - value 0)')   
+        Screen.Paint('Simple Drag (with no modifier - value 0)')   
         Screen.Assert(0x6959C1EA263F8E6E)          
     ";
     App::new()

@@ -341,7 +341,7 @@ macro_rules! impl_terminal_builder_methods {
         /// * `Keyboard.TypeText(text)` where text is a string of text to type
         ///
         /// **Paint related commands**
-        /// * `Paint(name)` paints the current virtual screen into the current screen using ANSI codes.
+        /// * `Screen.Paint(name)` paints the current virtual screen into the current screen using ANSI codes.
         /// * `Paint.Enable(value)` enables or disables painting. `value` is a boolean value (**true** or **false**). If set to **false** all subsequent calls to command `Paint` will be ignored.
         ///
         /// **System events**
@@ -356,7 +356,7 @@ macro_rules! impl_terminal_builder_methods {
         /// use appcui::prelude::*;
         ///
         /// let script = "
-        ///     Paint(initial)
+        ///     Screen.Paint(initial)
         ///     Keyboard.Press(Escape)
         /// ";
         /// App::new()

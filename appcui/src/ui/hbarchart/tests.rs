@@ -85,7 +85,7 @@ fn check_event_trait_is_accepted() {
 fn check_get_bar() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x4431FDC5279246D8)
     ";
     App::new()
@@ -109,7 +109,7 @@ fn check_get_bar() {
 fn check_modify_bar() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x53F6E6C54E2ECDC4)
     ";
     App::new()
@@ -148,7 +148,7 @@ fn check_modify_bar() {
 fn check_modify_bar_clear_overrides() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xA8581E2847D0C238)
     ";
     App::new()
@@ -182,7 +182,7 @@ fn check_modify_bar_clear_overrides() {
 fn check_update_bars_edit_insert_delete() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xBD5036AAF0D40D36)
     ";
     App::new()
@@ -213,7 +213,7 @@ fn check_update_bars_edit_insert_delete() {
 fn check_update_bars_set_clear_iter() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xCF21CB17AD3D2931)
     ";
     App::new()
@@ -250,7 +250,7 @@ fn check_update_bars_set_clear_iter() {
 fn check_scale_sequences() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Mixed, positive and negative sequences')
+        Screen.Paint('1. Mixed, positive and negative sequences')
         Screen.Assert(0x9C357508FF704640)
     ";
     App::new()
@@ -285,7 +285,7 @@ fn check_scale_sequences() {
 fn check_draw_mode_fill_default() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x67DD844076BF71C5)
     ";
     App::new()
@@ -304,7 +304,7 @@ fn check_draw_mode_fill_default() {
 fn check_draw_mode_fill_solid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x67DD844076BF71C5)
     ";
     App::new()
@@ -325,7 +325,7 @@ fn check_draw_mode_fill_solid() {
 fn check_draw_mode_fill_shade75() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xBF272393E61ED5A6)
     ";
     App::new()
@@ -346,7 +346,7 @@ fn check_draw_mode_fill_shade75() {
 fn check_draw_mode_fill_shade50() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x28255EDA71C523CF)
     ";
     App::new()
@@ -367,7 +367,7 @@ fn check_draw_mode_fill_shade50() {
 fn check_draw_mode_fill_shade25() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x75C4ADD0F5FDBA4C)
     ";
     App::new()
@@ -388,7 +388,7 @@ fn check_draw_mode_fill_shade25() {
 fn check_draw_mode_fill_braille() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x8D376918D57CF519)
     ";
     App::new()
@@ -409,7 +409,7 @@ fn check_draw_mode_fill_braille() {
 fn check_draw_mode_fill_checkerboard() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x544351EA3D78F0B7)
     ";
     App::new()
@@ -430,7 +430,7 @@ fn check_draw_mode_fill_checkerboard() {
 fn check_draw_mode_fill_grid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xDD7638957E1BC5A1)
     ";
     App::new()
@@ -451,7 +451,7 @@ fn check_draw_mode_fill_grid() {
 fn check_draw_mode_fill_grid_double() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x3E558A7E1FE2A91)
     ";
     App::new()
@@ -472,7 +472,7 @@ fn check_draw_mode_fill_grid_double() {
 fn check_draw_mode_fill_cross_hatch() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x1960778DE361CC86)
     ";
     App::new()
@@ -493,7 +493,7 @@ fn check_draw_mode_fill_cross_hatch() {
 fn check_draw_mode_fill_dashed() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x994EBDE81D6460D2)
     ";
     App::new()
@@ -514,7 +514,7 @@ fn check_draw_mode_fill_dashed() {
 fn check_draw_mode_fill_diagonal_up() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x19D7A87AEA819FEC)
     ";
     App::new()
@@ -535,7 +535,7 @@ fn check_draw_mode_fill_diagonal_up() {
 fn check_draw_mode_fill_diagonal_down() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC5AD92FC1C52DF6F)
     ";
     App::new()
@@ -556,7 +556,7 @@ fn check_draw_mode_fill_diagonal_down() {
 fn check_draw_mode_fill_notched() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC610288C0A1B8C52)
     ";
     App::new()
@@ -577,7 +577,7 @@ fn check_draw_mode_fill_notched() {
 fn check_draw_mode_fill_custom() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x75A244F2C19A441D)
     ";
     App::new()
@@ -598,7 +598,7 @@ fn check_draw_mode_fill_custom() {
 fn check_draw_mode_line_single() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xE489B83D0DD86891)
     ";
     App::new()
@@ -619,7 +619,7 @@ fn check_draw_mode_line_single() {
 fn check_draw_mode_line_double() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x14596E0BE8C619C5)
     ";
     App::new()
@@ -640,7 +640,7 @@ fn check_draw_mode_line_double() {
 fn check_draw_mode_line_single_thick() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xCD818A99A1BF748E)
     ";
     App::new()
@@ -661,7 +661,7 @@ fn check_draw_mode_line_single_thick() {
 fn check_draw_mode_line_braille() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xB142E13CAF00CDED)
     ";
     App::new()
@@ -682,7 +682,7 @@ fn check_draw_mode_line_braille() {
 fn check_draw_mode_line_ascii() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x90538AD5876EDA4E)
     ";
     App::new()
@@ -703,7 +703,7 @@ fn check_draw_mode_line_ascii() {
 fn check_draw_mode_line_border_ascii_round_and_single_round() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Border, AsciiRound and SingleRound lines')
+        Screen.Paint('1. Border, AsciiRound and SingleRound lines')
         Screen.Assert(0x626577312DB18D1C)
     ";
     App::new()
@@ -724,7 +724,7 @@ fn check_draw_mode_line_border_ascii_round_and_single_round() {
 fn check_draw_mode_rectangle_single() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xCDF658CDB8538C98)
     ";
     App::new()
@@ -745,7 +745,7 @@ fn check_draw_mode_rectangle_single() {
 fn check_draw_mode_rectangle_double() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x8EE78A2CC1AD226B)
     ";
     App::new()
@@ -766,7 +766,7 @@ fn check_draw_mode_rectangle_double() {
 fn check_draw_mode_rectangle_single_thick() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x9987E0D6C71E4121)
     ";
     App::new()
@@ -787,7 +787,7 @@ fn check_draw_mode_rectangle_single_thick() {
 fn check_draw_mode_rectangle_braille() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x8E101117D60341F1)
     ";
     App::new()
@@ -808,7 +808,7 @@ fn check_draw_mode_rectangle_braille() {
 fn check_draw_mode_rectangle_ascii() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x8D0FAA5AACCBB0DA)
     ";
     App::new()
@@ -829,7 +829,7 @@ fn check_draw_mode_rectangle_ascii() {
 fn check_draw_mode_rectangle_single_round() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xE45F4AF318349293)
     ";
     App::new()
@@ -850,7 +850,7 @@ fn check_draw_mode_rectangle_single_round() {
 fn check_draw_mode_rectangle_ascii_round() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x274F1A55662608F1)
     ";
     App::new()
@@ -871,7 +871,7 @@ fn check_draw_mode_rectangle_ascii_round() {
 fn check_draw_mode_filled_rectangle_single() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5E9923ED29DE1CBA)
     ";
     App::new()
@@ -892,7 +892,7 @@ fn check_draw_mode_filled_rectangle_single() {
 fn check_draw_mode_filled_rectangle_double() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6259D2929A2E26F1)
     ";
     App::new()
@@ -913,7 +913,7 @@ fn check_draw_mode_filled_rectangle_double() {
 fn check_draw_mode_filled_rectangle_single_thick() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x92B9747FC5535BBE)
     ";
     App::new()
@@ -934,7 +934,7 @@ fn check_draw_mode_filled_rectangle_single_thick() {
 fn check_draw_mode_filled_rectangle_braille() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x2DB32175A49ADF8E)
     ";
     App::new()
@@ -955,7 +955,7 @@ fn check_draw_mode_filled_rectangle_braille() {
 fn check_draw_mode_filled_rectangle_ascii() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC3D488829420A3CE)
     ";
     App::new()
@@ -976,7 +976,7 @@ fn check_draw_mode_filled_rectangle_ascii() {
 fn check_draw_mode_filled_rectangle_single_round() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xFB80B4842AB41CDD)
     ";
     App::new()
@@ -997,7 +997,7 @@ fn check_draw_mode_filled_rectangle_single_round() {
 fn check_draw_mode_filled_rectangle_ascii_round() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xE1626E43038BCD15)
     ";
     App::new()
@@ -1018,7 +1018,7 @@ fn check_draw_mode_filled_rectangle_ascii_round() {
 fn check_draw_mode_point_bullet() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x30A37F0571E22898)
     ";
     App::new()
@@ -1039,7 +1039,7 @@ fn check_draw_mode_point_bullet() {
 fn check_draw_mode_point_diamond() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x63C72BA89C484909)
     ";
     App::new()
@@ -1060,7 +1060,7 @@ fn check_draw_mode_point_diamond() {
 fn check_draw_mode_point_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x990E83CB5A8F709F)
     ";
     App::new()
@@ -1081,7 +1081,7 @@ fn check_draw_mode_point_square() {
 fn check_draw_mode_point_custom() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x542C53CB9F0CF85C)
     ";
     App::new()
@@ -1102,7 +1102,7 @@ fn check_draw_mode_point_custom() {
 fn check_draw_mode_point_all_negative_values() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Points for negative values')
+        Screen.Paint('1. Points for negative values')
         Screen.Assert(0x7EF09AFBD73CEBD2)
     ";
     App::new()
@@ -1123,7 +1123,7 @@ fn check_draw_mode_point_all_negative_values() {
 fn check_draw_mode_large_point_round_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xD0F05A138BE8B577)
     ";
     App::new()
@@ -1144,7 +1144,7 @@ fn check_draw_mode_large_point_round_square() {
 fn check_draw_mode_large_point_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xE45D750C4FFC1D4)
     ";
     App::new()
@@ -1165,7 +1165,7 @@ fn check_draw_mode_large_point_square() {
 fn check_draw_mode_large_point_double_line_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xFBC55DCF3450AC1F)
     ";
     App::new()
@@ -1186,7 +1186,7 @@ fn check_draw_mode_large_point_double_line_square() {
 fn check_draw_mode_large_point_thick_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x58585E268A5958E5)
     ";
     App::new()
@@ -1207,7 +1207,7 @@ fn check_draw_mode_large_point_thick_square() {
 fn check_draw_mode_large_point_circle() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x50E621566336EC98)
     ";
     App::new()
@@ -1228,7 +1228,7 @@ fn check_draw_mode_large_point_circle() {
 fn check_draw_mode_large_point_diamond() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x9B27A70F5EA3F658)
     ";
     App::new()
@@ -1249,7 +1249,7 @@ fn check_draw_mode_large_point_diamond() {
 fn check_draw_mode_large_point_custom() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xFB28EDBD9BB05DF)
     ";
     App::new()
@@ -1270,7 +1270,7 @@ fn check_draw_mode_large_point_custom() {
 fn check_draw_mode_cap_solid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF6A10B141349AA67)
     ";
     App::new()
@@ -1291,7 +1291,7 @@ fn check_draw_mode_cap_solid() {
 fn check_draw_mode_cap_shade75() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x83978187E97EED9C)
     ";
     App::new()
@@ -1312,7 +1312,7 @@ fn check_draw_mode_cap_shade75() {
 fn check_draw_mode_cap_shade50() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x89BAD71A4347A745)
     ";
     App::new()
@@ -1333,7 +1333,7 @@ fn check_draw_mode_cap_shade50() {
 fn check_draw_mode_cap_shade25() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xD0173431EE859ADE)
     ";
     App::new()
@@ -1354,7 +1354,7 @@ fn check_draw_mode_cap_shade25() {
 fn check_draw_mode_cap_braille() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6EEA726329394FBB)
     ";
     App::new()
@@ -1375,7 +1375,7 @@ fn check_draw_mode_cap_braille() {
 fn check_draw_mode_cap_single_line() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xAAECD77C3D776055)
     ";
     App::new()
@@ -1396,7 +1396,7 @@ fn check_draw_mode_cap_single_line() {
 fn check_draw_mode_cap_double_line() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xA59B601E6C22FA9E)
     ";
     App::new()
@@ -1417,7 +1417,7 @@ fn check_draw_mode_cap_double_line() {
 fn check_draw_mode_cap_thick_line() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xAA3CE9B394D708AC)
     ";
     App::new()
@@ -1438,7 +1438,7 @@ fn check_draw_mode_cap_thick_line() {
 fn check_draw_mode_cap_custom() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x85331169D036F23C)
     ";
     App::new()
@@ -1459,7 +1459,7 @@ fn check_draw_mode_cap_custom() {
 fn check_draw_mode_bar_width_3() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x4BB59C4E6B17B804)
     ";
     App::new()
@@ -1480,7 +1480,7 @@ fn check_draw_mode_bar_width_3() {
 fn check_bars_with_different_thickness_spacing_and_draw_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xAB1E4E83CA5DA96D)
     ";
     App::new()
@@ -1499,7 +1499,7 @@ fn check_bars_with_different_thickness_spacing_and_draw_mode() {
 fn check_bars_with_different_thickness_spacing_and_draw_mode_custom_color() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC85A0438E9A5999D)
     ";
     App::new()
@@ -1518,7 +1518,7 @@ fn check_bars_with_different_thickness_spacing_and_draw_mode_custom_color() {
 fn check_bars_with_different_colors_and_default_size() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x88B3AF7CDCFD9724)
     ";
     App::new()
@@ -1537,7 +1537,7 @@ fn check_bars_with_different_colors_and_default_size() {
 fn check_ylabel_groups_two_quarters() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x7F5F3B5E0E031617)
     ";
     App::new()
@@ -1558,7 +1558,7 @@ fn check_ylabel_groups_two_quarters() {
 fn check_scale_fit_data() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x42FC26315EDE7A9)
     ";
     App::new()
@@ -1579,7 +1579,7 @@ fn check_scale_fit_data() {
 fn check_scale_fixed() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xE43D085601A7380B)
     ";
     App::new()
@@ -1600,7 +1600,7 @@ fn check_scale_fixed() {
 fn check_scale_from_zero_min_range() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xA50BE4217C66D74D)
     ";
     App::new()
@@ -1621,19 +1621,19 @@ fn check_scale_from_zero_min_range() {
 fn check_bar_label_tooltips() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x96E229C058CC96B1)
         Mouse.Move(12,2)
-        Paint('2. Hover A = 2')
+        Screen.Paint('2. Hover A = 2')
         Screen.Assert(0x7CEBD6075D324986)
         Mouse.Move(12,4)
-        Paint('3. Hover B = 4')
+        Screen.Paint('3. Hover B = 4')
         Screen.Assert(0x34538B80C938EF1F)
         Mouse.Move(12,6)
-        Paint('4. Hover C = 6')
+        Screen.Paint('4. Hover C = 6')
         Screen.Assert(0x7C5946CFDDCEBC76)
         Mouse.Move(12,8)
-        Paint('5. Hover D = 8')
+        Screen.Paint('5. Hover D = 8')
         Screen.Assert(0x541594CCA3EA847F)
     ";
     App::new()
@@ -1654,13 +1654,13 @@ fn check_bar_label_tooltips() {
 fn check_mouse_wheel_scroll() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5C52049822B6E068)
         Mouse.Scroll(4,6,down,8)
-        Paint('2. Scrolled down')
+        Screen.Paint('2. Scrolled down')
         Screen.Assert(0xCDC0F384ECCAB732)
         Mouse.Scroll(4,6,up,4)
-        Paint('3. Scrolled up')
+        Screen.Paint('3. Scrolled up')
         Screen.Assert(0x60AB981015982D62)
     ";
     App::new()
@@ -1679,13 +1679,13 @@ fn check_mouse_wheel_scroll() {
 fn check_mouse_drag_scrollbar() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5C52049822B6E068)
         Mouse.Drag(59,2,59,10)
-        Paint('2. Dragged scrollbar down')
+        Screen.Paint('2. Dragged scrollbar down')
         Screen.Assert(0x506A7C60F729A250)
         Mouse.Drag(59,10,59,4)
-        Paint('3. Dragged scrollbar up')
+        Screen.Paint('3. Dragged scrollbar up')
         Screen.Assert(0x6E04D7223CB29CF6)
     ";
     App::new()
@@ -1704,13 +1704,13 @@ fn check_mouse_drag_scrollbar() {
 fn check_key_scroll() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5C52049822B6E068)
         Keyboard.Press(Down,8)
-        Paint('2. Scrolled down')
+        Screen.Paint('2. Scrolled down')
         Screen.Assert(0xCDC0F384ECCAB732)
         Keyboard.Press(Up,4)
-        Paint('3. Scrolled up')
+        Screen.Paint('3. Scrolled up')
         Screen.Assert(0x60AB981015982D62)
     ";
     App::new()
@@ -1729,19 +1729,19 @@ fn check_key_scroll() {
 fn check_key_home_end_and_ctrl_arrows() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5C52049822B6E068)
         Keyboard.Press(End)
-        Paint('2. End')
+        Screen.Paint('2. End')
         Screen.Assert(0xAE45D5CB2645B665)
         Keyboard.Press(Home)
-        Paint('3. Home')
+        Screen.Paint('3. Home')
         Screen.Assert(0x5C52049822B6E068)
         Keyboard.Press(Ctrl+Down,3)
-        Paint('4. Ctrl+Down three bars')
+        Screen.Paint('4. Ctrl+Down three bars')
         Screen.Assert(0xF45A0B6A1CE4919)
         Keyboard.Press(Ctrl+Up)
-        Paint('5. Ctrl+Up one bar')
+        Screen.Paint('5. Ctrl+Up one bar')
         Screen.Assert(0x6782C9A33645054E)
     ";
     App::new()
@@ -1760,19 +1760,19 @@ fn check_key_home_end_and_ctrl_arrows() {
 fn check_click_select_and_clear() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xAFFE57BD7FF0A2)
         Mouse.Click(6,2,left)
-        Paint('2. Selected first bar')
+        Screen.Paint('2. Selected first bar')
         Screen.Assert(0x90FED95E18F88EF8)
         Mouse.Click(6,4,left)
-        Paint('3. Selected second bar')
+        Screen.Paint('3. Selected second bar')
         Screen.Assert(0xD9F7488DE04013AC)
         Mouse.Click(6,6,left)
-        Paint('4. Selected third bar')
+        Screen.Paint('4. Selected third bar')
         Screen.Assert(0x3F24A2C29DBB531E)
         Mouse.Click(20,3,left)
-        Paint('5. Selection cleared')
+        Screen.Paint('5. Selection cleared')
         Screen.Assert(0xAFFE57BD7FF0A2)
     ";
     App::new()
@@ -1791,19 +1791,19 @@ fn check_click_select_and_clear() {
 fn check_click_select_and_clear_dim_bars() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xAFFE57BD7FF0A2)
         Mouse.Click(6,2,left)
-        Paint('2. Selected first bar')
+        Screen.Paint('2. Selected first bar')
         Screen.Assert(0x1E269FD00C73AF0C)
         Mouse.Click(6,4,left)
-        Paint('3. Selected second bar')
+        Screen.Paint('3. Selected second bar')
         Screen.Assert(0x3EA89B7D7344B6E8)
         Mouse.Click(6,6,left)
-        Paint('4. Selected third bar')
+        Screen.Paint('4. Selected third bar')
         Screen.Assert(0xE010C563951E1E6E)
         Mouse.Click(20,3,left)
-        Paint('5. Selection cleared')
+        Screen.Paint('5. Selection cleared')
         Screen.Assert(0xAFFE57BD7FF0A2)
     ";
     App::new()
@@ -1822,7 +1822,7 @@ fn check_click_select_and_clear_dim_bars() {
 fn check_numeric_format_prefix_suffix_and_base() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Hex labels with prefix and suffix')
+        Screen.Paint('1. Hex labels with prefix and suffix')
         Screen.Assert(0x5777AD6090C5D853)
     ";
     App::new()
@@ -1843,7 +1843,7 @@ fn check_numeric_format_prefix_suffix_and_base() {
 fn check_chart_without_x_and_y_labels() {
     let script = "
         Paint.Enable(false)
-        Paint('1. No X or Y labels')
+        Screen.Paint('1. No X or Y labels')
         Screen.Assert(0x454AE68A7E0F4489)
     ";
     App::new()
@@ -1907,19 +1907,19 @@ fn check_bar_events_update_label() {
     }
     let script = "
         Paint.Enable(false)
-        Paint('1. No selection')
+        Screen.Paint('1. No selection')
         Screen.Assert(0xF00F293DCC266B7)
         Mouse.Click(6,3,left)
-        Paint('2. Selected A = 2')
+        Screen.Paint('2. Selected A = 2')
         Screen.Assert(0x250654D90C34B7D1)
         Mouse.Click(6,5,left)
-        Paint('3. Selected B = 4')
+        Screen.Paint('3. Selected B = 4')
         Screen.Assert(0x143E7DEDB7B65A04)
         Mouse.Click(6,7,left)
-        Paint('4. Selected C = 6')
+        Screen.Paint('4. Selected C = 6')
         Screen.Assert(0x63232452F3116D55)
         Mouse.Click(11,4,left)
-        Paint('5. Selection cleared')
+        Screen.Paint('5. Selection cleared')
         Screen.Assert(0xF00F293DCC266B7)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -1929,7 +1929,7 @@ fn check_bar_events_update_label() {
 fn check_show_zero_line_on_x_axis() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Zero line')
+        Screen.Paint('1. Zero line')
         Screen.Assert(0x54AA645C13A994A5)
     ";
     App::new()
@@ -1950,13 +1950,13 @@ fn check_show_zero_line_on_x_axis() {
 fn check_resize_window_adjusts_bars() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial window')
+        Screen.Paint('1. Initial window')
         Screen.Assert(0x51EE47CF2BC13CC)
         Mouse.Drag(37,13,55,22)
-        Paint('2. Window grown')
+        Screen.Paint('2. Window grown')
         Screen.Assert(0x8B21535BCDECFAE4)
         Mouse.Drag(55,22,30,10)
-        Paint('3. Window shrunk')
+        Screen.Paint('3. Window shrunk')
         Screen.Assert(0x8ECC4B29317EF486)
     ";
     App::new()
@@ -1975,10 +1975,10 @@ fn check_resize_window_adjusts_bars() {
 fn check_long_labels_scroll_to_end() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Start')
+        Screen.Paint('1. Start')
         Screen.Assert(0xEA34C914A5E2137F)
         Keyboard.Press(End)
-        Paint('2. Scrolled to the end')
+        Screen.Paint('2. Scrolled to the end')
         Screen.Assert(0x4FF673A239FD87C7)
     ";
     App::new()
@@ -2053,13 +2053,13 @@ fn check_update_bar() {
     }
     let script = "
         Paint.Enable(false)
-        Paint('1. Before update')
+        Screen.Paint('1. Before update')
         Screen.Assert(0x2B6145C504DE0114)
         Mouse.Click(5,1,left)
-        Paint('2. Middle bar updated')
+        Screen.Paint('2. Middle bar updated')
         Screen.Assert(0xC81CE898763D2C4B)
         Mouse.Click(5,1,left)
-        Paint('3. Out of range leaves the chart unchanged')
+        Screen.Paint('3. Out of range leaves the chart unchanged')
         Screen.Assert(0xC81CE898763D2C4B)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -2103,13 +2103,13 @@ fn check_set_xaxis_step() {
     }
     let script = "
         Paint.Enable(false)
-        Paint('1. Default step')
+        Screen.Paint('1. Default step')
         Screen.Assert(0xA4D19A0DE57E1318)
         Mouse.Click(5,1,left)
-        Paint('2. Step 6')
+        Screen.Paint('2. Step 6')
         Screen.Assert(0xC6FD486FC81AD323)
         Mouse.Click(5,1,left)
-        Paint('3. Step 0 clamps to 1')
+        Screen.Paint('3. Step 0 clamps to 1')
         Screen.Assert(0x93CD7F50674A9EAA)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -2119,7 +2119,7 @@ fn check_set_xaxis_step() {
 fn check_f32_fractional_values() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF3D38C480444338D)
     ";
     App::new()
@@ -2140,7 +2140,7 @@ fn check_f32_fractional_values() {
 fn check_f64_fractional_values() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6335DAE755E51FF9)
     ";
     App::new()
@@ -2161,7 +2161,7 @@ fn check_f64_fractional_values() {
 fn check_i16_signed_values() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xEF5DDCC38110474D)
     ";
     App::new()
@@ -2179,7 +2179,7 @@ fn check_i16_signed_values() {
 fn run_ensure_visible(check: impl FnOnce(&mut HBarChart<i32>) + Send + 'static) {
     let script = "
         Paint.Enable(false)
-        Paint('done')
+        Screen.Paint('done')
     ";
     App::new()
         .size(Size::new(60, 15))
@@ -2275,7 +2275,7 @@ fn check_ensure_visible_out_of_range_index_does_nothing() {
 fn check_draw_mode_framed_point_round_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x76B31A0AC7C575AF)
     ";
     App::new()
@@ -2296,7 +2296,7 @@ fn check_draw_mode_framed_point_round_square() {
 fn check_draw_mode_framed_point_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x1B3BDE47644560E8)
     ";
     App::new()
@@ -2317,7 +2317,7 @@ fn check_draw_mode_framed_point_square() {
 fn check_draw_mode_framed_point_double_line_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xA2DD05157A5B6D5F)
     ";
     App::new()
@@ -2338,7 +2338,7 @@ fn check_draw_mode_framed_point_double_line_square() {
 fn check_draw_mode_framed_point_thick_square() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5969167A2E174735)
     ";
     App::new()
@@ -2359,7 +2359,7 @@ fn check_draw_mode_framed_point_thick_square() {
 fn check_draw_mode_framed_point_filled() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5CC7325DAEEE399A)
     ";
     App::new()
@@ -2380,7 +2380,7 @@ fn check_draw_mode_framed_point_filled() {
 fn check_draw_mode_framed_point_custom() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x1EA76D97152F1E07)
     ";
     App::new()
@@ -2416,7 +2416,7 @@ fn check_framed_point_thickness_is_fixed() {
 fn check_draw_mode_framed_point_round_square_bullet() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x740242AA652BD7E3)
     ";
     App::new()
@@ -2437,7 +2437,7 @@ fn check_draw_mode_framed_point_round_square_bullet() {
 fn check_draw_mode_framed_point_square_bullet() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x82DC8472AF850C3C)
     ";
     App::new()
@@ -2458,7 +2458,7 @@ fn check_draw_mode_framed_point_square_bullet() {
 fn check_draw_mode_framed_point_double_line_square_bullet() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC31A6AF1DB9162F3)
     ";
     App::new()
@@ -2479,7 +2479,7 @@ fn check_draw_mode_framed_point_double_line_square_bullet() {
 fn check_draw_mode_framed_point_thick_square_bullet() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x1C17CBD53E8EA249)
     ";
     App::new()
@@ -2500,7 +2500,7 @@ fn check_draw_mode_framed_point_thick_square_bullet() {
 fn check_draw_mode_framed_point_braille_circle() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x82B5F53D70FC3B5E)
     ";
     App::new()
@@ -2521,7 +2521,7 @@ fn check_draw_mode_framed_point_braille_circle() {
 fn check_draw_mode_framed_point_braille_circle_bullet() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6DD79B56FCA3083E)
     ";
     App::new()
@@ -2542,7 +2542,7 @@ fn check_draw_mode_framed_point_braille_circle_bullet() {
 fn check_draw_mode_framed_point_braille_filled_circle() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x9149E401A73562A0)
     ";
     App::new()

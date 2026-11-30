@@ -6,7 +6,7 @@ use crate::ui::numericselector::NumericSelector;
 fn check_creation() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x9C2D78D1EAF6A3C)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
@@ -90,7 +90,7 @@ fn check_creation() {
 fn check_create_procmacro() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x9C2D78D1EAF6A3C)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
@@ -114,7 +114,7 @@ fn check_create_procmacro() {
 fn check_create_procmacro_defaults() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x9C2D78D1EAF6A3C)
     ";
     App::new().size(Size::new(70, 10)).debug_script(script).window(|| {
@@ -138,30 +138,30 @@ fn check_create_procmacro_defaults() {
 fn check_min_max_by_mouse() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Mouse.Click(4,3,left)
-        Paint('value: 4 (hover on minus)')   
+        Screen.Paint('value: 4 (hover on minus)')   
         Screen.Assert(0xE4A9807564EFFBF8)
         Mouse.Click(4,3,left)
-        Paint('value: 3, minus button disabled')   
+        Screen.Paint('value: 3, minus button disabled')   
         Screen.Assert(0xAB2ADD34B5706401)
         Mouse.Click(4,3,left)
-        Paint('value: 3, nothing changes')   
+        Screen.Paint('value: 3, nothing changes')   
         Screen.Assert(0xAB2ADD34B5706401)
         Mouse.Click(20,3,left)
-        Paint('value: 4 (hover on plus)')   
+        Screen.Paint('value: 4 (hover on plus)')   
         Screen.Assert(0x17E44C83F40145FC)
         Mouse.Click(20,3,left)
         Mouse.Click(20,3,left)
         Mouse.Click(20,3,left)
-        Paint('value: 7, hover on plus')   
+        Screen.Paint('value: 7, hover on plus')   
         Screen.Assert(0x7C58ADC98EA500A3)
         Mouse.Click(20,3,left)
-        Paint('value: 8, right button disabled')   
+        Screen.Paint('value: 8, right button disabled')   
         Screen.Assert(0x3F03BA5FA9F80BAA)
         Mouse.Click(20,3,left)
-        Paint('value: 8, nothing changes')   
+        Screen.Paint('value: 8, nothing changes')   
         Screen.Assert(0x3F03BA5FA9F80BAA)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -175,30 +175,30 @@ fn check_min_max_by_mouse() {
 fn check_min_max_by_keyboard() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Left)
-        Paint('value: 4')   
+        Screen.Paint('value: 4')   
         Screen.Assert(0x8C7E9FBD384B89EE)
         Keyboard.Press(Down)
-        Paint('value: 3 (minus button disabled)')   
+        Screen.Paint('value: 3 (minus button disabled)')   
         Screen.Assert(0xAB2ADD34B5706401)
         Keyboard.Press(Left)
-        Paint('value: 3, nothing changes')   
+        Screen.Paint('value: 3, nothing changes')   
         Screen.Assert(0xAB2ADD34B5706401)
         Keyboard.Press(Right)
-        Paint('value: 4')   
+        Screen.Paint('value: 4')   
         Screen.Assert(0x8C7E9FBD384B89EE)
         Keyboard.Press(Up)
         Keyboard.Press(Right)
         Keyboard.Press(Up)
-        Paint('value: 7')   
+        Screen.Paint('value: 7')   
         Screen.Assert(0x1EF0AF28867D456D)
         Keyboard.Press(Right)
-        Paint('value: 8, right button disabled')   
+        Screen.Paint('value: 8, right button disabled')   
         Screen.Assert(0x3F03BA5FA9F80BAA)
         Keyboard.Press(Up)
-        Paint('value: 8, nothing changes')   
+        Screen.Paint('value: 8, nothing changes')   
         Screen.Assert(0x3F03BA5FA9F80BAA)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -212,13 +212,13 @@ fn check_min_max_by_keyboard() {
 fn check_min_max_by_home_end() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Home)
-        Paint('value: 3 (minus button disabled)')   
+        Screen.Paint('value: 3 (minus button disabled)')   
         Screen.Assert(0xAB2ADD34B5706401)
         Keyboard.Press(End)
-        Paint('value: 8, right button disabled')   
+        Screen.Paint('value: 8, right button disabled')   
         Screen.Assert(0x3F03BA5FA9F80BAA)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -232,27 +232,27 @@ fn check_min_max_by_home_end() {
 fn check_readonly() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0xBE164F0A76471873)
         Keyboard.Press(Home)
-        Paint('nothng changes')   
+        Screen.Paint('nothng changes')   
         Screen.Assert(0xBE164F0A76471873)
         Keyboard.Press(Right)
         Keyboard.Press(Up)
-        Paint('nothng changes')   
+        Screen.Paint('nothng changes')   
         Screen.Assert(0xBE164F0A76471873)
         Keyboard.Press(End)
-        Paint('nothng changes')   
+        Screen.Paint('nothng changes')   
         Screen.Assert(0xBE164F0A76471873)
         Keyboard.Press(Left)
         Keyboard.Press(Down)
-        Paint('nothng changes')   
+        Screen.Paint('nothng changes')   
         Screen.Assert(0xBE164F0A76471873)
         Mouse.Click(4,3,left)
-        Paint('nothng changes')   
+        Screen.Paint('nothng changes')   
         Screen.Assert(0xBE164F0A76471873)
         Mouse.Click(20,3,left)
-        Paint('nothng changes')   
+        Screen.Paint('nothng changes')   
         Screen.Assert(0xBE164F0A76471873)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -266,22 +266,22 @@ fn check_readonly() {
 fn check_edit_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Enter)
-        Paint('Enter edit mode')   
+        Screen.Paint('Enter edit mode')   
         Screen.Assert(0xE9BCB46477286639)
         Cursor.Assert(5,3)
         Keyboard.Press(Backspace)
-        Paint('no value')   
+        Screen.Paint('no value')   
         Screen.Assert(0x8E1A6A4BBEB2260C)
         Cursor.Assert(4,3)
         Keyboard.TypeText('56')
-        Paint('edit mode -> 56')   
+        Screen.Paint('edit mode -> 56')   
         Screen.Assert(0xA91E775973377A37)
         Cursor.Assert(6,3)
         Keyboard.Press(Enter)
-        Paint('exit edit mode -> 56')   
+        Screen.Paint('exit edit mode -> 56')   
         Screen.Assert(0x534C873C7A674B61)
         Cursor.Assert(hidden)
     ";
@@ -296,18 +296,18 @@ fn check_edit_mode() {
 fn check_exit_edit_mode() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Keyboard.Press(Enter)
-        Paint('Enter edit mode')   
+        Screen.Paint('Enter edit mode')   
         Screen.Assert(0xE9BCB46477286639)
         Cursor.Assert(5,3)
         Keyboard.Press(Escape)
-        Paint('exit edit mode')   
+        Screen.Paint('exit edit mode')   
         Screen.Assert(0x21E8E7F45798DD63)
         Cursor.Assert(hidden)
         Keyboard.Press(Escape)
-        Paint('window closed')
+        Screen.Paint('window closed')
         Screen.Assert(0xAB06844D69595285)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -339,10 +339,10 @@ fn check_events() {
     }
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x21E8E7F45798DD63)
         Mouse.Click(4,3,left)
-        Paint('New-value: 4')   
+        Screen.Paint('New-value: 4')   
         Screen.Assert(0x50AB32FB27060802)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(MyWin::new).run().unwrap();

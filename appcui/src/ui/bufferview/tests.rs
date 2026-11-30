@@ -2246,13 +2246,13 @@ fn bufferview_read_bytes_into_vec() {
 fn check_bufferview_set_current_pos() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial cursor at position 0')
+        Screen.Paint('1. Initial cursor at position 0')
         Screen.Assert(0x838CCA34E88EF086)
         Keyboard.Press(F3)
-        Paint('2. set_current_pos(20)')
+        Screen.Paint('2. set_current_pos(20)')
         Screen.Assert(0x850AB4DCACDA780A)
         Keyboard.Press(F4)
-        Paint('3. set_current_pos(1000) clamps to last byte')
+        Screen.Paint('3. set_current_pos(1000) clamps to last byte')
         Screen.Assert(0x1A1506CA7FFB00A6)
     ";
 
@@ -2300,10 +2300,10 @@ fn check_bufferview_take_buffer() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Buffer with data')
+        Screen.Paint('1. Buffer with data')
         Screen.Assert(0xF40B8C83B445A8B8)
         Keyboard.Press(F3)
-        Paint('2. take_buffer leaves an empty control')
+        Screen.Paint('2. take_buffer leaves an empty control')
         Screen.Assert(0xC5060C822359467D)
     ";
 
@@ -2362,19 +2362,19 @@ fn check_bufferview_resize_buffer_with_commands() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x54588344E8C41577)
         Keyboard.Press(End)
-        Paint('2. Cursor at end')
+        Screen.Paint('2. Cursor at end')
         Screen.Assert(0x4465F6C039F70697)
         Keyboard.Press(F3)
-        Paint('3. Resize smaller')
+        Screen.Paint('3. Resize smaller')
         Screen.Assert(0x33E7D9CFB22E16E8)
         Keyboard.Press(F4)
-        Paint('4. Resize bigger once')
+        Screen.Paint('4. Resize bigger once')
         Screen.Assert(0x192587547D66F859)
         Keyboard.Press(F4)
-        Paint('5. Resize bigger twice')
+        Screen.Paint('5. Resize bigger twice')
         Screen.Assert(0x58A114604C574F67)
     ";
 
@@ -2433,16 +2433,16 @@ fn check_bufferview_insert_and_overwrite_bytes_with_commands() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x76270CE76FCBA0DC)
         Keyboard.Press(End)
-        Paint('2. Cursor at end')
+        Screen.Paint('2. Cursor at end')
         Screen.Assert(0xB79FD1E5D3F89AFC)
         Keyboard.Press(F3)
-        Paint('3. Insert bytes')
+        Screen.Paint('3. Insert bytes')
         Screen.Assert(0x6A4AB3D62B9B8ED1)
         Keyboard.Press(F4)
-        Paint('4. Overwrite bytes')
+        Screen.Paint('4. Overwrite bytes')
         Screen.Assert(0xFA4F3E2E8D8F1F85)
     ";
 
@@ -2499,18 +2499,18 @@ fn check_bufferview_insert_and_overwrite_bytes_with_commands() {
 fn check_bufferview_bin_edit_with_tab_and_right() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6D1403D1B65FE07F)
         Keyboard.TypeText('10101010')
-        Paint('2. First byte fully written')
+        Screen.Paint('2. First byte fully written')
         Screen.Assert(0x81D9CF40AEBAA9AF)
         Keyboard.TypeText('1111')
         Keyboard.Press(Tab)
-        Paint('3. Second byte committed with Tab')
+        Screen.Paint('3. Second byte committed with Tab')
         Screen.Assert(0xDC7F7AC34C9DA3E6)
         Keyboard.TypeText('0011')
         Keyboard.Press(Right)
-        Paint('4. Third byte committed with Right')
+        Screen.Paint('4. Third byte committed with Right')
         Screen.Assert(0x83EE8CC0DBECCCCF)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2524,18 +2524,18 @@ fn check_bufferview_bin_edit_with_tab_and_right() {
 fn check_bufferview_oct_edit_with_tab_and_right() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x48418EB0061457AC)
         Keyboard.TypeText('377')
-        Paint('2. First byte fully written')
+        Screen.Paint('2. First byte fully written')
         Screen.Assert(0x975FEBE0425ADDA7)
         Keyboard.TypeText('12')
         Keyboard.Press(Tab)
-        Paint('3. Second byte committed with Tab')
+        Screen.Paint('3. Second byte committed with Tab')
         Screen.Assert(0xF526FA131AE10C4F)
         Keyboard.TypeText('7')
         Keyboard.Press(Right)
-        Paint('4. Third byte committed with Right')
+        Screen.Paint('4. Third byte committed with Right')
         Screen.Assert(0x9303DEA38DA4498D)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2549,19 +2549,19 @@ fn check_bufferview_oct_edit_with_tab_and_right() {
 fn check_bufferview_uint_edit_with_tab_enter_and_right() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x67C5151D18D655E2)
         Keyboard.TypeText('255')
         Keyboard.Press(Tab)
-        Paint('2. First byte committed with Tab')
+        Screen.Paint('2. First byte committed with Tab')
         Screen.Assert(0x7F83D904B7084BB8)
         Keyboard.TypeText('42')
         Keyboard.Press(Enter)
-        Paint('3. Second byte committed with Enter')
+        Screen.Paint('3. Second byte committed with Enter')
         Screen.Assert(0x9BAE79A8E449BF65)
         Keyboard.TypeText('7')
         Keyboard.Press(Right)
-        Paint('4. Third byte committed with Right')
+        Screen.Paint('4. Third byte committed with Right')
         Screen.Assert(0xA05BBB3ABA4EE57B)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2575,19 +2575,19 @@ fn check_bufferview_uint_edit_with_tab_enter_and_right() {
 fn check_bufferview_int_edit_with_tab_enter_and_right() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC31C67AA0F903E4E)
         Keyboard.TypeText('-1')
         Keyboard.Press(Tab)
-        Paint('2. First byte committed with Tab')
+        Screen.Paint('2. First byte committed with Tab')
         Screen.Assert(0x21403C761E4D6061)
         Keyboard.TypeText('12')
         Keyboard.Press(Enter)
-        Paint('3. Second byte committed with Enter')
+        Screen.Paint('3. Second byte committed with Enter')
         Screen.Assert(0xE0F2C458B15A4FA9)
         Keyboard.TypeText('-7')
         Keyboard.Press(Right)
-        Paint('4. Third byte committed with Right')
+        Screen.Paint('4. Third byte committed with Right')
         Screen.Assert(0x7CAADAA48536E9B8)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2601,19 +2601,19 @@ fn check_bufferview_int_edit_with_tab_enter_and_right() {
 fn check_bufferview_float_edit_with_tab_enter_and_right() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x14322C23B27E27A7)
         Keyboard.TypeText('+240.000')
         Keyboard.Press(Tab)
-        Paint('2. First byte committed with Tab')
+        Screen.Paint('2. First byte committed with Tab')
         Screen.Assert(0x62108A34EE1C9B25)
         Keyboard.TypeText('+0.500')
         Keyboard.Press(Enter)
-        Paint('3. Second byte committed with Enter')
+        Screen.Paint('3. Second byte committed with Enter')
         Screen.Assert(0x7FD13B93098BD4DE)
         Keyboard.TypeText('+1.500')
         Keyboard.Press(Right)
-        Paint('4. Third byte committed with Right')
+        Screen.Paint('4. Third byte committed with Right')
         Screen.Assert(0xEA681B51D283EA4E)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2627,7 +2627,7 @@ fn check_bufferview_float_edit_with_tab_enter_and_right() {
 fn check_bufferview_ascii_codepage() {
     let script = "
         Paint.Enable(false)
-        Paint('ASCII codepage')
+        Screen.Paint('ASCII codepage')
         Screen.Assert(0xEB04DE43EB28189B)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2648,7 +2648,7 @@ fn check_bufferview_ascii_codepage() {
 fn check_bufferview_big_endian_uint16() {
     let script = "
         Paint.Enable(false)
-        Paint('Big endian u16')
+        Screen.Paint('Big endian u16')
         Screen.Assert(0x2B8EDFBE0E457FEC)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2670,7 +2670,7 @@ fn check_bufferview_big_endian_uint16() {
 fn check_bufferview_custom_address_name() {
     let script = "
         Paint.Enable(false)
-        Paint('Custom address title')
+        Screen.Paint('Custom address title')
         Screen.Assert(0x212D5CD189C85A12)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2686,7 +2686,7 @@ fn check_bufferview_custom_address_name() {
 fn check_bufferview_wide_address_column() {
     let script = "
         Paint.Enable(false)
-        Paint('Wide address column')
+        Screen.Paint('Wide address column')
         Screen.Assert(0xD78FF8C6527DD441)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2702,7 +2702,7 @@ fn check_bufferview_wide_address_column() {
 fn check_bufferview_address_hidden() {
     let script = "
         Paint.Enable(false)
-        Paint('Address column hidden')
+        Screen.Paint('Address column hidden')
         Screen.Assert(0x7AF587C34BAFFFBA)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2718,7 +2718,7 @@ fn check_bufferview_address_hidden() {
 fn check_bufferview_create() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')
+        Screen.Paint('Initial state')
         Screen.Assert(0x6F386642B4BD3242)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2732,7 +2732,7 @@ fn check_bufferview_create() {
 fn check_bufferview_create_with_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')
+        Screen.Paint('Initial state')
         Screen.Assert(0x6F386642B4BD3242)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2748,15 +2748,15 @@ fn check_bufferview_create_with_macro() {
 fn check_bufferview_disabled_ignores_key_and_mouse() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Disabled initial state')
+        Screen.Paint('1. Disabled initial state')
         Screen.Assert(0x7C4CBB97ED2BFF63)
         Keyboard.Press(Right,3)
         Keyboard.Press(End)
-        Paint('2. Keys ignored')
+        Screen.Paint('2. Keys ignored')
         Screen.Assert(0x7C4CBB97ED2BFF63)
         Mouse.Click(20,5,left)
         Mouse.Scroll(20,5,down,2)
-        Paint('3. Mouse ignored')
+        Screen.Paint('3. Mouse ignored')
         Screen.Assert(0x7C4CBB97ED2BFF63)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2772,31 +2772,31 @@ fn check_bufferview_disabled_ignores_key_and_mouse() {
 fn check_bufferview_int_i8_large_buffer_navigation_with_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(Right)
-        Paint('2. Right')
+        Screen.Paint('2. Right')
         Screen.Assert(0x83154247E8246C30)
         Keyboard.Press(Down)
-        Paint('3. Down')
+        Screen.Paint('3. Down')
         Screen.Assert(0x051859861A698854)
         Keyboard.Press(Left)
-        Paint('4. Left')
+        Screen.Paint('4. Left')
         Screen.Assert(0x7A00479BACE50790)
         Keyboard.Press(Up)
-        Paint('5. Up')
+        Screen.Paint('5. Up')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(PageDown)
-        Paint('6. PageDown')
+        Screen.Paint('6. PageDown')
         Screen.Assert(0x9E288BEF1DDF15B2)
         Keyboard.Press(PageUp)
-        Paint('7. PageUp')
+        Screen.Paint('7. PageUp')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(Ctrl+Down)
-        Paint('8. Ctrl+Down')
+        Screen.Paint('8. Ctrl+Down')
         Screen.Assert(0x4FC99B4FC264B220)
         Keyboard.Press(Ctrl+Up)
-        Paint('9. Ctrl+Up')
+        Screen.Paint('9. Ctrl+Up')
         Screen.Assert(0xF99606F54DC84450)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2810,25 +2810,25 @@ fn check_bufferview_int_i8_large_buffer_navigation_with_keys() {
 fn check_bufferview_int_i8_large_buffer_selection_with_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(Shift+Right)
-        Paint('2. Shift+Right')
+        Screen.Paint('2. Shift+Right')
         Screen.Assert(0x0D4D663F73B92988)
         Keyboard.Press(Shift+Down)
-        Paint('3. Shift+Down')
+        Screen.Paint('3. Shift+Down')
         Screen.Assert(0x7D0A746A8862A2BB)
         Keyboard.Press(Shift+Left)
-        Paint('4. Shift+Left')
+        Screen.Paint('4. Shift+Left')
         Screen.Assert(0xF4F9002BE8DB76D7)
         Keyboard.Press(Shift+Up)
-        Paint('5. Shift+Up')
+        Screen.Paint('5. Shift+Up')
         Screen.Assert(0xF99606F54DC84450)
         Keyboard.Press(Shift+PageDown)
-        Paint('6. Shift+PageDown')
+        Screen.Paint('6. Shift+PageDown')
         Screen.Assert(0x7725673268052EDE)
         Keyboard.Press(Shift+PageUp)
-        Paint('7. Shift+PageUp')
+        Screen.Paint('7. Shift+PageUp')
         Screen.Assert(0xF99606F54DC84450)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2842,19 +2842,19 @@ fn check_bufferview_int_i8_large_buffer_selection_with_keys() {
 fn check_bufferview_navigation_with_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Right,3)
-        Paint('2. Move right 3 bytes')
+        Screen.Paint('2. Move right 3 bytes')
         Screen.Assert(0xA7B831471BE92232)
         Keyboard.Press(Down,2)
-        Paint('3. Move down 2 rows')
+        Screen.Paint('3. Move down 2 rows')
         Screen.Assert(0x980A7B28D25C843E)
         Keyboard.Press(Home)
-        Paint('4. Home')
+        Screen.Paint('4. Home')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
-        Paint('5. End')
+        Screen.Paint('5. End')
         Screen.Assert(0xDCC14E43416C4B62)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2868,16 +2868,16 @@ fn check_bufferview_navigation_with_keys() {
 fn check_bufferview_selection_with_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Shift+Right,4)
-        Paint('2. Select 4 bytes')
+        Screen.Paint('2. Select 4 bytes')
         Screen.Assert(0x7535A9D8B019620E)
         Keyboard.Press(Shift+Down)
-        Paint('3. Extend selection down')
+        Screen.Paint('3. Extend selection down')
         Screen.Assert(0x6588F96C95851AEA)
         Keyboard.Press(Home)
-        Paint('4. Clear selection via navigation')
+        Screen.Paint('4. Clear selection via navigation')
         Screen.Assert(0x6F386642B4BD3242)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2891,16 +2891,16 @@ fn check_bufferview_selection_with_keys() {
 fn check_bufferview_panel_toggle() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state on hex panel')
+        Screen.Paint('1. Initial state on hex panel')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
-        Paint('2. Move to end')
+        Screen.Paint('2. Move to end')
         Screen.Assert(0xDCC14E43416C4B62)
         Keyboard.Press(Ctrl+Tab)
-        Paint('3. Switch to character panel')
+        Screen.Paint('3. Switch to character panel')
         Screen.Assert(0x97F5B14CB49601B9)
         Keyboard.Press(Ctrl+Tab)
-        Paint('4. Switch back to hex panel')
+        Screen.Paint('4. Switch back to hex panel')
         Screen.Assert(0xDCC14E43416C4B62)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2914,16 +2914,16 @@ fn check_bufferview_panel_toggle() {
 fn check_bufferview_tab_switches_active_panel_flag() {
     let script_with_flag = "
         Paint.Enable(false)
-        Paint('1. TabSwitchesActivePanel: initial hex panel')
+        Screen.Paint('1. TabSwitchesActivePanel: initial hex panel')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
-        Paint('2. TabSwitchesActivePanel: move to end')
+        Screen.Paint('2. TabSwitchesActivePanel: move to end')
         Screen.Assert(0xDCC14E43416C4B62)
         Keyboard.Press(Tab)
-        Paint('3. TabSwitchesActivePanel: Tab switches to char panel')
+        Screen.Paint('3. TabSwitchesActivePanel: Tab switches to char panel')
         Screen.Assert(0x97F5B14CB49601B9)
         Keyboard.Press(Tab)
-        Paint('4. TabSwitchesActivePanel: Tab switches back to hex panel')
+        Screen.Paint('4. TabSwitchesActivePanel: Tab switches back to hex panel')
         Screen.Assert(0xDCC14E43416C4B62)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script_with_flag).window(|| {
@@ -2938,16 +2938,16 @@ fn check_bufferview_tab_switches_active_panel_flag() {
 
     let script_without_flag = "
         Paint.Enable(false)
-        Paint('1. Without flag: initial hex panel')
+        Screen.Paint('1. Without flag: initial hex panel')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(End)
-        Paint('2. Without flag: move to end')
+        Screen.Paint('2. Without flag: move to end')
         Screen.Assert(0xDCC14E43416C4B62)
         Keyboard.Press(Tab)
-        Paint('3. Without flag: Tab ignored, panel unchanged')
+        Screen.Paint('3. Without flag: Tab ignored, panel unchanged')
         Screen.Assert(0xDCC14E43416C4B62)
         Keyboard.Press(Tab)
-        Paint('4. Without flag: Tab still ignored')
+        Screen.Paint('4. Without flag: Tab still ignored')
         Screen.Assert(0xDCC14E43416C4B62)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script_without_flag).window(|| {
@@ -2961,16 +2961,16 @@ fn check_bufferview_tab_switches_active_panel_flag() {
 fn check_bufferview_address_separator_resize() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Ctrl+Alt+Left)
-        Paint('2. Address separator selected')
+        Screen.Paint('2. Address separator selected')
         Screen.Assert(0x7063C9C2CB8614BE)
         Keyboard.Press(Right,2)
-        Paint('3. Widen address column')
+        Screen.Paint('3. Widen address column')
         Screen.Assert(0xA1F22FB44A9AAA9)
         Keyboard.Press(Escape)
-        Paint('4. Deselect separator')
+        Screen.Paint('4. Deselect separator')
         Screen.Assert(0xF15104EF97AE3D2D)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -2984,26 +2984,26 @@ fn check_bufferview_address_separator_resize() {
 fn check_bufferview_address_column_widths_1_to_6() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Address column resize mode')
+        Screen.Paint('1. Address column resize mode')
         Keyboard.Press(Ctrl+Alt+Left)
         Screen.Assert(0x7063C9C2CB8614BE)
         Keyboard.Press(Left,5)
-        Paint('2. Address width 1')
+        Screen.Paint('2. Address width 1')
         Screen.Assert(0xBA5C0A8634AF9970)
         Keyboard.Press(Right)
-        Paint('3. Address width 2')
+        Screen.Paint('3. Address width 2')
         Screen.Assert(0xBEC97B4F8722E21A)
         Keyboard.Press(Right)
-        Paint('4. Address width 3')
+        Screen.Paint('4. Address width 3')
         Screen.Assert(0xEA125174CADB42FA)
         Keyboard.Press(Right)
-        Paint('5. Address width 4')
+        Screen.Paint('5. Address width 4')
         Screen.Assert(0x5B7593B2CF80649C)
         Keyboard.Press(Right)
-        Paint('6. Address width 5')
+        Screen.Paint('6. Address width 5')
         Screen.Assert(0x67A69CE3345658CD)
         Keyboard.Press(Right)
-        Paint('7. Address width 6')
+        Screen.Paint('7. Address width 6')
         Screen.Assert(0x7063C9C2CB8614BE)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3017,26 +3017,26 @@ fn check_bufferview_address_column_widths_1_to_6() {
 fn check_bufferview_large_buffer_address_column_widths_1_to_6() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Address column resize mode')
+        Screen.Paint('1. Address column resize mode')
         Keyboard.Press(Ctrl+Alt+Left)
         Screen.Assert(0x3FCE180396C01AC8)
         Keyboard.Press(Left,5)
-        Paint('2. Address width 1')
+        Screen.Paint('2. Address width 1')
         Screen.Assert(0x5C7293AE7C35B9C8)
         Keyboard.Press(Right)
-        Paint('3. Address width 2')
+        Screen.Paint('3. Address width 2')
         Screen.Assert(0x7E3D71801237766C)
         Keyboard.Press(Right)
-        Paint('4. Address width 3')
+        Screen.Paint('4. Address width 3')
         Screen.Assert(0x204DA662702AEB70)
         Keyboard.Press(Right)
-        Paint('5. Address width 4')
+        Screen.Paint('5. Address width 4')
         Screen.Assert(0x71DF1C41AC295BB2)
         Keyboard.Press(Right)
-        Paint('6. Address width 5')
+        Screen.Paint('6. Address width 5')
         Screen.Assert(0xAF26CCF49026B75F)
         Keyboard.Press(Right)
-        Paint('7. Address width 6')
+        Screen.Paint('7. Address width 6')
         Screen.Assert(0x3FCE180396C01AC8)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3051,28 +3051,28 @@ fn check_bufferview_large_buffer_end_address_column_widths_1_to_6() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(End)
-        Paint('1. Cursor at end of large buffer')
+        Screen.Paint('1. Cursor at end of large buffer')
         Screen.Assert(0x210BF035F3BCFF98)
-        Paint('2. Address column resize mode')
+        Screen.Paint('2. Address column resize mode')
         Keyboard.Press(Ctrl+Alt+Left)
         Screen.Assert(0x47680DF6BA034F24)
         Keyboard.Press(Left,5)
-        Paint('3. Address width 1')
+        Screen.Paint('3. Address width 1')
         Screen.Assert(0xD0771BA94A93460B)
         Keyboard.Press(Right)
-        Paint('4. Address width 2')
+        Screen.Paint('4. Address width 2')
         Screen.Assert(0x662E1EA95FC946C9)
         Keyboard.Press(Right)
-        Paint('5. Address width 3')
+        Screen.Paint('5. Address width 3')
         Screen.Assert(0xD4F0A515004AF0AA)
         Keyboard.Press(Right)
-        Paint('6. Address width 4')
+        Screen.Paint('6. Address width 4')
         Screen.Assert(0x4453075645DB408)
         Keyboard.Press(Right)
-        Paint('7. Address width 5')
+        Screen.Paint('7. Address width 5')
         Screen.Assert(0xA5278F728F229EA3)
         Keyboard.Press(Right)
-        Paint('8. Address width 6')
+        Screen.Paint('8. Address width 6')
         Screen.Assert(0x47680DF6BA034F24)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3086,13 +3086,13 @@ fn check_bufferview_large_buffer_end_address_column_widths_1_to_6() {
 fn check_bufferview_horizontal_scroll() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Ctrl+Right,3)
-        Paint('2. Scroll view right')
+        Screen.Paint('2. Scroll view right')
         Screen.Assert(0x9DE18EF14198BEFA)
         Keyboard.Press(Ctrl+Left,3)
-        Paint('3. Scroll view back')
+        Screen.Paint('3. Scroll view back')
         Screen.Assert(0x6F386642B4BD3242)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3111,11 +3111,11 @@ fn check_bufferview_horizontal_scroll() {
 fn check_bufferview_mouse_selection_hex_panel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Home)
         Mouse.Drag(9,3,21,3)
-        Paint('2. Drag selection across hex panel')
+        Screen.Paint('2. Drag selection across hex panel')
         Screen.Assert(0x7535A9D8B019620E)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3129,13 +3129,13 @@ fn check_bufferview_mouse_selection_hex_panel() {
 fn check_bufferview_mouse_click_hex_panel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial hex panel')
+        Screen.Paint('1. Initial hex panel')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(38,3,left)
-        Paint('2. Char panel via data click')
+        Screen.Paint('2. Char panel via data click')
         Screen.Assert(0xCE0B00E3E5EC6514)
         Mouse.Click(10,3,left)
-        Paint('3. Hex panel via data click')
+        Screen.Paint('3. Hex panel via data click')
         Screen.Assert(0xF9BBE4D7A406E4C7)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3149,10 +3149,10 @@ fn check_bufferview_mouse_click_hex_panel() {
 fn check_bufferview_mouse_click_char_panel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial hex panel')
+        Screen.Paint('1. Initial hex panel')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(38,3,left)
-        Paint('2. Click char panel')
+        Screen.Paint('2. Click char panel')
         Screen.Assert(0xCE0B00E3E5EC6514)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3166,11 +3166,11 @@ fn check_bufferview_mouse_click_char_panel() {
 fn check_bufferview_mouse_selection_char_panel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial')
+        Screen.Paint('1. Initial')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.Press(Home)
         Mouse.Drag(38,3,48,3)
-        Paint('2. Drag selection in char panel')
+        Screen.Paint('2. Drag selection in char panel')
         Screen.Assert(0xF9918796DB5FB399)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3184,10 +3184,10 @@ fn check_bufferview_mouse_selection_char_panel() {
 fn check_bufferview_mouse_resize_address_column() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial')
+        Screen.Paint('1. Initial')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Drag(7,3,12,3)
-        Paint('2. Wider address column')
+        Screen.Paint('2. Wider address column')
         Screen.Assert(0x7D07C76FC76E53E4)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3201,13 +3201,13 @@ fn check_bufferview_mouse_resize_address_column() {
 fn check_bufferview_mouse_resize_interval_column() {
     let script = "
         Paint.Enable(false)
-        Paint('1. With intervals')
+        Screen.Paint('1. With intervals')
         Screen.Assert(0x633434DA55BE779A)
         Mouse.Move(19,3)
-        Paint('2. Hover over interval column')
+        Screen.Paint('2. Hover over interval column')
         Screen.Assert(0x7EAB4BD247931F62)
         Mouse.Drag(19,3,25,3)
-        Paint('3. Wider interval column')
+        Screen.Paint('3. Wider interval column')
         Screen.Assert(0xD0678206131347B6)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).window(|| {
@@ -3221,15 +3221,15 @@ fn check_bufferview_mouse_resize_interval_column() {
 fn check_bufferview_mouse_header_switch_panel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Hex panel active')
+        Screen.Paint('1. Hex panel active')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(45,2,left)
         Mouse.Click(38,3,left)
-        Paint('2. Char panel via header')
+        Screen.Paint('2. Char panel via header')
         Screen.Assert(0xCE0B00E3E5EC6514)
         Mouse.Click(12,2,left)
         Mouse.Click(10,3,left)
-        Paint('3. Hex panel via header')
+        Screen.Paint('3. Hex panel via header')
         Screen.Assert(0xF9BBE4D7A406E4C7)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3243,13 +3243,13 @@ fn check_bufferview_mouse_header_switch_panel() {
 fn check_bufferview_mouse_wheel_vertical_scroll() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Top of large buffer')
+        Screen.Paint('1. Top of large buffer')
         Screen.Assert(0x04ED34329C80A874)
         Mouse.Scroll(30,4,down,2)
-        Paint('2. Scrolled down')
+        Screen.Paint('2. Scrolled down')
         Screen.Assert(0x267D1EB007F7B5CC)
         Mouse.Scroll(30,4,up,2)
-        Paint('3. Scrolled back up')
+        Screen.Paint('3. Scrolled back up')
         Screen.Assert(0x04ED34329C80A874)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3263,13 +3263,13 @@ fn check_bufferview_mouse_wheel_vertical_scroll() {
 fn check_bufferview_mouse_wheel_horizontal_scroll() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial view')
+        Screen.Paint('1. Initial view')
         Screen.Assert(0xC8FA57F31BCEBD5A)
         Mouse.Scroll(20,4,right,2)
-        Paint('2. Scrolled right')
+        Screen.Paint('2. Scrolled right')
         Screen.Assert(0x23DA88FCE0286327)
         Mouse.Scroll(20,4,left,2)
-        Paint('3. Scrolled back left')
+        Screen.Paint('3. Scrolled back left')
         Screen.Assert(0xC8FA57F31BCEBD5A)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3287,13 +3287,13 @@ fn check_bufferview_mouse_wheel_horizontal_scroll() {
 fn check_bufferview_mouse_drag_scrollbars() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial view')
+        Screen.Paint('1. Initial view')
         Screen.Assert(0xCF6A659FFD85E28D)
         Mouse.Drag(49,3,49,9)
-        Paint('2. Vertical scrollbar dragged')
+        Screen.Paint('2. Vertical scrollbar dragged')
         Screen.Assert(0x9794D33B0FAA9712)
         Mouse.Drag(15,12,28,12)
-        Paint('3. Horizontal scrollbar dragged')
+        Screen.Paint('3. Horizontal scrollbar dragged')
         Screen.Assert(0xBFDD15A7C38EAF0D)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3307,16 +3307,16 @@ fn check_bufferview_mouse_drag_scrollbars() {
 fn check_bufferview_search() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Keyboard.TypeText('hex:05')
-        Paint('2. Search for 0x05')
+        Screen.Paint('2. Search for 0x05')
         Screen.Assert(0x7FB0D059F32AD815)
         Keyboard.Press(Enter)
-        Paint('3. Find next match')
+        Screen.Paint('3. Find next match')
         Screen.Assert(0x6A4FB0875345E87E)
         Keyboard.Press(Escape)
-        Paint('4. Clear search')
+        Screen.Paint('4. Clear search')
         Screen.Assert(0x97CFA8E09EF9879D)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3330,17 +3330,17 @@ fn check_bufferview_search() {
 fn check_bufferview_search_bar_mouse_hex() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x04ED34329C80A874)
         Mouse.Click(3,12,left)
         Keyboard.TypeText('hex:05')
-        Paint('2. Search for 0x05')
+        Screen.Paint('2. Search for 0x05')
         Screen.Assert(0x2646A1F4F66D9A47)
         Keyboard.Press(Enter)
-        Paint('3. Find next 0x05 match')
+        Screen.Paint('3. Find next 0x05 match')
         Screen.Assert(0x1298E3D2B27D3E74)
         Keyboard.Press(Escape)
-        Paint('4. Clear search')
+        Screen.Paint('4. Clear search')
         Screen.Assert(0x062E51AD63B789E)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3354,17 +3354,17 @@ fn check_bufferview_search_bar_mouse_hex() {
 fn check_bufferview_search_bar_mouse_text() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Mouse.Click(3,12,left)
         Keyboard.TypeText('text:Hello')
-        Paint('2. Search for Hello')
+        Screen.Paint('2. Search for Hello')
         Screen.Assert(0xCA141C0D46AD4D79)
         Keyboard.Press(Enter)
-        Paint('3. Find next Hello match')
+        Screen.Paint('3. Find next Hello match')
         Screen.Assert(0x37A4B939ABC9114B)
         Keyboard.Press(Escape)
-        Paint('4. Clear search')
+        Screen.Paint('4. Clear search')
         Screen.Assert(0x3116CE71CD75C896)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3378,17 +3378,17 @@ fn check_bufferview_search_bar_mouse_text() {
 fn check_bufferview_search_bar_backspace_then_enter() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Mouse.Click(3,12,left)
         Keyboard.TypeText('text:Hello')
-        Paint('2. Search for Hello')
+        Screen.Paint('2. Search for Hello')
         Screen.Assert(0xCA141C0D46AD4D79)
         Keyboard.Press(Backspace,2)
-        Paint('3. Backspace twice')
+        Screen.Paint('3. Backspace twice')
         Screen.Assert(0x7E4B024AD0043F16)
         Keyboard.Press(Enter)
-        Paint('4. Find next match')
+        Screen.Paint('4. Find next match')
         Screen.Assert(0x5984B53AE5B978F8)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3402,14 +3402,14 @@ fn check_bufferview_search_bar_backspace_then_enter() {
 fn check_bufferview_search_without_search_bar_ignored() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(3,12,left)
         Keyboard.TypeText('text:Hello')
-        Paint('2. Search ignored without search bar')
+        Screen.Paint('2. Search ignored without search bar')
         Screen.Assert(0x32434095719B8557)
         Keyboard.Press(Enter)
-        Paint('3. Enter ignored without search bar')
+        Screen.Paint('3. Enter ignored without search bar')
         Screen.Assert(0x32434095719B8557)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3423,11 +3423,11 @@ fn check_bufferview_search_without_search_bar_ignored() {
 fn check_bufferview_oct_auto_columns_resize_window() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Narrow window')
+        Screen.Paint('1. Narrow window')
         Screen.Assert(0x9A28583258DF4ED8)
         Mouse.Press(84,12,left)
         Mouse.Move(119,12)
-        Paint('2. Wider window')
+        Screen.Paint('2. Wider window')
         Screen.Assert(0xDE4C17B58AD74773)
         Mouse.Release(119,12,left)
     ";
@@ -3442,11 +3442,11 @@ fn check_bufferview_oct_auto_columns_resize_window() {
 fn check_bufferview_char_auto_columns_resize_window() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Narrow window')
+        Screen.Paint('1. Narrow window')
         Screen.Assert(0xE3C2615AE67D5849)
         Mouse.Press(84,12,left)
         Mouse.Move(119,12)
-        Paint('2. Wider window')
+        Screen.Paint('2. Wider window')
         Screen.Assert(0x0826A0DB4C1E085D)
         Mouse.Release(119,12,left)
     ";
@@ -3461,11 +3461,11 @@ fn check_bufferview_char_auto_columns_resize_window() {
 fn check_bufferview_char_auto_columns_resize_window_large_buffer() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Narrow window')
+        Screen.Paint('1. Narrow window')
         Screen.Assert(0x40D8324ED5567A4B)
         Mouse.Press(84,12,left)
         Mouse.Move(119,12)
-        Paint('2. Wider window')
+        Screen.Paint('2. Wider window')
         Screen.Assert(0x7326734E0EB4959D)
         Mouse.Release(119,12,left)
     ";
@@ -3480,10 +3480,10 @@ fn check_bufferview_char_auto_columns_resize_window_large_buffer() {
 fn check_bufferview_resize_window() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x6F386642B4BD3242)
         Terminal.Resize(50,10)
-        Paint('2. Smaller window')
+        Screen.Paint('2. Smaller window')
         Screen.Assert(0x4E726C2EA666518F)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3497,17 +3497,17 @@ fn check_bufferview_resize_window() {
 fn check_bufferview_interval_names() {
     let script = "
         Paint.Enable(false)
-        Paint('1. With interval names')
+        Screen.Paint('1. With interval names')
         Screen.Assert(0x153E93FE5224A01A)
         Keyboard.Press(Down,4)
-        Paint('2. Cursor in body interval')
+        Screen.Paint('2. Cursor in body interval')
         Screen.Assert(0x1790DAF1F71A76BA)
         Keyboard.Press(Ctrl+Alt+Left)
         Keyboard.Press(Tab)
-        Paint('3. Interval separator selected')
+        Screen.Paint('3. Interval separator selected')
         Screen.Assert(0x3313D640B7233296)
         Keyboard.Press(Right,3)
-        Paint('4. Widen interval column')
+        Screen.Paint('4. Widen interval column')
         Screen.Assert(0xACAB1828B1E631BB)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3521,25 +3521,25 @@ fn check_bufferview_interval_names() {
 fn check_bufferview_separator_switch_with_selector_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('1. With intervals, no separator selected')
+        Screen.Paint('1. With intervals, no separator selected')
         Screen.Assert(0x633434DA55BE779A)
         Keyboard.Press(Ctrl+Alt+Left)
-        Paint('2. Address separator selected')
+        Screen.Paint('2. Address separator selected')
         Screen.Assert(0x6737E06335791C9E)
         Keyboard.Press(Tab)
-        Paint('3. Tab switches to interval separator')
+        Screen.Paint('3. Tab switches to interval separator')
         Screen.Assert(0xD8BA9EAE9FC6B286)
         Keyboard.Press(Ctrl+Left)
-        Paint('4. Ctrl+Left switches back to address separator')
+        Screen.Paint('4. Ctrl+Left switches back to address separator')
         Screen.Assert(0x6737E06335791C9E)
         Keyboard.Press(Ctrl+Right)
-        Paint('5. Ctrl+Right switches to interval separator')
+        Screen.Paint('5. Ctrl+Right switches to interval separator')
         Screen.Assert(0xD8BA9EAE9FC6B286)
         Keyboard.Press(Ctrl+Alt+Left)
-        Paint('6. Ctrl+Alt+Left switches back to address separator')
+        Screen.Paint('6. Ctrl+Alt+Left switches back to address separator')
         Screen.Assert(0x6737E06335791C9E)
         Keyboard.Press(Ctrl+Alt+Right)
-        Paint('7. Ctrl+Alt+Right switches to interval separator')
+        Screen.Paint('7. Ctrl+Alt+Right switches to interval separator')
         Screen.Assert(0xD8BA9EAE9FC6B286)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).window(|| {
@@ -3553,22 +3553,22 @@ fn check_bufferview_separator_switch_with_selector_keys() {
 fn check_bufferview_mouse_hover_header_panels() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Hex panel active, no separator selected')
+        Screen.Paint('1. Hex panel active, no separator selected')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Move(45,2)
-        Paint('2. Hover character column header')
+        Screen.Paint('2. Hover character column header')
         Screen.Assert(0x8CAC8CA781947DEB)
         Mouse.Move(12,2)
-        Paint('3. Hover hex column header')
+        Screen.Paint('3. Hover hex column header')
         Screen.Assert(0xF9BBE4D7A406E4C7)
         Mouse.Click(38,3,left)
-        Paint('4. Character panel active')
+        Screen.Paint('4. Character panel active')
         Screen.Assert(0xCE0B00E3E5EC6514)
         Mouse.Move(12,2)
-        Paint('5. Hover hex column header while char active')
+        Screen.Paint('5. Hover hex column header while char active')
         Screen.Assert(0x227693E3E6198144)
         Mouse.Move(45,2)
-        Paint('6. Hover character column header while char active')
+        Screen.Paint('6. Hover character column header while char active')
         Screen.Assert(0xCE0B00E3E5EC6514)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3583,25 +3583,25 @@ fn check_bufferview_mouse_leave_when_moving_to_button() {
     let script = "
         Paint.Enable(false)
         Error.Disable(true)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x66450A3D1F767CA6)
         Mouse.Move(52,4)
-        Paint('2. Move over button')
+        Screen.Paint('2. Move over button')
         Screen.Assert(0x66450A3D1F767CA6)
         Mouse.Click(52,4,left)
-        Paint('3. Click button')
+        Screen.Paint('3. Click button')
         Screen.Assert(0xA453F89074D984F6)
         Mouse.Move(20,5)
-        Paint('4. Move over buffer view header')
+        Screen.Paint('4. Move over buffer view header')
         Screen.Assert(0xA453F89074D984F6)
         Mouse.Click(20,5,left)
-        Paint('5. Click buffer view')
+        Screen.Paint('5. Click buffer view')
         Screen.Assert(0xA4E7142989E6CBC9)
         Mouse.Move(52,4)
-        Paint('6. Move over button again')
+        Screen.Paint('6. Move over button again')
         Screen.Assert(0x1E4977062E94E5F1)
         Mouse.Click(52,4,left)
-        Paint('7. Click button again')
+        Screen.Paint('7. Click button again')
         Screen.Assert(0x675C979E6AFB1C1D)
     ";
 
@@ -3658,16 +3658,16 @@ fn check_bufferview_mouse_leave_when_moving_to_button() {
 fn check_bufferview_hex_dword_edit_backspace_enter() {
     let script = "
         Paint.Enable(false)
-        Paint('1. DWord hex initial state')
+        Screen.Paint('1. DWord hex initial state')
         Screen.Assert(0xCA1C7E6FCDB38DCD)
         Keyboard.TypeText('1234')
-        Paint('2. Four hex digits typed')
+        Screen.Paint('2. Four hex digits typed')
         Screen.Assert(0xF94D2C5190CEB413)
         Keyboard.Press(Backspace,2)
-        Paint('3. Backspace twice leaves two digits')
+        Screen.Paint('3. Backspace twice leaves two digits')
         Screen.Assert(0x1FB03E4D7715EFFC)
         Keyboard.Press(Enter)
-        Paint('4. Enter commits DWORD from first two digits')
+        Screen.Paint('4. Enter commits DWORD from first two digits')
         Screen.Assert(0xE8CEE275B66EAE42)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3681,13 +3681,13 @@ fn check_bufferview_hex_dword_edit_backspace_enter() {
 fn check_bufferview_char_mode_navigation() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Character mode initial')
+        Screen.Paint('1. Character mode initial')
         Screen.Assert(0x88532F2DCC1AD765)
         Keyboard.Press(Right,5)
-        Paint('2. Move right 5 characters')
+        Screen.Paint('2. Move right 5 characters')
         Screen.Assert(0x360EC5EBED1B9F31)
         Keyboard.Press(Down)
-        Paint('3. Move down one row')
+        Screen.Paint('3. Move down one row')
         Screen.Assert(0x3AF4D6D579EA196D)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3701,7 +3701,7 @@ fn check_bufferview_char_mode_navigation() {
 fn check_bufferview_interval_name_title() {
     let script = "
         Paint.Enable(false)
-        Paint('Custom interval title')
+        Screen.Paint('Custom interval title')
         Screen.Assert(0xD10E808E690B2C7E)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3717,7 +3717,7 @@ fn check_bufferview_interval_name_title() {
 fn check_bufferview_interval_name_width() {
     let script = "
         Paint.Enable(false)
-        Paint('Wide interval column')
+        Screen.Paint('Wide interval column')
         Screen.Assert(0x8330455F2F84A636)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3733,7 +3733,7 @@ fn check_bufferview_interval_name_width() {
 fn check_bufferview_ascii_strings_visible() {
     let script = "
         Paint.Enable(false)
-        Paint('ASCII strings on')
+        Screen.Paint('ASCII strings on')
         Screen.Assert(0x91B452D970FDCC4A)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3749,7 +3749,7 @@ fn check_bufferview_ascii_strings_visible() {
 fn check_bufferview_utf16_ascii_strings_visible() {
     let script = "
         Paint.Enable(false)
-        Paint('UTF-16 ASCII strings on')
+        Screen.Paint('UTF-16 ASCII strings on')
         Screen.Assert(0x88DDC3F309F563D2)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3765,7 +3765,7 @@ fn check_bufferview_utf16_ascii_strings_visible() {
 fn check_bufferview_decode_utf8_enabled() {
     let script = "
         Paint.Enable(false)
-        Paint('UTF-8 decode on')
+        Screen.Paint('UTF-8 decode on')
         Screen.Assert(0x67A496C8F49A9A1)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3781,7 +3781,7 @@ fn check_bufferview_decode_utf8_enabled() {
 fn check_bufferview_decode_utf8_disabled() {
     let script = "
         Paint.Enable(false)
-        Paint('UTF-8 decode off')
+        Screen.Paint('UTF-8 decode off')
         Screen.Assert(0x23D42635D30312EE)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3795,7 +3795,7 @@ fn check_bufferview_decode_utf8_disabled() {
 fn check_bufferview_char_mode_all_decodings() {
     let script = "
         Paint.Enable(false)
-        Paint('1. All char decodings enabled')
+        Screen.Paint('1. All char decodings enabled')
         Screen.Assert(0x9EEA6610A78D3C90)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3809,10 +3809,10 @@ fn check_bufferview_char_mode_all_decodings() {
 fn check_bufferview_char_mode_all_decodings_utf8_section() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Top of mixed buffer')
+        Screen.Paint('1. Top of mixed buffer')
         Screen.Assert(0x9EEA6610A78D3C90)
         Keyboard.Press(Right,35)
-        Paint('2. UTF-8 section in view')
+        Screen.Paint('2. UTF-8 section in view')
         Screen.Assert(0xB81E6F94013F482C)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -3826,31 +3826,31 @@ fn check_bufferview_char_mode_all_decodings_utf8_section() {
 fn check_bufferview_char_mode_feature_toggles_with_commands() {
     let script = "
         Paint.Enable(false)
-        Paint('1. All features off')
+        Screen.Paint('1. All features off')
         Screen.Assert(0x9077A224ABA7974E)
         Keyboard.Press(F1)
-        Paint('2. Address visible')
+        Screen.Paint('2. Address visible')
         Screen.Assert(0xACA7A6D7BEA85544)
         Keyboard.Press(F2)
-        Paint('3. Address hidden')
+        Screen.Paint('3. Address hidden')
         Screen.Assert(0x9077A224ABA7974E)
         Keyboard.Press(F3)
-        Paint('4. Interval names visible')
+        Screen.Paint('4. Interval names visible')
         Screen.Assert(0xBDDBB7B2E8804D88)
         Keyboard.Press(F4)
-        Paint('5. Interval names hidden')
+        Screen.Paint('5. Interval names hidden')
         Screen.Assert(0x9077A224ABA7974E)
         Keyboard.Press(F5)
-        Paint('6. UTF-16 ASCII strings visible')
+        Screen.Paint('6. UTF-16 ASCII strings visible')
         Screen.Assert(0x7495A6A3A4C292F6)
         Keyboard.Press(F6)
-        Paint('7. UTF-16 ASCII strings hidden')
+        Screen.Paint('7. UTF-16 ASCII strings hidden')
         Screen.Assert(0x9077A224ABA7974E)
         Keyboard.Press(F7)
-        Paint('8. UTF-8 decode on')
+        Screen.Paint('8. UTF-8 decode on')
         Screen.Assert(0x62238A0B5BC623C4)
         Keyboard.Press(F8)
-        Paint('9. UTF-8 decode off')
+        Screen.Paint('9. UTF-8 decode off')
         Screen.Assert(0x9077A224ABA7974E)
     ";
 
@@ -3967,22 +3967,22 @@ fn check_bufferview_on_current_pos_changed_event() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial cursor at position 0')
+        Screen.Paint('1. Initial cursor at position 0')
         Screen.Assert(0xF99C122E3A067C25)
         Keyboard.Press(Right)
-        Paint('2. Right moves cursor to position 1')
+        Screen.Paint('2. Right moves cursor to position 1')
         Screen.Assert(0x96E719BFAC9E04C0)
         Keyboard.Press(Right,5)
-        Paint('3. Five more right moves cursor to position 6')
+        Screen.Paint('3. Five more right moves cursor to position 6')
         Screen.Assert(0x0B019B20EDD057FF)
         Keyboard.Press(Down)
-        Paint('4. Down moves cursor to position 14')
+        Screen.Paint('4. Down moves cursor to position 14')
         Screen.Assert(0xB9B4B3BE1F429E7F)
         Keyboard.Press(Home)
-        Paint('5. Home moves cursor back to position 0')
+        Screen.Paint('5. Home moves cursor back to position 0')
         Screen.Assert(0xF99C122E3A067C25)
         Mouse.Click(21,3,left)
-        Paint('6. Mouse click moves cursor to byte 4')
+        Screen.Paint('6. Mouse click moves cursor to byte 4')
         Screen.Assert(0x45523880CA3B5C89)
     ";
 
@@ -4033,22 +4033,22 @@ fn check_bufferview_on_selection_changed_event() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. No selection')
+        Screen.Paint('1. No selection')
         Screen.Assert(0xCA238466708B34EB)
         Keyboard.Press(Shift+Right,3)
-        Paint('2. Shift+Right selects range S:0-4')
+        Screen.Paint('2. Shift+Right selects range S:0-4')
         Screen.Assert(0xA33DA93B73BD11E7)
         Keyboard.Press(Right)
-        Paint('3. Right clears selection')
+        Screen.Paint('3. Right clears selection')
         Screen.Assert(0xFEEFD1B1359DFFD3)
         Keyboard.Press(Home)
-        Paint('4. Home clears selection at position 0')
+        Screen.Paint('4. Home clears selection at position 0')
         Screen.Assert(0xCA238466708B34EB)
         Mouse.Drag(9,3,21,3)
-        Paint('5. Mouse drag selects hex panel range')
+        Screen.Paint('5. Mouse drag selects hex panel range')
         Screen.Assert(0x7023EB711F8A9F3A)
         Keyboard.Press(Home)
-        Paint('6. Home clears drag selection')
+        Screen.Paint('6. Home clears drag selection')
         Screen.Assert(0xCA238466708B34EB)
     ";
 

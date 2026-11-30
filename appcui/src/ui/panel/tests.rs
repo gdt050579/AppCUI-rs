@@ -6,7 +6,7 @@ fn check_panel_with_border() {
         Paint.Enable(false)
         // we should see something like: ┌─ Options ────┐┌─ Optio… ─┐┌─ Options ─┐┌─ Opt… ─┐┌─ O… ─┐┌─────┐┌──────┐
         //                               ┌─ Inactive panel ───────────────────────────────────────────────────────┐
-        Paint('Border panel')   
+        Screen.Paint('Border panel')   
         Screen.Assert(0xDE639472091C422)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -28,7 +28,7 @@ fn check_panel_with_border() {
 fn check_panel_with_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('Border panel & Inactive panel')   
+        Screen.Paint('Border panel & Inactive panel')   
         Screen.Assert(0xAB475871E6A0AD8A)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -43,7 +43,7 @@ fn check_panel_with_macro() {
 fn check_panel_with_macro_no_title() {
     let script = "
         Paint.Enable(false)
-        Paint('No title panel')   
+        Screen.Paint('No title panel')   
         Screen.Assert(0x4718D94609DBF8B4)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -57,7 +57,7 @@ fn check_panel_with_macro_no_title() {
 fn check_panel_with_page() {
     let script = "
         Paint.Enable(false)
-        Paint('Page panel')   
+        Screen.Paint('Page panel')   
         Screen.Assert(0xBF28919C860D0024)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -78,7 +78,7 @@ fn check_panel_with_window() {
         Paint.Enable(false)
         // we should see something like: ┌─── Options ──┐┌─ Optio… ─┐┌─ Options ─┐┌─ Opt… ─┐┌─ O… ─┐┌─────┐┌──────┐
         //                               ┌──────────────────────────── Inactive panel ────────────────────────────┐ 
-        Paint('window panel')   
+        Screen.Paint('window panel')   
         Screen.Assert(0x48A952908E22B5CA)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -101,7 +101,7 @@ fn check_panel_with_window() {
 fn check_panel_with_topbar() {
     let script = "
         Paint.Enable(false)
-        Paint('TopBar panel')   
+        Screen.Paint('TopBar panel')   
         Screen.Assert(0x77A2D12C49F335CE)   
     ";
     App::new().size(Size::new(90, 13)).debug_script(script).window(|| {
@@ -124,31 +124,31 @@ fn check_panel_with_topbar() {
 fn check_panel_add_controls() {
     let script = "
         Paint.Enable(false)
-        Paint('focus on checkbox')   
+        Screen.Paint('focus on checkbox')   
         Screen.Assert(0x6B19FDCD55FD95BA)
         Keyboard.Press(Tab)
-        Paint('focus on but-1')   
+        Screen.Paint('focus on but-1')   
         Screen.Assert(0x85CDF462A05261BE)
         Keyboard.Press(Tab)
-        Paint('focus on <some option> checkbox')   
+        Screen.Paint('focus on <some option> checkbox')   
         Screen.Assert(0x3A38555BCB031722)
         Keyboard.Press(Tab)
-        Paint('focus on but-2')   
+        Screen.Paint('focus on but-2')   
         Screen.Assert(0x794498E2F096BECB)
         Keyboard.Press(Tab)
-        Paint('focus on checkbox (again)')   
+        Screen.Paint('focus on checkbox (again)')   
         Screen.Assert(0x6B19FDCD55FD95BA)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards: focus on but-2')   
+        Screen.Paint('Backwards: focus on but-2')   
         Screen.Assert(0x794498E2F096BECB)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards: focus on <some option> checkbox')   
+        Screen.Paint('Backwards: focus on <some option> checkbox')   
         Screen.Assert(0x3A38555BCB031722)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards: focus on but-1')   
+        Screen.Paint('Backwards: focus on but-1')   
         Screen.Assert(0x85CDF462A05261BE)
         Keyboard.Press(Shift+Tab)
-        Paint('Back to start')   
+        Screen.Paint('Back to start')   
         Screen.Assert(0x6B19FDCD55FD95BA)
     ";
     App::new().size(Size::new(60, 13)).debug_script(script).window(|| {
@@ -167,92 +167,92 @@ fn check_panel_add_controls() {
 fn check_panel_navigate() {
     let script = "
         Paint.Enable(false)
-        Paint('Focus: button (11) (initial state)')   
+        Screen.Paint('Focus: button (11) (initial state)')   
         Screen.Assert(0x250A86FF5B2DE3B5)
         Keyboard.Press(Tab)
-        Paint('Focus: button (12)')   
+        Screen.Paint('Focus: button (12)')   
         Screen.Assert(0x6EFE19BE6FB9DAB9)
         Keyboard.Press(Tab)
         // we will skip buttons 13,14 and 15 that are inactive
-        Paint('Focus: button (16)')   
+        Screen.Paint('Focus: button (16)')   
         Screen.Assert(0x40081ECFB94F6B1)
         Keyboard.Press(Tab)
-        Paint('Focus: button (17)')   
+        Screen.Paint('Focus: button (17)')   
         Screen.Assert(0x838352A7081D9CD1)
         Keyboard.Press(Tab)
-        Paint('Focus: button (1)')   
+        Screen.Paint('Focus: button (1)')   
         Screen.Assert(0xA6EEFE23A11FAE35)
         Keyboard.Press(Tab)
-        Paint('Focus: button (2)')   
+        Screen.Paint('Focus: button (2)')   
         Screen.Assert(0x14E5F43F047C86B1)
         Keyboard.Press(Tab)
-        Paint('Focus: button (3)')   
+        Screen.Paint('Focus: button (3)')   
         Screen.Assert(0xB1058BEE8BCB0171)
         Keyboard.Press(Tab)
-        Paint('Focus: button (4)')   
+        Screen.Paint('Focus: button (4)')   
         Screen.Assert(0xA7AC355CF0DF9B75)
         Keyboard.Press(Tab)
-        Paint('Focus: button (5)')   
+        Screen.Paint('Focus: button (5)')   
         Screen.Assert(0x832C9AB6555DB9D5)
         Keyboard.Press(Tab)
-        Paint('Focus: button (6)')   
+        Screen.Paint('Focus: button (6)')   
         Screen.Assert(0xA33577C3EBE688B1)
         Keyboard.Press(Tab)
-        Paint('Focus: button (7)')   
+        Screen.Paint('Focus: button (7)')   
         Screen.Assert(0xAF8A6C6B0936C4B9)
         Keyboard.Press(Tab)
-        Paint('Focus: button (8)')   
+        Screen.Paint('Focus: button (8)')   
         Screen.Assert(0x631DA185E82FF475)
         Keyboard.Press(Tab)
-        Paint('Focus: button (9)')   
+        Screen.Paint('Focus: button (9)')   
         Screen.Assert(0xFCDDDE9C513587A5)
         Keyboard.Press(Tab)
-        Paint('Focus: button (10)')   
+        Screen.Paint('Focus: button (10)')   
         Screen.Assert(0xBE87E6DF332D1125)
         Keyboard.Press(Tab)
-        Paint('Focus: button (11) - back to start')   
+        Screen.Paint('Focus: button (11) - back to start')   
         Screen.Assert(0x250A86FF5B2DE3B5)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (10)')   
+        Screen.Paint('Backwards -> Focus: button (10)')   
         Screen.Assert(0xBE87E6DF332D1125)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (9)')   
+        Screen.Paint('Backwards -> Focus: button (9)')   
         Screen.Assert(0xFCDDDE9C513587A5)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (8)')   
+        Screen.Paint('Backwards -> Focus: button (8)')   
         Screen.Assert(0x631DA185E82FF475)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (7)')   
+        Screen.Paint('Backwards -> Focus: button (7)')   
         Screen.Assert(0xAF8A6C6B0936C4B9)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (6)')   
+        Screen.Paint('Backwards -> Focus: button (6)')   
         Screen.Assert(0xA33577C3EBE688B1)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (5)')   
+        Screen.Paint('Backwards -> Focus: button (5)')   
         Screen.Assert(0x832C9AB6555DB9D5)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (4)')   
+        Screen.Paint('Backwards -> Focus: button (4)')   
         Screen.Assert(0xA7AC355CF0DF9B75)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (3)')   
+        Screen.Paint('Backwards -> Focus: button (3)')   
         Screen.Assert(0xB1058BEE8BCB0171)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (2)')   
+        Screen.Paint('Backwards -> Focus: button (2)')   
         Screen.Assert(0x14E5F43F047C86B1)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (1)')   
+        Screen.Paint('Backwards -> Focus: button (1)')   
         Screen.Assert(0xA6EEFE23A11FAE35)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (17)')   
+        Screen.Paint('Backwards -> Focus: button (17)')   
         Screen.Assert(0x838352A7081D9CD1)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (16)')   
+        Screen.Paint('Backwards -> Focus: button (16)')   
         Screen.Assert(0x40081ECFB94F6B1)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (12)')   
+        Screen.Paint('Backwards -> Focus: button (12)')   
         Screen.Assert(0x6EFE19BE6FB9DAB9)
         Keyboard.Press(Shift+Tab)
-        Paint('Backwards -> Focus: button (11) (initial state)')   
+        Screen.Paint('Backwards -> Focus: button (11) (initial state)')   
         Screen.Assert(0x250A86FF5B2DE3B5)
     ";
     App::new().size(Size::new(80, 22)).debug_script(script).window(|| {
@@ -294,40 +294,40 @@ fn check_panel_navigate() {
 fn check_panel_navigate_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('Focus: button (11) (initial state)')   
+        Screen.Paint('Focus: button (11) (initial state)')   
         Screen.Assert(0x250A86FF5B2DE3B5)
         Keyboard.Press(Up)
-        Paint('Focus: button (10)')   
+        Screen.Paint('Focus: button (10)')   
         Screen.Assert(0xBE87E6DF332D1125)
         Keyboard.Press(Ctrl+Up)
-        Paint('Focus: button (9)')   
+        Screen.Paint('Focus: button (9)')   
         Screen.Assert(0xFCDDDE9C513587A5)
         Keyboard.Press(Alt+Up)
-        Paint('Focus: button (2)')   
+        Screen.Paint('Focus: button (2)')   
         Screen.Assert(0x14E5F43F047C86B1)
         Keyboard.Press(Right)
-        Paint('Focus: button (4)')   
+        Screen.Paint('Focus: button (4)')   
         Screen.Assert(0xA7AC355CF0DF9B75)
         Keyboard.Press(Ctrl+Right)
-        Paint('Focus: button (6)')   
+        Screen.Paint('Focus: button (6)')   
         Screen.Assert(0xA33577C3EBE688B1)
         Keyboard.Press(Alt+Right)
-        Paint('Focus: button (7)')   
+        Screen.Paint('Focus: button (7)')   
         Screen.Assert(0xAF8A6C6B0936C4B9)
         Keyboard.Press(Down)
-        Paint('Focus: button (8)')   
+        Screen.Paint('Focus: button (8)')   
         Screen.Assert(0x631DA185E82FF475)
         Keyboard.Press(Ctrl+Down)
-        Paint('Focus: button (16)')   
+        Screen.Paint('Focus: button (16)')   
         Screen.Assert(0x40081ECFB94F6B1)
         Keyboard.Press(Alt+Down)
-        Paint('Focus: button (17)')   
+        Screen.Paint('Focus: button (17)')   
         Screen.Assert(0x838352A7081D9CD1)
         Keyboard.Press(Left)
-        Paint('Focus: button (12)')   
+        Screen.Paint('Focus: button (12)')   
         Screen.Assert(0x6EFE19BE6FB9DAB9)
         Keyboard.Press(Left)
-        Paint('Focus: button (10)')   
+        Screen.Paint('Focus: button (10)')   
         Screen.Assert(0xBE87E6DF332D1125)
     ";
     App::new().size(Size::new(80, 22)).debug_script(script).window(|| {
@@ -369,7 +369,7 @@ fn check_panel_navigate_keys() {
 fn check_panel_api() {
     let script = "
         Paint.Enable(false)
-        Paint('Border panel -> New title')   
+        Screen.Paint('Border panel -> New title')   
         Screen.Assert(0x226838AC6C4DC67)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -388,7 +388,7 @@ fn check_panel_api() {
 fn check_panel_raised() {
     let script = "
         Paint.Enable(false)
-        Paint('Raised panel with title')   
+        Screen.Paint('Raised panel with title')   
         Screen.Assert(0xB83F9EDE2216F153)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
@@ -402,7 +402,7 @@ fn check_panel_raised() {
 fn check_panel_sunken() {
     let script = "
         Paint.Enable(false)
-        Paint('Raised panel with title')   
+        Screen.Paint('Raised panel with title')   
         Screen.Assert(0xCFA5AD06480D095C)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {

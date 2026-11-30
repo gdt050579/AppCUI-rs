@@ -4,30 +4,30 @@ use crate::prelude::*;
 fn check_behavior() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0x7E4294B3BDFB617F)
         Cursor.Assert(13,3)
         Keyboard.TypeText(mypass)
-        Paint('mypass password typed')
+        Screen.Paint('mypass password typed')
         Screen.Assert(0x1D678EBEA102AF7F)
         Cursor.Assert(19,3)
         Mouse.Move(20,3)
-        Paint('mouse hover - tooltip visible')
+        Screen.Paint('mouse hover - tooltip visible')
         Screen.Assert(0xB170FB8F3BA64841)
         Mouse.Press(20,3,left)
-        Paint('Show password, no tooltip')
+        Screen.Paint('Show password, no tooltip')
         Screen.Assert(0x7FBDE9790EAFF51C)
         Mouse.Release(20,3,left)
-        Paint('Pass is hidden again, no tooltip')
+        Screen.Paint('Pass is hidden again, no tooltip')
         Screen.Assert(0x1D678EBEA102AF7F)
         Keyboard.Press(Backspace,3)
-        Paint('delete last 3 chars')
+        Screen.Paint('delete last 3 chars')
         Screen.Assert(0x4DDE3EBA59D1D595)
         Mouse.Press(20,3,left)
-        Paint('Show password (myp), no tooltip')
+        Screen.Paint('Show password (myp), no tooltip')
         Screen.Assert(0x2205012F056CA905)
         Mouse.Release(20,3,left)
-        Paint('Hide password')
+        Screen.Paint('Hide password')
         Screen.Assert(0x4DDE3EBA59D1D595)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -41,15 +41,15 @@ fn check_behavior() {
 fn check_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0xA761B1792C262886)
         Cursor.Assert(16,5)
         Mouse.Move(20,5)
         Mouse.Press(20,5,left)
-        Paint('Pass: abc visible')
+        Screen.Paint('Pass: abc visible')
         Screen.Assert(0xBA3DB90189C89092)
         Mouse.Release(20,5,left)
-        Paint('pass hidden')
+        Screen.Paint('pass hidden')
         Screen.Assert(0xA761B1792C262886)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -112,17 +112,17 @@ fn check_events() {
 
     let script = "
         Paint.Enable(false)
-        Paint('initial state')
+        Screen.Paint('initial state')
         Screen.Assert(0xEAA261A438D9EC3D)
         Keyboard.TypeText(admin1234)
-        Paint('password written')
+        Screen.Paint('password written')
         Screen.Assert(0x2DCA169E5EAD70E7)
         Cursor.Assert(19,5)
         Keyboard.Press(Enter)
-        Paint('Accepted')
+        Screen.Paint('Accepted')
         Screen.Assert(0xD99A474066933448)
         Keyboard.Press(Escape)
-        Paint('Cancel and empty password')
+        Screen.Paint('Cancel and empty password')
         Screen.Assert(0x205EBB9FC7AB10A0)
         Cursor.Assert(10,5)
     ";
@@ -133,22 +133,22 @@ fn check_events() {
 fn check_enter_leave_control() {
     let script = "
         Paint.Enable(false)
-        Paint('1. initial state')   
+        Screen.Paint('1. initial state')   
         Screen.Assert(0xE7D1F03B892A5765)
         Mouse.Move(27,5)
-        Paint('2. Mouse over - tooltip visible')   
+        Screen.Paint('2. Mouse over - tooltip visible')   
         Screen.Assert(0x68C60E61C9E69834)
         Mouse.Move(27,3)
-        Paint('3. Mouse left - tooltip in-visible')   
+        Screen.Paint('3. Mouse left - tooltip in-visible')   
         Screen.Assert(0xE7D1F03B892A5765)
         Mouse.Scroll(27,5,left,1)
-        Paint('4. Mouse wheel - nothing happen (same hash as step 2)')   
+        Screen.Paint('4. Mouse wheel - nothing happen (same hash as step 2)')   
         Screen.Assert(0x68C60E61C9E69834)
         Mouse.DoubleClick(27,5,left)
-        Paint('5. Mouse double-click - tooltip in-visible')   
+        Screen.Paint('5. Mouse double-click - tooltip in-visible')   
         Screen.Assert(0xE7D1F03B892A5765)        
         Mouse.Drag(27,5,30,5)
-        Paint('6. Mouse drag - nothing happen (same hash as step 5)')   
+        Screen.Paint('6. Mouse drag - nothing happen (same hash as step 5)')   
         Screen.Assert(0xE7D1F03B892A5765)        
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -162,10 +162,10 @@ fn check_enter_leave_control() {
 fn check_invalid_keys() {
     let script = "
         Paint.Enable(false)
-        Paint('1. initial state')   
+        Screen.Paint('1. initial state')   
         Screen.Assert(0x4EEF18715284B1DF)  
         Keyboard.Press(F10)
-        Paint('2. F10 pressed - nothing happen')   
+        Screen.Paint('2. F10 pressed - nothing happen')   
         Screen.Assert(0x4EEF18715284B1DF)  
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -181,25 +181,25 @@ fn check_invalid_keys() {
 fn check_unicode_char_count() {
     let script = "
         Paint.Enable(false)
-        Paint('1. initial state with café via set_password')
+        Screen.Paint('1. initial state with café via set_password')
         Cursor.Assert(17,3)
         Keyboard.TypeText('é')
-        Paint('2. typed extra multi-byte char')
+        Screen.Paint('2. typed extra multi-byte char')
         Cursor.Assert(18,3)
         Keyboard.Press(Backspace)
-        Paint('3. deleted last char (back to café)')
+        Screen.Paint('3. deleted last char (back to café)')
         Cursor.Assert(17,3)
         Keyboard.Press(Backspace,4)
-        Paint('4. empty after deleting café')
+        Screen.Paint('4. empty after deleting café')
         Cursor.Assert(13,3)
         Keyboard.TypeText('café')
-        Paint('5. typed café')
+        Screen.Paint('5. typed café')
         Cursor.Assert(17,3)
         Mouse.Press(20,3,left)
-        Paint('6. show password café')
+        Screen.Paint('6. show password café')
         Cursor.Assert(17,3)
         Mouse.Release(20,3,left)
-        Paint('7. hide password')
+        Screen.Paint('7. hide password')
         Cursor.Assert(17,3)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
@@ -213,13 +213,13 @@ fn check_unicode_char_count() {
 fn check_no_events_implementation() {
     let script = "
         Paint.Enable(false)
-        Paint('1. initial state')   
+        Screen.Paint('1. initial state')   
         Screen.Assert(0xE7D1F03B892A5765)
         Keyboard.Press(Enter)
-        Paint('2. Enter pressed - nothing happen (the on_enter event is not implemented)')    
+        Screen.Paint('2. Enter pressed - nothing happen (the on_enter event is not implemented)')    
         Screen.Assert(0xE7D1F03B892A5765)
         Keyboard.Press(Escape)
-        Paint('3. Escape pressed - nothing happen (the on_cancel event is not implemented)')    
+        Screen.Paint('3. Escape pressed - nothing happen (the on_cancel event is not implemented)')    
         Screen.Assert(0xE7D1F03B892A5765)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {

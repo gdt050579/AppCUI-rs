@@ -10,7 +10,7 @@ use super::vstackedbarchart::Selection;
 fn in_app(f: impl FnOnce() + 'static) {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xC887F274FA2B5C69)
     ";
     App::new()
@@ -2590,7 +2590,7 @@ fn paint_in_app(width: u32, height: u32, hash: u64, build: impl FnOnce() -> VSta
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x{hash:X})
     "
     );
@@ -3536,7 +3536,7 @@ fn check_hash(hash: u64, build: impl FnOnce() -> VStackedBarChart<i32> + 'static
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x{hash:X})
     "
     );
@@ -4122,7 +4122,7 @@ fn wide_chart() -> VStackedBarChart<i32> {
 fn check_hash_scroll_wider_than_view() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Wider than the view')
+        Screen.Paint('1. Wider than the view')
         Screen.Assert(0xC7699FA889F036D0)
     ";
     run_script(script, Size::new(50, 16), wide_chart);
@@ -4133,19 +4133,19 @@ fn check_hash_scroll_scrolled() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(Ctrl+Right,5)
-        Paint('1. Scrolled 5 stacks')
+        Screen.Paint('1. Scrolled 5 stacks')
         Screen.Assert(0x602AA940002643A7)
         Keyboard.Press(Ctrl+Left,2)
-        Paint('2. Back 2 stacks')
+        Screen.Paint('2. Back 2 stacks')
         Screen.Assert(0x458EFEB6F2EDC22E)
         Keyboard.Press(End)
-        Paint('3. End')
+        Screen.Paint('3. End')
         Screen.Assert(0x40044F5048424A19)
         Keyboard.Press(Home)
-        Paint('4. Home')
+        Screen.Paint('4. Home')
         Screen.Assert(0xC7699FA889F036D0)
         Keyboard.Press(Ctrl+Right,3)
-        Paint('5. Aligned to stack 3')
+        Screen.Paint('5. Aligned to stack 3')
         Screen.Assert(0x458EFEB6F2EDC22E)
     ";
     run_script(script, Size::new(50, 16), wide_chart);
@@ -4156,13 +4156,13 @@ fn check_hash_scroll_resized() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(End)
-        Paint('1. End')
+        Screen.Paint('1. End')
         Screen.Assert(0x40044F5048424A19)
         Terminal.Resize(80,16)
-        Paint('2. Wider terminal')
+        Screen.Paint('2. Wider terminal')
         Screen.Assert(0x1B158929D18E3847)
         Terminal.Resize(30,12)
-        Paint('3. Narrower terminal')
+        Screen.Paint('3. Narrower terminal')
         Screen.Assert(0x78095E1AF82D5AF9)
     ";
     run_script(script, Size::new(50, 16), wide_chart);
@@ -5022,19 +5022,19 @@ fn tooltip_script_chart() -> VStackedBarChart<i32> {
 fn check_hash_tooltip_hover_cells() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xCBEB9255D81E7ACA)
         Mouse.Move(10,11)
-        Paint('2. Hover A, first bar')
+        Screen.Paint('2. Hover A, first bar')
         Screen.Assert(0xB06C631F480EC70F)
         Mouse.Move(10,8)
-        Paint('3. Hover A, second bar')
+        Screen.Paint('3. Hover A, second bar')
         Screen.Assert(0xF8A4D51AF407C6E6)
         Mouse.Move(14,6)
-        Paint('4. Hover C, third bar')
+        Screen.Paint('4. Hover C, third bar')
         Screen.Assert(0x9DCE891E24D3DC7E)
         Mouse.Move(20,11)
-        Paint('5. Hover empty area')
+        Screen.Paint('5. Hover empty area')
         Screen.Assert(0xCBEB9255D81E7ACA)
     ";
     run_script(script, Size::new(50, 16), tooltip_script_chart);
@@ -5045,7 +5045,7 @@ fn check_hash_tooltip_hover_cells() {
 //     let script = "
 //         Paint.Enable(false)
 //         Mouse.Move(10,11)
-//         Paint('1. Hover A, first bar (percentage)')
+//         Screen.Paint('1. Hover A, first bar (percentage)')
 //         Screen.Assert(0xBAB62C13BC01F155)
 //     ";
 //     run_script(script, Size::new(50, 16), || {
@@ -5365,19 +5365,19 @@ fn check_hash_keyboard_selection() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(Right)
-        Paint('1. First stack selected')
+        Screen.Paint('1. First stack selected')
         Screen.Assert(0x1057D336A0EC7AB5)
         Keyboard.Press(Right,2)
-        Paint('2. Third stack selected')
+        Screen.Paint('2. Third stack selected')
         Screen.Assert(0x1AF2FC5639D1019)
         Keyboard.Press(Down)
-        Paint('3. First bar of the third stack')
+        Screen.Paint('3. First bar of the third stack')
         Screen.Assert(0xAD75DEBF3671AF63)
         Keyboard.Press(Up)
-        Paint('4. Second bar of the third stack')
+        Screen.Paint('4. Second bar of the third stack')
         Screen.Assert(0x2112905E9ED0F50A)
         Keyboard.Press(Left)
-        Paint('5. Second stack selected')
+        Screen.Paint('5. Second stack selected')
         Screen.Assert(0xD85C4C78FA6D8EC1)
     ";
     run_script(script, Size::new(50, 16), || selection_script_chart(vstackedbarchart::Flags::None));
@@ -5388,13 +5388,13 @@ fn check_hash_keyboard_selection_with_dimming() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(Right,2)
-        Paint('1. Second stack, others dimmed')
+        Screen.Paint('1. Second stack, others dimmed')
         Screen.Assert(0x36D264F649381EFE)
         Keyboard.Press(Down)
-        Paint('2. First bar, rest dimmed')
+        Screen.Paint('2. First bar, rest dimmed')
         Screen.Assert(0x2A0F00E7775BAACF)
         Keyboard.Press(Up)
-        Paint('3. Second bar, rest dimmed')
+        Screen.Paint('3. Second bar, rest dimmed')
         Screen.Assert(0xFB369E84B3C4F0FE)
     ";
     run_script(script, Size::new(50, 16), || selection_script_chart(vstackedbarchart::Flags::DimBarsOnSelection));
@@ -5405,10 +5405,10 @@ fn check_hash_keyboard_selection_scrolls_wide_chart() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(Right,25)
-        Paint('1. Stack 25 selected and scrolled into view')
+        Screen.Paint('1. Stack 25 selected and scrolled into view')
         Screen.Assert(0x10E8572EEC52C22B)
         Keyboard.Press(Down)
-        Paint('2. First bar of stack 25')
+        Screen.Paint('2. First bar of stack 25')
         Screen.Assert(0x92DC9763001FC6B)
     ";
     run_script(script, Size::new(50, 16), wide_chart);
@@ -5476,7 +5476,7 @@ fn check_selection_events_from_keys() {
         Keyboard.Press(Left)
         Keyboard.Press(Left)
         Keyboard.Press(Left)
-        Paint('1. After key navigation')
+        Screen.Paint('1. After key navigation')
         Screen.Assert(0xD91359DBFBE02DB4)
     ",
         false,
@@ -5497,7 +5497,7 @@ fn check_no_event_when_selection_unchanged() {
         Keyboard.Press(Up)
         Keyboard.Press(Up)
         Keyboard.Press(Up)
-        Paint('1. Last cell selected')
+        Screen.Paint('1. Last cell selected')
         Screen.Assert(0xD11F87D42E770A58)
     ",
         false,
@@ -5511,7 +5511,7 @@ fn check_programmatic_selection_raises_no_event() {
         "
         Paint.Enable(false)
         Keyboard.Press(Right)
-        Paint('1. Next stack selected')
+        Screen.Paint('1. Next stack selected')
         Screen.Assert(0xA30DE9E446D95278)
     ",
         true,
@@ -5653,7 +5653,7 @@ fn check_macro_base_control_parameters() {
 fn check_macro_matches_api_render() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x2AA4A8CB3162D420)
     ";
     run_script(script, Size::new(40, 16), || {
@@ -5668,7 +5668,7 @@ fn check_macro_matches_api_render() {
 fn check_api_twin_of_macro_render() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x2AA4A8CB3162D420)
     ";
     run_script(script, Size::new(40, 16), || {
@@ -5784,7 +5784,7 @@ fn check_selection_events_from_mouse_clicks() {
         Mouse.Click(6,2,left)
         Mouse.Click(21,6,left)
         Mouse.Click(21,6,left)
-        Paint('1. Selection cleared')
+        Screen.Paint('1. Selection cleared')
         Screen.Assert(0x585CAC80FFEEC466)
     ",
         false,
@@ -5869,7 +5869,7 @@ fn check_selection_events_from_double_click() {
         Mouse.DoubleClick(4,12,left)
         Mouse.DoubleClick(2,12,left)
         Mouse.DoubleClick(21,6,left)
-        Paint('1. Stack selected')
+        Screen.Paint('1. Stack selected')
         Screen.Assert(0xD91359DBFBE02DB4)
     ",
         false,
@@ -6101,16 +6101,16 @@ fn check_hash_wheel_scroll() {
     let script = "
         Paint.Enable(false)
         Mouse.Scroll(20,5,right,6)
-        Paint('1. Scrolled 6 columns right')
+        Screen.Paint('1. Scrolled 6 columns right')
         Screen.Assert(0xF83982E663488AFE)
         Mouse.Scroll(20,5,left,2)
-        Paint('2. Back 2 columns')
+        Screen.Paint('2. Back 2 columns')
         Screen.Assert(0x3A32375D47137823)
         Mouse.Scroll(20,5,down,100)
-        Paint('3. Scrolled to the end')
+        Screen.Paint('3. Scrolled to the end')
         Screen.Assert(0x40044F5048424A19)
         Mouse.Scroll(20,5,up,100)
-        Paint('4. Scrolled to the start')
+        Screen.Paint('4. Scrolled to the start')
         Screen.Assert(0xC7699FA889F036D0)
     ";
     run_script(script, Size::new(50, 16), wide_chart);

@@ -215,7 +215,7 @@ fn build_custom_graph_5() -> graphview::Graph<&'static str> {
 fn check_sinple_display() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xC976C47E78769FFC) 
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -239,7 +239,7 @@ fn check_sinple_display() {
 fn check_sinple_display_proc_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xC976C47E78769FFC) 
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -282,22 +282,22 @@ fn check_events() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x369776D345DF3EB4) 
         Keyboard.Press('Right')
-        Paint('2. New node - title is: New IDX: 1')   
+        Screen.Paint('2. New node - title is: New IDX: 1')   
         Screen.Assert(0xCFF990B23499F06B) 
         Keyboard.Press('Down')
-        Paint('3. New node - title is: New IDX: 3')   
+        Screen.Paint('3. New node - title is: New IDX: 3')   
         Screen.Assert(0xA9F5CB1A947005) 
         Keyboard.Press('Enter')
-        Paint('4. Action - title is: Action IDX: 3')   
+        Screen.Paint('4. Action - title is: Action IDX: 3')   
         Screen.Assert(0xDAB162CDCCC002FF) 
         Keyboard.Press('Left')
-        Paint('5. New node - title is: New IDX: 2')   
+        Screen.Paint('5. New node - title is: New IDX: 2')   
         Screen.Assert(0xFA69C3E174F6553C)         
         Keyboard.Press('Up')
-        Paint('6. New node - title is: New IDX: 0')   
+        Screen.Paint('6. New node - title is: New IDX: 0')   
         Screen.Assert(0xDD4D4629B0731CA6)         
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -336,22 +336,22 @@ fn check_events_with_mouse() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x369776D345DF3EB4) 
         Mouse.Click(9,2,left)
-        Paint('2. New node - title is: New IDX: 1')   
+        Screen.Paint('2. New node - title is: New IDX: 1')   
         Screen.Assert(0xCFF990B23499F06B) 
         Mouse.Click(9,4,left)
-        Paint('3. New node - title is: New IDX: 3')   
+        Screen.Paint('3. New node - title is: New IDX: 3')   
         Screen.Assert(0xA9F5CB1A947005) 
         Mouse.DoubleClick(9,4,left)
-        Paint('4. Action - title is: Action IDX: 3')   
+        Screen.Paint('4. Action - title is: Action IDX: 3')   
         Screen.Assert(0xDAB162CDCCC002FF) 
         Mouse.Click(4,4,left)
-        Paint('5. New node - title is: New IDX: 2')   
+        Screen.Paint('5. New node - title is: New IDX: 2')   
         Screen.Assert(0xFA69C3E174F6553C)         
         Mouse.Click(4,2,left)
-        Paint('6. New node - title is: New IDX: 0')   
+        Screen.Paint('6. New node - title is: New IDX: 0')   
         Screen.Assert(0xDD4D4629B0731CA6)         
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -364,7 +364,7 @@ fn check_events_with_mouse() {
 fn check_graph_with_margins_for_node_single() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x7CDDF286305BF42D) 
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -386,7 +386,7 @@ fn check_graph_with_margins_for_node_single() {
 fn check_graph_with_margins_for_node_double() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x91DEDEB78C848365) 
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -408,16 +408,16 @@ fn check_graph_with_margins_for_node_double() {
 fn check_hover_node() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0xA52D4BE5FE3169FD) 
         Mouse.Move(15,4)
-        Paint('2. Hovered over Node-B')   
+        Screen.Paint('2. Hovered over Node-B')   
         Screen.Assert(0xD82A932648700D17) 
         Mouse.Move(15,7)
-        Paint('3. Hovered over Node-D')   
+        Screen.Paint('3. Hovered over Node-D')   
         Screen.Assert(0x2C607075309AE9F3)      
         Mouse.Move(40,7)
-        Paint('4. hovered outside any node')   
+        Screen.Paint('4. hovered outside any node')   
         Screen.Assert(0xA52D4BE5FE3169FD)             
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -439,7 +439,7 @@ fn check_hover_node() {
 fn check_tree_view() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0xBE6D432823B0BC2B)           
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -459,7 +459,7 @@ fn check_tree_view() {
 fn check_tree_view_packed() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x29694D45CF699BF)           
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -480,7 +480,7 @@ fn check_tree_view_packed() {
 fn check_custom_graph() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x3A54E82DF4408030)           
     ";
     App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
@@ -496,7 +496,7 @@ fn check_custom_graph() {
 fn check_arrange_hierarchical() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0xC6B8B2D87813BCED)           
     ";
     App::new().size(Size::new(130, 15)).debug_script(script).window(|| {
@@ -512,7 +512,7 @@ fn check_arrange_hierarchical() {
 fn check_arrange_grid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x1F4C38ABDB6BB845)           
     ";
     App::new().size(Size::new(130, 15)).debug_script(script).window(|| {
@@ -530,7 +530,7 @@ fn check_arrange_grid() {
 fn check_arrange_circular() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x710407C8369BB527)           
     ";
     App::new().size(Size::new(60, 30)).debug_script(script).window(|| {
@@ -546,7 +546,7 @@ fn check_arrange_circular() {
 fn check_arrange_force_directed() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0xCF8E04F6F85CD000)           
     ";
     App::new().size(Size::new(120, 30)).debug_script(script).window(|| {
@@ -562,19 +562,19 @@ fn check_arrange_force_directed() {
 fn check_mouse_wheel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x2A306A3D0F8190EA)
         Mouse.Scroll(20,10,right,3)
-        Paint('2. Scroll right 3 times')   
+        Screen.Paint('2. Scroll right 3 times')   
         Screen.Assert(0x7E3EDB940E168E0F)
         Mouse.Scroll(20,10,down,10)
-        Paint('3. Scroll down 10 times')   
+        Screen.Paint('3. Scroll down 10 times')   
         Screen.Assert(0x60AB14D9C5B89607)
         Mouse.Scroll(20,10,left,2)
-        Paint('4. Scroll left 2 times')   
+        Screen.Paint('4. Scroll left 2 times')   
         Screen.Assert(0xF35DC5C49FA3C5D4)
         Mouse.Scroll(20,10,up,4)
-        Paint('5. Scroll left 4 times')   
+        Screen.Paint('5. Scroll left 4 times')   
         Screen.Assert(0x96CF99C818070CCC)
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -590,31 +590,31 @@ fn check_mouse_wheel() {
 fn check_scroll_view_via_keyboard() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x2A306A3D0F8190EA)
         Keyboard.Press(Alt+Right,3)
-        Paint('2. Scroll right 3 times')   
+        Screen.Paint('2. Scroll right 3 times')   
         Screen.Assert(0x7E3EDB940E168E0F)
         Keyboard.Press(Alt+Down,10)
-        Paint('3. Scroll down 10 times')   
+        Screen.Paint('3. Scroll down 10 times')   
         Screen.Assert(0x60AB14D9C5B89607)
         Keyboard.Press(Alt+Left,2)
-        Paint('4. Scroll left 2 times')   
+        Screen.Paint('4. Scroll left 2 times')   
         Screen.Assert(0xF35DC5C49FA3C5D4)
         Keyboard.Press(Alt+Up,4)
-        Paint('5. Scroll left 4 times')   
+        Screen.Paint('5. Scroll left 4 times')   
         Screen.Assert(0x96CF99C818070CCC)
         Keyboard.Press(PageDown)
-        Paint('6. Scroll Down One Page')   
+        Screen.Paint('6. Scroll Down One Page')   
         Screen.Assert(0x9CD59E33F0D1DCA6)
         Keyboard.Press(PageUp)
-        Paint('7. Scroll Up One Page')   
+        Screen.Paint('7. Scroll Up One Page')   
         Screen.Assert(0x4617C19A7708D5B3)
         Keyboard.Press(Home)
-        Paint('8. Goto top-left of the graph')   
+        Screen.Paint('8. Goto top-left of the graph')   
         Screen.Assert(0x2A306A3D0F8190EA)
         Keyboard.Press(End)
-        Paint('9. Goto bottom-right of graph')   
+        Screen.Paint('9. Goto bottom-right of graph')   
         Screen.Assert(0xFC5CED13088F95C3)
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -630,25 +630,25 @@ fn check_scroll_view_via_keyboard() {
 fn check_search_bar() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x710407C8369BB527)   
         Keyboard.TypeText('N1')        
-        Paint('2. Nodes that conrain N1 are selected')   
+        Screen.Paint('2. Nodes that conrain N1 are selected')   
         Screen.Assert(0xF95D8B2BE34ED00B)   
         Keyboard.Press(Enter)
-        Paint('3. Move to Next node found (-> N10)')   
+        Screen.Paint('3. Move to Next node found (-> N10)')   
         Screen.Assert(0xF4A63DCADBB69072)   
         Keyboard.Press(Ctrl+Enter,2)
-        Paint('4. Move backwards twice to Previous node found (-> N19)')   
+        Screen.Paint('4. Move backwards twice to Previous node found (-> N19)')   
         Screen.Assert(0x64E4BBBE905D4056)   
         Keyboard.TypeText('7')        
-        Paint('5. Now only N17 is selected')   
+        Screen.Paint('5. Now only N17 is selected')   
         Screen.Assert(0xCD55F86BFF9BC314)   
         Keyboard.Press(Escape)       
-        Paint('6. Clear search text (N17 is still current node'))   
+        Screen.Paint('6. Clear search text (N17 is still current node'))   
         Screen.Assert(0x836840446A2F8D16)   
         Keyboard.Press(Escape)       
-        Paint('7. Exit window (Escape is no longer processed)')   
+        Screen.Paint('7. Exit window (Escape is no longer processed)')   
         Screen.Assert(0x9EE74A86D600A6F5)   
     ";
     App::new().size(Size::new(60, 30)).debug_script(script).window(|| {
@@ -664,46 +664,46 @@ fn check_search_bar() {
 fn check_moving_nodes_with_keyboard() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (on node <1>)')   
+        Screen.Paint('1. Initial state (on node <1>)')   
         Screen.Assert(0x11284079999C4D55)
         Keyboard.Press(Right)           
-        Paint('2. Move to node: <1-2-1>')   
+        Screen.Paint('2. Move to node: <1-2-1>')   
         Screen.Assert(0x94ECE0C4BEEF149)
         Keyboard.Press(Right)           
-        Paint('3. Move to node: <1-2>')   
+        Screen.Paint('3. Move to node: <1-2>')   
         Screen.Assert(0x315E4E42E45F35AD)
         Keyboard.Press(Right)              
-        Paint('4. Move to node: <1-2-2>')   
+        Screen.Paint('4. Move to node: <1-2-2>')   
         Screen.Assert(0x46209BF2096F9E75)
         Keyboard.Press(Left, 2)           
-        Paint('5. Move to node: <1-2-2>')   
+        Screen.Paint('5. Move to node: <1-2-2>')   
         Screen.Assert(0x94ECE0C4BEEF149)
         Keyboard.Press(Up)           
-        Paint('6. Move to node: <1-2>')   
+        Screen.Paint('6. Move to node: <1-2>')   
         Screen.Assert(0x315E4E42E45F35AD)
         Keyboard.Press(Ctrl+Right,10)           
-        Paint('7. Move node: <1-2> to a right most position')   
+        Screen.Paint('7. Move node: <1-2> to a right most position')   
         Screen.Assert(0x1BDE5E242E760D11)
         Keyboard.Press(Ctrl+Up,3)           
-        Paint('8. Move node: <1-2> to a top position (by 3)')   
+        Screen.Paint('8. Move node: <1-2> to a top position (by 3)')   
         Screen.Assert(0x14E7FC3ACDE047D1)        
         Keyboard.Press(Ctrl+Left,12)           
-        Paint('9. Move node: <1-2> to a left most poition')   
+        Screen.Paint('9. Move node: <1-2> to a left most poition')   
         Screen.Assert(0x6FFBC2338F6C3597)        
         Keyboard.Press(Down)           
-        Paint('10. Move to node: <1-2-1>')   
+        Screen.Paint('10. Move to node: <1-2-1>')   
         Screen.Assert(0xFABC5CEE2E3A23A3)
         Keyboard.Press(Ctrl+Down,5)           
-        Paint('11. Move node: <1-2-1> down, also so scroll moves to ensure <1-2-1> is visible')   
+        Screen.Paint('11. Move node: <1-2-1> down, also so scroll moves to ensure <1-2-1> is visible')   
         Screen.Assert(0x60E8B63004E31F9C)        
         Keyboard.Press(Ctrl+Left,40)           
-        Paint('12. Move node: <1-2-1> left, also so scroll moves to ensure <1-2-1> is visible')   
+        Screen.Paint('12. Move node: <1-2-1> left, also so scroll moves to ensure <1-2-1> is visible')   
         Screen.Assert(0x1B960839B2B9F81E)        
         Keyboard.Press(Ctrl+Up,10)           
-        Paint('13. Move node: <1-2-1> up, also so scroll moves to ensure <1-2-1> is visible')   
+        Screen.Paint('13. Move node: <1-2-1> up, also so scroll moves to ensure <1-2-1> is visible')   
         Screen.Assert(0xDDD275848378D703)        
         Keyboard.Press(Ctrl+Right,60)           
-        Paint('14. Move node: <1-2-1> right, also so scroll moves to ensure <1-2-1> is visible')   
+        Screen.Paint('14. Move node: <1-2-1> right, also so scroll moves to ensure <1-2-1> is visible')   
         Screen.Assert(0x97B0C6BD53B493DB)        
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -724,35 +724,35 @@ fn check_moving_nodes_with_keyboard() {
 fn check_scroll_from_scrollbars() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')   
+        Screen.Paint('1. Initial state')   
         Screen.Assert(0x522B607E2901558)
         Mouse.Click(37,19,left)
-        Paint('2. Scroll left by 1')   
+        Screen.Paint('2. Scroll left by 1')   
         Screen.Assert(0x631EB708E571E526)
         Mouse.Click(37,19,left)
         Mouse.Click(37,19,left)
-        Paint('3. Scroll left by 2')   
+        Screen.Paint('3. Scroll left by 2')   
         Screen.Assert(0x3A949F7C6F289B17)
         Mouse.Click(39,18,left)
-        Paint('4. Scroll down by 1')   
+        Screen.Paint('4. Scroll down by 1')   
         Screen.Assert(0x8073C14693BB8C9E)        
         Mouse.Click(36,19,left)
-        Paint('5. Move scroll to right most')   
+        Screen.Paint('5. Move scroll to right most')   
         Screen.Assert(0x68BC29B5BA766271)        
         Mouse.Click(39,17,left)
-        Paint('6. Move scroll to Bottom most')   
+        Screen.Paint('6. Move scroll to Bottom most')   
         Screen.Assert(0x9AACA4A28AB010C)        
         Mouse.Click(39,2,left)
-        Paint('7. Move scroll up by 1')   
+        Screen.Paint('7. Move scroll up by 1')   
         Screen.Assert(0x253AD9719554AD11)        
         Mouse.Click(39,3,left)
-        Paint('8. Move scroll to top most')   
+        Screen.Paint('8. Move scroll to top most')   
         Screen.Assert(0xD3A23E8D8D66211C)        
         Mouse.Click(18,19,left)
-        Paint('9. Move scroll left by 1')   
+        Screen.Paint('9. Move scroll left by 1')   
         Screen.Assert(0x2A8F52BF81AD8F86)        
         Mouse.Click(19,19,left)
-        Paint('10. Move scroll to left most')   
+        Screen.Paint('10. Move scroll to left most')   
         Screen.Assert(0x469A23C3E150C371)        
 
     ";
@@ -769,16 +769,16 @@ fn check_scroll_from_scrollbars() {
 fn check_navigate_between_nodes() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (current is N1)')   
+        Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558)
         Keyboard.Press(Ctrl+Tab)
-        Paint('2. Focus on N2 (with ensure visible)')   
+        Screen.Paint('2. Focus on N2 (with ensure visible)')   
         Screen.Assert(0x9AB273BF25427B77)   
         Keyboard.Press(Ctrl+Tab,2)
-        Paint('3. Focus on N4 (with ensure visible)')   
+        Screen.Paint('3. Focus on N4 (with ensure visible)')   
         Screen.Assert(0xE6FBB28B074C74B6)   
         Keyboard.Press(Ctrl+Shift+Tab)
-        Paint('4. Focus on N3 (with ensure visible)')   
+        Screen.Paint('4. Focus on N3 (with ensure visible)')   
         Screen.Assert(0x6888EA4B81E93586)   
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -794,7 +794,7 @@ fn check_navigate_between_nodes() {
 fn check_graph_disabled() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (current is N1)')   
+        Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0xD7A096B508B654AB) 
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -810,10 +810,10 @@ fn check_graph_disabled() {
 fn check_graph_without_focus() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (focus on button)')   
+        Screen.Paint('1. Initial state (focus on button)')   
         Screen.Assert(0x9F6629F0F641D509) 
         Keyboard.Press(Tab)
-        Paint('2. Now with focus')   
+        Screen.Paint('2. Now with focus')   
         Screen.Assert(0xC4ACEFC3627EC4E9) 
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -830,10 +830,10 @@ fn check_graph_without_focus() {
 fn check_graph_with_u32() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xCF5921784B552D98) 
         Mouse.Move(23,6)
-        Paint('Hovered over node')
+        Screen.Paint('Hovered over node')
         Screen.Assert(0x4F280346E0D0B000) 
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -854,10 +854,10 @@ fn check_graph_with_u32() {
 fn check_graph_with_i32() {
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x240751B72EF9B9E0) 
         Mouse.Move(5,6)
-        Paint('Hovered over node (-1234)')
+        Screen.Paint('Hovered over node (-1234)')
         Screen.Assert(0xCD750515028A6FF8) 
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -880,19 +880,19 @@ fn check_graph_with_i32() {
 fn check_scroll_with_mouse_drag() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (current is N1)')   
+        Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
         Mouse.Drag(30,9,17,9)
-        Paint('2. Drag horizontally')   
+        Screen.Paint('2. Drag horizontally')   
         Screen.Assert(0x1026F782FAFDAB79) 
         Mouse.Drag(17,9,12,9)
-        Paint('3. Drag vertically')   
+        Screen.Paint('3. Drag vertically')   
         Screen.Assert(0x58F9C35AFE5A0EE6) 
         Mouse.Drag(17,9,-100,-100)
-        Paint('4. Drag until bottom-right')   
+        Screen.Paint('4. Drag until bottom-right')   
         Screen.Assert(0x4A55F2C886D16CA2) 
         Mouse.Drag(17,9,100,100)
-        Paint('5. Drag until top-left')   
+        Screen.Paint('5. Drag until top-left')   
         Screen.Assert(0x522B607E2901558)         
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -908,19 +908,19 @@ fn check_scroll_with_mouse_drag() {
 fn check_mouse_drag_nodes() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (current is N1)')   
+        Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
         Mouse.Drag(9,7,30,17)
-        Paint('2. Drag N11')   
+        Screen.Paint('2. Drag N11')   
         Screen.Assert(0xFF03D585A1AE8C20)        
         Mouse.Drag(30,17,-3,17)
-        Paint('3. Drag N11 - and extend on Left')   
+        Screen.Paint('3. Drag N11 - and extend on Left')   
         Screen.Assert(0xC0A6E5F151220CAF)        
         Mouse.Drag(5,17,5,-2)
-        Paint('4. Drag N11 - and extend on top')   
+        Screen.Paint('4. Drag N11 - and extend on top')   
         Screen.Assert(0x672EFC99CCBB85AC)        
         Mouse.Drag(5,2,45,2)
-        Paint('5. Drag N11 - and extend on riht')   
+        Screen.Paint('5. Drag N11 - and extend on riht')   
         Screen.Assert(0xD4437D12488EB421)        
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -936,7 +936,7 @@ fn check_mouse_drag_nodes() {
 fn check_api() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (current is N1)')   
+        Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -957,13 +957,13 @@ fn check_api() {
 fn check_click_double_click() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (current is N1)')   
+        Screen.Paint('1. Initial state (current is N1)')   
         Screen.Assert(0x522B607E2901558) 
         Mouse.Click(9,7,left)
-        Paint('2. Clink on N11 (new node selected)')   
+        Screen.Paint('2. Clink on N11 (new node selected)')   
         Screen.Assert(0x2F11FF95B7641249) 
         Mouse.DoubleClick(9,7,left)
-        Paint('3. DoubleClick on N11 (nothing changes)')   
+        Screen.Paint('3. DoubleClick on N11 (nothing changes)')   
         Screen.Assert(0x2F11FF95B7641249)         
     ";
     App::new().size(Size::new(40, 20)).debug_script(script).window(|| {
@@ -980,19 +980,19 @@ fn check_click_double_click() {
 fn check_mouse_event_enter_leave() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xED41A043919CE36B)    
         Keyboard.Press(Tab)   
-        Paint('2. Graphview has the focus')   
+        Screen.Paint('2. Graphview has the focus')   
         Screen.Assert(0x90BD62B2DB6108A4)    
         Keyboard.Press(Tab)   
-        Paint('3. Button has the focus')   
+        Screen.Paint('3. Button has the focus')   
         Screen.Assert(0xED41A043919CE36B)  
         Mouse.Move(14,4)  
-        Paint('4. Mouse.Hover over N19')   
+        Screen.Paint('4. Mouse.Hover over N19')   
         Screen.Assert(0x866707DCCD848BAC)  
         Mouse.Move(35,1)  
-        Paint('5. Mouse.Hover over Button')   
+        Screen.Paint('5. Mouse.Hover over Button')   
         Screen.Assert(0xED41A043919CE36B)  
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
@@ -1011,7 +1011,7 @@ fn check_mouse_event_enter_leave() {
 fn check_custom_nodes() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x75EDC95A42AF8EB2)    
     ";
     App::new().size(Size::new(120, 30)).debug_script(script).window(|| {
@@ -1029,7 +1029,7 @@ fn check_custom_nodes() {
 fn check_small_graph_grid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x3F3EA09383A225E1)    
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
@@ -1047,7 +1047,7 @@ fn check_small_graph_grid() {
 fn check_small_graph_circular() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xC3ACDE8A75F03BB2)    
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
@@ -1064,7 +1064,7 @@ fn check_small_graph_circular() {
 fn check_small_graph_hierarchical() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x3F3EA09383A225E1)    
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
@@ -1081,7 +1081,7 @@ fn check_small_graph_hierarchical() {
 fn check_normal_graph_grid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xA4BD71B231C98680)    
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
@@ -1100,7 +1100,7 @@ fn check_normal_graph_grid() {
 fn check_empty_graph_grid() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x6F340CB050701481)   
         Keyboard.TypeText('abc')
         Keyboard.Press(Enter)
@@ -1110,10 +1110,10 @@ fn check_empty_graph_grid() {
         Keyboard.Press(Down) 
         Keyboard.Press(Ctrl+Tab)
         Keyboard.Press(Ctrl+Shift+Tab)
-        Paint('2. same state')   
+        Screen.Paint('2. same state')   
         Screen.Assert(0x6F340CB050701481)   
         Mouse.Drag(10,10,20,10)
-        Paint('3. same state')   
+        Screen.Paint('3. same state')   
         Screen.Assert(0x6F340CB050701481)   
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
@@ -1135,7 +1135,7 @@ fn check_empty_graph_grid() {
 fn check_graph_with_cusom_node_positions() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xB58F2D09300FF889)    
     ";
     App::new().size(Size::new(40, 15)).debug_script(script).window(|| {
@@ -1153,7 +1153,7 @@ fn check_graph_with_cusom_node_positions() {
 fn check_multi_graph_hierarchical() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')
+        Screen.Paint('1. Initial state (button has the focus)')
         Screen.Assert(0xE3FB6F2B982BED13)
     ";
     App::new().size(Size::new(130, 30)).debug_script(script).window(|| {
@@ -1171,7 +1171,7 @@ fn check_multi_graph_hierarchical() {
 fn check_multi_graph_circular() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x9CEFA8197DC8117)    
     ";
     App::new().size(Size::new(130, 30)).debug_script(script).window(|| {
@@ -1189,7 +1189,7 @@ fn check_multi_graph_circular() {
 fn check_multi_graph_force_directed() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0x6B3617673D0B6383)    
     ";
     App::new().size(Size::new(130, 30)).debug_script(script).window(|| {
@@ -1255,10 +1255,10 @@ fn check_doc_example() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state (button has the focus)')   
+        Screen.Paint('1. Initial state (button has the focus)')   
         Screen.Assert(0xCC478EC25AC80686)  
         Mouse.Click(24,2,left)  
-        Paint('2. Click on Child 1')   
+        Screen.Paint('2. Click on Child 1')   
         Screen.Assert(0x196ECBEC764AED6A)  
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -1279,7 +1279,7 @@ fn modify_graph_test_graphview() -> GraphView<&'static str> {
 fn modify_graph_set_node_text_color_check_hash() {
     let script = "
         Paint.Enable(false)
-        Paint('modify_graph: set_text_attribute (red foreground)')
+        Screen.Paint('modify_graph: set_text_attribute (red foreground)')
         Screen.Assert(0x5814A3858DC8E69)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -1300,7 +1300,7 @@ fn modify_graph_set_node_text_color_check_hash() {
 fn modify_graph_set_node_border_check_hash() {
     let script = "
         Paint.Enable(false)
-        Paint('modify_graph: set_border (double) - height will chage to support the border')
+        Screen.Paint('modify_graph: set_border (double) - height will chage to support the border')
         Screen.Assert(0xF48C83C7DCE8EF51)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -1321,7 +1321,7 @@ fn modify_graph_set_node_border_check_hash() {
 fn modify_graph_set_node_content_check_hash() {
     let script = "
         Paint.Enable(false)
-        Paint('modify_graph: set_value (label text)')
+        Screen.Paint('modify_graph: set_value (label text)')
         Screen.Assert(0xD8FD6426B4F7736D)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -1342,7 +1342,7 @@ fn modify_graph_set_node_content_check_hash() {
 fn modify_graph_set_color_border_and_content_check_hash() {
     let script = "
         Paint.Enable(false)
-        Paint('modify_graph: color + border + value in one closure')
+        Screen.Paint('modify_graph: color + border + value in one closure')
         Screen.Assert(0xD307A82D0CDA1AFB)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -1365,7 +1365,7 @@ fn modify_graph_set_color_border_and_content_check_hash() {
 fn modify_graph_add_two_nodes_and_edge_check_hash() {
     let script = "
         Paint.Enable(false)
-        Paint('modify_graph: add_node x2 + add_edge(0 -> 1)')
+        Screen.Paint('modify_graph: add_node x2 + add_edge(0 -> 1)')
         Screen.Assert(0x8F7C724263880506)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -1402,7 +1402,7 @@ fn modify_graph_add_two_nodes_and_edge_check_hash() {
 fn modify_graph_delete_node_with_edges_check_hash() {
     let script = "
         Paint.Enable(false) 
-        Paint('modify_graph: delete_node(1) removes B (edges 0->1 and 1->3)')
+        Screen.Paint('modify_graph: delete_node(1) removes B (edges 0->1 and 1->3)')
         Screen.Assert(0xB2685CB981BCDA7)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
@@ -1459,35 +1459,35 @@ fn multiselect_space_three_nodes_then_ctrl_arrow_move_check_hash() {
     let script = "
         Paint.Enable(false)
 
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xB25906CDFF834E58)
         Keyboard.Press(Space)
-        Paint('2. Node A is selected')
+        Screen.Paint('2. Node A is selected')
         Screen.Assert(0xCE03FA1E85520AD9)
         Keyboard.Press(Right)
-        Paint('3. Arrow Right — current node is B, A remains selected')
+        Screen.Paint('3. Arrow Right — current node is B, A remains selected')
         Screen.Assert(0xA4C9A203971FA6D9)
         Keyboard.Press(Space)
-        Paint('4. A and B are selected')
+        Screen.Paint('4. A and B are selected')
         Screen.Assert(0x6D779A01E496CB34)
         Keyboard.Press(Down)
-        Paint('5. Arrow Down — current node is C, A and B remain selected')
+        Screen.Paint('5. Arrow Down — current node is C, A and B remain selected')
         Screen.Assert(0x36F086E2F7CDAEB4)
         Keyboard.Press(Space)
-        Paint('6. A, B, C are selected, D remains unselected')
+        Screen.Paint('6. A, B, C are selected, D remains unselected')
         Screen.Assert(0x10703C77CBCDC451)
 
         Keyboard.Press(Ctrl+Right,2)
-        Paint('7: Ctrl+Right x2 — group moves to the right (A, B and C)')
+        Screen.Paint('7: Ctrl+Right x2 — group moves to the right (A, B and C)')
         Screen.Assert(0xE932A9CC07EA8251)
         Keyboard.Press(Ctrl+Down,2)
-        Paint('8: Ctrl+Down x2 — group moves down (A, B and C)')
+        Screen.Paint('8: Ctrl+Down x2 — group moves down (A, B and C)')
         Screen.Assert(0x4BD7935EF01B691)
         Keyboard.Press(Ctrl+Left,2)
-        Paint('9: Ctrl+Left x2 — group moves left (A, B and C)')
+        Screen.Paint('9: Ctrl+Left x2 — group moves left (A, B and C)')
         Screen.Assert(0x866AB7194FB3DC51)
         Keyboard.Press(Ctrl+Up,2)
-        Paint('10: Ctrl+Up x2 — group moves up (A, B and C)')
+        Screen.Paint('10: Ctrl+Up x2 — group moves up (A, B and C)')
         Screen.Assert(0x10703C77CBCDC451)
     ";
     App::new().size(Size::new(72, 22)).debug_script(script).window(|| {
@@ -1511,35 +1511,35 @@ fn multiselect_ctrl_click_three_nodes_then_ctrl_arrow_move_check_hash() {
     let script = "
         Paint.Enable(false)
 
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xB25906CDFF834E58)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(9,2,left)
         Keyboard.SetModifiers(None)
-        Paint('2. Ctrl+click node A — A selected (same end state as Space on A)')
+        Screen.Paint('2. Ctrl+click node A — A selected (same end state as Space on A)')
         Screen.Assert(0xCE03FA1E85520AD9)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(35,2,left)
         Keyboard.SetModifiers(None)
-        Paint('3. Ctrl+click node B — A and B selected')
+        Screen.Paint('3. Ctrl+click node B — A and B selected')
         Screen.Assert(0x6D779A01E496CB34)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(35,13,left)
         Keyboard.SetModifiers(None)
-        Paint('4. Ctrl+click node C — A, B, C selected; D unselected')
+        Screen.Paint('4. Ctrl+click node C — A, B, C selected; D unselected')
         Screen.Assert(0x10703C77CBCDC451)
 
         Keyboard.Press(Ctrl+Right,2)
-        Paint('5. Ctrl+Right x2 — group nudge right')
+        Screen.Paint('5. Ctrl+Right x2 — group nudge right')
         Screen.Assert(0xE932A9CC07EA8251)
         Keyboard.Press(Ctrl+Down,2)
-        Paint('6. Ctrl+Down x2 — group nudge down')
+        Screen.Paint('6. Ctrl+Down x2 — group nudge down')
         Screen.Assert(0x4BD7935EF01B691)
         Keyboard.Press(Ctrl+Left,2)
-        Paint('7. Ctrl+Left x2 — group nudge left')
+        Screen.Paint('7. Ctrl+Left x2 — group nudge left')
         Screen.Assert(0x866AB7194FB3DC51)
         Keyboard.Press(Ctrl+Up,2)
-        Paint('8. Ctrl+Up x2 — group nudge up')
+        Screen.Paint('8. Ctrl+Up x2 — group nudge up')
         Screen.Assert(0x10703C77CBCDC451)
     ";
     App::new().size(Size::new(72, 22)).debug_script(script).window(|| {
@@ -1604,34 +1604,34 @@ fn ctrl_click_empty_add_three_nodes_then_right_drag_edges_check_hash() {
     let script = "
         Paint.Enable(false)
 
-        Paint('1. Empty graph')
+        Screen.Paint('1. Empty graph')
         Screen.Assert(0xE3D0E179665B4428)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(12,6,left)
         Keyboard.SetModifiers(None)
-        Paint('2. First node (Ctrl+click empty)')
+        Screen.Paint('2. First node (Ctrl+click empty)')
         Screen.Assert(0xFA31EC1C288F3CE1)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(40,6,left)
         Keyboard.SetModifiers(None)
-        Paint('3. Second node')
+        Screen.Paint('3. Second node')
         Screen.Assert(0xE88EC73796576F1B)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(26,14,left)
         Keyboard.SetModifiers(None)
-        Paint('4. Third node')
+        Screen.Paint('4. Third node')
         Screen.Assert(0xDF7079A5B7D1D42C)
 
         Mouse.Press(12,6,right)
         Mouse.Move(40,6)
         Mouse.Release(40,6,right)
-        Paint('5. Edge 0 -> 1')
+        Screen.Paint('5. Edge 0 -> 1')
         Screen.Assert(0x72AD618F506F168C)
 
         Mouse.Press(40,6,right)
         Mouse.Move(26,14)
         Mouse.Release(26,14,right)
-        Paint('6. Edge 1 -> 2')
+        Screen.Paint('6. Edge 1 -> 2')
         Screen.Assert(0x8A74B28D54C70BF6)
     ";
 
@@ -1689,38 +1689,38 @@ fn ctrl_click_empty_double_border_three_nodes_ctrl_a_right_drag_edges_check_hash
     let script = "
         Paint.Enable(false)
 
-        Paint('1. Empty graph')
+        Screen.Paint('1. Empty graph')
         Screen.Assert(0xE3D0E179665B4428)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(12,6,left)
         Keyboard.SetModifiers(None)
-        Paint('2. First node (double border, Ctrl+click empty)')
+        Screen.Paint('2. First node (double border, Ctrl+click empty)')
         Screen.Assert(0x28CC91FC3D24C4D1)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(40,6,left)
         Keyboard.SetModifiers(None)
-        Paint('3. Second node')
+        Screen.Paint('3. Second node')
         Screen.Assert(0x3C19D3EE7DE179A7)
         Keyboard.SetModifiers(Ctrl)
         Mouse.Click(26,14,left)
         Keyboard.SetModifiers(None)
-        Paint('4. Third node')
+        Screen.Paint('4. Third node')
         Screen.Assert(0x339294EE49A06638)
 
         Keyboard.Press(Ctrl+A)
-        Paint('5. Ctrl+A — all visible selected')
+        Screen.Paint('5. Ctrl+A — all visible selected')
         Screen.Assert(0x18408BC9E55C5721)
 
         Mouse.Press(12,6,right)
         Mouse.Move(40,6)
         Mouse.Release(40,6,right)
-        Paint('6. Edge 0 -> 1')
+        Screen.Paint('6. Edge 0 -> 1')
         Screen.Assert(0xADDA35FE288D4D91)
 
         Mouse.Press(40,6,right)
         Mouse.Move(26,14)
         Mouse.Release(26,14,right)
-        Paint('7. Edge 1 -> 2')
+        Screen.Paint('7. Edge 1 -> 2')
         Screen.Assert(0xF876C73CD277592B)
     ";
 

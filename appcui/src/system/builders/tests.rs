@@ -4,10 +4,10 @@ use crate::prelude::*;
 fn check_multi_window_app() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Two windows (Right is focused)')
+        Screen.Paint('1. Two windows (Right is focused)')
         Screen.Assert(0xEE2D4597125B108A)
         Mouse.Click(5,3,left)
-        Paint('2. Left window focused')
+        Screen.Paint('2. Left window focused')
         Screen.Assert(0x5D488BE0D9FF0282)
     ";
     App::new()
@@ -60,10 +60,10 @@ fn check_single_window_app() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Single window fills the desktop')
+        Screen.Paint('1. Single window fills the desktop')
         Screen.Assert(0x9F379C6284FD168A)
         Keyboard.Press(F1)
-        Paint('2. Command bar action updated the label')
+        Screen.Paint('2. Command bar action updated the label')
         Screen.Assert(0xC80BD2A39DFC42BA)
     ";
     App::main_window(DemoWindow::new)
@@ -99,19 +99,19 @@ fn check_main_window_on_cancel() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial main window')
+        Screen.Paint('1. Initial main window')
         Screen.Assert(0xBFF76BD46D05AFA0)
         Keyboard.Press(Escape)
-        Paint('2. Exit question')
+        Screen.Paint('2. Exit question')
         Screen.Assert(0xF2BE1C5B4F33C872)
         Keyboard.Press(Escape)
-        Paint('3. Dialog dismissed, app still running')
+        Screen.Paint('3. Dialog dismissed, app still running')
         Screen.Assert(0xBFF76BD46D05AFA0)
         Keyboard.Press(Escape)
-        Paint('4. Exit question again')
+        Screen.Paint('4. Exit question again')
         Screen.Assert(0xF2BE1C5B4F33C872)
         Keyboard.Press(Alt+Y)
-        Paint('5. App should already be closed')
+        Screen.Paint('5. App should already be closed')
         Screen.Assert(0x0)
     ";
     App::main_window(DemoWindow::new)
@@ -141,10 +141,10 @@ fn check_frame_app() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial frame')
+        Screen.Paint('1. Initial frame')
         Screen.Assert(0xBFFBEFDBE38A038D)
         Keyboard.Press(Space)
-        Paint('2. After Space')
+        Screen.Paint('2. After Space')
         Screen.Assert(0x5B85D6B71128F54A)
     ";
     App::frame_app(Demo { message: "Waiting..." })
@@ -188,13 +188,13 @@ fn check_input_app() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial input surface')
+        Screen.Paint('1. Initial input surface')
         Screen.Assert(0x584EAE4CD6A78BB3)
         Keyboard.Press(Enter)
-        Paint('2. After Enter')
+        Screen.Paint('2. After Enter')
         Screen.Assert(0xAB25ECE3B88FEB18)
         Mouse.Click(8,6,left)
-        Paint('3. After mouse click')
+        Screen.Paint('3. After mouse click')
         Screen.Assert(0x93C5ABD2F47381A)
     ";
     App::input_app(Demo {
@@ -225,16 +225,16 @@ fn check_frame_app_dialog() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial frame')
+        Screen.Paint('1. Initial frame')
         Screen.Assert(0xAE9496644F04E6EF)
         Keyboard.Press(Escape)
-        Paint('2. Quit dialog')
+        Screen.Paint('2. Quit dialog')
         Screen.Assert(0x386C2EC1F28985CC)
         Keyboard.Press(Escape)
-        Paint('3. Dialog dismissed')
+        Screen.Paint('3. Dialog dismissed')
         Screen.Assert(0xAE9496644F04E6EF)
         Keyboard.Press(Escape)
-        Paint('4. Quit dialog again')
+        Screen.Paint('4. Quit dialog again')
         Screen.Assert(0x386C2EC1F28985CC)
         Keyboard.Press(Alt+Y)
     ";
@@ -269,16 +269,16 @@ fn check_input_app_dialog() {
 
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial input surface')
+        Screen.Paint('1. Initial input surface')
         Screen.Assert(0xAE9496644F04E6EF)
         Keyboard.Press(Escape)
-        Paint('2. Quit dialog')
+        Screen.Paint('2. Quit dialog')
         Screen.Assert(0x386C2EC1F28985CC)
         Keyboard.Press(Escape)
-        Paint('3. Dialog dismissed')
+        Screen.Paint('3. Dialog dismissed')
         Screen.Assert(0xAE9496644F04E6EF)
         Keyboard.Press(Escape)
-        Paint('4. Quit dialog again')
+        Screen.Paint('4. Quit dialog again')
         Screen.Assert(0x386C2EC1F28985CC)
         Keyboard.Press(Alt+Y)
     ";

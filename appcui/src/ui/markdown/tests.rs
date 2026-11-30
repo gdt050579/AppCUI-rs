@@ -175,25 +175,25 @@ fn test_get_id_from_header() {
 fn check_scrollbars_on_arrows_and_click() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x5EC4171CCE8C9EA9)
         Keyboard.Press(Right,5)
-        Paint('2. bottom scrollbar moved with keys')
+        Screen.Paint('2. bottom scrollbar moved with keys')
         Screen.Assert(0xB63A094AC561BACF)
         Keyboard.Press(Down,3)
-        Paint('3. vertical scrollbar moved with keys')
+        Screen.Paint('3. vertical scrollbar moved with keys')
         Screen.Assert(0x9B4BF0FBAFDA353F)
         Keyboard.Press(Left,3)
         Keyboard.Press(Right,20)
         Keyboard.Press(Up,1)
-        Paint('4. Scrollbars on bottom-right')
+        Screen.Paint('4. Scrollbars on bottom-right')
         Screen.Assert(0x32ABDD6A0506AB2)
         Mouse.Move(49,7)
         Mouse.Click(49,7,left)
         Mouse.Move(31,13)
         Mouse.Click(31,13,left)
         Mouse.Move(44,16)
-        Paint('5. scroll bars moved with mouse')
+        Screen.Paint('5. scroll bars moved with mouse')
         Screen.Assert(0xB7F2FEFDD0647BF4) 
 ";
     let m = markdown!("'
@@ -257,19 +257,19 @@ fn check_scrollbars_on_arrows_and_click() {
 fn check_scrollbars_on_drag_and_weel() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x93FD8A2AF6052839)
         Mouse.Scroll(5,5,down,5)
-        Paint('2. Scroll weel down')
+        Screen.Paint('2. Scroll weel down')
         Screen.Assert(0x64BD055E27582B91)
         Mouse.Scroll(5,5,up,5)
-        Paint('3. scroll weel up')
+        Screen.Paint('3. scroll weel up')
         Screen.Assert(0x93FD8A2AF6052839)
         Mouse.Drag(5,5,5,3)
-        Paint('4. drag mouse up (scroll down)')
+        Screen.Paint('4. drag mouse up (scroll down)')
         Screen.Assert(0xA70336B5C3B4EC86)
         Mouse.Drag(5,5,5,12)
-        Paint('5. drag mouse down (scroll up)')
+        Screen.Paint('5. drag mouse down (scroll up)')
         Screen.Assert(0x93FD8A2AF6052839)
     ";
     let m = markdown!("'
@@ -332,11 +332,11 @@ fn check_scrollbars_on_drag_and_weel() {
 fn check_move_to_section_on_link_click() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0x173C84B9116601C0)
         Mouse.Move(3,2)
         Mouse.Click(3,2,left)
-        Paint('2. scroll bars moved with mouse')
+        Screen.Paint('2. scroll bars moved with mouse')
         Screen.Assert(0x19DD90B0FD257FA9) 
     ";
     let m = markdown!("'
@@ -392,11 +392,11 @@ fn check_move_to_section_on_link_click() {
 fn check_inactive() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF5953A121DF629B6)
         Mouse.Move(3,2)
         Mouse.Click(3,2,left)
-        Paint('2. scroll bars moved with mouse')
+        Screen.Paint('2. scroll bars moved with mouse')
         Screen.Assert(0xF5953A121DF629B6) 
 ";
     let mut m = markdown!("'
@@ -438,7 +438,7 @@ fn check_inactive() {
 fn check_set_content() {
     let script = "
         Paint.Enable(false)
-        Paint('1. Initial state')
+        Screen.Paint('1. Initial state')
         Screen.Assert(0xF1F34BA26A32DF9C)
 ";
     let mut m = markdown!("'

@@ -57,10 +57,10 @@ fn check_theme_update() {
 
     let script = "
         Paint.Enable(false)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xFAE7599256AB44D1) 
         Keyboard.Press(F1)
-        Paint('Theme changed to green')   
+        Screen.Paint('Theme changed to green')   
         Screen.Assert(0xFD09CB2F64B6B15) 
     ";
     App::new()
@@ -193,7 +193,7 @@ fn check_default_theme() {
         Paint.Enable(false)
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0x1CEEE10D9F754FA4) 
     ";
     App::new()
@@ -213,7 +213,7 @@ fn check_darkgray_theme() {
         Paint.Enable(false)
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xE2767D86935FBB7F) 
     ";
     App::new()
@@ -233,7 +233,7 @@ fn check_light_theme() {
         Paint.Enable(false)
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xE906AAA8E7503FBC) 
     ";
     App::new()
@@ -253,7 +253,7 @@ fn check_high_contrast_theme() {
         Paint.Enable(false)
         Mouse.Click(3,0,left)
         Mouse.Move(3,2)
-        Paint('Initial state')   
+        Screen.Paint('Initial state')   
         Screen.Assert(0xCC07B2E5CD2546C) 
     ";
     App::new()

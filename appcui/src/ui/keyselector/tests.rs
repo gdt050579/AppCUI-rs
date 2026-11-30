@@ -4,7 +4,7 @@ use crate::prelude::*;
 fn check_on_paint() {
     let script = "
         Paint.Enable(false)
-        Paint('tests')   
+        Screen.Paint('tests')   
         Screen.Assert(0x7309311AC45F730F)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -34,7 +34,7 @@ fn check_on_paint() {
 fn check_macro() {
     let script = "
         Paint.Enable(false)
-        Paint('macro tests')   
+        Screen.Paint('macro tests')   
         Screen.Assert(0x598A2D33EC5D8CF0)
     ";
     App::new().size(Size::new(60, 14)).debug_script(script).window(|| {
@@ -54,28 +54,28 @@ fn check_tab_key() {
         Paint.Enable(false)
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('initial state (focus on first)')   
+        Screen.Paint('initial state (focus on first)')   
         Screen.Assert(0x1C6AC89BA2743EFE)
         Keyboard.Press(Tab)
         // focus should be changed because the first keyselector is readonly
-        Paint('Focus on second keyselector') 
+        Screen.Paint('Focus on second keyselector') 
         Screen.Assert(0x3111DF60C332BBAE)
         Keyboard.Press(F1)  
-        Paint('Second key selector now has F1') 
+        Screen.Paint('Second key selector now has F1') 
         Screen.Assert(0x38469025C1B0B847)
         Keyboard.Press(Tab)
-        Paint('Focus on 3rd keyselector') 
+        Screen.Paint('Focus on 3rd keyselector') 
         Screen.Assert(0x8A84DADCB73BA9D7)
         Keyboard.Press(Space)
-        Paint('3rd key selector now has Space') 
+        Screen.Paint('3rd key selector now has Space') 
         Screen.Assert(0x82CD8C72C8299691)
         Keyboard.Press(Tab)
         // since 3rd keyselector accepts TAB - it should intercept it
-        Paint('3rd key selector now has Tab') 
+        Screen.Paint('3rd key selector now has Tab') 
         Screen.Assert(0x1563BCFE7E234062)
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('Back to first')  
+        Screen.Paint('Back to first')  
         Screen.Assert(0x3F7B3D010FD1DF02)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -93,31 +93,31 @@ fn check_enter_key() {
         Paint.Enable(false)
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('initial state (focus on first)')   
+        Screen.Paint('initial state (focus on first)')   
         Screen.Assert(0xD32B06D73947F7A0)
         Keyboard.Press(F5)
-        Paint('Now the key is F5')   
+        Screen.Paint('Now the key is F5')   
         Screen.Assert(0x3FDB25EF5AE3C344)
         Keyboard.Press(Enter)
-        Paint('Now the key is Enter')   
+        Screen.Paint('Now the key is Enter')   
         Screen.Assert(0x9E7ABA2EFC88CBF)
         Keyboard.Press(Tab)
-        Paint('Focus on the second keyselector')   
+        Screen.Paint('Focus on the second keyselector')   
         Screen.Assert(0x18530A81C49D2DAF)
         Keyboard.Press(Enter)
-        Paint('Nothing changes - Enter is not captured')   
+        Screen.Paint('Nothing changes - Enter is not captured')   
         Screen.Assert(0x18530A81C49D2DAF)
         Keyboard.Press(Insert)
-        Paint('Insert is the second keyselector')   
+        Screen.Paint('Insert is the second keyselector')   
         Screen.Assert(0x5657C532B015EC26)
         Keyboard.Press(Tab)
-        Paint('Focus on the 3rd keyselector')   
+        Screen.Paint('Focus on the 3rd keyselector')   
         Screen.Assert(0xE96A44D9FC272DB6)
         Keyboard.Press(Enter)
-        Paint('Nothing changes - 3rd report is readonly')   
+        Screen.Paint('Nothing changes - 3rd report is readonly')   
         Screen.Assert(0xE96A44D9FC272DB6)
         Keyboard.Press(F3)
-        Paint('Nothing changes - 3rd report is readonly (2)')   
+        Screen.Paint('Nothing changes - 3rd report is readonly (2)')   
         Screen.Assert(0xE96A44D9FC272DB6)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -135,19 +135,19 @@ fn check_esc_key() {
         Paint.Enable(false)
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('initial state (focus on first)')   
+        Screen.Paint('initial state (focus on first)')   
         Screen.Assert(0xD32B06D73947F7A0)
         Keyboard.Press(F5)
-        Paint('Now the key is F5')   
+        Screen.Paint('Now the key is F5')   
         Screen.Assert(0x3FDB25EF5AE3C344)
         Keyboard.Press(Escape)
-        Paint('Now the key is Escape')   
+        Screen.Paint('Now the key is Escape')   
         Screen.Assert(0x4A4FCD3F96196F36)
         Keyboard.Press(Tab,2)
-        Paint('Focus on the 3rd keyselector')   
+        Screen.Paint('Focus on the 3rd keyselector')   
         Screen.Assert(0x5DB16390FC968356)
         Keyboard.Press(Escape)
-        Paint('Window is closed (escape is captured)')   
+        Screen.Paint('Window is closed (escape is captured)')   
         Screen.Assert(0x734FECAF52FDE955)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
@@ -200,10 +200,10 @@ fn check_events() {
 
     let script = "
         Paint.Enable(false)
-        Paint('initial state')   
+        Screen.Paint('initial state')   
         Screen.Assert(0xF7B889598DA3905D)
         Keyboard.Press(Ctrl+Alt+Shift+F5)
-        Paint('Now the key is F5')   
+        Screen.Paint('Now the key is F5')   
         Screen.Assert(0x8EDEC6861A791691)
    ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -213,7 +213,7 @@ fn check_events() {
 fn check_api() {
     let script = "
         Paint.Enable(false)
-        Paint('tests')   
+        Screen.Paint('tests')   
         Screen.Assert(0xDD6F824143FF6353)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {

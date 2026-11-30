@@ -129,7 +129,7 @@ fn run_set_label_and_attr(hash: &str, changed: bool) {
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('labels and colors')
+        Screen.Paint('labels and colors')
         Screen.Assert({hash})
     "
     );
@@ -191,7 +191,7 @@ fn check_clear() {
 fn check_in_window() {
     let script = "
         Paint.Enable(false)
-        Paint('empty chart')
+        Screen.Paint('empty chart')
     ";
     App::new()
         .size(Size::new(40, 12))
@@ -382,7 +382,7 @@ fn check_largest_remainder() {
 fn check_surface_paint() {
     let script = "
         Paint.Enable(false)
-        Paint('pie with 1/3 and 2/3 drawn on the chart background')
+        Screen.Paint('pie with 1/3 and 2/3 drawn on the chart background')
         Screen.Assert(0xD8E8A7FF19EBA5CE)
     ";
     App::new()
@@ -438,7 +438,7 @@ fn check_render(name: &str, values: &'static [u64], w: u32, h: u32, hash: u64) {
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('{name}')
+        Screen.Paint('{name}')
         Screen.Assert(0x{hash:X})
     "
     );
@@ -509,7 +509,7 @@ fn check_slice_colors() {
 fn check_explicit_color() {
     let script = "
         Paint.Enable(false)
-        Paint('red and green halves')
+        Screen.Paint('red and green halves')
         Screen.Assert(0x1FF0F62AA7C23C99)
     ";
     App::new()
@@ -573,7 +573,7 @@ fn check_render_many_slices() {
 fn check_render_disabled() {
     let script = "
         Paint.Enable(false)
-        Paint('disabled: gray silhouette')
+        Screen.Paint('disabled: gray silhouette')
         Screen.Assert(0xC2B786151B233A29)
     ";
     App::new()
@@ -596,7 +596,7 @@ fn check_render_disabled() {
 fn check_render_after_set_value() {
     let script = "
         Paint.Enable(false)
-        Paint('after set_value: 1/4 and 3/4')
+        Screen.Paint('after set_value: 1/4 and 3/4')
         Screen.Assert(0x6E8CB6E15B0ECAAD)
     ";
     App::new()
@@ -625,7 +625,7 @@ fn check_render_with(name: &str, values: &'static [u64], w: u32, h: u32, setup: 
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('{name}')
+        Screen.Paint('{name}')
         Screen.Assert(0x{hash:X})
     "
     );
@@ -1137,10 +1137,10 @@ fn check_tooltip_stays_on_the_slice_center() {
     let script = "
         Paint.Enable(false)
         Mouse.Move(23,5)
-        Paint('tooltip from one cell of slice A')
+        Screen.Paint('tooltip from one cell of slice A')
         Screen.Assert(0x583A561B6F4B4CFC)
         Mouse.Move(26,9)
-        Paint('tooltip from another cell of slice A')
+        Screen.Paint('tooltip from another cell of slice A')
         Screen.Assert(0x583A561B6F4B4CFC)
     ";
     App::new()
@@ -1290,10 +1290,10 @@ fn row_is_blank(s: &Surface, y: i32, w: i32) -> bool {
 fn check_selection_on_click() {
     let script = "
         Paint.Enable(false)
-        Paint('nothing selected')
+        Screen.Paint('nothing selected')
         Screen.Assert(0xDCE4A95EE1BA5A62)
         Mouse.Click(23,10,left)
-        Paint('slice A (right half) selected: the other slices are dimmed')
+        Screen.Paint('slice A (right half) selected: the other slices are dimmed')
         Screen.Assert(0x9E0559F0415963FC)
     ";
     App::new()
@@ -1359,7 +1359,7 @@ fn check_set_selected_slice_paints_like_a_click() {
     // the same chart as in `check_selection_on_click`, with slice A selected from code
     let script = "
         Paint.Enable(false)
-        Paint('slice A (right half) selected: the other slices are dimmed')
+        Screen.Paint('slice A (right half) selected: the other slices are dimmed')
         Screen.Assert(0x9E0559F0415963FC)
     ";
     App::new()
@@ -1425,7 +1425,7 @@ fn check_percentage_texts() {
 fn check_labels_outside_percentage() {
     let script = "
         Paint.Enable(false)
-        Paint('outside labels with percentages')
+        Screen.Paint('outside labels with percentages')
         Screen.Assert(0xD4540A40CAA2C4D0)
     ";
     App::new()
@@ -1579,7 +1579,7 @@ fn check_label_screen(name: &str, values: &'static [(u64, &'static str)], w: u32
     let script = format!(
         "
         Paint.Enable(false)
-        Paint('{name}')
+        Screen.Paint('{name}')
         Screen.Assert(0x{hash:X})
     "
     );
@@ -2268,7 +2268,7 @@ fn check_render_start_angle() {
 fn check_labels_outside_counter_clockwise() {
     let script = "
         Paint.Enable(false)
-        Paint('outside labels, from 270 degrees, counter-clockwise')
+        Screen.Paint('outside labels, from 270 degrees, counter-clockwise')
         Screen.Assert(0x1A86168CF262E606)
     ";
     App::new()
@@ -2387,43 +2387,43 @@ fn check_keyboard_selection() {
     KEY_EVENTS.lock().unwrap().clear();
     let script = "
         Paint.Enable(false)
-        Paint('0. nothing selected')
+        Screen.Paint('0. nothing selected')
         Screen.Assert(0xD7152921A069E9F5)
         Keyboard.Press(Right)
-        Paint('1. Right: A selected')
+        Screen.Paint('1. Right: A selected')
         Screen.Assert(0x4316EC6A23A1E407)
         Keyboard.Press(Right)
-        Paint('2. Right: B selected')
+        Screen.Paint('2. Right: B selected')
         Screen.Assert(0x69135ED817D1CC83)
         Keyboard.Press(Right)
-        Paint('3. Right: C selected (the empty slice is skipped)')
+        Screen.Paint('3. Right: C selected (the empty slice is skipped)')
         Screen.Assert(0x241F36AB4F6D9203)
         Keyboard.Press(Right)
-        Paint('4. Right: D selected')
+        Screen.Paint('4. Right: D selected')
         Screen.Assert(0xDF4F4FB740AE25B9)
         Keyboard.Press(Right)
-        Paint('5. Right: A selected (wraps around)')
+        Screen.Paint('5. Right: A selected (wraps around)')
         Screen.Assert(0x4316EC6A23A1E407)
         Keyboard.Press(Left)
-        Paint('6. Left: D selected (wraps around)')
+        Screen.Paint('6. Left: D selected (wraps around)')
         Screen.Assert(0xDF4F4FB740AE25B9)
         Keyboard.Press(Up)
-        Paint('7. Up: C selected')
+        Screen.Paint('7. Up: C selected')
         Screen.Assert(0x241F36AB4F6D9203)
         Keyboard.Press(Down)
-        Paint('8. Down: D selected')
+        Screen.Paint('8. Down: D selected')
         Screen.Assert(0xDF4F4FB740AE25B9)
         Keyboard.Press(Home)
-        Paint('9. Home: A selected')
+        Screen.Paint('9. Home: A selected')
         Screen.Assert(0x4316EC6A23A1E407)
         Keyboard.Press(Home)
-        Paint('10. Home: A still selected')
+        Screen.Paint('10. Home: A still selected')
         Screen.Assert(0x4316EC6A23A1E407)
         Keyboard.Press(End)
-        Paint('11. End: D selected')
+        Screen.Paint('11. End: D selected')
         Screen.Assert(0xDF4F4FB740AE25B9)
         Keyboard.Press(Escape)
-        Paint('12. Escape: nothing selected')
+        Screen.Paint('12. Escape: nothing selected')
         Screen.Assert(0xD7152921A069E9F5)
     ";
     App::new().size(Size::new(44, 18)).debug_script(script).window(MyWin::new).run().unwrap();
@@ -2456,10 +2456,10 @@ fn check_keyboard_selection_paints_like_a_click() {
     let script = "
         Paint.Enable(false)
         Keyboard.Press(Right)
-        Paint('slice A selected with the keyboard: the other slices are dimmed')
+        Screen.Paint('slice A selected with the keyboard: the other slices are dimmed')
         Screen.Assert(0x9E0559F0415963FC)
         Keyboard.Press(Escape)
-        Paint('selection cleared: nothing selected')
+        Screen.Paint('selection cleared: nothing selected')
         Screen.Assert(0xDCE4A95EE1BA5A62)
     ";
     App::new()
@@ -2630,7 +2630,7 @@ fn check_macro_layout_and_state() {
 fn check_macro_paint() {
     let script = "
         Paint.Enable(false)
-        Paint('macro chart')
+        Screen.Paint('macro chart')
         Screen.Assert(0x8C751E486EB42E43)
     ";
     App::new()
