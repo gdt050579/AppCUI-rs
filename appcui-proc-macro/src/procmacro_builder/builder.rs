@@ -306,6 +306,24 @@ fn generate_vstackedbarchart_events(a: &mut Arguments) -> String {
         .replace("$(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_CELL_SELECTED)", &on_cell_selected_code)
 }
 
+fn generate_hstackedbarchart_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericHStackedBarChartEvents) {
+        panic!("Missing generic type for HStackedBarChart event (Have you used events=HStackedBarChartEvents<Type> ?)");
+    }
+    let mut on_clear_selection_code = String::new();
+    let mut on_stack_selected_code = String::new();
+    let mut on_cell_selected_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericHStackedBarChartEvents].iter() {
+        on_clear_selection_code.push_str(templates::HSTACKEDBARCHART_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_stack_selected_code.push_str(templates::HSTACKEDBARCHART_ON_STACK_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_cell_selected_code.push_str(templates::HSTACKEDBARCHART_ON_CELL_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::HSTACKEDBARCHART_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_CLEAR_SELECTION)", &on_clear_selection_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_STACK_SELECTED)", &on_stack_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_CELL_SELECTED)", &on_cell_selected_code)
+}
+
 fn generate_heatmap_events(a: &mut Arguments) -> String {
     if !a.template_events.contains_key(&AppCUITrait::GenericHeatMapEvents) {
         panic!("Missing generic type for HeatMap event (Have you used events=HeatMapEvents<Type> ?)");
@@ -416,6 +434,7 @@ pub(crate) fn build(args: TokenStream, input: TokenStream, base_control: BaseCon
                         AppCUITrait::GenericLineChartEvents => code.push_str(generate_linechart_events(&mut a).as_str()),
                         AppCUITrait::GenericHeatMapEvents => code.push_str(generate_heatmap_events(&mut a).as_str()),
                         AppCUITrait::GenericVStackedBarChartEvents => code.push_str(generate_vstackedbarchart_events(&mut a).as_str()),
+                        AppCUITrait::GenericHStackedBarChartEvents => code.push_str(generate_hstackedbarchart_events(&mut a).as_str()),
                         _ => {}
                     }
                 }

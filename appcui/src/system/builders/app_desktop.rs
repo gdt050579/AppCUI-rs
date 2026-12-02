@@ -92,6 +92,7 @@ macro_rules! impl_app_desktop_methods {
             UsageChartEvents,
             GenericHeatMapEvents,
             GenericVStackedBarChartEvents,
+            GenericHStackedBarChartEvents,
         );
     };
     (@empty $wrapper:ident, $bound:path; $($trait_name:path),* $(,)?) => {

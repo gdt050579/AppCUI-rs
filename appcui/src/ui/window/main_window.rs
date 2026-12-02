@@ -78,6 +78,7 @@ impl GenericLineChartEvents for MainWindow {}
 impl UsageChartEvents for MainWindow {}
 impl GenericHeatMapEvents for MainWindow {}
 impl GenericVStackedBarChartEvents for MainWindow {}
+impl GenericHStackedBarChartEvents for MainWindow {}
 impl OnDefaultAction for MainWindow {}
 impl WindowControl for MainWindow {}
 impl OnExpand for MainWindow {}

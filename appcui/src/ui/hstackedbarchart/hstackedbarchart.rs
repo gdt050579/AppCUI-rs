@@ -14,3 +14,35 @@ where
 {
     _phantom: PhantomData<T>,
 }
+
+impl<T> OnPaint for HStackedBarChart<T>
+where
+    T: crate::ui::common::Number + 'static,
+{
+    fn on_paint(&self, _surface: &mut Surface, _theme: &Theme) {}
+}
+
+impl<T> OnResize for HStackedBarChart<T>
+where
+    T: crate::ui::common::Number + 'static,
+{
+    fn on_resize(&mut self, _old_size: Size, _new_size: Size) {}
+}
+
+impl<T> OnKeyPressed for HStackedBarChart<T>
+where
+    T: crate::ui::common::Number + 'static,
+{
+    fn on_key_pressed(&mut self, _key: Key, _character: char) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
+}
+
+impl<T> OnMouseEvent for HStackedBarChart<T>
+where
+    T: crate::ui::common::Number + 'static,
+{
+    fn on_mouse_event(&mut self, _event: &MouseEvent) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
+}

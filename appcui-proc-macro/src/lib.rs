@@ -122,6 +122,7 @@ pub fn CustomControl(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -199,6 +200,7 @@ pub fn CustomContainer(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
 
@@ -299,6 +301,7 @@ pub fn Window(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::Default);
 
@@ -375,6 +378,7 @@ pub fn ModalWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -453,6 +457,7 @@ pub fn MainWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::Default);
@@ -555,6 +560,7 @@ pub fn Desktop(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
