@@ -1738,3 +1738,365 @@ fn check_scroll_on_a_fitting_chart_changes_nothing() {
     ";
     run_script(script, hstackedbarchart::Flags::ScrollBars, POSITIVE);
 }
+
+fn paint(hash: u64, build: impl FnOnce() -> HStackedBarChart<i32> + 'static) {
+    let script = format!(
+        "
+        {{ screen.visible = false }}
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0x{hash:X})
+    "
+    );
+    run_built(&script, build);
+}
+
+fn chart_with(flags: hstackedbarchart::Flags, data: ChartData) -> HStackedBarChart<i32> {
+    let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), flags);
+    for (label, values) in data {
+        chart.add_stack(BarsStackBuilder::new().label(label).bars(values.iter().copied()).build());
+    }
+    chart
+}
+
+#[test]
+fn check_paint_scale_from_zero() {
+    paint(0x49028D75B005D864, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, MIXED);
+        chart.set_stacks_scale(StackBarScale::FromZero);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_scale_from_zero_min_range() {
+    paint(0x5A3CEBB71A2BB30A, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, MIXED);
+        chart.set_stacks_scale(StackBarScale::FromZeroMinRange { min: -10, max: 20 });
+        chart
+    });
+}
+
+#[test]
+fn check_paint_scale_fit_data() {
+    paint(0x17872AFEFCF446D7, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, POSITIVE);
+        chart.set_stacks_scale(StackBarScale::FitData);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_scale_fit_data_mixed() {
+    paint(0x49028D75B005D864, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, MIXED);
+        chart.set_stacks_scale(StackBarScale::FitData);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_scale_fixed() {
+    paint(0xD4ABD0266F29ABFD, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, MIXED);
+        chart.set_stacks_scale(StackBarScale::Fixed { min: -3, max: 6 });
+        chart
+    });
+}
+
+#[test]
+fn check_paint_scale_percentage() {
+    paint(0x1A324B98F85C4785, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::ShowZeroLineOnXAxis, MIXED);
+        chart.set_stacks_scale(StackBarScale::Percentage);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_draw_mode_fill() {
+    paint(0x455B7D880538398F, || {
+        let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), hstackedbarchart::Flags::None);
+        chart.set_default_bar_height(3);
+        chart.set_default_bar_drawmode(StackBarDrawMode::Fill(BarFillType::Shade50));
+        for (label, values) in MIXED {
+            chart.add_stack(BarsStackBuilder::new().label(label).bars(values.iter().copied()).build());
+        }
+        chart
+    });
+}
+
+#[test]
+fn check_paint_draw_mode_rectangle() {
+    paint(0xDFE80E254A5AFC3F, || {
+        let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), hstackedbarchart::Flags::None);
+        chart.set_default_bar_height(3);
+        chart.set_default_bar_drawmode(rect());
+        for (label, values) in MIXED {
+            chart.add_stack(BarsStackBuilder::new().label(label).bars(values.iter().copied()).build());
+        }
+        chart
+    });
+}
+
+#[test]
+fn check_paint_draw_mode_filled_rectangle() {
+    paint(0x2B1C66E2DD14123D, || {
+        let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), hstackedbarchart::Flags::None);
+        chart.set_default_bar_height(3);
+        chart.set_default_bar_drawmode(filled_rect());
+        for (label, values) in MIXED {
+            chart.add_stack(BarsStackBuilder::new().label(label).bars(values.iter().copied()).build());
+        }
+        chart
+    });
+}
+
+#[test]
+fn check_paint_draw_modes_per_bar() {
+    paint(0x714C15C493AC5D72, || {
+        let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), hstackedbarchart::Flags::None);
+        chart.set_default_bar_height(3);
+        chart.add_stack(
+            BarsStackBuilder::new()
+                .bar(StackBarBuilder::new(4).draw_mode(rect()).build())
+                .bar(StackBarBuilder::new(3).draw_mode(filled_rect()).build())
+                .bar(StackBarBuilder::new(2).build())
+                .build(),
+        );
+        chart.add_stack(
+            BarsStackBuilder::new()
+                .bar(StackBarBuilder::new(-3).draw_mode(filled_rect()).build())
+                .bar(StackBarBuilder::new(-4).draw_mode(rect()).build())
+                .build(),
+        );
+        chart
+    });
+}
+
+#[test]
+fn check_paint_zero_line() {
+    paint(0xDFC04C676AACBD2C, || chart_with(hstackedbarchart::Flags::ShowZeroLineOnXAxis, MIXED));
+}
+
+#[test]
+fn check_paint_yaxis_stack_labels() {
+    paint(0xC699142978F68478, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, POSITIVE);
+        chart.set_yaxis_label_mode(YAxisLabelMode::StackLabels);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_yaxis_index() {
+    paint(0x4851FED953FC4D0B, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, MIXED);
+        chart.set_yaxis_label_mode(YAxisLabelMode::Index(1));
+        chart
+    });
+}
+
+#[test]
+fn check_paint_yaxis_custom_spans() {
+    paint(0xDE0B935FA683F4AC, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, POSITIVE);
+        let spans = [BarSpan::new(0, 2, "AB"), BarSpan::new(2, 2, "CD")];
+        chart.set_yaxis_label_mode(YAxisLabelMode::Custom(&spans));
+        chart
+    });
+}
+
+#[test]
+fn check_paint_xaxis_grid_hidden() {
+    paint(0x72B76B237E53432F, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, POSITIVE);
+        chart.set_xaxis_show_grid(false);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_xaxis_step() {
+    paint(0xE9012EE136F354F8, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, POSITIVE);
+        chart.set_xaxis_step(8);
+        chart
+    });
+}
+
+#[test]
+fn check_paint_xaxis_hidden() {
+    paint(0xF9958FF5324EAA7E, || {
+        let mut chart = chart_with(hstackedbarchart::Flags::None, MIXED);
+        chart.set_xaxis_visible(false);
+        chart
+    });
+}
+
+// ---- macro ----
+
+#[test]
+fn check_macro_plain_stacks() {
+    in_app(|| {
+        let chart = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, stacks: [[1,2],[3],[4,5,6]]");
+        assert_eq!(chart.stacks_count(), 3);
+        assert_eq!(values_of(chart.get_stack(0).unwrap()), vec![1, 2]);
+        assert_eq!(values_of(chart.get_stack(2).unwrap()), vec![4, 5, 6]);
+        assert_eq!(chart.selected_stack(), None);
+        assert_eq!(chart.selected_cell(), None);
+    });
+}
+
+#[test]
+fn check_macro_aliases_and_type_parameter() {
+    in_app(|| {
+        let a = hstackedbarchart!("type: i64, x:0,y:0,w:30,h:14, data: [[1],[2]]");
+        let b = hstackedbarchart!("class: u8, x:0,y:0,w:30,h:14, values: [[1],[2],[3]]");
+        assert_eq!(a.stacks_count(), 2);
+        assert_eq!(b.stacks_count(), 3);
+        assert_eq!(b.get_stack(2).unwrap().get(0).unwrap().value(), 3u8);
+    });
+}
+
+#[test]
+fn check_macro_stack_dictionary() {
+    in_app(|| {
+        let chart = hstackedbarchart!(
+            "i32, x:0,y:0,w:30,h:14,
+            stacks: [
+                {label: Q1, height: 5, space: 2, bars: [1, {2, label: two}, {value: 3, attr: red, dm: Rectangle}]},
+                {Q2, bars: [4]},
+                [7, {8, label: eight}]
+            ]"
+        );
+        assert_eq!(chart.stacks_count(), 3);
+        let q1 = chart.get_stack(0).unwrap();
+        assert_eq!(q1.label(), "Q1");
+        assert_eq!(q1.thickness(), Some(5));
+        assert_eq!(q1.spacing(), Some(2));
+        assert_eq!(q1.get(0).unwrap().label(), "");
+        assert_eq!(q1.get(1).unwrap().label(), "two");
+        assert_eq!(q1.get(2).unwrap().value(), 3);
+        assert!(q1.get(2).unwrap().attr().is_some());
+        assert_eq!(q1.get(2).unwrap().draw_mode(), Some(StackBarDrawMode::Rectangle(LineType::Single)));
+        let q2 = chart.get_stack(1).unwrap();
+        assert_eq!(q2.label(), "Q2");
+        assert_eq!(q2.thickness(), None);
+        assert_eq!(chart.get_stack(2).unwrap().get(1).unwrap().label(), "eight");
+    });
+}
+
+#[test]
+fn check_macro_scale_modes() {
+    in_app(|| {
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, scale: FitData");
+        assert_eq!(c.scale, StackBarScale::FitData);
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, ss: Fixed(-5, 20)");
+        assert_eq!(c.scale, StackBarScale::Fixed { min: -5, max: 20 });
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, stacks-scale: FromZeroMinRange(0, 10)");
+        assert_eq!(c.scale, StackBarScale::FromZeroMinRange { min: 0, max: 10 });
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, scale: percentage");
+        assert_eq!(c.scale, StackBarScale::Percentage);
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, scale: zero");
+        assert_eq!(c.scale, StackBarScale::FromZero);
+    });
+}
+
+#[test]
+fn check_macro_defaults_and_axes() {
+    in_app(|| {
+        let c = hstackedbarchart!(
+            "i32, x:0,y:0,w:30,h:14, dbh: 4, dbs: 2, dm: FilledRectangle(Double), bar-attr: red,
+            yw: 6, xstep: 5, xaxis: false, grid: true, ylabels: Index(5)"
+        );
+        assert_eq!(c.defaults.thickness, 4);
+        assert_eq!(c.defaults.spacing, 2);
+        assert_eq!(c.defaults.draw_mode, StackBarDrawMode::FilledRectangle(LineType::Double));
+        assert!(c.defaults.attr.is_some());
+        assert_eq!(c.yaxis.width, 6);
+        assert_eq!(c.xaxis.step, 5);
+        assert!(!c.xaxis.visible);
+        assert!(c.xaxis.show_grid);
+        assert!(c.yaxis.label_format == YAxisLabelFormat::Index(5));
+    });
+}
+
+#[test]
+fn check_macro_ylabels_modes() {
+    in_app(|| {
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, ylabels: none");
+        assert!(c.yaxis.label_format == YAxisLabelFormat::None);
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, ylabels: StackLabels");
+        assert!(c.yaxis.label_format == YAxisLabelFormat::StackLabels);
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, ylabels: [{0, 2, 'Q1'}, {2, 2, 'Q2'}]");
+        assert!(c.yaxis.label_format == YAxisLabelFormat::Custom);
+        assert_eq!(c.yaxis.spans.len(), 2);
+        assert_eq!((c.yaxis.spans[0].start, c.yaxis.spans[0].end), (0, 1));
+        assert_eq!((c.yaxis.spans[1].start, c.yaxis.spans[1].end), (2, 3));
+    });
+}
+
+#[test]
+fn check_macro_fill_draw_modes() {
+    in_app(|| {
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, dm: Fill(Shade50)");
+        assert_eq!(c.defaults.draw_mode, StackBarDrawMode::Fill(BarFillType::Shade50));
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, dm: fill");
+        assert_eq!(c.defaults.draw_mode, StackBarDrawMode::Fill(BarFillType::Solid));
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, dm: Rect(Single)");
+        assert_eq!(c.defaults.draw_mode, StackBarDrawMode::Rectangle(LineType::Single));
+    });
+}
+
+#[test]
+fn check_macro_formats_and_flags() {
+    in_app(|| {
+        let c = hstackedbarchart!(
+            "i32, x:0,y:0,w:30,h:14, flags: ScrollBars+DimBarsOnSelection+ShowZeroLineOnXAxis, nf: hex, pf: {dec, decimals: 1, suffix:'%'}, lsm: 2"
+        );
+        assert!(c.flags.contains(hstackedbarchart::Flags::ScrollBars));
+        assert!(c.flags.contains(hstackedbarchart::Flags::DimBarsOnSelection));
+        assert!(c.flags.contains(hstackedbarchart::Flags::ShowZeroLineOnXAxis));
+        let mut buf = [0u8; 64];
+        let text = c.xaxis_format().write_float(255.0, &mut buf).unwrap();
+        assert!(text.to_ascii_uppercase().contains("FF"), "{text}");
+        let c = hstackedbarchart!("i32, x:0,y:0,w:30,h:14, scale: percentage, pf: {dec, decimals: 1, suffix:'%'}");
+        let text = c.xaxis_format().write_float(12.0, &mut buf).unwrap();
+        assert!(text.contains('%'), "{text}");
+    });
+}
+
+#[test]
+fn check_macro_base_control_parameters() {
+    in_app(|| {
+        let c = hstackedbarchart!("i32, x:1,y:2,w:20,h:10, enabled: false, visible: false");
+        assert!(!c.is_enabled());
+        assert!(!c.is_visible());
+    });
+}
+
+#[test]
+fn check_macro_matches_api_render() {
+    paint(0xECD4048CF5149300, || {
+        hstackedbarchart!(
+            "i32, d:f, dbh: 2, dbs: 1, ylabels: StackLabels, scale: Fixed(0, 20),
+            stacks: [{A, bars: [3, 2]}, {B, bars: [5, 1]}, {C, bars: [4, 4, 2]}, {D, bars: [6]}]"
+        )
+    });
+}
+
+#[test]
+fn check_api_twin_of_macro_render() {
+    paint(0xECD4048CF5149300, || {
+        let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), hstackedbarchart::Flags::None);
+        chart.set_default_bar_height(2);
+        chart.set_default_bar_spacing(1);
+        chart.set_yaxis_label_mode(YAxisLabelMode::StackLabels);
+        chart.set_stacks_scale(StackBarScale::Fixed { min: 0, max: 20 });
+        chart.add_stack(BarsStackBuilder::new().label("A").bars([3, 2]).build());
+        chart.add_stack(BarsStackBuilder::new().label("B").bars([5, 1]).build());
+        chart.add_stack(BarsStackBuilder::new().label("C").bars([4, 4, 2]).build());
+        chart.add_stack(BarsStackBuilder::new().label("D").bars([6]).build());
+        chart
+    });
+}
