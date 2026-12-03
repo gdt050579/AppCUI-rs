@@ -1263,3 +1263,340 @@ fn check_keys_unknown_key_is_ignored() {
         assert_eq!(chart.top_scroll, 0);
     });
 }
+
+type ChartData = &'static [(&'static str, &'static [i32])];
+
+const POSITIVE: ChartData = &[("A", &[3, 2]), ("B", &[5, 1]), ("C", &[4, 4, 2]), ("D", &[6])];
+const MIXED: ChartData = &[("A", &[4, -2, 3]), ("B", &[-5, 2]), ("C", &[6, -1, -3]), ("D", &[2, 2])];
+const EMPTY: ChartData = &[];
+
+fn build_chart(flags: hstackedbarchart::Flags, data: ChartData) -> HStackedBarChart<i32> {
+    let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), flags);
+    chart.set_yaxis_label_mode(YAxisLabelMode::StackLabels);
+    for (label, values) in data {
+        chart.add_stack(BarsStackBuilder::new().label(label).bars(values.iter().copied()).build());
+    }
+    chart
+}
+
+fn run_script(script: &str, flags: hstackedbarchart::Flags, data: ChartData) {
+    App::new()
+        .size(Size::new(50, 16))
+        .debug_script(script)
+        .window(move || {
+            let mut win = window!("Test,d:f");
+            win.add(build_chart(flags, data));
+            win
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_keys_down_and_up_select_stacks() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state, nothing selected')
+        Screen.Assert(0xC699142978F68478)
+        Keyboard.Press(Down)
+        Screen.Paint('2. Down: stack A selected')
+        Screen.Assert(0xBDE2E048A4FA0039)
+        Keyboard.Press(Down)
+        Screen.Paint('3. Down: stack B selected')
+        Screen.Assert(0xEFF7331E8528F829)
+        Keyboard.Press(Down,2)
+        Screen.Paint('4. Down twice: stack D selected')
+        Screen.Assert(0xE741B21D8DC6E505)
+        Keyboard.Press(Down)
+        Screen.Paint('5. Down on the last stack: D stays selected')
+        Screen.Assert(0xE741B21D8DC6E505)
+        Keyboard.Press(Up)
+        Screen.Paint('6. Up: stack C selected')
+        Screen.Assert(0x514ABDF205F0A1F7)
+        Keyboard.Press(Up,2)
+        Screen.Paint('7. Up twice: stack A selected')
+        Screen.Assert(0xBDE2E048A4FA0039)
+        Keyboard.Press(Up)
+        Screen.Paint('8. Up on the first stack: A stays selected')
+        Screen.Assert(0xBDE2E048A4FA0039)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_keys_right_and_left_select_segments() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Down,3)
+        Screen.Paint('1. Stack C selected')
+        Screen.Assert(0x514ABDF205F0A1F7)
+        Keyboard.Press(Right)
+        Screen.Paint('2. Right: first segment of C')
+        Screen.Assert(0x3ACE41A979750A43)
+        Keyboard.Press(Right)
+        Screen.Paint('3. Right: second segment of C')
+        Screen.Assert(0x469CC960BA6FBC44)
+        Keyboard.Press(Right)
+        Screen.Paint('4. Right: third segment of C')
+        Screen.Assert(0xC8E3BC9C7974BD58)
+        Keyboard.Press(Right)
+        Screen.Paint('5. Right on the last segment: stays on the third')
+        Screen.Assert(0xC8E3BC9C7974BD58)
+        Keyboard.Press(Left)
+        Screen.Paint('6. Left: second segment of C')
+        Screen.Assert(0x469CC960BA6FBC44)
+        Keyboard.Press(Left,2)
+        Screen.Paint('7. Left twice: first segment of C')
+        Screen.Assert(0x3ACE41A979750A43)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_keys_right_and_left_follow_visual_order_in_mixed_stack() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Down)
+        Screen.Paint('1. Stack A selected')
+        Screen.Assert(0xE0A971F78296EA77)
+        Keyboard.Press(Right)
+        Screen.Paint('2. Right: first segment (4)')
+        Screen.Assert(0x2AC4E9220FD5F70A)
+        Keyboard.Press(Right)
+        Screen.Paint('3. Right: third segment (3), the next one on the right')
+        Screen.Assert(0x3DC268B4BE8750DE)
+        Keyboard.Press(Right)
+        Screen.Paint('4. Right on the rightmost segment: stays on the third')
+        Screen.Assert(0x3DC268B4BE8750DE)
+        Keyboard.Press(Left,2)
+        Screen.Paint('5. Left twice: second segment (-2), left of the zero line')
+        Screen.Assert(0xE8FC2BAAACCDD216)
+        Keyboard.Press(Left)
+        Screen.Paint('6. Left on the leftmost segment: stays on the second')
+        Screen.Assert(0xE8FC2BAAACCDD216)
+    ";
+    run_script(script, hstackedbarchart::Flags::ShowZeroLineOnXAxis, MIXED);
+}
+
+#[test]
+fn check_keys_up_and_down_from_a_segment_select_whole_stacks() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Down)
+        Keyboard.Press(Right)
+        Screen.Paint('1. First segment of A selected')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+        Keyboard.Press(Down)
+        Screen.Paint('2. Down: whole stack B selected')
+        Screen.Assert(0xEFF7331E8528F829)
+        Keyboard.Press(Right)
+        Screen.Paint('3. Right: first segment of B selected')
+        Screen.Assert(0xE6F5B6DA7D85F3DF)
+        Keyboard.Press(Up)
+        Screen.Paint('4. Up: whole stack A selected')
+        Screen.Assert(0xBDE2E048A4FA0039)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_keys_right_and_left_without_selection() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Right)
+        Screen.Paint('1. Right with no selection: first segment of A')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+        Keyboard.Press(Up)
+        Keyboard.Press(Up)
+        Screen.Paint('2. Up on the first stack: whole stack A selected')
+        Screen.Assert(0xBDE2E048A4FA0039)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_keys_selection_with_dimming() {
+    let script = "
+        { screen.visible = true }
+        Keyboard.Press(Down,2)
+        Screen.Paint('1. Stack B selected, the rest dimmed')
+        Screen.Assert(0x34A960EFADDCBB20)
+        Keyboard.Press(Right,2)
+        Screen.Paint('2. Second segment of B selected, the rest dimmed')
+        Screen.Assert(0xBDF59622C4006D6)
+        Keyboard.Press(Down)
+        Screen.Paint('3. Whole stack C selected, the rest dimmed')
+        Screen.Assert(0xF5A1BE89264FDA15)
+    ";
+    run_script(script, hstackedbarchart::Flags::DimBarsOnSelection, POSITIVE);
+}
+
+#[test]
+fn check_keys_on_an_empty_chart_change_nothing() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0xF95B3085CCD8614A)
+        Keyboard.Press(Down)
+        Keyboard.Press(Up)
+        Keyboard.Press(Left)
+        Keyboard.Press(Right)
+        Screen.Paint('2. After Down, Up, Left, Right: same screen')
+        Screen.Assert(0xF95B3085CCD8614A)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, EMPTY);
+}
+
+#[test]
+fn check_mouse_move_hovers_segments() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(14,2)
+        Screen.Paint('1. Hover first segment of A')
+        Screen.Assert(0x337B740BCDD4FE09)
+        Mouse.Move(16,2)
+        Screen.Paint('2. Still on the first segment of A')
+        Screen.Assert(0x337B740BCDD4FE09)
+        Mouse.Move(24,2)
+        Screen.Paint('3. Hover second segment of A')
+        Screen.Assert(0xF9E7193A345C7018)
+        Mouse.Move(43,6)
+        Screen.Paint('4. Hover third segment of C')
+        Screen.Assert(0x2FD111599003BBFE)
+        Mouse.Move(20,10)
+        Screen.Paint('5. Empty area: tooltip hidden')
+        Screen.Assert(0xC699142978F68478)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_mouse_click_selects_segments() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(16,6,left)
+        Screen.Paint('1. Click: first segment of C')
+        Screen.Assert(0x3ACE41A979750A43)
+        Mouse.Click(32,6,left)
+        Screen.Paint('2. Click: second segment of C')
+        Screen.Assert(0x469CC960BA6FBC44)
+        Mouse.Click(43,6,left)
+        Screen.Paint('3. Click: third segment of C')
+        Screen.Assert(0xC8E3BC9C7974BD58)
+        Mouse.Click(43,6,left)
+        Screen.Paint('4. Click again: stays on the third segment')
+        Screen.Assert(0xC8E3BC9C7974BD58)
+        Mouse.Click(20,10,left)
+        Screen.Paint('5. Click on an empty area: selection cleared')
+        Screen.Assert(0xC699142978F68478)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_mouse_clicks_follow_visual_order_in_mixed_stack() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(31,2,left)
+        Screen.Paint('1. Click: first segment (4)')
+        Screen.Assert(0x2AC4E9220FD5F70A)
+        Mouse.Click(42,2,left)
+        Screen.Paint('2. Click: third segment (3), to the right')
+        Screen.Assert(0x3DC268B4BE8750DE)
+        Mouse.Click(21,2,left)
+        Screen.Paint('3. Click: second segment (-2), left of the zero line')
+        Screen.Assert(0xE8FC2BAAACCDD216)
+    ";
+    run_script(script, hstackedbarchart::Flags::ShowZeroLineOnXAxis, MIXED);
+}
+
+#[test]
+fn check_mouse_double_click_selects_whole_stacks() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(14,2,left)
+        Screen.Paint('1. Click: first segment of A')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+        Mouse.DoubleClick(14,2,left)
+        Screen.Paint('2. Double-click: whole stack A')
+        Screen.Assert(0xBDE2E048A4FA0039)
+        Mouse.DoubleClick(30,4,left)
+        Screen.Paint('3. Double-click: whole stack B')
+        Screen.Assert(0xEFF7331E8528F829)
+        Mouse.DoubleClick(40,2,left)
+        Screen.Paint('4. Double-click on the row, outside the bar: whole stack A')
+        Screen.Assert(0xBDE2E048A4FA0039)
+        Mouse.DoubleClick(20,10,left)
+        Screen.Paint('5. Double-click on an empty row: A stays selected')
+        Screen.Assert(0xBDE2E048A4FA0039)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_mouse_hover_keeps_the_selection() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(14,2,left)
+        Screen.Paint('1. First segment of A selected')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+        Mouse.Move(30,4)
+        Screen.Paint('2. Hover second segment of B, A stays selected')
+        Screen.Assert(0x842FAD9A5F4105B2)
+        Mouse.Move(20,10)
+        Screen.Paint('3. Tooltip hidden, A stays selected')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_mouse_right_click_does_not_change_selection() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(14,2,left)
+        Screen.Paint('1. First segment of A selected')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+        Mouse.Click(14,2,right)
+        Screen.Paint('2. Right click: selection unchanged')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+        Mouse.Click(24,2,right)
+        Screen.Paint('3. Right click on another segment: still the first of A')
+        Screen.Assert(0xAE3DF98A3FAF6ABF)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, POSITIVE);
+}
+
+#[test]
+fn check_mouse_selection_with_dimming() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(30,4,left)
+        Screen.Paint('1. Second segment of B selected, the rest dimmed')
+        Screen.Assert(0xBDF59622C4006D6)
+        Mouse.DoubleClick(16,6,left)
+        Screen.Paint('2. Whole stack C selected, the rest dimmed')
+        Screen.Assert(0xF5A1BE89264FDA15)
+        Mouse.Move(14,2)
+        Screen.Paint('3. Hover A, C stays selected and the rest dimmed')
+        Screen.Assert(0x1BE973D908482137)
+    ";
+    run_script(script, hstackedbarchart::Flags::DimBarsOnSelection, POSITIVE);
+}
+
+#[test]
+fn check_mouse_on_an_empty_chart_changes_nothing() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0xF95B3085CCD8614A)
+        Mouse.Move(20,6)
+        Mouse.Click(20,6,left)
+        Mouse.Click(20,6,right)
+        Mouse.DoubleClick(20,6,left)
+        Mouse.Scroll(20,6,down,3)
+        Screen.Paint('2. After move, click, double-click and wheel: same screen')
+        Screen.Assert(0xF95B3085CCD8614A)
+    ";
+    run_script(script, hstackedbarchart::Flags::None, EMPTY);
+}
