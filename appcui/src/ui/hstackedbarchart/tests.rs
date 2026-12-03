@@ -1280,16 +1280,29 @@ fn build_chart(flags: hstackedbarchart::Flags, data: ChartData) -> HStackedBarCh
 }
 
 fn run_script(script: &str, flags: hstackedbarchart::Flags, data: ChartData) {
+    run_built(script, move || build_chart(flags, data));
+}
+
+fn run_built(script: &str, build: impl FnOnce() -> HStackedBarChart<i32> + 'static) {
     App::new()
         .size(Size::new(50, 16))
         .debug_script(script)
         .window(move || {
             let mut win = window!("Test,d:f");
-            win.add(build_chart(flags, data));
+            win.add(build());
             win
         })
         .run()
         .unwrap();
+}
+
+fn tall_chart() -> HStackedBarChart<i32> {
+    let mut chart = HStackedBarChart::<i32>::new(layout!("d:f"), hstackedbarchart::Flags::ScrollBars);
+    chart.set_yaxis_label_mode(YAxisLabelMode::Index(0));
+    for i in 0..20 {
+        chart.add_stack([(i % 5) + 1, (i % 3) + 1]);
+    }
+    chart
 }
 
 #[test]
@@ -1599,4 +1612,129 @@ fn check_mouse_on_an_empty_chart_changes_nothing() {
         Screen.Assert(0xF95B3085CCD8614A)
     ";
     run_script(script, hstackedbarchart::Flags::None, EMPTY);
+}
+
+#[test]
+fn check_scroll_keyboard_moves_the_view() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Top of the chart')
+        Screen.Assert(0x4419AC3C626F9B96)
+        Keyboard.Press(Ctrl+Down,3)
+        Screen.Paint('2. Ctrl+Down three times: aligned to stack 3')
+        Screen.Assert(0x4B4A0DC59A761135)
+        Keyboard.Press(Ctrl+Up)
+        Screen.Paint('3. Ctrl+Up: aligned to stack 2')
+        Screen.Assert(0xC5F5834661A7C0C)
+        Keyboard.Press(Ctrl+Up,2)
+        Screen.Paint('4. Ctrl+Up twice: aligned to stack 0')
+        Screen.Assert(0xE4764BCCF6029E0A)
+        Keyboard.Press(Home)
+        Screen.Paint('5. Home: back to the top')
+        Screen.Assert(0x4419AC3C626F9B96)
+        Keyboard.Press(End)
+        Screen.Paint('6. End: last rows')
+        Screen.Assert(0xEA99814012181118)
+        Keyboard.Press(Home)
+        Keyboard.Press(Ctrl+Down,19)
+        Screen.Paint('7. Ctrl+Down to the last stack')
+        Screen.Assert(0x87AB7A8A264CE494)
+        Keyboard.Press(Ctrl+Down)
+        Screen.Paint('8. Ctrl+Down on the last stack: stays')
+        Screen.Assert(0x87AB7A8A264CE494)
+        Keyboard.Press(Home)
+        Screen.Paint('9. Home again')
+        Screen.Assert(0x4419AC3C626F9B96)
+    ";
+    run_built(script, tall_chart);
+}
+
+#[test]
+fn check_scroll_wheel_moves_by_rows() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Top of the chart')
+        Screen.Assert(0x4419AC3C626F9B96)
+        Mouse.Scroll(4,6,down,4)
+        Screen.Paint('2. Wheel down 4 rows')
+        Screen.Assert(0xCF0E52FE4074CA04)
+        Mouse.Scroll(4,6,up,2)
+        Screen.Paint('3. Wheel up 2 rows')
+        Screen.Assert(0x9619A5FCD0580051)
+        Mouse.Scroll(4,6,right,2)
+        Screen.Paint('4. Wheel right 2 rows: back to 4 rows down')
+        Screen.Assert(0xCF0E52FE4074CA04)
+        Mouse.Scroll(4,6,down,100)
+        Screen.Paint('5. Wheel down to the end')
+        Screen.Assert(0xEA99814012181118)
+        Mouse.Scroll(4,6,down,5)
+        Screen.Paint('6. Wheel down at the end: stays')
+        Screen.Assert(0xEA99814012181118)
+        Mouse.Scroll(4,6,left,100)
+        Screen.Paint('7. Wheel left to the top')
+        Screen.Assert(0x4419AC3C626F9B96)
+    ";
+    run_built(script, tall_chart);
+}
+
+#[test]
+fn check_scroll_down_keeps_the_selection_in_view() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Down,6)
+        Screen.Paint('1. Stack 5 selected, still at the top')
+        Screen.Assert(0x1B16CC21F5EA6D0)
+        Keyboard.Press(Down)
+        Screen.Paint('2. Down: stack 6 selected and scrolled into view')
+        Screen.Assert(0x87B544F116A39024)
+        Keyboard.Press(Down,8)
+        Screen.Paint('3. Down eight times: selection stays in view')
+        Screen.Assert(0x95263DEA745C157)
+        Keyboard.Press(End)
+        Screen.Paint('4. End: last rows, stack 14 still touches the top')
+        Screen.Assert(0x74FE749E5241931F)
+        Keyboard.Press(Home)
+        Screen.Paint('5. Home: back to the top, selection is off screen')
+        Screen.Assert(0x4419AC3C626F9B96)
+    ";
+    run_built(script, tall_chart);
+}
+
+#[test]
+fn check_scroll_wheel_hides_the_tooltip() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(14,2)
+        Screen.Paint('1. Tooltip on the first stack')
+        Screen.Assert(0xDEC017D406B7D7DD)
+        Mouse.Scroll(14,2,down,3)
+        Screen.Paint('2. Wheel down: tooltip hidden, view moved')
+        Screen.Assert(0x9F5B173EE1E71C05)
+        Mouse.Move(14,3)
+        Screen.Paint('3. Tooltip on stack 2')
+        Screen.Assert(0xBF77B5C8B9BC9774)
+    ";
+    run_built(script, tall_chart);
+}
+
+#[test]
+fn check_scroll_on_a_fitting_chart_changes_nothing() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Chart fits, nothing to scroll')
+        Screen.Assert(0xFF06178DBE2048EE)
+        Keyboard.Press(End)
+        Keyboard.Press(Home)
+        Keyboard.Press(Ctrl+Down,3)
+        Keyboard.Press(Ctrl+Up,3)
+        Screen.Paint('2. End, Home, Ctrl+Down and Ctrl+Up: same screen')
+        Screen.Assert(0xFF06178DBE2048EE)
+        Mouse.Scroll(4,6,down,4)
+        Mouse.Scroll(4,6,right,2)
+        Mouse.Scroll(4,6,up,4)
+        Mouse.Scroll(4,6,left,2)
+        Screen.Paint('3. Wheel: same screen')
+        Screen.Assert(0xFF06178DBE2048EE)
+    ";
+    run_script(script, hstackedbarchart::Flags::ScrollBars, POSITIVE);
 }
