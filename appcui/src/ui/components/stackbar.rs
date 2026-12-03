@@ -670,6 +670,45 @@ fn paint_rectangle(surface: &mut Surface, rect: Rect, line_type: LineType, attr:
     surface.draw_rect(rect, line_type, attr);
 }
 
+pub(crate) fn segment_cols(x: i32, len: i16) -> Option<(i32, i32)> {
+    if len > 0 {
+        Some((x, x + len as i32 - 1))
+    } else if len < 0 {
+        Some((x + len as i32, x - 1))
+    } else {
+        None
+    }
+}
+
+pub(crate) fn paint_segment_horizontal(surface: &mut Surface, x: i32, y: i32, thickness: u8, len: i16, mode: StackBarDrawMode, attr: CharAttribute) {
+    let width = len.unsigned_abs();
+    if width == 0 || thickness == 0 {
+        return;
+    }
+    let left = if len > 0 { x } else { x + len as i32 };
+    let rect = Rect::with_size(left, y, width, thickness as u16);
+    match mode {
+        StackBarDrawMode::Fill(fill_type) => surface.fill_rect(rect, fill_type.character(attr)),
+        StackBarDrawMode::Rectangle(line_type) => paint_rectangle_horizontal(surface, rect, line_type, attr, false),
+        StackBarDrawMode::FilledRectangle(line_type) => paint_rectangle_horizontal(surface, rect, line_type, attr, true),
+    }
+}
+
+fn paint_rectangle_horizontal(surface: &mut Surface, rect: Rect, line_type: LineType, attr: CharAttribute, fill: bool) {
+    if rect.right() <= rect.left() {
+        surface.draw_vertical_line(rect.left(), rect.top(), rect.bottom(), line_type, attr);
+        return;
+    }
+    if rect.bottom() <= rect.top() {
+        surface.draw_horizontal_line(rect.left(), rect.top(), rect.right(), line_type, attr);
+        return;
+    }
+    if fill {
+        surface.fill_rect(rect, Character::with_attributes(SpecialChar::Block100, attr));
+    }
+    surface.draw_rect(rect, line_type, attr);
+}
+
 pub(crate) fn resolve_attr(bar: Option<CharAttribute>, default: Option<CharAttribute>, theme: CharAttribute) -> CharAttribute {
     bar.or(default).unwrap_or(theme)
 }

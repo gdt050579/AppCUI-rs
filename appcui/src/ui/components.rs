@@ -28,8 +28,10 @@ pub(crate) use self::bar::BarLayout;
 pub(crate) use self::bar::BarDefaults;
 pub(crate) use self::bar::BarWithLayout;
 pub(crate) use self::stackbar::paint_segment;
+pub(crate) use self::stackbar::paint_segment_horizontal;
 pub(crate) use self::stackbar::resolve_attr;
 pub(crate) use self::stackbar::segment_rows;
+pub(crate) use self::stackbar::segment_cols;
 pub(crate) use self::stackbar::StackWithLayout;
 pub(crate) use self::stackbar::ValueMapping;
 
