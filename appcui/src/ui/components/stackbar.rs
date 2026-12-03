@@ -645,7 +645,7 @@ where
     }
 }
 
-pub(crate) fn paint_segment(surface: &mut Surface, x: i32, y: i32, thickness: u8, len: i16, mode: StackBarDrawMode, attr: CharAttribute) {
+pub(crate) fn paint_segment_vertical(surface: &mut Surface, x: i32, y: i32, thickness: u8, len: i16, mode: StackBarDrawMode, attr: CharAttribute) {
     let height = len.unsigned_abs();
     if height == 0 || thickness == 0 {
         return;
