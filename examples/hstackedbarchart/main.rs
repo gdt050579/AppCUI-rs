@@ -1,40 +1,31 @@
 use appcui::prelude::*;
 
-const COLORS: [Color; 5] = [Color::Red, Color::Green, Color::Aqua, Color::Yellow, Color::Magenta];
-
 fn main() -> Result<(), appcui::system::Error> {
     App::new()
         .window(|| {
             let mut win = window!("'Horizontal stacked bars',a:c,w:74,h:20");
-            let mut chart = HStackedBarChart::<i32>::new(
-                layout!("d:f"),
-                hstackedbarchart::Flags::ScrollBars | hstackedbarchart::Flags::ShowZeroLineOnXAxis | hstackedbarchart::Flags::DimBarsOnSelection,
-            );
-            chart.set_default_bar_height(1);
-            chart.set_default_bar_spacing(1);
-            chart.set_yaxis_label_mode(hstackedbarchart::YAxisLabelMode::StackLabels);
-            let months = [
-                ("Jan", [12, 5, 3, 4, -3]),
-                ("Feb", [25, 8, 6, 3, 0]),
-                ("Mar", [8, 4, 6, 2, -6]),
-                ("Apr", [10, 4, 30, 5, -2]),
-                ("May", [14, 2, 9, 4, 0]),
-                ("Jun", [16, 3, 14, 3, -8]),
-                ("Jul", [10, 2, 12, 2, -4]),
-                ("Aug", [19, 1, 8, 4, 0]),
-                ("Sep", [15, 5, 17, 5, -5]),
-                ("Oct", [11, 2, 16, 6, -1]),
-                ("Nov", [18, 1, 10, 4, 0]),
-                ("Dec", [20, 2, 9, 2, -7]),
-            ];
-            for (name, values) in months {
-                let bars = values
-                    .iter()
-                    .zip(COLORS)
-                    .map(|(value, color)| StackBarBuilder::new(*value).attr(CharAttribute::with_fore_color(color)).build());
-                chart.add_stack(BarsStackBuilder::new().label(name).bars(bars).build());
-            }
-            win.add(chart);
+            win.add(hstackedbarchart!(
+                "i32,
+                 d:f,
+                 flags: ScrollBars+ShowZeroLineOnXAxis+DimBarsOnSelection,
+                 dbh: 1,
+                 dbs: 1,
+                 ylabels: StackLabels,
+                 stacks: [
+                    {Jan, bars: [{12, attr: red}, {5, attr: green}, {3, attr: aqua}, {4, attr: yellow}, {-3, attr: magenta}]},
+                    {Feb, bars: [{25, attr: red}, {8, attr: green}, {6, attr: aqua}, {3, attr: yellow}, {0, attr: magenta}]},
+                    {Mar, bars: [{8, attr: red}, {4, attr: green}, {6, attr: aqua}, {2, attr: yellow}, {-6, attr: magenta}]},
+                    {Apr, bars: [{10, attr: red}, {4, attr: green}, {30, attr: aqua}, {5, attr: yellow}, {-2, attr: magenta}]},
+                    {May, bars: [{14, attr: red}, {2, attr: green}, {9, attr: aqua}, {4, attr: yellow}, {0, attr: magenta}]},
+                    {Jun, bars: [{16, attr: red}, {3, attr: green}, {14, attr: aqua}, {3, attr: yellow}, {-8, attr: magenta}]},
+                    {Jul, bars: [{10, attr: red}, {2, attr: green}, {12, attr: aqua}, {2, attr: yellow}, {-4, attr: magenta}]},
+                    {Aug, bars: [{19, attr: red}, {1, attr: green}, {8, attr: aqua}, {4, attr: yellow}, {0, attr: magenta}]},
+                    {Sep, bars: [{15, attr: red}, {5, attr: green}, {17, attr: aqua}, {5, attr: yellow}, {-5, attr: magenta}]},
+                    {Oct, bars: [{11, attr: red}, {2, attr: green}, {16, attr: aqua}, {6, attr: yellow}, {-1, attr: magenta}]},
+                    {Nov, bars: [{18, attr: red}, {1, attr: green}, {10, attr: aqua}, {4, attr: yellow}, {0, attr: magenta}]},
+                    {Dec, bars: [{20, attr: red}, {2, attr: green}, {9, attr: aqua}, {2, attr: yellow}, {-7, attr: magenta}]}
+                ]"
+            ));
             win
         })
         .run()
