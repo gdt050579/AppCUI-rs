@@ -458,6 +458,10 @@ name = "vstackedbarchart"
 path = "vstackedbarchart/main.rs"
 
 [[example]]
+name = "hstackedbarchart"
+path = "hstackedbarchart/main.rs"
+
+[[example]]
 name = "piechart"
 path = "piechart/main.rs"
 
