@@ -266,6 +266,15 @@ where
         }
         self.repaint_surface();
     }
+    #[inline(always)]
+    #[cfg(test)]
+    pub(super) fn xaxis_format(&self) -> &FormatNumber {
+        if matches!(self.scale, StackBarScale::Percentage) {
+            &self.percentage_format
+        } else {
+            &self.number_format
+        }
+    }
     fn refresh_thickness(&mut self) {
         let defaults = self.defaults;
         for entry in self.stacks.iter_mut() {
