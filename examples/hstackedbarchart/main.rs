@@ -10,7 +10,7 @@ fn main() -> Result<(), appcui::system::Error> {
                 layout!("d:f"),
                 hstackedbarchart::Flags::ScrollBars | hstackedbarchart::Flags::ShowZeroLineOnXAxis | hstackedbarchart::Flags::DimBarsOnSelection,
             );
-            chart.set_default_bar_height(2);
+            chart.set_default_bar_height(1);
             chart.set_default_bar_spacing(1);
             chart.set_yaxis_label_mode(hstackedbarchart::YAxisLabelMode::StackLabels);
             let months = [
