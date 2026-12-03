@@ -12,6 +12,7 @@ pub(crate) mod datepicker;
 pub(crate) mod dropdownlist;
 pub(crate) mod graphview;
 pub(crate) mod hbarchart;
+pub(crate) mod hstackedbarchart;
 pub(crate) mod heatmap;
 pub(crate) mod hline;
 pub(crate) mod hslider;
