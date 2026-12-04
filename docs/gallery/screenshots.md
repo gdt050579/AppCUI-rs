@@ -92,6 +92,7 @@ A visual tour of AppCUI-rs. Each category shows one quick preview; expand for mo
 | <img src="img/charts/usagechart.gif" >       | **Usage Chart** <br> * **Code:** [examples/usagechart_editor](https://github.com/gdt050579/AppCUI-rs/tree/main/examples/usagechart_editor) <br> * **Description:** A horizontal bar split into segments that share one total, with a per-segment fill and a hover tooltip.                                |
 | <img src="img/charts/heatmap.gif" >          | **HeatMap** <br> * **Code:** [examples/heatmap_editor](https://github.com/gdt050579/AppCUI-rs/tree/main/examples/heatmap_editor) <br> * **Description:** A heatmap with a scale, axes, and per-cell appearance where you can edit the way each cell is drawn.                                             |
 | <img src="img/charts/vstackedbarchart.gif" > | **VStackedBarChart** <br> * **Code:** [examples/vstackedbarchart_editor](https://github.com/gdt050579/AppCUI-rs/tree/main/examples/vstackedbarchart_editor) <br> * **Description:** A stacked vertical bar chart with a scale, axes, and per-bar appearance where you can edit the way each bar is drawn. |
+| <img src="img/charts/hstackedbarchart.gif" > | **HStackedBarChart** <br> * **Code:** [examples/hstackbarchart_editor](https://github.com/gdt050579/AppCUI-rs/tree/main/examples/hstackbarchart_editor) <br> * **Description:** A stacked horizontal bar chart with a scale, axes, and per-bar appearance where you can edit the way each bar is drawn. |
 
 </details>
 
