@@ -51,6 +51,7 @@ use crate::{
         usagechart::events::UsageChartEvents,
         heatmap::events::GenericHeatMapEvents,
         vstackedbarchart::events::GenericVStackedBarChartEvents,
+        hstackedbarchart::events::GenericHStackedBarChartEvents,
     },
 };
 
@@ -275,6 +276,7 @@ pub trait Control:
     + UsageChartEvents
     + GenericHeatMapEvents
     + GenericVStackedBarChartEvents
+    + GenericHStackedBarChartEvents
 {
 }
 

@@ -394,6 +394,10 @@ name = "vstackbarchart_editor"
 path = "vstackbarchart_editor/main.rs"
 
 [[example]]
+name = "hstackbarchart_editor"
+path = "hstackbarchart_editor/main.rs"
+
+[[example]]
 name = "hbarchart_editor"
 path = "hbarchart_editor/main.rs"
 
@@ -456,6 +460,10 @@ path = "hbarchart/main.rs"
 [[example]]
 name = "vstackedbarchart"
 path = "vstackedbarchart/main.rs"
+
+[[example]]
+name = "hstackedbarchart"
+path = "hstackedbarchart/main.rs"
 
 [[example]]
 name = "piechart"

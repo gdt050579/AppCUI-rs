@@ -134,6 +134,7 @@ pub mod linechart;
 pub mod usagechart;
 pub mod heatmap;
 pub mod vstackedbarchart;
+pub mod hstackedbarchart;
 
 // re-export
 pub use common::ControlBase;
@@ -197,3 +198,4 @@ pub use markdown_composer::MarkdownComposer;
 pub use usagechart::UsageChart;
 pub use heatmap::HeatMap;
 pub use vstackedbarchart::VStackedBarChart;
+pub use hstackedbarchart::HStackedBarChart;

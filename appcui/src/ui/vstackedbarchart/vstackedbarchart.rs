@@ -1,5 +1,5 @@
 use super::events::{EventData, EventType};
-use crate::ui::components::{paint_segment, resolve_attr, segment_rows, StackWithLayout, ValueMapping};
+use crate::ui::components::{paint_segment_vertical, resolve_attr, segment_rows, StackWithLayout, ValueMapping};
 use super::{BarsStack, Flags, StackBarDrawMode, StackBarScale, XAxisLabelFormat, XAxisLabelMode};
 use crate::prelude::*;
 use crate::ui::components::BarSpan;
@@ -907,7 +907,7 @@ where
                 };
                 let attr = resolve_attr(bar.attr(), defaults.attr, theme_attr);
                 let mode = bar.draw_mode().unwrap_or(defaults.draw_mode);
-                paint_segment(&mut self.surface, x, zero_row - segment.offset as i32, thickness, segment.len, mode, attr);
+                paint_segment_vertical(&mut self.surface, x, zero_row - segment.offset as i32, thickness, segment.len, mode, attr);
             }
             index += 1;
         }

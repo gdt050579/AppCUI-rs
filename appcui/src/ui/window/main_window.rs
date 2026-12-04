@@ -1,9 +1,43 @@
+//! The application's main window.
+//!
+//! [`MainWindow`] is a borderless [`Window`] that fills the desktop. Start the
+//! application with [`App::main_window`](crate::system::App::main_window), or store
+//! a `MainWindow` in the `base` field of a type annotated with `#[MainWindow]`.
+
 use self::{common::StatusFlags, keyselector::events::KeySelectorEvents};
 
 use super::{Flags, Type, Window};
 use crate::prelude::*;
 use std::ops::{Deref, DerefMut};
 
+/// A borderless window that fills the desktop and hosts the application's controls.
+///
+/// `MainWindow` wraps a [`Window`] and dereferences to it, so methods such as
+/// [`add`](Window::add), [`toolbar`](Window::toolbar), and [`set_title`](Window::set_title)
+/// are available on this type. The window has no title bar, no close button, and a
+/// fixed position. Its layout fills the parent.
+///
+/// Pass [`MainWindow::new`] to [`App::main_window`](crate::system::App::main_window)
+/// to run a single-window application. A custom window built with `#[MainWindow]`
+/// stores this value in its `base` field and implements event traits such as
+/// [`WindowEvents`](crate::ui::window::events::WindowEvents).
+///
+/// While the window is not in resize mode, Enter calls
+/// [`WindowEvents::on_accept`](crate::ui::window::events::WindowEvents::on_accept).
+/// Escape calls [`WindowEvents::on_cancel`](crate::ui::window::events::WindowEvents::on_cancel).
+/// When that method returns [`ActionRequest::Allow`](crate::prelude::ActionRequest::Allow),
+/// the application loop ends.
+///
+/// # Example
+/// ```rust, no_run
+/// use appcui::prelude::*;
+///
+/// fn main() -> Result<(), appcui::system::Error> {
+///     App::main_window(MainWindow::new)
+///         .size(Size::new(40, 10))
+///         .run()
+/// }
+/// ```
 #[repr(C)]
 pub struct MainWindow {
     base: Window,
@@ -21,6 +55,22 @@ impl DerefMut for MainWindow {
     }
 }
 impl MainWindow {
+    /// Creates a borderless main window that fills its parent.
+    ///
+    /// The window has an empty title, a normal background, and the flags
+    /// [`Flags::NoCloseButton`], [`Flags::NoTitle`], and [`Flags::FixedPosition`].
+    /// Its frame type is [`Type::Borderless`].
+    ///
+    /// # Example
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// fn demo_window() -> MainWindow {
+    ///     let mut win = MainWindow::new();
+    ///     win.add(label!("'Hello',a:c,w:5,h:1"));
+    ///     win
+    /// }
+    /// ```
     pub fn new() -> Self {
         Self {
             base: Window::internal_create(
@@ -78,6 +128,7 @@ impl GenericLineChartEvents for MainWindow {}
 impl UsageChartEvents for MainWindow {}
 impl GenericHeatMapEvents for MainWindow {}
 impl GenericVStackedBarChartEvents for MainWindow {}
+impl GenericHStackedBarChartEvents for MainWindow {}
 impl OnDefaultAction for MainWindow {}
 impl WindowControl for MainWindow {}
 impl OnExpand for MainWindow {}

@@ -122,6 +122,7 @@ pub fn CustomControl(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -135,6 +136,45 @@ pub fn CustomControl(args: TokenStream, input: TokenStream) -> TokenStream {
     procmacro_builder::build(args, input, BaseControlType::CustomControl, &mut config)
 }
 
+/// Creates a custom container that can host child controls.
+/// The general format is: `#[CustomContainer(overwrite = ..., events = ...)]`
+///
+/// The struct is backed by [`ContainerBase`](https://docs.rs/appcui/latest/appcui/ui/struct.ContainerBase.html).
+/// Traits that are not listed receive a default implementation.
+///
+/// The **overwrite** parameter selects raw-event traits to implement yourself:
+/// * OnPaint
+/// * OnKeyPressed
+/// * OnMouseEvent
+/// * OnDefaultAction
+/// * OnResize
+/// * OnFocus
+/// * OnExpand
+/// * OnSiblingSelected
+/// * OnThemeChanged
+///
+/// The **events** parameter selects child-control events the container can handle:
+/// * MenuEvents
+/// * AppBarEvents
+/// * CommandBarEvents
+/// * TimerEvents
+///
+/// Combine traits with `+`.
+///
+/// # Example
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// #[CustomContainer(overwrite = OnPaint)]
+/// struct MyPanel {
+///     // custom data
+/// }
+/// impl OnPaint for MyPanel {
+///     fn on_paint(&self, surface: &mut Surface, theme: &Theme) {
+///         // clipping is already set
+///     }
+/// }
+/// ```
 #[allow(non_snake_case)]
 #[proc_macro_attribute]
 pub fn CustomContainer(args: TokenStream, input: TokenStream) -> TokenStream {
@@ -199,6 +239,7 @@ pub fn CustomContainer(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
 
@@ -299,6 +340,7 @@ pub fn Window(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::Default);
 
@@ -311,6 +353,42 @@ pub fn Window(args: TokenStream, input: TokenStream) -> TokenStream {
     procmacro_builder::build(args, input, BaseControlType::Window, &mut config)
 }
 
+/// Creates a modal window that can handle events from its child controls.
+/// The general format is: `#[ModalWindow(events = ..., response = ...)]`
+///
+/// `response` names the type returned when the dialog closes, for example
+/// `response = MyAnswer`. The window then behaves as `ModalWindow<MyAnswer>`.
+///
+/// The only raw event that can be overwritten is **OnThemeChanged**.
+/// Paint, resize, focus, keyboard, and mouse handling stay on the base window.
+///
+/// The **events** parameter selects child-control traits to implement.
+/// A trait that is not listed receives a default implementation.
+/// Accepted traits are:
+/// * ButtonEvents, CheckBoxEvents, RadioBoxEvents, ThreeStateBoxEvents, ToggleButtonEvents
+/// * WindowEvents, MenuEvents, AppBarEvents, CommandBarEvents, ToolBarEvents, DesktopEvents
+/// * ColorPickerEvents, PasswordEvents, KeySelectorEvents, TextFieldEvents, RichTextFieldEvents, MarkdownComposerEvents
+/// * ComboBoxEvents, DatePickerEvents, TimePickerEvents, ListBoxEvents, PathFinderEvents, MarkdownEvents
+/// * AccordionEvents, TabEvents, CharPickerEvents, PieChartEvents, LineChartEvents, UsageChartEvents, HeatMapEvents
+/// * HyperLinkEvents, TimerEvents
+/// * Generic controls, which take their value type: `SelectorEvents<T>`, `DropDownListEvents<T>`,
+///   `NumericSelectorEvents<T>`, `HSliderEvents<T>`, `ListViewEvents<T>`, `BufferViewEvents<T>`,
+///   `TreeViewEvents<T>`, `GraphViewEvents<T>`, `BackgroundTaskEvents<T>`, `VBarChartEvents<T>`,
+///   `HBarChartEvents<T>`, `VStackedBarChartEvents<T>`, `HStackedBarChartEvents<T>`
+///
+/// Combine traits with `+` or list them in brackets.
+///
+/// # Example
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// #[ModalWindow(events = ButtonEvents+WindowEvents, response = bool)]
+/// struct ConfirmDialog {
+///     // custom data
+/// }
+/// impl ButtonEvents for ConfirmDialog { /* ... */ }
+/// impl WindowEvents for ConfirmDialog { /* ... */ }
+/// ```
 #[allow(non_snake_case)]
 #[proc_macro_attribute]
 pub fn ModalWindow(args: TokenStream, input: TokenStream) -> TokenStream {
@@ -375,6 +453,7 @@ pub fn ModalWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -388,6 +467,33 @@ pub fn ModalWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     procmacro_builder::build(args, input, BaseControlType::ModalWindow, &mut config)
 }
 
+/// Creates the application's main window and lets it handle events from its child controls.
+/// The general format is: `#[MainWindow(events = ...)]`
+///
+/// The only raw event that can be overwritten is **OnThemeChanged**.
+/// Paint, resize, focus, keyboard, and mouse handling stay on the base window.
+///
+/// The **events** parameter selects child-control traits to implement.
+/// A trait that is not listed receives a default implementation.
+/// Accepted traits are the same as for [`ModalWindow`], plus **CustomEvents**.
+/// Generic controls take their value type, for example `ListViewEvents<MyItem>` or `VBarChartEvents<i32>`.
+///
+/// `commands` declares command-bar or menu command names when `CommandBarEvents` or `MenuEvents`
+/// is listed. `custom_events` names extra event traits to generate, each ending in `Events`.
+///
+/// Combine traits with `+` or list them in brackets.
+///
+/// # Example
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// #[MainWindow(events = ButtonEvents+WindowEvents)]
+/// struct MyWindow {
+///     // custom data
+/// }
+/// impl ButtonEvents for MyWindow { /* ... */ }
+/// impl WindowEvents for MyWindow { /* ... */ }
+/// ```
 #[allow(non_snake_case)]
 #[proc_macro_attribute]
 pub fn MainWindow(args: TokenStream, input: TokenStream) -> TokenStream {
@@ -453,6 +559,7 @@ pub fn MainWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::Default);
@@ -555,6 +662,7 @@ pub fn Desktop(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::UsageChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -1260,11 +1368,59 @@ pub fn password(input: TokenStream) -> TokenStream {
     crate::controls::password::create(input)
 }
 
+/// Creates a [`Window`](https://docs.rs/appcui/latest/appcui/ui/struct.Window.html).
+/// The format is `window!("attributes")` where the attributes are pairs of key-value, separated by comma.
+///
+/// # Parameters
+/// * `title`, `caption`, or `text` (first positional parameter) - Window title
+/// * `flags` - Initialization flags (optional). Can be:
+///   - **Sizeable** - The user can resize the window
+///   - **NoCloseButton** - Hides the close button
+///   - **FixedPosition** - The window cannot be dragged
+///   - **NoTitle** - Hides the title text
+///   - Combine flags with `+`
+/// * `type` - Border style (optional). Can be **Classic** (default), **Rounded**, **Panel**, or **Borderless**
+/// * `background`, `back`, or `bg` - Background tint (optional). Can be **Normal** (default), **Error**, **Warning**, or **Notification**
+/// * `tag` - Short text shown in the title bar (optional)
+/// * `hotkey`, `hot-key`, or `key` - Focus hotkey (optional). Use a key such as `Alt+F` or **auto**
+/// * Position and size:
+///   - `x`, `y` - Position coordinates
+///   - `width`/`w`, `height`/`h` - Window dimensions
+/// * Layout:
+///   - `align`/`a` - Alignment: Left, Right, Top, Bottom, Center, and the corner variants
+///   - `dock`/`d` - Docking: Left, Right, Top, Bottom, Fill
+/// * Margins: `left`/`l`, `right`/`r`, `top`/`t`, `bottom`/`b`
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// let win = window!("'Editor', d:f");
+/// let win = window!("title: 'Settings', type: Rounded, flags: Sizeable+FixedPosition, background: Warning");
+/// ```
 #[proc_macro]
 pub fn window(input: TokenStream) -> TokenStream {
     crate::controls::window::create(input)
 }
 
+/// Creates a toolbar item for a window toolbar.
+/// The format is `toolbaritem!("attributes")` where the attributes are pairs of key-value, separated by comma.
+///
+/// # Parameters
+/// * `caption` or `text` (first positional parameter) - Text drawn on the item
+/// * `type` (required) - One of **Label**, **Button**, **CheckBox**, or **SingleChoice**
+/// * `checked` or `check` - Initial checked state for a **CheckBox** (optional, default `false`)
+/// * `tooltip` - Hover text (optional)
+/// * `visible` - When `false`, the item starts hidden (optional)
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// let label = toolbaritem!("first, type: label");
+/// let button = toolbaritem!("'+', type: button, tooltip: 'Click to increase'");
+/// let check = toolbaritem!("caption: 'Wrap', type: CheckBox, checked: true");
+/// ```
 #[proc_macro]
 pub fn toolbaritem(input: TokenStream) -> TokenStream {
     crate::controls::toolbaritem::create(input)
@@ -3086,9 +3242,164 @@ pub fn vbarchart(input: TokenStream) -> TokenStream {
     crate::controls::vbarchart::create(input)
 }
 
+/// Creates a vertical stacked bar chart.
+/// The format is `vstackedbarchart!("attributes")` where the attributes are pairs of key-value, separated by comma.
+///
+/// Each stack is a column. Positive segments grow upward from zero and negative segments grow downward.
+///
+/// # Parameters
+/// * `type` or `class` (required, first positional parameter) - Numeric type of the segments (for example `i32` or `f64`)
+/// * `stacks`, `values`, or `data` - Initial stacks (optional). Each entry is a list of segment values, or a stack description:
+///   - `[1, 2, {3, label: 'tax'}]`
+///   - `{label: 'Q1', width: 3, space: 1, bars: [1, 2]}` (the first positional value is the label)
+///   - `bars` / `values` / `data` - Segments of that stack
+///   - `width` / `w` / `thickness` - Column thickness in cells (0 to 255)
+///   - `space` / `spacing` / `s` - Gap in cells before the column (0 to 255)
+///   - A segment is a number, or `{value, label: 'tax', attr: red, dm: Fill(Shade50)}`
+///   - `value` / `val` / `v` - Segment value (required; also the first positional value)
+///   - `label` / `text` / `caption` - Segment or stack label
+///   - `attr` / `attribute` / `charattr` - Character attribute, using the same syntax as [`charattr!`]
+///   - `draw-mode` / `drawmode` / `dm` / `mode` - Draw mode for this segment (same values as `draw-mode` below)
+/// * `flags` - Control flags (optional). Can be:
+///   - **ScrollBars** - Shows a horizontal scroll bar when the stacks are wider than the control
+///   - **DimBarsOnSelection** - Draws unselected stacks with the inactive chart color
+///   - **ShowZeroLineOnYAxis** - Draws a solid line at value zero while the Y-axis grid is visible
+///   - Combine flags with `+`
+/// * `scale`, `stacks-scale`, `stacksscale`, or `ss` - How totals map onto the plot height (optional). Can be:
+///   - **FromZero** or **zero** - Stacks grow from zero (default)
+///   - **FitData** or **fit** - Stretches the smallest and largest totals across the plot
+///   - **Fixed(min, max)** or **fix(min, max)** - Fixed range
+///   - **FromZeroMinRange(min, max)**, **zero-min-range(min, max)**, or **fromzerominrange(min, max)** - From zero, covering at least `min` and `max`
+///   - **Percentage** or **percent** - Each stack's absolute values sum to 100%
+/// * `default-bar-width`, `dbw`, `barwidth`, `bar-width`, or `bw` - Default column thickness, from 1 to 100 (optional)
+/// * `default-bar-spacing`, `dbs`, `bar-spacing`, `spacing`, `space`, or `s` - Default gap before a column, from 0 to 100 (optional)
+/// * `default-bar-draw-mode`, `dbdm`, `bar-draw-mode`, `draw-mode`, or `dm` - Default draw mode (optional). Can be:
+///   - **Fill** or **Fill(kind)** - `Solid` (default), `Shade75`, `Shade50`, `Shade25`, `Braille`, `Checkerboard`, `Grid`, `GridDouble`, `CrossHatch`, `Dashed`, `DiagonalUp`, `DiagonalDown`, `Notched`, or a character such as `'#'`
+///   - **Rectangle** or **Rect**, or **FilledRectangle** / **FilledRect** - line kind `Single` (default), `Double`, `SingleThick` (also `Thick`), `Border`, `Ascii`, `AsciiRound`, `SingleRound` (also `Round`), or `Braille`
+/// * `default-bar-attr`, `bar-attr`, `barattr`, `bar-color`, or `barcolor` - Default segment color (optional), using the same syntax as [`charattr!`]
+/// * `numeric-format` or `nf` - Format for axis labels and tooltips (optional), using the same syntax as [`numericformat!`]
+/// * `percentage-format` or `pf` - Format used while the scale is **Percentage**, and for the share shown in a tooltip (optional)
+/// * `xlabels`, `x-labels`, `xl`, `xaxis`, or `x-axis` - Labels under the columns (optional). Can be:
+///   - **None** - No category axis
+///   - **Index(start)** - Labels stack `i` with `start + i`
+///   - **StackLabels**, **stack-labels**, or **labels** - Uses each stack's own label
+///   - A list of spans: `[{0, 3, 'Q1'}, {3, 3, 'Q2'}]`. The first value is the starting stack index and the second is how many stacks the label covers. Named keys are `start`, `end` or `count`, and `label`, `text`, or `caption`
+/// * `yaxis-width`, `y-axis-width`, or `yw` - Characters reserved for Y-axis labels, from 1 to 32 (optional)
+/// * `yaxis-step`, `y-axis-step`, `ystep`, or `step` - Rows between grid lines, from 1 to 255 (optional)
+/// * `yaxis-visible`, `y-axis-visible`, or `yaxis` - Shows or hides the Y axis (optional boolean)
+/// * `yaxis-grid`, `y-axis-grid`, or `grid` - Shows or hides the horizontal grid (optional boolean)
+/// * `left-scroll-margin` or `lsm` - Left scroll margin in characters (optional)
+/// * Position and size:
+///   - `x`, `y` - Position coordinates
+///   - `width`/`w`, `height`/`h` - Control dimensions
+/// * Layout:
+///   - `align`/`a` - Alignment: Left, Right, Top, Bottom, Center, and the corner variants
+///   - `dock`/`d` - Docking: Left, Right, Top, Bottom, Fill
+/// * Margins: `left`/`l`, `right`/`r`, `top`/`t`, `bottom`/`b`
+/// * State: `enabled`, `visible`
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// let chart = vstackedbarchart!("i32, d:f, stacks: [[1, 2], [3, 4, 5]]");
+///
+/// let chart = vstackedbarchart!(
+///     "type: i32,
+///     flags: ScrollBars+ShowZeroLineOnYAxis,
+///     scale: Fixed(0, 100),
+///     dbw: 3,
+///     dm: Fill(Shade50),
+///     xlabels: Index(1),
+///     yw: 8,
+///     step: 2,
+///     x:1, y:1, width: 50, height: 15,
+///     stacks: [{label: Q1, bars: [10, 40]}, [70, 20]]"
+/// );
+/// ```
 #[proc_macro]
 pub fn vstackedbarchart(input: TokenStream) -> TokenStream {
     crate::controls::vstackedbarchart::create(input)
+}
+
+/// Creates a horizontal stacked bar chart.
+/// The format is `hstackedbarchart!("attributes")` where the attributes are pairs of key-value, separated by comma.
+///
+/// Each stack is a row. Positive segments grow to the right of zero and negative segments grow to the left.
+///
+/// # Parameters
+/// * `type` or `class` (required, first positional parameter) - Numeric type of the segments (for example `i32` or `f64`)
+/// * `stacks`, `values`, or `data` - Initial stacks (optional). Each entry is a list of segment values, or a stack description:
+///   - `[1, 2, {3, label: 'tax'}]`
+///   - `{label: 'Q1', height: 3, space: 1, bars: [1, 2]}` (the first positional value is the label)
+///   - `bars` / `values` / `data` - Segments of that stack
+///   - `height` / `h` / `thickness` - Row thickness in cells (0 to 255)
+///   - `space` / `spacing` / `s` - Gap in cells before the row (0 to 255)
+///   - A segment is a number, or `{value, label: 'tax', attr: red, dm: Rectangle}`
+///   - `value` / `val` / `v` - Segment value (required; also the first positional value)
+///   - `label` / `text` / `caption` - Segment or stack label
+///   - `attr` / `attribute` / `charattr` - Character attribute, using the same syntax as [`charattr!`]
+///   - `draw-mode` / `drawmode` / `dm` / `mode` - Draw mode for this segment (same values as `draw-mode` below)
+/// * `flags` - Control flags (optional). Can be:
+///   - **ScrollBars** - Shows a vertical scroll bar when the stacks are taller than the control
+///   - **DimBarsOnSelection** - Draws unselected stacks with the inactive chart color
+///   - **ShowZeroLineOnXAxis** - Draws a solid line at value zero while the X-axis grid is visible
+///   - Combine flags with `+`
+/// * `scale`, `stacks-scale`, `stacksscale`, or `ss` - How totals map onto the plot width (optional). Can be:
+///   - **FromZero** or **zero** - Stacks grow from zero (default)
+///   - **FitData** or **fit** - Stretches the smallest and largest totals across the plot
+///   - **Fixed(min, max)** or **fix(min, max)** - Fixed range
+///   - **FromZeroMinRange(min, max)**, **zero-min-range(min, max)**, or **fromzerominrange(min, max)** - From zero, covering at least `min` and `max`
+///   - **Percentage** or **percent** - Each stack's absolute values sum to 100%
+/// * `default-bar-height`, `dbh`, `barheight`, `bar-height`, or `bh` - Default row thickness, from 1 to 100 (optional)
+/// * `default-bar-spacing`, `dbs`, `bar-spacing`, `spacing`, `space`, or `s` - Default gap before a row, from 0 to 100 (optional)
+/// * `default-bar-draw-mode`, `dbdm`, `bar-draw-mode`, `draw-mode`, or `dm` - Default draw mode (optional). Can be:
+///   - **Fill** or **Fill(kind)** - `Solid` (default), `Shade75`, `Shade50`, `Shade25`, `Braille`, `Checkerboard`, `Grid`, `GridDouble`, `CrossHatch`, `Dashed`, `DiagonalUp`, `DiagonalDown`, `Notched`, or a character such as `'#'`
+///   - **Rectangle** or **Rect**, or **FilledRectangle** / **FilledRect** - line kind `Single` (default), `Double`, `SingleThick` (also `Thick`), `Border`, `Ascii`, `AsciiRound`, `SingleRound` (also `Round`), or `Braille`
+/// * `default-bar-attr`, `bar-attr`, `barattr`, `bar-color`, or `barcolor` - Default segment color (optional), using the same syntax as [`charattr!`]
+/// * `numeric-format` or `nf` - Format for axis labels and tooltips (optional), using the same syntax as [`numericformat!`]
+/// * `percentage-format` or `pf` - Format used while the scale is **Percentage**, and for the share shown in a tooltip (optional)
+/// * `ylabels`, `y-labels`, `yl`, `yaxis`, or `y-axis` - Labels beside the rows (optional). Can be:
+///   - **None** - No category axis
+///   - **Index(start)** - Labels stack `i` with `start + i`
+///   - **StackLabels**, **stack-labels**, or **labels** - Uses each stack's own label
+///   - A list of spans: `[{0, 3, 'Q1'}, {3, 3, 'Q2'}]`. The first value is the starting stack index and the second is how many stacks the label covers. Named keys are `start`, `end` or `count`, and `label`, `text`, or `caption`
+/// * `yaxis-width`, `y-axis-width`, or `yw` - Characters reserved for Y-axis labels, from 1 to 32 (optional)
+/// * `xaxis-step`, `x-axis-step`, `xstep`, or `step` - Columns between grid lines, from 1 to 255 (optional)
+/// * `xaxis-visible`, `x-axis-visible`, or `xaxis` - Shows or hides the X axis (optional boolean)
+/// * `xaxis-grid`, `x-axis-grid`, or `grid` - Shows or hides the vertical grid (optional boolean)
+/// * `left-scroll-margin` or `lsm` - Left scroll margin in characters (optional)
+/// * Position and size:
+///   - `x`, `y` - Position coordinates
+///   - `width`/`w`, `height`/`h` - Control dimensions
+/// * Layout:
+///   - `align`/`a` - Alignment: Left, Right, Top, Bottom, Center, and the corner variants
+///   - `dock`/`d` - Docking: Left, Right, Top, Bottom, Fill
+/// * Margins: `left`/`l`, `right`/`r`, `top`/`t`, `bottom`/`b`
+/// * State: `enabled`, `visible`
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// let chart = hstackedbarchart!("i32, d:f, stacks: [[1, 2], [3, 4, 5]]");
+///
+/// let chart = hstackedbarchart!(
+///     "type: i32,
+///     flags: ScrollBars+ShowZeroLineOnXAxis,
+///     scale: percentage,
+///     dbh: 2,
+///     dm: Fill(Shade50),
+///     ylabels: Index(1),
+///     yw: 8,
+///     step: 4,
+///     x:1, y:1, width: 50, height: 15,
+///     stacks: [{label: Q1, height: 3, bars: [10, {4, label: returns}]}, [70, 20]]"
+/// );
+/// ```
+#[proc_macro]
+pub fn hstackedbarchart(input: TokenStream) -> TokenStream {
+    crate::controls::hstackedbarchart::create(input)
 }
 
 /// Creates a new horizontal bar chart for a numeric series.

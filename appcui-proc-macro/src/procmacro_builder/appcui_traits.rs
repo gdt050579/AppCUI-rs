@@ -70,6 +70,7 @@ pub(crate) enum AppCUITrait {
     UsageChartEvents = 61,
     GenericHeatMapEvents = 62,
     GenericVStackedBarChartEvents = 63,
+    GenericHStackedBarChartEvents = 64,
 }
 
 #[repr(u8)]
@@ -150,6 +151,7 @@ impl AppCUITrait {
             AppCUITrait::UsageChartEvents => "UsageChartEvents",
             AppCUITrait::GenericHeatMapEvents => "HeatMapEvents",
             AppCUITrait::GenericVStackedBarChartEvents => "VStackedBarChartEvents",
+            AppCUITrait::GenericHStackedBarChartEvents => "HStackedBarChartEvents",
         }
     }
     pub(crate) fn trait_type(&self) -> TraitType {
@@ -221,6 +223,7 @@ impl AppCUITrait {
             AppCUITrait::UsageChartEvents => TraitType::ControlEvent,
             AppCUITrait::GenericHeatMapEvents => TraitType::ControlEvent,
             AppCUITrait::GenericVStackedBarChartEvents => TraitType::ControlEvent,
+            AppCUITrait::GenericHStackedBarChartEvents => TraitType::ControlEvent,
         }
     }
     pub(crate) fn basefallback_implementation(&self) -> &'static str {
@@ -292,6 +295,7 @@ impl AppCUITrait {
             AppCUITrait::UsageChartEvents => "",
             AppCUITrait::GenericHeatMapEvents => "",
             AppCUITrait::GenericVStackedBarChartEvents => "",
+            AppCUITrait::GenericHStackedBarChartEvents => "",
         }
     }
     pub(crate) fn default_implementation(&self) -> &'static str {
@@ -363,6 +367,7 @@ impl AppCUITrait {
             AppCUITrait::UsageChartEvents => "impl$(TEMPLATE_TYPE) UsageChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericHeatMapEvents => "impl$(TEMPLATE_TYPE) GenericHeatMapEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericVStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericVStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
+            AppCUITrait::GenericHStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericHStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
         }
     }
     pub(crate) fn is_generic(&self) -> bool {
@@ -382,6 +387,7 @@ impl AppCUITrait {
                 | AppCUITrait::GenericLineChartEvents
                 | AppCUITrait::GenericHeatMapEvents
                 | AppCUITrait::GenericVStackedBarChartEvents
+                | AppCUITrait::GenericHStackedBarChartEvents
         )
     }
     pub(crate) fn new(name: &str) -> Option<AppCUITrait> {
@@ -442,6 +448,7 @@ impl AppCUITrait {
             "UsageChartEvents" | "UsageChart" => Some(AppCUITrait::UsageChartEvents),
             "HeatMapEvents" | "HeatMap" => Some(AppCUITrait::GenericHeatMapEvents),
             "VStackedBarChartEvents" | "VStackedBarChart" => Some(AppCUITrait::GenericVStackedBarChartEvents),
+            "HStackedBarChartEvents" | "HStackedBarChart" => Some(AppCUITrait::GenericHStackedBarChartEvents),
             _ => None,
         }
     }
@@ -514,6 +521,7 @@ impl AppCUITrait {
             61 => Some(AppCUITrait::UsageChartEvents),
             62 => Some(AppCUITrait::GenericHeatMapEvents),
             63 => Some(AppCUITrait::GenericVStackedBarChartEvents),
+            64 => Some(AppCUITrait::GenericHStackedBarChartEvents),
             _ => None,
         };
         result?;
