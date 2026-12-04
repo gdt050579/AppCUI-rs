@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Untracked]
+
+### Fixed
+- Mouse wheel events are no longer dropped while a mouse button is held down on a control. The
+  control that has the mouse locked (the one that received `MouseEvent::Pressed`) now receives
+  `MouseEvent::Wheel` the same way it receives `Drag` and `Released`, even when the cursor is
+  over another control. This makes "drag to select, then scroll to extend the selection" possible.
+  Wheel events are still ignored while the AppBar or CommandBar has the mouse locked. Closes #322.
+
 ## [0.5.12] - 2026-12-04
  
 ### Added

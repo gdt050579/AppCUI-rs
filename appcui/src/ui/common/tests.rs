@@ -5,6 +5,7 @@ use super::{ContainerBase, Number, NumberFormat};
 use crate::graphics::{Point, Size};
 use crate::system::{App, Handle, RuntimeManager};
 use crate::ui::{Button, Label, Layout};
+use appcui_proc_macro::*;
 
 /// Implements the event traits without overriding any method, so each call hits the default body.
 struct DefaultEventHost;
@@ -487,4 +488,78 @@ fn container_add_registers_children_and_focuses_the_latest_input_control() {
         .runtime_check(check_container_add)
         .run()
         .unwrap();
+}
+
+
+#[test]
+fn check_mouse_wheel_sent_to_locked_control() {
+    use crate::prelude::MouseEvent;
+    use std::sync::{Arc, Mutex};
+
+    type Log = Arc<Mutex<Vec<String>>>;
+
+    #[CustomControl(overwrite:OnMouseEvent, internal: true)]
+    struct TestControl {
+        log: Log,
+    }
+    impl TestControl {
+        fn new(layout: crate::ui::Layout, log: Log) -> Self {
+            Self {
+                base: ControlBase::new(layout, true),
+                log,
+            }
+        }
+    }
+    impl OnMouseEvent for TestControl {
+        fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
+            let entry = match event {
+                MouseEvent::Pressed(_) => "Pressed".to_string(),
+                MouseEvent::Drag(_) => "Drag".to_string(),
+                MouseEvent::Released(_) => "Released".to_string(),
+                MouseEvent::Wheel(dir) => format!("Wheel({dir:?})"),
+                // Enter/Leave/Over/DoubleClick are not relevant for this test
+                _ => return EventProcessStatus::Ignored,
+            };
+            self.log.lock().unwrap().push(entry);
+            EventProcessStatus::Processed
+        }
+    }
+
+    // window covers the whole screen; its client area starts at (1,1)
+    // control A -> screen x: 2..11, y: 2..4
+    // control B -> screen x: 22..31, y: 2..4
+    let log_a: Log = Arc::new(Mutex::new(Vec::new()));
+    let log_b: Log = Arc::new(Mutex::new(Vec::new()));
+    let (a, b) = (log_a.clone(), log_b.clone());
+
+    let script = "
+        { screen.visible = false }
+        Mouse.Press(4,3,left)
+        Mouse.Move(6,3)
+        Mouse.Scroll(6,3,down,2)
+        Mouse.Move(25,3)
+        Mouse.Scroll(25,3,up,1)
+        Mouse.Release(25,3,left)
+        Mouse.Scroll(25,3,down,1)
+    ";
+    App::new()
+        .size(Size::new(60, 10))
+        .debug_script(script)
+        .window(move || {
+            let mut w = window!("Test,d:f");
+            w.add(TestControl::new(layout!("x:1,y:1,w:10,h:3"), a));
+            w.add(TestControl::new(layout!("x:21,y:1,w:10,h:3"), b));
+            w
+        })
+        .run()
+        .unwrap();
+
+    // while the left button is held, every wheel event goes to A (the locked control),
+    // even when the cursor is over B
+    assert_eq!(
+        *log_a.lock().unwrap(),
+        vec!["Pressed", "Drag", "Wheel(Down)", "Wheel(Down)", "Drag", "Wheel(Up)", "Released"]
+    );
+    // once the button is released, the wheel goes again to the control under the cursor
+    assert_eq!(*log_b.lock().unwrap(), vec!["Wheel(Down)"]);
 }
