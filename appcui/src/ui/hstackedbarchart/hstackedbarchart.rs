@@ -980,7 +980,7 @@ where
             }
             count += 1;
         }
-        surface.write_ascii(tick_x - count / 2, y, text[..end].as_bytes(), attr, false);
+        surface.write_ascii(tick_x - count / 2, y, &text.as_bytes()[..end], attr, false);
     }
     fn paint_category_axis(&mut self, axis_attr: CharAttribute, label_attr: CharAttribute) {
         let margin = self.y_label_margin();
