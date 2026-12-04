@@ -24,14 +24,20 @@ pub enum YAxisLabelMode<'a> {
     /// Labels each stack with `start + stack index`.
     ///
     /// The first stack is labeled `start`, the next `start + 1`, and so on.
-    Index(i32),
+    Index(
+        /// Number written beside the first stack.
+        i32,
+    ),
     /// Uses each stack's own label. Stacks with an empty label are skipped.
     StackLabels,
     /// Labels ranges of stacks.
     ///
     /// Each [`BarSpan`] covers a run of stacks. The spans are copied into the chart,
     /// ordered by start index and then by end index. A span that overlaps an earlier one is dropped.
-    Custom(&'a [BarSpan]),
+    Custom(
+        /// Spans copied into the chart. Overlapping spans are dropped after sorting.
+        &'a [BarSpan],
+    ),
 }
 
 #[derive(Copy, Clone, PartialEq, Eq)]
