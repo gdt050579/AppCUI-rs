@@ -135,6 +135,7 @@ AppCUI-rs ships with a rich set of controls and widgets for building terminal us
 - **UsageChart** — horizontal bar split into segments that share one total (per-segment fill and a hover tooltip)
 - **HeatMap** — grid of cells with values, labels, and colors
 - **VStackedBarChart** — stacked vertical bar chart for a numeric series (scale, axes, and per-bar appearance)
+- **HStackedBarChart** — stacked horizontal bar chart for a numeric series (scale, axes, and per-bar appearance)
 
 ### Text
 - **TextField** — single-line text input
