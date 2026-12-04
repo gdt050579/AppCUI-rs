@@ -5,44 +5,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Unreleased]
-
-### Changed
-- **Breaking:** the debug backend script language (`App::new().debug_script(...)`) was redesigned
-  so that every command is `Class.Verb(args)`. The old names are **no longer accepted**:
-
-  | Old command | New command |
-  | --- | --- |
-  | `Mouse.Hold` | `Mouse.Press` |
-  | `Mouse.Wheel` | `Mouse.Scroll` |
-  | `Key.Pressed` | `Keyboard.Press` |
-  | `Key.TypeText` | `Keyboard.TypeText` |
-  | `Key.Modifier` | `Keyboard.SetModifiers` |
-  | `Paint` | `Screen.Paint` |
-  | `ForceRepaint` | `Screen.Repaint` |
-  | `CheckHash` | `Screen.Assert` |
-  | `CheckCursor(x,y)` / `CheckCursor(hidden)` | `Cursor.Assert(x,y)` / `Cursor.Assert(hidden)` (`false` is no longer accepted, use `hidden`) |
-  | `CheckClipboardText` | `Clipboard.Assert` |
-  | `Resize` | `Terminal.Resize` |
-
-  `Mouse.Click`, `Mouse.DoubleClick`, `Mouse.Move`, `Mouse.Drag`, `Mouse.Release`,
-  `Clipboard.SetText` and `Clipboard.Clear` keep their names.
-- **Breaking:** the script-wide commands `Paint.Enable(...)`, `DisableChecks` and `Error.Disable(...)`
-  were removed. They are replaced by a settings block (see below):
-
-  | Old command | New setting |
-  | --- | --- |
-  | `Paint.Enable(false)` | `screen.visible = false` |
-  | `Paint.Enable(true)` | `screen.visible = true` (the default) |
-  | `DisableChecks` | `assert.policy = ignore` |
-  | `Error.Disable(true)` | `assert.policy = print` (the boolean sense is inverted: migrate by hand) |
-  | `Error.Disable(false)` | `assert.policy = panic` (the default) |
-- Command parameters that are words (mouse buttons, scroll directions and booleans) are now case
-  insensitive.
-- The event recorder (`record_events`) writes scripts with the new command names.
-- The benchmark scripts use the settings block (`{ screen.visible = ..., assert.policy = ignore }`).
-
+## [0.5.12] - 2026-12-04
+ 
 ### Added
+- **HStackedBarChart** control: horizontal stacked bar chart where each row (a stack) is made of
+  several segments, with positive values growing to the right of zero and negative values to the
+  left (closes #254). Generic over any numeric type; stacks are built with `BarsStackBuilder` (or
+  from plain values / arrays), the same types used by `VStackedBarChart`. Supports:
+  - scale modes (`FromZero`, `FitData`, `Fixed`, `FromZeroMinRange`, `Percentage`);
+  - Y axis labels (none, index, stack labels, or custom spans) and an X axis with grid and step;
+  - vertical scrolling by keyboard (`Home`/`End`, `Ctrl+Up`/`Ctrl+Down`), scrollbar and mouse wheel;
+  - selection of a whole stack (`Up`/`Down`, double click) or of a segment (`Left`/`Right`, click),
+    and the `DimBarsOnSelection` flag;
+  - hover tooltips, number and percentage formatting, and `ShowZeroLineOnXAxis`;
+  - the `on_stack_selected` / `on_cell_selected` / `on_clear_selection` events
+    (`HStackedBarChartEvents`).
+  Created with `HStackedBarChart::new` or `hstackedbarchart!`.
+- `hstackedbarchart!` proc-macro (`appcui_proc_macro` 0.3.12), together with the
+  `HStackedBarChartEvents` event trait wiring for windows, modal windows and the main window.
+- `Screen.Repaint()` debug script command: repaints the virtual screen without printing it.
+- `BENCHMARKS` feature: collects run and screen update timings, available through
+  `App::statistics()`.
+- `benchmark` tool (new workspace member, not published) with scenarios for surfaces, controls and
+  real terminal backends, and the predefined `normal`, `full-screen`, `complex` and `extreme`
+  suites (#181).
+- new examples: `hstackedbarchart` and `hstackbarchart_editor`.
+- documentation: a `HStackedBarChart` chapter and gallery entry, a Benchmarks chapter, a Benchmarks
+  section in the README, and more rustdoc for `MainWindow` and the proc-macros.
 - **Settings block** for debug scripts: an optional `{ ... }` block at the very start of a script
   that is read once, before any command runs. Entries are `key = value`, separated by commas or new
   lines (a trailing comma is allowed), and comment lines (`//`, `#`, `;`) are accepted inside it:
@@ -52,14 +41,41 @@ screenshots and the full notes.
   - `assert.policy` (`panic` | `print` | `ignore`, default `panic`): what happens when a
     `Screen.Assert`, `Cursor.Assert` or `Clipboard.Assert` fails. `ignore` skips all assertion
     work (no hash is computed).
-
   In scripts built with `format!`, the braces of the block must be escaped as `{{` and `}}`.
 - documentation: a "Settings" section in the debug scenarios chapter.
-
+### Changed
+- **Breaking:** the debug backend script language (`App::new().debug_script(...)`) was redesigned
+  so that every command is `Class.Verb(args)`. The old names are **no longer accepted**:
+  | Old command | New command |
+  | --- | --- |
+  | `Mouse.Hold` | `Mouse.Press` |
+  | `Mouse.Wheel` | `Mouse.Scroll` |
+  | `Key.Pressed` | `Keyboard.Press` |
+  | `Key.TypeText` | `Keyboard.TypeText` |
+  | `Key.Modifier` | `Keyboard.SetModifiers` |
+  | `Paint` | `Screen.Paint` |
+  | `CheckHash` | `Screen.Assert` |
+  | `CheckCursor(x,y)` / `CheckCursor(hidden)` | `Cursor.Assert(x,y)` / `Cursor.Assert(hidden)` (`false` is no longer accepted, use `hidden`) |
+  | `CheckClipboardText` | `Clipboard.Assert` |
+  | `Resize` | `Terminal.Resize` |
+  `Mouse.Click`, `Mouse.DoubleClick`, `Mouse.Move`, `Mouse.Drag`, `Mouse.Release`,
+  `Clipboard.SetText` and `Clipboard.Clear` keep their names.
+- **Breaking:** the script-wide commands `Paint.Enable(...)` and `Error.Disable(...)`
+  were removed. They are replaced by a settings block (see **Added**):
+  | Old command | New setting |
+  | --- | --- |
+  | `Paint.Enable(false)` | `screen.visible = false` |
+  | `Paint.Enable(true)` | `screen.visible = true` (the default) |
+  | `Error.Disable(true)` | `assert.policy = print` (the boolean sense is inverted: migrate by hand) |
+  | `Error.Disable(false)` | `assert.policy = panic` (the default) |
+- Command parameters that are words (mouse buttons, scroll directions and booleans) are now case
+  insensitive.
+- The event recorder (`record_events`) writes scripts with the new command names.
+- The CrossTerm backend reuses its screen buffer on resize instead of allocating a new one.
+- `appcui_proc_macro` bumped to 0.3.12.
 ### Fixed
-- `Screen.Paint` prints the real hash of the screen when `assert.policy = ignore` (it used to print
-  `0x0`).
 - Typos in several debug script error messages.
+- documentation: typos and wording in several event loop chapters (by @klaudiakosior in #318).
 
 ## [0.5.11] - 2026-11-26
  
@@ -426,7 +442,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
-[Unreleased]: https://github.com/gdt050579/AppCUI-rs/compare/v0.5.11...HEAD
+[0.5.12]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.12
 [0.5.11]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.11
 [0.5.10]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.10
 [0.5.9]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.9
