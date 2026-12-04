@@ -1676,16 +1676,16 @@ impl MouseMethods for RuntimeManager {
         // update mouse position
         self.mouse_pos.x = event.x;
         self.mouse_pos.y = event.y;
-
+    
         if let Some(menu) = self.get_opened_menu() {
             self.repaint |= menu.on_mouse_wheel(event.direction) == EventProcessStatus::Processed;
             return;
         }
-        match self.mouse_locked_object {
-            MouseLockedObject::None => {}
-            _ => return,
-        }
-        let handle = self.coordinates_to_control(event.x, event.y, false);
+        let handle = match self.mouse_locked_object {
+            MouseLockedObject::None => self.coordinates_to_control(event.x, event.y, false),
+            MouseLockedObject::Control(handle) => handle,
+            MouseLockedObject::CommandBar | MouseLockedObject::AppBar => return,
+        };
         if !handle.is_none() {
             let controls = unsafe { &mut *self.controls };
             if let Some(control) = controls.get_mut(handle) {
