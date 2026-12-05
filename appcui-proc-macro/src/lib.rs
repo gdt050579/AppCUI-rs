@@ -876,6 +876,11 @@ pub fn dropdownlisttype_derive(input: TokenStream) -> TokenStream {
     crate::derives::dropdownlisttype::derive(input)
 }
 
+#[proc_macro_derive(SceneType)]
+pub fn scenetype_derive(input: TokenStream) -> TokenStream {
+    crate::derives::scenetype::derive(input)
+}
+
 /// Use to quickly identify a key or a combination via a string
 /// Usage examples:
 /// * key!("F2")
