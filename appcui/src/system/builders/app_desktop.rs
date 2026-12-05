@@ -51,6 +51,7 @@ macro_rules! impl_app_desktop_methods {
             OnThemeChanged,
             ButtonEvents,
             CheckBoxEvents,
+            RatingEvents,
             WindowEvents,
             GenericCommandBarEvents,
             GenericMenuEvents,
@@ -102,4 +103,4 @@ macro_rules! impl_app_desktop_methods {
     };
 }
 
-pub(crate) use impl_app_desktop_methods;
+pub(crate) use impl_app_desktop_methods;

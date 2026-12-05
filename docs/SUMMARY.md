@@ -68,6 +68,7 @@
         - [Button](chapter-3/stock-controls/button.md)
         - [Canvas](chapter-3/stock-controls/canvas.md)
         - [CheckBox](chapter-3/stock-controls/checkbox.md)
+        - [Rating](chapter-3/stock-controls/rating.md)
         - [ColorPicker](chapter-3/stock-controls/colorpicker.md)
         - [CharPicker](chapter-3/stock-controls/charpicker.md)
         - [ComboBox](chapter-3/stock-controls/combobox.md)
