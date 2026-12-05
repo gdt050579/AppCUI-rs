@@ -6,8 +6,6 @@ use super::impl_terminal_builder_methods;
 use super::InternalBuilder;
 use crate::scene::*;
 
-pub trait SceneApp {}
-
 #[repr(C)]
 struct AppDesktop<D, S>
 where
@@ -134,20 +132,26 @@ where
         EventProcessStatus::Processed
     }
 }
-pub struct SceneAppBuilder<T: SceneApp + 'static> {
+pub struct SceneAppBuilder<D, S> where D: SharedData, S: SceneType {
     builder: InternalBuilder,
     fps: u32,
     auto_close: bool,
-    frame_app: T,
+    data: D,
+    scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
+    start_scene: Option<S>,
 }
 
-impl<T: SceneApp + 'static> SceneAppBuilder<T> {
-    pub(crate) fn new(frame_app: T) -> Self {
+impl<D, S> SceneAppBuilder<D, S> where D: SharedData, S: SceneType {
+    pub(crate) fn new(data: D) -> Self {
+        let mut scenes = Vec::with_capacity(S::COUNT);
+        scenes.resize_with(S::COUNT, || None);
         Self {
             builder: InternalBuilder::new(),
             fps: 30,
             auto_close: true,
-            frame_app,
+            data,
+            scenes,
+            start_scene: None,
         }
     }
     #[inline(always)]

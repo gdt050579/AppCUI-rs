@@ -1,10 +1,8 @@
 use super::Context;
-use crate::input::*;
 use crate::graphics::*;
+use crate::input::*;
 
-pub trait SharedData {
-
-}
+pub trait SharedData {}
 pub trait SceneType {
     const COUNT: usize;
     fn get_index(&self) -> usize;

@@ -36,4 +36,3 @@ pub use frame_app_builder::FrameApp;
 pub use input_app_builder::InputAppBuilder;
 pub use input_app_builder::InputApp;
 pub use scene_app_builder::SceneAppBuilder;
-pub use scene_app_builder::SceneApp;
