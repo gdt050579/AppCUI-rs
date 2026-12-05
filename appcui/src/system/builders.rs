@@ -19,6 +19,7 @@ mod app_desktop;
 mod multi_window_app_builder;
 mod main_window_app_builder;
 mod frame_app_builder;
+mod scene_app_builder;
 mod input_app_builder;
 #[cfg(test)]
 mod tests;
@@ -34,3 +35,5 @@ pub use frame_app_builder::FrameAppBuilder;
 pub use frame_app_builder::FrameApp;
 pub use input_app_builder::InputAppBuilder;
 pub use input_app_builder::InputApp;
+pub use scene_app_builder::SceneAppBuilder;
+pub use scene_app_builder::SceneApp;
