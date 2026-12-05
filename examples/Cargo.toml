@@ -521,6 +521,10 @@ path = "booking_form/main.rs"
 name = "progressbar"
 path = "progressbar/main.rs"
 
+[[example]]
+name = "tap_the_numbers"
+path = "tap_the_numbers/main.rs"
+
 
 [lints]
 workspace = true
