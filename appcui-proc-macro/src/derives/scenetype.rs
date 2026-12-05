@@ -6,7 +6,7 @@ use std::fmt::Write;
 
 static TEMPLATE: &str = r#"
 impl SceneType for $(ENUM_NAME) {
-    const COUNT: u32 = $(COUNT);
+    const COUNT: usize = $(COUNT);
 
     fn index(&self) -> usize {
         match self {

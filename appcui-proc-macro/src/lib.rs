@@ -881,6 +881,30 @@ pub fn scenetype_derive(input: TokenStream) -> TokenStream {
     crate::derives::scenetype::derive(input)
 }
 
+#[proc_macro_derive(SharedData)]
+pub fn shareddata_derive(input: TokenStream) -> TokenStream {
+    let mut tokens = input.into_iter();
+    let name = loop {
+        match tokens.next() {
+            Some(TokenTree::Ident(ident)) => {
+                let keyword = ident.to_string();
+                if keyword == "struct" {
+                    match tokens.next() {
+                        Some(TokenTree::Ident(name)) => break name.to_string(),
+                        _ => panic!("SharedData derive expects the name of a struct"),
+                    }
+                }
+            }
+            Some(_) => {}
+            None => panic!("SharedData can only be derived for a struct"),
+        }
+    };
+
+    format!("impl SharedData for {name} {{}}")
+        .parse()
+        .expect("Failed to build SharedData implementation")
+}
+
 /// Use to quickly identify a key or a combination via a string
 /// Usage examples:
 /// * key!("F2")
