@@ -1,8 +1,8 @@
 mod main_scene;
 
-use main_scene::MainScene;
 use appcui::prelude::*;
 use appcui::scene::*;
+use main_scene::MainScene;
 
 #[derive(SceneType, Copy, Clone)]
 enum MyScene {
@@ -17,5 +17,8 @@ struct MyData {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    App::scene_app(MyData::default()).scene(MyScene::Main, MainScene::new()).run()
+    App::scene_app(MyData::default())
+        .scene(MyScene::Main, MainScene::new())
+        .start_scene(MyScene::Main)
+        .run()
 }
