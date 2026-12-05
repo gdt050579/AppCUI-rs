@@ -45,6 +45,15 @@ where
             self.scenes[self.current_scene_index].as_ref()
         }
     }
+    fn check_context_requests(&mut self) {
+
+    }
+    fn call(&mut self, f: impl FnOnce(&mut dyn Scene<D, S>, &mut Context<D, S>)) {
+        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
+            f(scene.as_mut(), &mut self.context);
+        }
+        self.check_context_requests();
+    }    
 }
 impl<D, S> OnPaint for AppDesktop<D, S>
 where
@@ -68,11 +77,8 @@ where
             App::close();
             return EventProcessStatus::Processed;
         }
-        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
-            scene.on_key_pressed(&mut self.context, key, character);
-            return EventProcessStatus::Processed;
-        }
-        EventProcessStatus::Ignored
+        self.call(|scene, context| scene.on_key_pressed(context, key, character));
+        EventProcessStatus::Processed
     }
 }
 impl<D, S> OnMouseEvent for AppDesktop<D, S>
@@ -81,11 +87,8 @@ where
     S: SceneType,
 {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
-        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
-            scene.on_mouse_event(&mut self.context, event);
-            return EventProcessStatus::Processed;
-        }
-        EventProcessStatus::Ignored
+        self.call(|scene, context| scene.on_mouse_event(context, event));
+        EventProcessStatus::Processed
     }
 }
 impl<D, S> OnResize for AppDesktop<D, S>
@@ -94,7 +97,7 @@ where
     S: SceneType,
 {
     fn on_resize(&mut self, _: Size, new_size: Size) {
-        todo!()
+        self.call(|scene, context| scene.on_resize(context, new_size));
     }
 }
 impl<D, S> DesktopEvents for AppDesktop<D, S>
