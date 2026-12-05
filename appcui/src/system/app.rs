@@ -214,7 +214,7 @@ impl App {
     }
 
     #[allow(clippy::new_ret_no_self)]
-    pub fn scen_app<D, S>(data: D) -> crate::system::SceneAppBuilder<D, S>
+    pub fn scene_app<D, S>(data: D) -> crate::system::SceneAppBuilder<D, S>
     where
         D: crate::scene::SharedData,
         S: crate::scene::SceneType,
