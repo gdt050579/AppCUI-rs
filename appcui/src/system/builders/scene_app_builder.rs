@@ -18,6 +18,8 @@ where
     scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
     fps: u32,
     auto_close: bool,
+    current_scene_index: usize,
+    context: Context<D, S>,
 }
 impl_app_desktop_methods!(AppDesktop<D, S> where D: SharedData, S: SceneType);
 impl<D, S> AppDesktop<D, S>
@@ -25,12 +27,36 @@ where
     D: SharedData,
     S: SceneType,
 {
-    fn new(scenes: Vec<Option<Box<dyn Scene<D, S>>>>, fps: u32, auto_close: bool) -> Self {
+    fn new(context: Context<D, S>, scenes: Vec<Option<Box<dyn Scene<D, S>>>>, fps: u32, auto_close: bool, current_scene_index: usize) -> Self {
         Self {
             base: Desktop::new(),
             scenes,
             fps,
             auto_close,
+            current_scene_index,
+            context,
+        }
+    }
+    #[inline(always)]
+    fn current_scene(&self) -> Option<&Box<dyn Scene<D, S>>> {
+        if self.current_scene_index >= self.scenes.len() {
+            None
+        } else {
+            self.scenes[self.current_scene_index].as_ref()
+        }
+    }
+    #[inline(always)]
+    fn take_current_scene(&mut self) -> Option<Box<dyn Scene<D, S>>> {
+        if self.current_scene_index >= self.scenes.len() {
+            None
+        } else {
+            self.scenes[self.current_scene_index].take()
+        }
+    }
+    #[inline(always)]
+    fn put_current_scene(&mut self, scene: Box<dyn Scene<D, S>>) {
+        if self.current_scene_index < self.scenes.len() && self.scenes[self.current_scene_index].is_none() {
+            self.scenes[self.current_scene_index] = Some(scene);
         }
     }
 }
@@ -40,7 +66,10 @@ where
     S: SceneType,
 {
     fn on_paint(&self, surface: &mut Surface, _: &Theme) {
-        todo!()
+        if let Some(scene) = self.current_scene() {
+            surface.reset_clip_and_origin();
+            scene.on_paint(&self.context.shared_data(), surface);
+        }
     }
 }
 impl<D, S> OnKeyPressed for AppDesktop<D, S>
@@ -53,7 +82,11 @@ where
             App::close();
             return EventProcessStatus::Processed;
         }
-        todo!();
+        if let Some(mut scene) = self.take_current_scene() {
+            scene.on_key_pressed(&mut self.context, key, character);
+            self.put_current_scene(scene);
+            return EventProcessStatus::Processed;
+        }
         EventProcessStatus::Ignored
     }
 }
@@ -63,7 +96,11 @@ where
     S: SceneType,
 {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
-        todo!();
+        if let Some(mut scene) = self.take_current_scene() {
+            scene.on_mouse_event(&mut self.context, event);
+            self.put_current_scene(scene);
+            return EventProcessStatus::Processed;
+        }
         EventProcessStatus::Ignored
     }
 }
