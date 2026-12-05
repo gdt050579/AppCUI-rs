@@ -45,20 +45,6 @@ where
             self.scenes[self.current_scene_index].as_ref()
         }
     }
-    #[inline(always)]
-    fn take_current_scene(&mut self) -> Option<Box<dyn Scene<D, S>>> {
-        if self.current_scene_index >= self.scenes.len() {
-            None
-        } else {
-            self.scenes[self.current_scene_index].take()
-        }
-    }
-    #[inline(always)]
-    fn put_current_scene(&mut self, scene: Box<dyn Scene<D, S>>) {
-        if self.current_scene_index < self.scenes.len() && self.scenes[self.current_scene_index].is_none() {
-            self.scenes[self.current_scene_index] = Some(scene);
-        }
-    }
 }
 impl<D, S> OnPaint for AppDesktop<D, S>
 where
@@ -82,9 +68,8 @@ where
             App::close();
             return EventProcessStatus::Processed;
         }
-        if let Some(mut scene) = self.take_current_scene() {
+        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
             scene.on_key_pressed(&mut self.context, key, character);
-            self.put_current_scene(scene);
             return EventProcessStatus::Processed;
         }
         EventProcessStatus::Ignored
@@ -96,9 +81,8 @@ where
     S: SceneType,
 {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
-        if let Some(mut scene) = self.take_current_scene() {
+        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
             scene.on_mouse_event(&mut self.context, event);
-            self.put_current_scene(scene);
             return EventProcessStatus::Processed;
         }
         EventProcessStatus::Ignored
