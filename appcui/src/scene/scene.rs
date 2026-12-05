@@ -17,5 +17,5 @@ pub trait Scene<D: SharedData, S: SceneType> {
     fn on_key_pressed(&mut self, _ctx: &mut Context<D, S>, _key: Key, _ch: char) {}
     fn on_mouse_event(&mut self, _ctx: &mut Context<D, S>, _ev: &MouseEvent) {}
     fn on_resize(&mut self, _ctx: &mut Context<D, S>, _size: Size) {}
-    fn on_paint(&self, data: &D, surface: &mut Surface);
+    fn on_paint(&self, ctx: &Context<D, S>, surface: &mut Surface);
 }

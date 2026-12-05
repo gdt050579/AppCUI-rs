@@ -78,9 +78,9 @@ where
     S: SceneType,
 {
     fn on_paint(&self, surface: &mut Surface, _: &Theme) {
-        if let Some(scene) = self.current_scene() {
+        if let Some(Some(scene)) = self.scenes.get(self.current_scene_index) {
             surface.reset_clip_and_origin();
-            scene.on_paint(self.context.shared_data(), surface);
+            scene.on_paint(&self.context, surface);
         }
     }
 }
