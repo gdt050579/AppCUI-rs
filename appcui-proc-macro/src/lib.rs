@@ -82,6 +82,7 @@ pub fn CustomControl(args: TokenStream, input: TokenStream) -> TokenStream {
     // control events
     config.set(AppCUITrait::ButtonEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::HyperLinkEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::RatingEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::CheckBoxEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::RadioBoxEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::ToggleButtonEvents, TraitImplementation::DefaultNonOverwritable);
@@ -199,6 +200,7 @@ pub fn CustomContainer(args: TokenStream, input: TokenStream) -> TokenStream {
     // control events
     config.set(AppCUITrait::ButtonEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::HyperLinkEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::RatingEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::CheckBoxEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::RadioBoxEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::ToggleButtonEvents, TraitImplementation::DefaultNonOverwritable);
@@ -258,6 +260,7 @@ pub fn CustomContainer(args: TokenStream, input: TokenStream) -> TokenStream {
 /// * WindowEvents
 /// * ButtonEvents
 /// * CheckBoxEvents
+/// * RatingEvents
 /// * CommandBarEvents
 /// * MenuEvents
 /// * ToolBarEvents
@@ -300,6 +303,7 @@ pub fn Window(args: TokenStream, input: TokenStream) -> TokenStream {
     // control events
     config.set(AppCUITrait::ButtonEvents, TraitImplementation::Default);
     config.set(AppCUITrait::HyperLinkEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::RatingEvents, TraitImplementation::Default);
     config.set(AppCUITrait::CheckBoxEvents, TraitImplementation::Default);
     config.set(AppCUITrait::RadioBoxEvents, TraitImplementation::Default);
     config.set(AppCUITrait::ToggleButtonEvents, TraitImplementation::Default);
@@ -365,7 +369,7 @@ pub fn Window(args: TokenStream, input: TokenStream) -> TokenStream {
 /// The **events** parameter selects child-control traits to implement.
 /// A trait that is not listed receives a default implementation.
 /// Accepted traits are:
-/// * ButtonEvents, CheckBoxEvents, RadioBoxEvents, ThreeStateBoxEvents, ToggleButtonEvents
+/// * ButtonEvents, CheckBoxEvents, RatingEvents, RadioBoxEvents, ThreeStateBoxEvents, ToggleButtonEvents
 /// * WindowEvents, MenuEvents, AppBarEvents, CommandBarEvents, ToolBarEvents, DesktopEvents
 /// * ColorPickerEvents, PasswordEvents, KeySelectorEvents, TextFieldEvents, RichTextFieldEvents, MarkdownComposerEvents
 /// * ComboBoxEvents, DatePickerEvents, TimePickerEvents, ListBoxEvents, PathFinderEvents, MarkdownEvents
@@ -413,6 +417,7 @@ pub fn ModalWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     // control events
     config.set(AppCUITrait::ButtonEvents, TraitImplementation::Default);
     config.set(AppCUITrait::HyperLinkEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::RatingEvents, TraitImplementation::Default);
     config.set(AppCUITrait::CheckBoxEvents, TraitImplementation::Default);
     config.set(AppCUITrait::RadioBoxEvents, TraitImplementation::Default);
     config.set(AppCUITrait::ToggleButtonEvents, TraitImplementation::Default);
@@ -519,6 +524,7 @@ pub fn MainWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     // control events
     config.set(AppCUITrait::ButtonEvents, TraitImplementation::Default);
     config.set(AppCUITrait::HyperLinkEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::RatingEvents, TraitImplementation::Default);
     config.set(AppCUITrait::CheckBoxEvents, TraitImplementation::Default);
     config.set(AppCUITrait::RadioBoxEvents, TraitImplementation::Default);
     config.set(AppCUITrait::ToggleButtonEvents, TraitImplementation::Default);
@@ -622,6 +628,7 @@ pub fn Desktop(args: TokenStream, input: TokenStream) -> TokenStream {
     // control events
     config.set(AppCUITrait::ButtonEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::HyperLinkEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::RatingEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::CheckBoxEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::RadioBoxEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::ToggleButtonEvents, TraitImplementation::DefaultNonOverwritable);
@@ -1268,6 +1275,40 @@ pub fn hslider(input: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn checkbox(input: TokenStream) -> TokenStream {
     crate::controls::checkbox::create(input)
+}
+
+/// Creates a new rating control. The format is `rating!("attributes")` where the attributes are pairs of key-value , separated by comma, in the format `key=value` or `key:value`.
+/// If the `value` is a string, use single quotes to delimit the value.
+/// The following attributes are supported:
+/// * `value` or `v` - the initial value (a whole number between 0 and `max`)
+/// * `max` or `count` - the largest value (between 1 and 10)
+/// * `type` - the visual style of the glyphs. The following values are supported:
+///   - **Stars** - `★★★☆☆`
+///   - **Circles** - `●●●○○`
+///   - **Asterix** - `***--` (plain ASCII)
+///   - **Hearts** - `♥♥♥♡♡`
+/// * `flags` - one or more (joined with `+`) of:
+///   - **ShowValue** - draw the value as ` 3/5` after the glyph row
+///   - **Spaced** - draw one space between glyphs
+///   - **ReadOnly** - display only: not focusable, ignores keys and mouse
+/// * position attributes: `x` and  `y`,
+/// * size attributes: `width` or `w` (alias), `height` or `h` (alias),
+/// * margin attributes: `left` or `l`(alias), `right` or `r`(alias), `top` or `t`(alias), `bottom` or `b`(alias)   
+/// * Alignment attributes:
+///   - `align` or `a`(alias) - one of **Left**, **Right**, **Top**, **Bottom**, **Center**, **TopLeft**, **TopRight**, **BottomLeft**, **BottomRight**
+///   - `dock` or `d`(alias) - one of **Left**, **Right**, **Top**, **Bottom**, **Center**, **TopLeft**, **TopRight**, **BottomLeft**, **BottomRight**
+/// * State attributes: `enabled`, `visible`
+///
+/// # Example
+///
+/// ```rating!("value:3,max:5,type:Stars,flags:ShowValue+Spaced,x:1,y:1,w:12")```
+///
+/// The defaults are `value:0`, `max:5`, `type:Stars` and no flags:
+///
+/// ```rating!("x:1,y:1,w:12")```
+#[proc_macro]
+pub fn rating(input: TokenStream) -> TokenStream {
+    crate::controls::rating::create(input)
 }
 
 /// Creates a new radiobox control. The format is `radiobox!("attributes")` where the attributes are pairs of key-value , separated by comma, in the format `key=value` or `key:value`.

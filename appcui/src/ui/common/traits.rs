@@ -14,6 +14,7 @@ use crate::{
         accordion::events::AccordionEvents,
         button::events::ButtonEvents,
         checkbox::events::CheckBoxEvents,
+        rating::events::RatingEvents,
         colorpicker::events::ColorPickerEvents,
         charpicker::events::CharPickerEvents,
         combobox::events::ComboBoxEvents,
@@ -234,6 +235,7 @@ pub trait Control:
     + ButtonEvents
     + CheckBoxEvents
     + RadioBoxEvents
+    + RatingEvents
     + ToggleButtonEvents
     + PasswordEvents
     + ThreeStateBoxEvents
