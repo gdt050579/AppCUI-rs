@@ -2,7 +2,6 @@ mod common;
 mod main_scene;
 
 use appcui::prelude::*;
-use appcui::scene::*;
 use common::*;
 use main_scene::MainScene;
 
