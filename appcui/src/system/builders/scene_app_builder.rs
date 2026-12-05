@@ -39,14 +39,6 @@ where
             context,
         }
     }
-    #[inline(always)]
-    fn current_scene(&self) -> Option<&Box<dyn Scene<D, S>>> {
-        if self.current_scene_index >= self.scenes.len() {
-            None
-        } else {
-            self.scenes[self.current_scene_index].as_ref()
-        }
-    }
     fn check_context_requests(&mut self) {
 
     }
@@ -71,6 +63,10 @@ where
         self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);        
         self.current_scene_index = index;
     }  
+    fn update_context_size(&mut self, new_size: Size) {
+        // GDT: for now
+        self.context.size = new_size;
+    }
 }
 impl<D, S> OnPaint for AppDesktop<D, S>
 where
@@ -118,6 +114,7 @@ where
     S: SceneType,
 {
     fn on_resize(&mut self, _: Size, new_size: Size) {
+        self.update_context_size(new_size);
         self.call(|scene, context| scene.on_resize(context, new_size));
     }
 }
@@ -127,6 +124,7 @@ where
     S: SceneType,
 {
     fn on_start(&mut self) {
+        self.update_context_size(self.base.size());
         let idx = self.current_scene_index;
         self.current_scene_index = usize::MAX;
         self.goto_scene(idx);
@@ -201,7 +199,11 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
         assert!(self.start_scene.is_some(), "Start scene not defined (have you add .start_scene(...) before .run()?)s");
         let start_scene = self.start_scene.unwrap();
         assert!(self.scenes[start_scene.index()].is_some(), "Start scene not defined (have you add .scene(...)  association for Scene : {} before .run()?)s", start_scene.name());
-        let ctx = Context::new(self.data);
+        let ctx = Context {
+            data: self.data,
+            next_scene: None,
+            size: Size::new(0,0),
+        };
         let dsk = AppDesktop::new(ctx, self.scenes, self.fps, self.auto_close, start_scene.index());
         self.builder.desktop(dsk);
         let app = self.builder.build()?;
