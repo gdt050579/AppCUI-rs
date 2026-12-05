@@ -12,7 +12,7 @@ pub trait Scene<D: SharedData, S: SceneType> {
     fn on_enter(&mut self, ctx: &mut Context<D, S>) {}
     fn on_exit(&mut self, ctx: &mut Context<D, S>) {}
     fn on_close(&mut self, ctx: &mut Context<D, S>) {}
-    fn on_update(&mut self, ctx: &mut Context<D, S>) {}
+    fn on_update(&mut self, ctx: &mut Context<D, S>, ticks: u64) {}
     fn on_key_pressed(&mut self, ctx: &mut Context<D, S>, key: Key, ch: char) {}
     fn on_mouse_event(&mut self, ctx: &mut Context<D, S>, ev: &MouseEvent) {}
     fn on_resize(&mut self, ctx: &mut Context<D, S>, size: Size) {}

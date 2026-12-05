@@ -14,6 +14,7 @@ where
 {
     base: Desktop,
     scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
+    initialized: Vec<bool>,
     fps: u32,
     auto_close: bool,
     current_scene_index: usize,
@@ -26,9 +27,12 @@ where
     S: SceneType,
 {
     fn new(context: Context<D, S>, scenes: Vec<Option<Box<dyn Scene<D, S>>>>, fps: u32, auto_close: bool, current_scene_index: usize) -> Self {
+        let mut initialized = Vec::with_capacity(S::COUNT);
+        initialized.resize_with(S::COUNT, || false);
         Self {
             base: Desktop::new(),
             scenes,
+            initialized,
             fps,
             auto_close,
             current_scene_index,
@@ -51,7 +55,22 @@ where
             f(scene.as_mut(), &mut self.context);
         }
         self.check_context_requests();
-    }    
+    }  
+    fn goto_scene(&mut self, index: usize) {
+        if index >= S::COUNT  || index == self.current_scene_index {
+            return;
+        }
+        // call on_exit on the current scene
+        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
+            scene.on_exit(&mut self.context);
+        }
+        if !self.initialized[index] {
+            self.scenes[index].as_mut().unwrap().on_init(&mut self.context);
+            self.initialized[index] = true;
+        }
+        self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);        
+        self.current_scene_index = index;
+    }  
 }
 impl<D, S> OnPaint for AppDesktop<D, S>
 where
@@ -61,7 +80,7 @@ where
     fn on_paint(&self, surface: &mut Surface, _: &Theme) {
         if let Some(scene) = self.current_scene() {
             surface.reset_clip_and_origin();
-            scene.on_paint(&self.context.shared_data(), surface);
+            scene.on_paint(self.context.shared_data(), surface);
         }
     }
 }
@@ -86,7 +105,11 @@ where
 {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
         self.call(|scene, context| scene.on_mouse_event(context, event));
-        EventProcessStatus::Processed
+        if matches!(event, MouseEvent::Over(_)) {
+            EventProcessStatus::Ignored
+        } else {
+            EventProcessStatus::Processed
+        }
     }
 }
 impl<D, S> OnResize for AppDesktop<D, S>
@@ -104,10 +127,11 @@ where
     S: SceneType,
 {
     fn on_start(&mut self) {
+        let idx = self.current_scene_index;
+        self.current_scene_index = usize::MAX;
+        self.goto_scene(idx);
         let milis = (1000u32 / self.fps) as u64;
         self.timer().unwrap().start(Duration::from_millis(milis));
-        //self.frame_app.on_start();
-        todo!()
     }
 
     fn on_close(&mut self) -> ActionRequest {
@@ -127,8 +151,7 @@ where
     S: SceneType,
 {
     fn on_update(&mut self, ticks: u64) -> EventProcessStatus {
-        // self.frame_app.on_update(ticks);
-        todo!();
+        self.call(|scene, context| scene.on_update(context, ticks));
         EventProcessStatus::Processed
     }
 }
