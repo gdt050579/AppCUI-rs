@@ -40,7 +40,9 @@ where
         }
     }
     fn check_context_requests(&mut self) {
-
+        if let Some(next_scene) = self.context.next_scene.take() {
+            self.goto_scene(next_scene.index());
+        }
     }
     fn call(&mut self, f: impl FnOnce(&mut dyn Scene<D, S>, &mut Context<D, S>)) {
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
