@@ -108,6 +108,7 @@ pub use self::builders::FrameAppBuilder;
 pub use self::builders::FrameApp;
 pub use self::builders::InputAppBuilder;
 pub use self::builders::InputApp;
+pub use self::builders::SceneAppBuilder;
 pub use self::clipboard::Clipboard;
 pub use self::error::Error;
 pub use self::error::ErrorKind;

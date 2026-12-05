@@ -3,13 +3,13 @@ use std::sync::Mutex;
 
 use crate::ui::common::traits::{Control, MainWindowControl, NotModalWindow, WindowControl};
 
+use super::terminal_restorer;
 use super::Error;
 use super::ErrorKind;
 use super::RuntimeManager;
 use super::Theme;
 use super::ThemeMethods;
 use crate::backend::RestoreReason;
-use super::terminal_restorer;
 static APP_CREATED_MUTEX: Mutex<bool> = Mutex::new(false);
 
 /// HTML message displayed at the end of the application for WASM targets.
@@ -213,6 +213,15 @@ impl App {
         crate::system::InputAppBuilder::new(input_app)
     }
 
+    #[allow(clippy::new_ret_no_self)]
+    pub fn scen_app<D, S>(data: D) -> crate::system::SceneAppBuilder<D, S>
+    where
+        D: crate::scene::SharedData,
+        S: crate::scene::SceneType,
+    {
+        crate::system::SceneAppBuilder::new(data)
+    }
+
     /// Runs the current appcui application. This command will display all windows, and allow you to run the cod that perform the event logic for every control.
     pub(crate) fn start_app(self) -> Result<(), crate::system::Error> {
         #[cfg(target_arch = "wasm32")]
@@ -238,7 +247,7 @@ impl App {
         {
             #[cfg(feature = "BENCHMARKS")]
             RuntimeManager::get().save_statistics();
-            // destroy            
+            // destroy
             RuntimeManager::destroy();
             let mut app_created = APP_CREATED_MUTEX.lock().unwrap();
             *app_created = false;

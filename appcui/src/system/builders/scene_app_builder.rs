@@ -135,13 +135,12 @@ where
     }
 
     fn on_close(&mut self) -> ActionRequest {
-        todo!()
-        // if self.frame_app.on_close() == ActionRequest::Allow {
-        //     self.timer().unwrap().stop();
-        //     ActionRequest::Allow
-        // } else {
-        //     ActionRequest::Deny
-        // }
+        for (index, value) in self.initialized.iter().enumerate() {
+            if *value {
+                self.scenes[index].as_mut().unwrap().on_exit(&mut self.context);
+            }
+        }
+        ActionRequest::Allow
     }
 }
 
@@ -155,7 +154,7 @@ where
         EventProcessStatus::Processed
     }
 }
-pub struct SceneAppBuilder<D, S> where D: SharedData, S: SceneType {
+pub struct SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + 'static {
     builder: InternalBuilder,
     fps: u32,
     auto_close: bool,
@@ -164,7 +163,7 @@ pub struct SceneAppBuilder<D, S> where D: SharedData, S: SceneType {
     start_scene: Option<S>,
 }
 
-impl<D, S> SceneAppBuilder<D, S> where D: SharedData, S: SceneType {
+impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + 'static {
     pub(crate) fn new(data: D) -> Self {
         let mut scenes = Vec::with_capacity(S::COUNT);
         scenes.resize_with(S::COUNT, || None);
@@ -187,11 +186,24 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData, S: SceneType {
         self.auto_close = value;
         self
     }
+    pub fn scene(mut self, scene_type: S, scene: impl Scene<D, S> + 'static) -> Self {
+        assert!(scene_type.index() < S::COUNT, "Scene type index out of bounds (value: {}), expected: 0..{}", scene_type.index(), S::COUNT);
+        assert!(self.scenes[scene_type.index()].is_none(), "Scene type already defined (value: {})", scene_type.name());
+        self.scenes[scene_type.index()] = Some(Box::new(scene));
+        self
+    }
+    pub fn start_scene(mut self, scene_type: S) -> Self {
+        self.start_scene = Some(scene_type);
+        self
+    }
     #[inline(always)]
     pub fn run(mut self) -> Result<(), crate::system::Error> {
-        todo!();
-        // self.builder
-        //     .desktop(AppDesktop::new(self.scenes, self.fps, self.auto_close));
+        assert!(self.start_scene.is_some(), "Start scene not defined (have you add .start_scene(...) before .run()?)s");
+        let start_scene = self.start_scene.unwrap();
+        assert!(self.scenes[start_scene.index()].is_some(), "Start scene not defined (have you add .scene(...)  association for Scene : {} before .run()?)s", start_scene.name());
+        let ctx = Context::new(self.data);
+        let dsk = AppDesktop::new(ctx, self.scenes, self.fps, self.auto_close, start_scene.index());
+        self.builder.desktop(dsk);
         let app = self.builder.build()?;
         app.start_app()
     }
