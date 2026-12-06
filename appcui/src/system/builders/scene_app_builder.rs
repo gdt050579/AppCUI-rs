@@ -243,6 +243,8 @@ where
     start_scene: Option<S>,
     clear_screen_char: Option<Character>,
     scene_size: SceneSize,
+    invalid_scene_index: Option<S>,
+    duplicate_scene: Option<S>,
 }
 
 impl<D, S> SceneAppBuilder<D, S>
@@ -262,6 +264,8 @@ where
             start_scene: None,
             clear_screen_char: None,
             scene_size: SceneSize::Terminal,
+            invalid_scene_index: None,
+            duplicate_scene: None,
         }
     }
     #[inline(always)]
@@ -285,17 +289,14 @@ where
         self
     }
     pub fn scene(mut self, scene_type: S, scene: impl Scene<D, S> + 'static) -> Self {
-        assert!(
-            scene_type.index() < S::COUNT,
-            "Scene type index out of bounds (value: {}), expected: 0..{}",
-            scene_type.index(),
-            S::COUNT
-        );
-        assert!(
-            self.scenes[scene_type.index()].is_none(),
-            "Scene type already defined (value: {})",
-            scene_type.name()
-        );
+        if scene_type.index() >= S::COUNT {
+            self.invalid_scene_index = Some(scene_type);
+            return self;
+        }
+        if self.scenes[scene_type.index()].is_some() {
+            self.duplicate_scene = Some(scene_type);
+            return self;
+        }
         self.scenes[scene_type.index()] = Some(Box::new(scene));
         self
     }
@@ -305,26 +306,72 @@ where
     }
     #[inline(always)]
     pub fn run(mut self) -> Result<(), crate::system::Error> {
-        assert!(
-            self.start_scene.is_some(),
-            "Start scene not defined (have you add .start_scene(...) before .run()?)s"
-        );
+        if let Some(invalid_scene_index) = self.invalid_scene_index {
+            return Err(crate::system::Error::new(
+                ErrorKind::InitializationFailure,
+                format!(
+                    "Scene index out of bounds (value: {} for scene: {}) - expected: 0..{}",
+                    invalid_scene_index.index(),
+                    invalid_scene_index.name(),
+                    S::COUNT
+                ),
+            ));
+        }
+        if let Some(duplicate_scene) = self.duplicate_scene {
+            return Err(crate::system::Error::new(
+                ErrorKind::InitializationFailure,
+                format!("Scene '{}' was added multiple times !", duplicate_scene.name()),
+            ));
+        }
+        if self.start_scene.is_none() {
+            return Err(crate::system::Error::new(
+                ErrorKind::InitializationFailure,
+                "Start scene not defined (have you add .start_scene(...) before .run()?)".to_string(),
+            ));
+        }
         let start_scene = self.start_scene.unwrap();
-        assert!(
-            self.scenes[start_scene.index()].is_some(),
-            "Start scene not defined (have you add .scene(...)  association for Scene : {} before .run()?)s",
-            start_scene.name()
-        );
+        if self.scenes[start_scene.index()].is_none() {
+            return Err(crate::system::Error::new(
+                ErrorKind::InitializationFailure,
+                format!(
+                    "Start scene not defined (have you add .scene(...) association for Scene : {} before .run()?)",
+                    start_scene.name()
+                ),
+            ));
+        }
         match self.scene_size {
             SceneSize::Terminal => {}
-            SceneSize::Fixed(size) => {
-                assert!(size.is_valid(), "Scene size is not valid (width: {}, height: {}) - width and height must be greater than 0", size.width, size.height);
-            }
-            SceneSize::Fit(size) => {
-                assert!(size.is_valid(), "Scene size is not valid (width: {}, height: {}) - width and height must be greater than 0", size.width, size.height);
+            SceneSize::Fixed(size) | SceneSize::Fit(size) => {
+                if !size.is_valid() {
+                    return Err(crate::system::Error::new(
+                        ErrorKind::InvalidParameter,
+                        format!(
+                            "Scene size is not valid (width: {}, height: {}) - width and height must be greater than 0",
+                            size.width, size.height
+                        ),
+                    ));
+                }
             }
             SceneSize::AspectRatio(width, height) => {
-                assert!(width > 0 && height > 0, "Aspect ratio is not valid (width: {}, height: {}) - width and height must be greater than 0", width, height);
+                if width == 0 || height == 0 {
+                    return Err(crate::system::Error::new(
+                        ErrorKind::InvalidParameter,
+                        format!(
+                            "Aspect ratio is not valid (width: {}, height: {}) - width and height must be greater than 0",
+                            width, height
+                        ),
+                    ));
+                }
+            }
+        }
+        // check if each scene was added
+        for (index, scene) in self.scenes.iter().enumerate().take(S::COUNT) {
+            if scene.is_none() {
+                let name = S::from_index(index).map(|s| s.name()).unwrap_or("???");
+                return Err(crate::system::Error::new(
+                    ErrorKind::InitializationFailure,
+                    format!("No scene was added for `{}` (index: {})", name, index),
+                ));
             }
         }
         let ctx = Context {

@@ -7,6 +7,7 @@ pub trait SceneType: Copy + Clone {
     const COUNT: usize;
     fn index(&self) -> usize;
     fn name(&self) -> &'static str;
+    fn from_index(index: usize) -> Option<Self>;
 }
 pub trait Scene<D: SharedData, S: SceneType> {
     fn on_init(&mut self, _ctx: &mut Context<D, S>) {}
