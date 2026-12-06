@@ -5,6 +5,7 @@ pub struct Context<D,S> where D: SharedData, S: SceneType {
     pub(crate) data: D,
     pub(crate) next_scene: Option<S>,
     pub(crate) size: Size,
+    pub(crate) should_close: bool,
 }
 
 impl<D,S> Context<D,S> where D: SharedData, S: SceneType {
@@ -19,5 +20,8 @@ impl<D,S> Context<D,S> where D: SharedData, S: SceneType {
     }
     pub fn scene_size(&self) -> Size {
         self.size
+    }
+    pub fn close(&mut self) {
+        self.should_close = true;
     }
 }

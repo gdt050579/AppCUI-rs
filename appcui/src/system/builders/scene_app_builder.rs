@@ -48,6 +48,10 @@ where
         if let Some(next_scene) = self.context.next_scene.take() {
             self.goto_scene(next_scene.index());
         }
+        if self.context.should_close {
+            self.close_app();
+            App::close();
+        }
     }
     fn call(&mut self, f: impl FnOnce(&mut dyn Scene<D, S>, &mut Context<D, S>)) {
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
@@ -415,6 +419,7 @@ where
             data: self.data,
             next_scene: None,
             size: Size::new(0, 0),
+            should_close: false,
         };
         let mut dsk = AppDesktop::new(ctx, self.scenes);
         dsk.fps = self.fps;

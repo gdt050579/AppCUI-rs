@@ -44,4 +44,10 @@ impl Scene<MyData, MyScene> for MainScene {
             _ => {}
         }
     }
+
+    fn on_key_pressed(&mut self, ctx: &mut Context<MyData, MyScene>, key: Key, _: char) {
+        if key.value() == key!("Q") {
+            ctx.close();
+        }
+    }
 }
