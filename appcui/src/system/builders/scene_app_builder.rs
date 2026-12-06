@@ -21,6 +21,7 @@ where
     clear_screen_char: Option<Character>,
     scene_size: SceneSize,
     scene_rect: Rect,
+    on_close_request: Option<fn(data: &mut D) -> ActionRequest>,
 }
 impl_app_desktop_methods!(AppDesktop<D, S> where D: SharedData, S: SceneType);
 impl<D, S> AppDesktop<D, S>
@@ -28,28 +29,21 @@ where
     D: SharedData,
     S: SceneType,
 {
-    fn new(
-        context: Context<D, S>,
-        scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
-        fps: u32,
-        auto_close: bool,
-        current_scene_index: usize,
-        clear_screen_char: Option<Character>,
-        scene_size: SceneSize,
-    ) -> Self {
+    fn new(context: Context<D, S>, scenes: Vec<Option<Box<dyn Scene<D, S>>>>) -> Self {
         let mut initialized = Vec::with_capacity(S::COUNT);
         initialized.resize_with(S::COUNT, || false);
         Self {
             base: Desktop::new(),
             scenes,
             initialized,
-            fps,
-            auto_close,
-            current_scene_index,
+            fps: 30,
+            auto_close: true,
+            current_scene_index: usize::MAX,
             context,
-            clear_screen_char,
-            scene_size,
+            clear_screen_char: None,
+            scene_size: SceneSize::Terminal,
             scene_rect: Rect::with_point_and_size(Point::ORIGIN, Size::ZERO),
+            on_close_request: None,
         }
     }
     fn check_context_requests(&mut self) {
@@ -169,6 +163,11 @@ where
 {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
         if self.auto_close && key.value() == key!("Escape") {
+            if let Some(on_close_request) = self.on_close_request {
+                if on_close_request(&mut self.context.data) == ActionRequest::Deny {
+                    return EventProcessStatus::Ignored;
+                }
+            }
             App::close();
             return EventProcessStatus::Processed;
         }
@@ -235,7 +234,11 @@ where
     }
 
     fn on_close(&mut self) -> ActionRequest {
-        // still to check if exit is allow - to do !
+        if let Some(on_close_request) = self.on_close_request {
+            if  on_close_request(&mut self.context.data) == ActionRequest::Deny {
+                return ActionRequest::Deny;
+            }
+        }
         self.timer().unwrap().stop();
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
             scene.on_exit(&mut self.context);
@@ -276,6 +279,7 @@ where
     scene_size: SceneSize,
     invalid_scene_index: Option<S>,
     duplicate_scene: Option<S>,
+    on_close_request: Option<fn(data: &mut D) -> ActionRequest>,
 }
 
 impl<D, S> SceneAppBuilder<D, S>
@@ -297,6 +301,7 @@ where
             scene_size: SceneSize::Terminal,
             invalid_scene_index: None,
             duplicate_scene: None,
+            on_close_request: None,
         }
     }
     #[inline(always)]
@@ -333,6 +338,10 @@ where
     }
     pub fn start_scene(mut self, scene_type: S) -> Self {
         self.start_scene = Some(scene_type);
+        self
+    }
+    pub fn on_close_request(mut self, calback: fn(data: &mut D) -> ActionRequest) -> Self {
+        self.on_close_request = Some(calback);
         self
     }
     #[inline(always)]
@@ -421,15 +430,13 @@ where
             next_scene: None,
             size: Size::new(0, 0),
         };
-        let dsk = AppDesktop::new(
-            ctx,
-            self.scenes,
-            self.fps,
-            self.auto_close,
-            start_scene.index(),
-            self.clear_screen_char,
-            self.scene_size,
-        );
+        let mut dsk = AppDesktop::new(ctx, self.scenes);
+        dsk.on_close_request = self.on_close_request;
+        dsk.fps = self.fps;
+        dsk.auto_close = self.auto_close;
+        dsk.clear_screen_char = self.clear_screen_char;
+        dsk.scene_size = self.scene_size;
+        dsk.current_scene_index = start_scene.index();
         self.builder.desktop(dsk);
         let app = self.builder.build()?;
         app.start_app()
