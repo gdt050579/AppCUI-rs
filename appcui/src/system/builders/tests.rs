@@ -296,6 +296,119 @@ fn check_input_app_dialog() {
 }
 
 #[test]
+fn check_frame_app_clear_char() {
+    struct Demo;
+    impl FrameApp for Demo {
+        fn on_paint(&self, _: &mut Surface) {}
+    }
+
+    // Nothing is painted, so the screen is the fill character.
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. X, red on black')
+        Screen.Assert(0xB5A9F96EDF9F9A25)
+    ";
+    App::frame_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("X,red,black")))
+        .run()
+        .unwrap();
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('2. Dot, yellow on blue')
+        Screen.Assert(0x67BD8446D72D06A5)
+    ";
+    App::frame_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!(".,yellow,blue")))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_input_app_clear_char() {
+    struct Demo;
+    impl InputApp for Demo {
+        fn on_paint(&self, _: &mut Surface) {}
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. X, red on black')
+        Screen.Assert(0xB5A9F96EDF9F9A25)
+    ";
+    App::input_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("X,red,black")))
+        .run()
+        .unwrap();
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('2. Dot, yellow on blue')
+        Screen.Assert(0x67BD8446D72D06A5)
+    ";
+    App::input_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!(".,yellow,blue")))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_scene_app_clear_char_fill() {
+    #[derive(SharedData)]
+    struct Data;
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main;
+    impl Scene<Data, Screens> for Main {
+        fn on_paint(&self, _: &Context<Data, Screens>, _: &mut Surface) {}
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. X, red on black')
+        Screen.Assert(0xB5A9F96EDF9F9A25)
+    ";
+    App::scene_app(Data)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("X,red,black")))
+        .scene(Screens::Main, Main)
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('2. Dot, yellow on blue')
+        Screen.Assert(0x67BD8446D72D06A5)
+    ";
+    App::scene_app(Data)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!(".,yellow,blue")))
+        .scene(Screens::Main, Main)
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
+}
+
+#[test]
 fn check_palette_as_rgb_rejects_terminal_palette() {
     const MESSAGE: &str = "palette_as_rgb(true) has no effect with Palette::Terminal. Select Palette::BuiltIn or Palette::Custom as well.";
 
