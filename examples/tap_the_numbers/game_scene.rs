@@ -43,7 +43,6 @@ impl GameScene {
 }
 impl Scene<MyData, MyScene> for GameScene {
     fn on_paint(&self, ctx: &Ctx, surface: &mut Surface) {
-        surface.clear(char!("' ',white,black"));
         let over_id = self.over_id.unwrap_or(usize::MAX);
         for (id, number) in self.numbers.iter().enumerate() {
             if number.value == 0 {

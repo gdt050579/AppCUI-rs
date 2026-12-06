@@ -19,6 +19,7 @@ where
     auto_close: bool,
     current_scene_index: usize,
     context: Context<D, S>,
+    clear_screen_char: Option<Character>,
 }
 impl_app_desktop_methods!(AppDesktop<D, S> where D: SharedData, S: SceneType);
 impl<D, S> AppDesktop<D, S>
@@ -26,7 +27,7 @@ where
     D: SharedData,
     S: SceneType,
 {
-    fn new(context: Context<D, S>, scenes: Vec<Option<Box<dyn Scene<D, S>>>>, fps: u32, auto_close: bool, current_scene_index: usize) -> Self {
+    fn new(context: Context<D, S>, scenes: Vec<Option<Box<dyn Scene<D, S>>>>, fps: u32, auto_close: bool, current_scene_index: usize, clear_screen_char: Option<Character>) -> Self {
         let mut initialized = Vec::with_capacity(S::COUNT);
         initialized.resize_with(S::COUNT, || false);
         Self {
@@ -37,6 +38,7 @@ where
             auto_close,
             current_scene_index,
             context,
+            clear_screen_char,
         }
     }
     fn check_context_requests(&mut self) {
@@ -76,6 +78,10 @@ where
     S: SceneType,
 {
     fn on_paint(&self, surface: &mut Surface, _: &Theme) {
+        surface.reset_clip_and_origin();
+        if let Some(ch) = self.clear_screen_char {
+            surface.reset(ch);
+        }
         if let Some(Some(scene)) = self.scenes.get(self.current_scene_index) {
             surface.reset_clip_and_origin();
             scene.on_paint(&self.context, surface);
@@ -161,6 +167,7 @@ pub struct SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
     data: D,
     scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
     start_scene: Option<S>,
+    clear_screen_char: Option<Character>,
 }
 
 impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + 'static {
@@ -174,6 +181,7 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
             data,
             scenes,
             start_scene: None,
+            clear_screen_char: None,
         }
     }
     #[inline(always)]
@@ -186,6 +194,11 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
         self.auto_close = value;
         self
     }
+    #[inline(always)]
+    pub fn clear_char(mut self, ch: Option<Character>) -> Self {
+        self.clear_screen_char = ch;
+        self
+    }    
     pub fn scene(mut self, scene_type: S, scene: impl Scene<D, S> + 'static) -> Self {
         assert!(scene_type.index() < S::COUNT, "Scene type index out of bounds (value: {}), expected: 0..{}", scene_type.index(), S::COUNT);
         assert!(self.scenes[scene_type.index()].is_none(), "Scene type already defined (value: {})", scene_type.name());
@@ -206,7 +219,7 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
             next_scene: None,
             size: Size::new(0,0),
         };
-        let dsk = AppDesktop::new(ctx, self.scenes, self.fps, self.auto_close, start_scene.index());
+        let dsk = AppDesktop::new(ctx, self.scenes, self.fps, self.auto_close, start_scene.index(), self.clear_screen_char);
         self.builder.desktop(dsk);
         let app = self.builder.build()?;
         app.start_app()

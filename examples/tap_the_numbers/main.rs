@@ -13,6 +13,7 @@ use result_scene::ResultScene;
 
 fn main() -> Result<(), appcui::system::Error> {
     App::scene_app(MyData::default())
+        .clear_char(Some(char!("' ', white, black")))
         .scene(MyScene::Main, MainScene::new())
         .scene(MyScene::Game, GameScene::new())
         .scene(MyScene::Result, ResultScene::new())
