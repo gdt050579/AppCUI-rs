@@ -13,6 +13,7 @@ impl MainScene {
 }
 impl Scene<MyData, MyScene> for MainScene {
     fn on_paint(&self, ctx: &Ctx, surface: &mut Surface) {
+        surface.clear(char!("' ',white,black"));
         let size = ctx.scene_size();
         surface.draw_rect(
             Rect::with_point_and_size(Point::ORIGIN, size),

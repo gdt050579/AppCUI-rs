@@ -10,7 +10,8 @@ pub enum MyScene {
 
 #[derive(SharedData, Default)]
 pub struct MyData {
-    pub best_time: Option<f64>,
+    pub best_time: u64,
+    pub duration: u64,
 }
 
 pub type Ctx = appcui::scene::Context<MyData, MyScene>;

@@ -1,16 +1,23 @@
+use std::time::Duration;
+use std::time::Instant;
+
 use super::common::*;
 use appcui::prelude::*;
 use appcui::scene::*;
+use rand::Rng;
 
 #[derive(Default, Copy, Clone)]
 pub struct Number {
     pub rect: Rect,
-    pub number: u8,
+    pub value: u8,
 }
 
 pub struct GameScene {
     numbers: [Number; 25],
     over_id: Option<usize>,
+    next_number: u8,
+    start_time: Instant,
+    duration: u64,
 }
 
 impl GameScene {
@@ -18,27 +25,100 @@ impl GameScene {
         Self {
             numbers: [Number::default(); 25],
             over_id: None,
+            next_number: 0,
+            start_time: Instant::now(),
+            duration: 0,
         }
+    }
+}
+impl GameScene {
+    fn get_number_id(&self, point: Point) -> Option<usize> {
+        for (id, number) in self.numbers.iter().enumerate() {
+            if number.rect.contains(point) {
+                return Some(id);
+            }
+        }
+        None
     }
 }
 impl Scene<MyData, MyScene> for GameScene {
     fn on_paint(&self, ctx: &Ctx, surface: &mut Surface) {
-        for number in &self.numbers {
-            surface.draw_rect(number.rect, LineType::SingleRound, charattr!("w,black"));
-            let buf = [number.number / 10 + 48, number.number % 10 + 48];
-            surface.write_ascii(number.rect.left() + 1, number.rect.top() + 1, &buf, charattr!("w,black"), false);
+        surface.clear(char!("' ',white,black"));
+        let over_id = self.over_id.unwrap_or(usize::MAX);
+        for (id, number) in self.numbers.iter().enumerate() {
+            if number.value == 0 {
+                continue;
+            }
+            let attr = if id == over_id { charattr!("aqua,black") } else { charattr!("w,black") };
+            surface.draw_rect(number.rect, LineType::SingleRound, attr);
+            let mut buf = [number.value / 10 + 48, number.value % 10 + 48];
+            if number.value < 10 {
+                buf[0] = 32;
+            }
+            surface.write_ascii(number.rect.left() + 2, number.rect.top() + 1, &buf, charattr!("w,black"), false);
         }
+        let sec = self.duration / 1000;
+        let min = (sec / 60) as u8;
+        let sec = (sec % 60) as u8;
+        let mut buf = [b'0'; 9];
+        buf[0] = min / 10 + 48;
+        buf[1] = min % 10 + 48;
+        buf[2] = b':';
+        buf[3] = sec / 10 + 48;
+        buf[4] = sec % 10 + 48;
+        buf[5] = b'.';
+        buf[6] = (self.duration % 1000 / 100 + 48) as u8;
+        buf[7] = (self.duration % 100 / 10 + 48) as u8;
+        buf[8] = (self.duration % 10 + 48) as u8;
+        surface.write_ascii(
+            (ctx.scene_size().width as i32 - 9) / 2,
+            1,
+            buf.as_slice(),
+            charattr!("green,black"),
+            false,
+        );
     }
     fn on_enter(&mut self, ctx: &mut Context<MyData, MyScene>) {
         let size = ctx.scene_size();
-        let s_x = ((size.width - 4 * 5) / 2) as i32;
+        let s_x = ((size.width - 4 * 7) / 2) as i32;
         let s_y = ((size.height - 3 * 5) / 2) as i32;
         for x in 0..5 {
             for y in 0..5 {
                 let id = x + y * 5;
-                self.numbers[id].rect = Rect::with_size(x as i32 * 4 + s_x, y as i32 * 3 + s_y, 4, 3);
-                self.numbers[id].number = id as u8 + 1;
+                self.numbers[id].rect = Rect::with_size(x as i32 * 6 + s_x, y as i32 * 3 + s_y, 6, 3);
+                self.numbers[id].value = id as u8 + 1;
             }
         }
+        // shuffle
+        for i in 0..25 {
+            let j = rand::thread_rng().gen_range(0..25);
+            let value = self.numbers[i].value;
+            self.numbers[i].value = self.numbers[j].value;
+            self.numbers[j].value = value;
+        }
+        self.over_id = None;
+        self.next_number = 1;
+        self.start_time = Instant::now();
+    }
+    fn on_mouse_event(&mut self, ctx: &mut Context<MyData, MyScene>, ev: &MouseEvent) {
+        match ev {
+            MouseEvent::Over(point) => self.over_id = self.get_number_id(*point),
+            MouseEvent::Released(dt) => {
+                if let Some(id) = self.get_number_id(Point::new(dt.x, dt.y)) {
+                    if self.numbers[id].value == self.next_number {
+                        self.numbers[id].value = 0;
+                        self.next_number += 1;
+                        if self.next_number > 25 {
+                            ctx.shared_data_mut().duration = self.start_time.elapsed().as_millis() as u64;
+                            ctx.goto_scene(MyScene::Result);
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    fn on_update(&mut self, ctx: &mut Context<MyData, MyScene>, ticks: u64) {
+        self.duration = self.start_time.elapsed().as_millis() as u64;
     }
 }
