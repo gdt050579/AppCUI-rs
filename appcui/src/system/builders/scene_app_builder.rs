@@ -4,7 +4,6 @@ use std::time::Duration;
 use super::impl_app_desktop_methods;
 use super::impl_terminal_builder_methods;
 use super::InternalBuilder;
-use crate::scene::*;
 
 #[repr(C)]
 struct AppDesktop<D, S>
@@ -66,7 +65,16 @@ where
     }
     fn goto_scene(&mut self, index: usize) {
         if index >= S::COUNT || index == self.current_scene_index {
-            return;
+            // panic on debug mode
+            #[cfg(debug_assertions)]
+            {
+                panic!("Invalid scene index: {} - expected: 0..{}", index, S::COUNT);
+            }
+            // log on release mode
+            #[cfg(not(debug_assertions))]
+            {
+                return;
+            }
         }
         // call on_exit on the current scene
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
