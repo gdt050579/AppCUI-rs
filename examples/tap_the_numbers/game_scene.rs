@@ -39,10 +39,10 @@ impl GameScene {
     }
     fn reposition(&mut self, ctx: &mut Ctx) {
         let size = ctx.scene_size();
-        let w = (size.width / 5).max(4);
-        let h = ((size.height.saturating_sub(4)) / 5).max(3);
-        let s_x = ((size.width - w * 5) / 2) as i32;
-        let s_y = ((size.height - h * 5) / 2) as i32;
+        let w = (size.width / 5).max(4); // at least 4
+        let h = ((size.height.saturating_sub(4)) / 5).max(3); // at least 3
+        let s_x = (size.width as i32 - (w * 5) as i32) / 2;
+        let s_y = (size.height as i32 - (h * 5) as i32) / 2;
         for x in 0..5 {
             for y in 0..5 {
                 let id = x + y * 5;

@@ -21,6 +21,7 @@ where
     clear_screen_char: Option<Character>,
     scene_size: SceneSize,
     scene_rect: Rect,
+    closing: bool,
 }
 impl_app_desktop_methods!(AppDesktop<D, S> where D: SharedData, S: SceneType);
 impl<D, S> AppDesktop<D, S>
@@ -42,15 +43,20 @@ where
             clear_screen_char: None,
             scene_size: SceneSize::Terminal,
             scene_rect: Rect::with_point_and_size(Point::ORIGIN, Size::ZERO),
+            closing: false,
         }
     }
     fn check_context_requests(&mut self) {
-        if let Some(next_scene) = self.context.next_scene.take() {
-            self.goto_scene(next_scene.index());
+        if self.closing {
+            return;
         }
         if self.context.should_close {
             self.close_app();
             App::close();
+            return;
+        }
+        if let Some(next_scene) = self.context.next_scene.take() {
+            self.goto_scene(next_scene.index());
         }
     }
     fn call(&mut self, f: impl FnOnce(&mut dyn Scene<D, S>, &mut Context<D, S>)) {
@@ -88,6 +94,9 @@ where
         self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);
         self.current_scene_index = index;
         self.clear_next_scene();
+        if self.context.should_close {
+            self.check_context_requests();
+        }
     }
     fn compute_scene_rect(&mut self, size: Size, terminal_size: Size) {
         self.context.size = size;
@@ -129,6 +138,10 @@ where
         }
     }
     fn close_app(&mut self) {
+        if self.closing {
+            return;
+        }
+        self.closing = true;
         self.timer().unwrap().stop();
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
             scene.on_exit(&mut self.context);
@@ -240,8 +253,10 @@ where
         let idx = self.current_scene_index;
         self.current_scene_index = usize::MAX;
         self.goto_scene(idx);
-        let milis = (1000u32 / self.fps) as u64;
-        self.timer().unwrap().start(Duration::from_millis(milis));
+        if !self.context.should_close {
+            let milis = (1000u32 / self.fps) as u64;
+            self.timer().unwrap().start(Duration::from_millis(milis));
+        }
     }
 
     fn on_close(&mut self) -> ActionRequest {
