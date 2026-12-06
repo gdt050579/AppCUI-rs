@@ -1,8 +1,8 @@
-use std::time::Instant;
 use super::common::*;
 use appcui::prelude::*;
 use appcui::scene::*;
 use rand::Rng;
+use std::time::Instant;
 
 #[derive(Default, Copy, Clone)]
 pub struct Number {
@@ -41,6 +41,7 @@ impl GameScene {
 }
 impl Scene<MyData, MyScene> for GameScene {
     fn on_paint(&self, ctx: &Ctx, surface: &mut Surface) {
+        surface.clear(char!("' ', gray, black"));
         let over_id = self.over_id.unwrap_or(usize::MAX);
         for (id, number) in self.numbers.iter().enumerate() {
             if number.value == 0 {
@@ -77,7 +78,7 @@ impl Scene<MyData, MyScene> for GameScene {
     }
     fn on_enter(&mut self, ctx: &mut Context<MyData, MyScene>) {
         let size = ctx.scene_size();
-        let s_x = ((size.width - 4 * 7) / 2) as i32;
+        let s_x = ((size.width - 4 * 7) / 2) as i32 - 1;
         let s_y = ((size.height - 3 * 5) / 2) as i32;
         for x in 0..5 {
             for y in 0..5 {

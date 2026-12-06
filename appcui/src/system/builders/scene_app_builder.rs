@@ -85,7 +85,10 @@ where
             SceneSize::Terminal => self.context.size = new_size,
             SceneSize::Fixed(size) => {
                 self.context.size = size;
-                let point = Point::new((new_size.width as i32 - size.width as i32) / 2, (new_size.height as i32 - size.height as i32) / 2);
+                let point = Point::new(
+                    (new_size.width as i32 - size.width as i32) / 2,
+                    (new_size.height as i32 - size.height as i32) / 2,
+                );
                 self.scene_rect = Rect::with_point_and_size(point, size);
             }
         }
@@ -140,7 +143,23 @@ where
     S: SceneType,
 {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
-        self.call(|scene, context| scene.on_mouse_event(context, event));
+        let mut event = *event;
+        if matches!(self.scene_size, SceneSize::Fixed(_)) {
+            let x_dif = self.scene_rect.left();
+            let y_dif = self.scene_rect.top();
+            match &mut event {
+                MouseEvent::Enter | MouseEvent::Leave | MouseEvent::Wheel(_) => {}
+                MouseEvent::Over(point) => {
+                    point.x -= x_dif;
+                    point.y -= y_dif;
+                }
+                MouseEvent::Pressed(ed) | MouseEvent::Released(ed) | MouseEvent::DoubleClick(ed) | MouseEvent::Drag(ed) => {
+                    ed.x -= x_dif;
+                    ed.y -= y_dif;
+                }
+            }
+        }
+        self.call(|scene, context| scene.on_mouse_event(context, &event));
         if matches!(event, MouseEvent::Over(_)) {
             EventProcessStatus::Ignored
         } else {
