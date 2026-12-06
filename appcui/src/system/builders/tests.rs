@@ -522,6 +522,23 @@ fn check_restore_screen() {
 }
 
 #[test]
+fn check_app_restore_screen() {
+    App::new()
+        .size(Size::new(20, 10))
+        .debug_script("{ screen.visible = false }")
+        .restore_screen(false)
+        .run()
+        .unwrap();
+
+    App::new()
+        .size(Size::new(20, 10))
+        .debug_script("{ screen.visible = false }")
+        .restore_screen(true)
+        .run()
+        .unwrap();
+}
+
+#[test]
 fn check_is_palette_changed() {
     let mut builder = super::InternalBuilder::new();
     // Terminal, without RGB, is the default and is not a palette change.
