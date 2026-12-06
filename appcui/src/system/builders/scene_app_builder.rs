@@ -64,7 +64,7 @@ where
         self.check_context_requests();
     }
     fn goto_scene(&mut self, index: usize) {
-        if index >= S::COUNT || index == self.current_scene_index {
+        if index >= S::COUNT{
             // panic on debug mode
             #[cfg(debug_assertions)]
             {
@@ -75,6 +75,9 @@ where
             {
                 return;
             }
+        }
+        if index == self.current_scene_index {
+            return;
         }
         // call on_exit on the current scene
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
