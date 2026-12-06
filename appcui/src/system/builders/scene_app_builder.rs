@@ -173,8 +173,12 @@ where
     S: SceneType,
 {
     fn on_resize(&mut self, _: Size, new_size: Size) {
+        let old = self.context.size;
         self.update_context_size(new_size);
-        self.call(|scene, context| scene.on_resize(context, new_size));
+        if self.context.size != old {
+            let sz = self.context.size;
+            self.call(|scene, ctx| scene.on_resize(ctx, sz));
+        }
     }
 }
 impl<D, S> DesktopEvents for AppDesktop<D, S>
