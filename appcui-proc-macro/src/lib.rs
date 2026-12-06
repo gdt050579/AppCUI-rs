@@ -876,6 +876,74 @@ pub fn dropdownlisttype_derive(input: TokenStream) -> TokenStream {
     crate::derives::dropdownlisttype::derive(input)
 }
 
+/// Implements `SceneType` for a unit enum.
+///
+/// The enum also needs `Copy` and `Clone` (`#[derive(SceneType, Copy, Clone)]`).
+/// Each variant is one scene:
+///
+/// * `COUNT` is the number of variants.
+/// * `index` is the declaration order, starting at `0`.
+/// * `name` is the variant's name.
+/// * `from_index` returns `Some` for `0..COUNT` and `None` otherwise.
+///
+/// Variants are unit variants (no fields). Pass each variant to
+/// `SceneAppBuilder::scene` and one of them to `SceneAppBuilder::start_scene`.
+///
+/// # Examples
+///
+/// ```no_compile
+/// use appcui::prelude::*;
+///
+/// #[derive(SceneType, Copy, Clone)]
+/// enum Screens {
+///     Title,
+///     Play,
+/// }
+/// ```
+#[proc_macro_derive(SceneType)]
+pub fn scenetype_derive(input: TokenStream) -> TokenStream {
+    crate::derives::scenetype::derive(input)
+}
+
+/// Implements `SharedData` for a struct.
+///
+/// The trait is a marker. The struct is the value passed to `App::scene_app`
+/// and shared by every scene through `Context::data` and `Context::data_mut`.
+///
+/// # Examples
+///
+/// ```no_compile
+/// use appcui::prelude::*;
+///
+/// #[derive(SharedData)]
+/// struct Score {
+///     points: u32,
+/// }
+/// ```
+#[proc_macro_derive(SharedData)]
+pub fn shareddata_derive(input: TokenStream) -> TokenStream {
+    let mut tokens = input.into_iter();
+    let name = loop {
+        match tokens.next() {
+            Some(TokenTree::Ident(ident)) => {
+                let keyword = ident.to_string();
+                if keyword == "struct" {
+                    match tokens.next() {
+                        Some(TokenTree::Ident(name)) => break name.to_string(),
+                        _ => panic!("SharedData derive expects the name of a struct"),
+                    }
+                }
+            }
+            Some(_) => {}
+            None => panic!("SharedData can only be derived for a struct"),
+        }
+    };
+
+    format!("impl SharedData for {name} {{}}")
+        .parse()
+        .expect("Failed to build SharedData implementation")
+}
+
 /// Use to quickly identify a key or a combination via a string
 /// Usage examples:
 /// * key!("F2")

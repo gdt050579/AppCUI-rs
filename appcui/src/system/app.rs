@@ -3,13 +3,13 @@ use std::sync::Mutex;
 
 use crate::ui::common::traits::{Control, MainWindowControl, NotModalWindow, WindowControl};
 
+use super::terminal_restorer;
 use super::Error;
 use super::ErrorKind;
 use super::RuntimeManager;
 use super::Theme;
 use super::ThemeMethods;
 use crate::backend::RestoreReason;
-use super::terminal_restorer;
 static APP_CREATED_MUTEX: Mutex<bool> = Mutex::new(false);
 
 /// HTML message displayed at the end of the application for WASM targets.
@@ -33,6 +33,7 @@ const WEBTERMINAL_END_MESSAGE_HTML: &str = "<h1>{} has ended</h1><p>To re-start 
 /// | [`App::main_window`] | [`crate::system::MainWindowAppBuilder`] | A single window that fills the desktop |
 /// | [`App::frame_app`] | [`crate::system::FrameAppBuilder`] | Games or animations that update every frame |
 /// | [`App::input_app`] | [`crate::system::InputAppBuilder`] | Custom paint and input without window chrome |
+/// | [`App::scene_app`] | [`crate::system::SceneAppBuilder`] | Several scenes that share data and paint every frame |
 ///
 /// # Examples
 ///
@@ -213,6 +214,60 @@ impl App {
         crate::system::InputAppBuilder::new(input_app)
     }
 
+    /// Creates a builder for a scene-based application.
+    ///
+    /// A scene app is a set of screens that share `data` and paint on a frame
+    /// timer. `D` implements [`SharedData`](crate::scene::SharedData). `S`
+    /// implements [`SceneType`](crate::scene::SceneType) and names the scenes.
+    /// Register one [`Scene`](crate::scene::Scene) per variant on the returned
+    /// [`SceneAppBuilder`](crate::system::SceneAppBuilder), then call
+    /// [`start_scene`](crate::system::SceneAppBuilder::start_scene) and
+    /// [`run`](crate::system::SceneAppBuilder::run).
+    ///
+    /// Scenes read and update `data` through [`Context`](crate::scene::Context).
+    /// [`Context::goto_scene`](crate::scene::Context::goto_scene) switches screens.
+    /// The scene rectangle is described by [`SceneSize`](crate::scene::SceneSize)
+    /// (the whole terminal by default).
+    ///
+    /// # Parameters
+    /// * `data` - The value shared by every scene.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    ///
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens {
+    ///     Main,
+    /// }
+    ///
+    /// struct Main;
+    /// impl Scene<Data, Screens> for Main {
+    ///     fn on_paint(&self, _ctx: &Context<Data, Screens>, surface: &mut Surface) {
+    ///         surface.write_string(0, 0, "Hello", charattr!("white"), false);
+    ///     }
+    /// }
+    ///
+    /// fn main() -> Result<(), appcui::system::Error> {
+    ///     App::scene_app(Data)
+    ///         .scene(Screens::Main, Main)
+    ///         .start_scene(Screens::Main)
+    ///         .run()
+    /// }
+    /// ```
+    #[allow(clippy::new_ret_no_self)]
+    pub fn scene_app<D, S>(data: D) -> crate::system::SceneAppBuilder<D, S>
+    where
+        D: crate::scene::SharedData,
+        S: crate::scene::SceneType,
+    {
+        crate::system::SceneAppBuilder::new(data)
+    }
+
     /// Runs the current appcui application. This command will display all windows, and allow you to run the cod that perform the event logic for every control.
     pub(crate) fn start_app(self) -> Result<(), crate::system::Error> {
         #[cfg(target_arch = "wasm32")]
@@ -238,7 +293,7 @@ impl App {
         {
             #[cfg(feature = "BENCHMARKS")]
             RuntimeManager::get().save_statistics();
-            // destroy            
+            // destroy
             RuntimeManager::destroy();
             let mut app_created = APP_CREATED_MUTEX.lock().unwrap();
             *app_created = false;

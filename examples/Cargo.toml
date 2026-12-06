@@ -522,6 +522,10 @@ name = "progressbar"
 path = "progressbar/main.rs"
 
 [[example]]
+name = "tap_the_numbers"
+path = "tap_the_numbers/main.rs"
+
+[[example]]
 name = "login"
 path = "login/main.rs"
 
