@@ -111,6 +111,8 @@ where
                     self.scene_rect.bottom(),
                 );
                 surface.set_base_origin(self.scene_rect.left(), self.scene_rect.top());
+                surface.reset_origin();
+                surface.reset_clip();
             }
         }
         if let Some(Some(scene)) = self.scenes.get(self.current_scene_index) {
