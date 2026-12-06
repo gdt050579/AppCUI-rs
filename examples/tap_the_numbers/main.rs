@@ -17,12 +17,5 @@ fn main() -> Result<(), appcui::system::Error> {
         .scene(MyScene::Game, GameScene::new())
         .scene(MyScene::Result, ResultScene::new())
         .start_scene(MyScene::Main)
-        .on_close_request(|_: &mut MyData| -> ActionRequest {
-            if dialogs::validate("Exit", "Exit the game ?") {
-                ActionRequest::Allow
-            } else {
-                ActionRequest::Deny
-            }
-        })
         .run()
 }
