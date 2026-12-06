@@ -510,6 +510,41 @@ fn check_palette_as_rgb_rejects_terminal_palette() {
 }
 
 #[test]
+fn check_restore_screen() {
+    let mut builder = super::InternalBuilder::new();
+    assert!(builder.restore_screen);
+
+    builder.restore_screen(false);
+    assert!(!builder.restore_screen);
+
+    builder.restore_screen(true);
+    assert!(builder.restore_screen);
+}
+
+#[test]
+fn check_is_palette_changed() {
+    let mut builder = super::InternalBuilder::new();
+    // Terminal, without RGB, is the default and is not a palette change.
+    assert!(!builder.is_palette_changed());
+
+    builder.palette = crate::backend::Palette::BuiltIn;
+    assert!(builder.is_palette_changed());
+
+    builder.palette = crate::backend::Palette::Custom(crate::backend::ColorPalette::built_in());
+    assert!(builder.is_palette_changed());
+
+    // RGB mode reports the palette as unchanged, including for BuiltIn and Custom.
+    builder.use_rgb_for_palette = true;
+    assert!(!builder.is_palette_changed());
+
+    builder.palette = crate::backend::Palette::BuiltIn;
+    assert!(!builder.is_palette_changed());
+
+    builder.palette = crate::backend::Palette::Terminal;
+    assert!(!builder.is_palette_changed());
+}
+
+#[test]
 fn check_scene_app() {
     #[derive(SharedData)]
     struct Data;
