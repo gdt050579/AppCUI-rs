@@ -23,4 +23,5 @@ pub trait Scene<D: SharedData, S: SceneType> {
 pub enum SceneSize {
     Terminal,
     Fixed(Size),
+    Fit(Size),
 }

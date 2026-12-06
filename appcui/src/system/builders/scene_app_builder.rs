@@ -308,6 +308,15 @@ where
             "Start scene not defined (have you add .scene(...)  association for Scene : {} before .run()?)s",
             start_scene.name()
         );
+        match self.scene_size {
+            SceneSize::Terminal => {}
+            SceneSize::Fixed(size) => {
+                assert!(size.is_valid(), "Scene size is not valid (width: {}, height: {}) - width and height must be greater than 0", size.width, size.height);
+            }
+            SceneSize::Fit(size) => {
+                assert!(size.is_valid(), "Scene size is not valid (width: {}, height: {}) - width and height must be greater than 0", size.width, size.height);
+            }
+        }
         let ctx = Context {
             data: self.data,
             next_scene: None,
