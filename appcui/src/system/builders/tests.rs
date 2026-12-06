@@ -161,6 +161,22 @@ fn check_frame_app() {
 }
 
 #[test]
+fn check_frame_app_fps() {
+    struct Demo;
+    impl FrameApp for Demo {
+        fn on_paint(&self, _: &mut Surface) {}
+    }
+
+    App::frame_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script("{ screen.visible = false }")
+        .auto_close(false)
+        .fps(60)
+        .run()
+        .unwrap();
+}
+
+#[test]
 fn check_input_app() {
     struct Demo {
         message: String,
@@ -473,6 +489,30 @@ fn check_scene_app() {
         .scene(Screens::Main, Main { message: "Waiting..." })
         .start_scene(Screens::Main)
         .auto_close(false)
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_scene_app_fps() {
+    #[derive(SharedData)]
+    struct Data;
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main;
+    impl Scene<Data, Screens> for Main {
+        fn on_paint(&self, _: &Context<Data, Screens>, _: &mut Surface) {}
+    }
+
+    App::scene_app(Data)
+        .size(Size::new(20, 10))
+        .debug_script("{ screen.visible = false }")
+        .auto_close(false)
+        .fps(60)
+        .scene(Screens::Main, Main)
+        .start_scene(Screens::Main)
         .run()
         .unwrap();
 }
