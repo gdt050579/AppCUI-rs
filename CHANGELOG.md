@@ -5,7 +5,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Untracked]
+## [0.5.13] - 2026-12-07
+
+### Added
+- **SceneApp**: a new application mode, `App::scene_app(shared_data)`, for games, menus, kiosks and
+  visualisations. The application is a set of scenes; exactly one is visible and active at a time
+  and receives all callbacks, and it paints the terminal itself. Everything lives in the new
+  `appcui::scene` module (re-exported by the prelude):
+  - `Scene<D, S>` trait with `on_init`, `on_enter`, `on_exit`, `on_close`, `on_update`,
+    `on_key_pressed`, `on_mouse_event`, `on_resize` and a required `on_paint`;
+  - `Context<D, S>`: `data()` / `data_mut()` for the shared data, `goto_scene(...)`,
+    `scene_size()` and `close()`. `goto_scene` and `close` take effect after the current callback
+    returns;
+  - `SharedData` and `SceneType` traits, with the `#[derive(SharedData)]` and
+    `#[derive(SceneType)]` proc-macros (`appcui_proc_macro`);
+  - `SceneSize`: `Terminal`, `Fixed(Size)`, `Fit(Size)` (largest whole multiple of a base size) and
+    `AspectRatio(w, h)`. The scene is centered, drawing is clipped to it, and mouse positions are
+    scene-local;
+  - builder options: `scene`, `start_scene`, `fps` (1..=120, default 30), `scene_size`,
+    `clear_char`, `auto_close` (`Escape` closes the app, on by default) and the usual terminal
+    options. `run()` returns `ErrorKind::InvalidParameter` / `InitializationFailure` for an
+    incomplete or invalid setup (missing start scene, missing or duplicate scene, zero size);
+  - closing (`ctx.close()`, `Escape`, desktop close) calls `on_exit` on the active scene, then
+    `on_close` on every scene that was entered.
+- new example: `tap_the_numbers`, a small three-scene game that uses `SceneSize::AspectRatio`.
+- documentation: rustdoc for the `scene` module and every `SceneAppBuilder` method.
 
 ### Fixed
 - Mouse wheel events are no longer dropped while a mouse button is held down on a control. The
@@ -451,6 +475,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.13]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.13
 [0.5.12]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.12
 [0.5.11]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.11
 [0.5.10]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.10
