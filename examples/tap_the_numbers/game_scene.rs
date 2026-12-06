@@ -109,6 +109,7 @@ impl Scene<MyData, MyScene> for GameScene {
                         self.next_number += 1;
                         if self.next_number > 25 {
                             ctx.data_mut().duration = self.start_time.elapsed().as_millis() as u64;
+                            ctx.data_mut().best_time = ctx.data_mut().best_time.min(ctx.data_mut().duration);
                             ctx.goto_scene(MyScene::Result);
                         }
                     }
