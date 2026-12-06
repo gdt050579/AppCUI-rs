@@ -311,7 +311,7 @@ where
     pub fn run(mut self) -> Result<(), crate::system::Error> {
         if let Some(invalid_scene_index) = self.invalid_scene_index {
             return Err(crate::system::Error::new(
-                ErrorKind::InitializationFailure,
+                ErrorKind::InvalidParameter,
                 format!(
                     "Scene index out of bounds (value: {} for scene: {}) - expected: 0..{}",
                     invalid_scene_index.index(),
@@ -322,20 +322,29 @@ where
         }
         if let Some(duplicate_scene) = self.duplicate_scene {
             return Err(crate::system::Error::new(
-                ErrorKind::InitializationFailure,
+                ErrorKind::InvalidParameter,
                 format!("Scene '{}' was added multiple times !", duplicate_scene.name()),
             ));
         }
         if self.start_scene.is_none() {
             return Err(crate::system::Error::new(
-                ErrorKind::InitializationFailure,
+                ErrorKind::InvalidParameter,
                 "Start scene not defined (have you add .start_scene(...) before .run()?)".to_string(),
             ));
         }
         let start_scene = self.start_scene.unwrap();
+        if start_scene.index() >= S::COUNT {
+            return Err(crate::system::Error::new(
+                ErrorKind::InvalidParameter,
+                format!(
+                    "Start scene index out of bounds (value: {} for scene: {}) - expected: 0..{}",
+                    start_scene.index(), start_scene.name(), S::COUNT
+                ),
+            ));
+        }
         if self.scenes[start_scene.index()].is_none() {
             return Err(crate::system::Error::new(
-                ErrorKind::InitializationFailure,
+                ErrorKind::InvalidParameter,
                 format!(
                     "Start scene not defined (have you add .scene(...) association for Scene : {} before .run()?)",
                     start_scene.name()
