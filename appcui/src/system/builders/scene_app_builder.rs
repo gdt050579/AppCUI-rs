@@ -159,7 +159,7 @@ where
 {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
         let mut event = *event;
-        if matches!(self.scene_size, SceneSize::Fixed(_)) {
+        if matches!(self.scene_size, SceneSize::Fixed(_) | SceneSize::Fit(_) | SceneSize::AspectRatio(_, _)) {
             let x_dif = self.scene_rect.left();
             let y_dif = self.scene_rect.top();
             match &mut event {
