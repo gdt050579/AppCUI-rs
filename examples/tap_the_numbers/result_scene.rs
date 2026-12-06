@@ -1,6 +1,5 @@
 use super::common::*;
 use appcui::prelude::*;
-use appcui::scene::*;
 
 pub struct ResultScene;
 
