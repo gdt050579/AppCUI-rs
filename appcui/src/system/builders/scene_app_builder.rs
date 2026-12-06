@@ -99,6 +99,13 @@ where
                 let sz = Size::new(size.width * rap, size.height * rap);
                 self.compute_scene_rect(sz, new_size);
             }
+            SceneSize::AspectRatio(width, height) => {
+                let rap_width = new_size.width as f32 / width as f32;
+                let rap_height = new_size.height as f32 / height as f32;
+                let rap = rap_width.min(rap_height);
+                let sz = Size::new(((width as f32 * rap) as u32).min(1), ((height as f32 * rap) as u32).min(1));
+                self.compute_scene_rect(sz, new_size);
+            }
         }
     }
 }
@@ -114,7 +121,7 @@ where
         }
         match self.scene_size {
             SceneSize::Terminal => {}
-            SceneSize::Fixed(_) | SceneSize::Fit(_) => {
+            SceneSize::Fixed(_) | SceneSize::Fit(_) | SceneSize::AspectRatio(_, _) => {
                 surface.set_base_clip(
                     self.scene_rect.left(),
                     self.scene_rect.top(),
@@ -315,6 +322,9 @@ where
             }
             SceneSize::Fit(size) => {
                 assert!(size.is_valid(), "Scene size is not valid (width: {}, height: {}) - width and height must be greater than 0", size.width, size.height);
+            }
+            SceneSize::AspectRatio(width, height) => {
+                assert!(width > 0 && height > 0, "Aspect ratio is not valid (width: {}, height: {}) - width and height must be greater than 0", width, height);
             }
         }
         let ctx = Context {

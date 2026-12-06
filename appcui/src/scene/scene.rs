@@ -24,4 +24,5 @@ pub enum SceneSize {
     Terminal,
     Fixed(Size),
     Fit(Size),
+    AspectRatio(u32,u32),
 }
