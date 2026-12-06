@@ -297,9 +297,12 @@ fn check_input_app_dialog() {
 
 #[test]
 fn check_palette_as_rgb_rejects_terminal_palette() {
+    const MESSAGE: &str = "palette_as_rgb(true) has no effect with Palette::Terminal. Select Palette::BuiltIn or Palette::Custom as well.";
+
     // The default palette is Terminal, so enabling RGB alone is rejected.
     let err = App::new().palette_as_rgb(true).run().unwrap_err();
     assert_eq!(err.kind, ErrorKind::InvalidParameter);
+    assert_eq!(err.to_string(), MESSAGE);
 
     // Either call order is the same pair once the builder is consumed.
     let err = App::new()
@@ -308,6 +311,7 @@ fn check_palette_as_rgb_rejects_terminal_palette() {
         .run()
         .unwrap_err();
     assert_eq!(err.kind, ErrorKind::InvalidParameter);
+    assert_eq!(err.to_string(), MESSAGE);
 
     let err = App::new()
         .palette_as_rgb(true)
@@ -315,6 +319,7 @@ fn check_palette_as_rgb_rejects_terminal_palette() {
         .run()
         .unwrap_err();
     assert_eq!(err.kind, ErrorKind::InvalidParameter);
+    assert_eq!(err.to_string(), MESSAGE);
 }
 
 #[test]
