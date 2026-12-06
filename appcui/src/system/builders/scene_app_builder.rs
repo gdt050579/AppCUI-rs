@@ -275,6 +275,49 @@ where
         EventProcessStatus::Processed
     }
 }
+/// Builder for a scene-based AppCUI application.
+///
+/// Obtain this builder with [`App::scene_app`](crate::system::App::scene_app).
+/// The type parameters come from that call: `D` is the shared data
+/// ([`SharedData`](crate::scene::SharedData)) and `S` is the scene identity
+/// ([`SceneType`](crate::scene::SceneType)).
+///
+/// Register one [`Scene`](crate::scene::Scene) for every variant with [`scene`](Self::scene),
+/// choose the first screen with [`start_scene`](Self::start_scene), then call
+/// [`run`](Self::run). The scene rectangle is the whole terminal unless
+/// [`scene_size`](Self::scene_size) says otherwise. The frame rate defaults to 30.
+///
+/// Terminal settings (`size`, `title`, `backend`, `palette`, `palette_as_rgb`,
+/// `log_file`, `restore_screen`, `debug_script`) are available on this builder
+/// as well.
+///
+/// # Examples
+///
+/// ```rust, no_run
+/// use appcui::prelude::*;
+///
+/// #[derive(SharedData)]
+/// struct Data;
+///
+/// #[derive(SceneType, Copy, Clone)]
+/// enum Screens {
+///     Main,
+/// }
+///
+/// struct Main;
+/// impl Scene<Data, Screens> for Main {
+///     fn on_paint(&self, _ctx: &Context<Data, Screens>, surface: &mut Surface) {
+///         surface.write_string(0, 0, "Hello", charattr!("white"), false);
+///     }
+/// }
+///
+/// fn main() -> Result<(), appcui::system::Error> {
+///     App::scene_app(Data)
+///         .scene(Screens::Main, Main)
+///         .start_scene(Screens::Main)
+///         .run()
+/// }
+/// ```
 pub struct SceneAppBuilder<D, S>
 where
     D: SharedData + 'static,
@@ -313,26 +356,142 @@ where
             duplicate_scene: None,
         }
     }
+    /// Sets the frame rate.
+    ///
+    /// The value is clamped to `1..=120`. The default is 30 frames per second.
+    /// The timer interval is `1000 / fps` milliseconds (integer division).
+    /// [`Scene::on_update`](crate::scene::Scene::on_update) and
+    /// [`Scene::on_paint`](crate::scene::Scene::on_paint) run at that rate.
+    ///
+    /// # Parameters
+    /// * `fps` - Requested frames per second.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens { Main }
+    ///
+    /// App::scene_app::<Data, Screens>(Data).fps(60);
+    /// ```
     #[inline(always)]
     pub fn fps(mut self, fps: u32) -> Self {
         self.fps = fps.clamp(1, 120);
         self
     }
+    /// Enables or disables closing the application with the `Escape` key.
+    ///
+    /// When enabled (the default), `Escape` closes the application before
+    /// [`Scene::on_key_pressed`](crate::scene::Scene::on_key_pressed).
+    /// When disabled, `Escape` is delivered to that method.
+    /// [`Context::close`](crate::scene::Context::close) still closes the application.
+    ///
+    /// # Parameters
+    /// * `value` - `true` to close on `Escape`, `false` to handle that key in the scene.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens { Main }
+    ///
+    /// App::scene_app::<Data, Screens>(Data).auto_close(false);
+    /// ```
     #[inline(always)]
     pub fn auto_close(mut self, value: bool) -> Self {
         self.auto_close = value;
         self
     }
+    /// Sets the character used to fill the terminal before each paint.
+    ///
+    /// The default is `None`: clip and origin are reset and the previous frame
+    /// stays on screen. Pass `Some(character)` to fill the terminal with that
+    /// character before [`Scene::on_paint`](crate::scene::Scene::on_paint).
+    ///
+    /// # Parameters
+    /// * `ch` - The fill character, or `None` to leave the previous frame in place.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens { Main }
+    ///
+    /// App::scene_app::<Data, Screens>(Data).clear_char(Some(char!("' ', gray, black")));
+    /// ```
     #[inline(always)]
     pub fn clear_char(mut self, ch: Option<Character>) -> Self {
         self.clear_screen_char = ch;
         self
     }
+    /// Sets how the scene rectangle is sized inside the terminal.
+    ///
+    /// The default is [`SceneSize::Terminal`](crate::scene::SceneSize::Terminal).
+    /// [`SceneSize::Fixed`](crate::scene::SceneSize::Fixed),
+    /// [`SceneSize::Fit`](crate::scene::SceneSize::Fit), and
+    /// [`SceneSize::AspectRatio`](crate::scene::SceneSize::AspectRatio) center a
+    /// smaller rectangle and report its size from [`Context::scene_size`](crate::scene::Context::scene_size).
+    /// A width or height of `0` makes [`run`](Self::run) return
+    /// [`ErrorKind::InvalidParameter`](crate::system::ErrorKind::InvalidParameter).
+    ///
+    /// # Parameters
+    /// * `size` - The sizing mode.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens { Main }
+    ///
+    /// App::scene_app::<Data, Screens>(Data).scene_size(SceneSize::AspectRatio(16, 9));
+    /// ```
     #[inline(always)]
     pub fn scene_size(mut self, size: SceneSize) -> Self {
         self.scene_size = size;
         self
     }
+    /// Registers the implementation for one scene.
+    ///
+    /// Call this once for every variant of `S`. [`run`](Self::run) returns an
+    /// error when a variant is missing, when the same variant is registered
+    /// twice, or when `scene_type.index()` is outside `0..S::COUNT`.
+    ///
+    /// # Parameters
+    /// * `scene_type` - The scene this implementation belongs to.
+    /// * `scene` - The value that receives that scene's callbacks.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens { Main }
+    /// struct Main;
+    /// impl Scene<Data, Screens> for Main {
+    ///     fn on_paint(&self, _: &Context<Data, Screens>, _: &mut Surface) {}
+    /// }
+    ///
+    /// App::scene_app(Data).scene(Screens::Main, Main);
+    /// ```
     pub fn scene(mut self, scene_type: S, scene: impl Scene<D, S> + 'static) -> Self {
         if scene_type.index() >= S::COUNT {
             self.invalid_scene_index = Some(scene_type);
@@ -345,10 +504,51 @@ where
         self.scenes[scene_type.index()] = Some(Box::new(scene));
         self
     }
+    /// Chooses the scene that is entered when the application starts.
+    ///
+    /// This call is required. [`run`](Self::run) returns
+    /// [`ErrorKind::InvalidParameter`](crate::system::ErrorKind::InvalidParameter)
+    /// when it is missing, when `scene_type.index()` is outside `0..S::COUNT`,
+    /// or when that variant was not passed to [`scene`](Self::scene).
+    ///
+    /// # Parameters
+    /// * `scene_type` - The first scene.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens { Main }
+    ///
+    /// App::scene_app::<Data, Screens>(Data).start_scene(Screens::Main);
+    /// ```
     pub fn start_scene(mut self, scene_type: S) -> Self {
         self.start_scene = Some(scene_type);
         self
     }
+    /// Builds the application and starts the event loop.
+    ///
+    /// This consumes the builder. The start scene is entered (`on_init`, then
+    /// `on_enter`), then the frame timer starts. The loop calls `on_update` and
+    /// `on_paint` until the application closes.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`crate::system::Error`] in these cases:
+    ///
+    /// * [`ErrorKind::InvalidParameter`](crate::system::ErrorKind::InvalidParameter)
+    ///   when [`start_scene`](Self::start_scene) was not called, the start scene
+    ///   was not registered, a scene index is outside `0..S::COUNT`, the same
+    ///   scene was registered twice, or [`scene_size`](Self::scene_size) has a
+    ///   width or height of `0`.
+    /// * [`ErrorKind::InitializationFailure`](crate::system::ErrorKind::InitializationFailure)
+    ///   when a variant of `S` has no [`scene`](Self::scene) registration, or when
+    ///   the terminal cannot be created (including a second application in the
+    ///   same process).
     #[inline(always)]
     pub fn run(mut self) -> Result<(), crate::system::Error> {
         if let Some(invalid_scene_index) = self.invalid_scene_index {

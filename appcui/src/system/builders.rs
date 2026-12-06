@@ -9,6 +9,7 @@
 //! | [`App::main_window`](crate::system::App::main_window) | [`MainWindowAppBuilder`] | A single window that fills the desktop |
 //! | [`App::frame_app`](crate::system::App::frame_app) | [`FrameAppBuilder`] | Games or animations that update every frame |
 //! | [`App::input_app`](crate::system::App::input_app) | [`InputAppBuilder`] | Custom paint and input without window chrome |
+//! | [`App::scene_app`](crate::system::App::scene_app) | [`SceneAppBuilder`] | Several scenes that share data and paint every frame |
 //!
 //! Every builder shares terminal settings such as size, title, backend, logging,
 //! color schema, and screen restore. Window-based builders also expose desktop

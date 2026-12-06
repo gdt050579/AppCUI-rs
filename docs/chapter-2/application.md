@@ -11,6 +11,8 @@ To create an application, one of the following constructors can be used:
 
 4. `App::input_app(input_app)`. This creates a builder for custom paint and input without window chrome. The provided type must implement `InputApp`.
 
+5. `App::scene_app(data)`. This creates a builder for several scenes that share `data` and paint every frame. `data` implements `SharedData`, and a `SceneType` enum names the scenes. See [Scene App Mode](scene_app.md).
+
 The result of each constructor is a builder that can further be used to configure how the terminal looks. After configuration, call `.run()` to start the event loop.
 
 To pick a specific backend instead of the default one, chain `.backend(backend_type)` on the builder. You can read more about backend availability and types in the [Backends](backends.md) section.
@@ -38,7 +40,7 @@ fn main() -> Result<(), appcui::system::Error> {
 
 ## Builder
 
-Using a constructor such as `App::new` , `App::main_window`, `App::frame_app` or `App::input_app` creates a different builder object that can further be used to set up how the application will be constructed. For example, you can change the terminal size, colors, font, etc. using this object. Keep in mind that not all settings apply to each terminal, and using the wrong configuration might lead to an initialization error. 
+Using a constructor such as `App::new` , `App::main_window`, `App::frame_app`, `App::input_app` or `App::scene_app` creates a different builder object that can further be used to set up how the application will be constructed. For example, you can change the terminal size, colors, font, etc. using this object. Keep in mind that not all settings apply to each terminal, and using the wrong configuration might lead to an initialization error. 
 
 Regarless of the app type, the following methods are available for each builder:
 * `.size(terminal_size)` to set up a terminal size

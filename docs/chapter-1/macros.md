@@ -55,6 +55,8 @@ fn main() -> Result<(), appcui::system::Error> {
 
 An `InputApp` is the same idea: implement `on_paint`, and `on_key_event` or `on_mouse_event` when the screen should react to the user. `charattr!("white")` can stand in for the `CharAttribute` above. Nothing in this loop requires `window!` or `#[Window]`.
 
+A [scene app](../chapter-2/scene_app.md) uses two derives and no window macro. `#[derive(SharedData)]` on a struct marks the value passed to `App::scene_app`. `#[derive(SceneType, Copy, Clone)]` on a unit enum names the scenes. Each scene is a struct that implements `Scene`.
+
 Windows, controls, and menus can be used in these modes as well. Once you add them, the macros are available (`window!`, `button!`, `menu!`, `#[Window]`, and the others). They stay optional. `Window::new`, `Label::new`, `Menu::new`, and a struct you write yourself (the one `#[Window]` would otherwise generate) build that UI too.
 
 ## Debugging macros
