@@ -19,3 +19,8 @@ pub trait Scene<D: SharedData, S: SceneType> {
     fn on_resize(&mut self, _ctx: &mut Context<D, S>, _size: Size) {}
     fn on_paint(&self, ctx: &Context<D, S>, surface: &mut Surface);
 }
+
+pub enum SceneSize {
+    Terminal,
+    Fixed(Size),
+}

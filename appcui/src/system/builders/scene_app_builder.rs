@@ -20,6 +20,8 @@ where
     current_scene_index: usize,
     context: Context<D, S>,
     clear_screen_char: Option<Character>,
+    scene_size: SceneSize,
+    scene_rect: Rect,
 }
 impl_app_desktop_methods!(AppDesktop<D, S> where D: SharedData, S: SceneType);
 impl<D, S> AppDesktop<D, S>
@@ -27,7 +29,15 @@ where
     D: SharedData,
     S: SceneType,
 {
-    fn new(context: Context<D, S>, scenes: Vec<Option<Box<dyn Scene<D, S>>>>, fps: u32, auto_close: bool, current_scene_index: usize, clear_screen_char: Option<Character>) -> Self {
+    fn new(
+        context: Context<D, S>,
+        scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
+        fps: u32,
+        auto_close: bool,
+        current_scene_index: usize,
+        clear_screen_char: Option<Character>,
+        scene_size: SceneSize,
+    ) -> Self {
         let mut initialized = Vec::with_capacity(S::COUNT);
         initialized.resize_with(S::COUNT, || false);
         Self {
@@ -39,6 +49,8 @@ where
             current_scene_index,
             context,
             clear_screen_char,
+            scene_size,
+            scene_rect: Rect::with_point_and_size(Point::ORIGIN, Size::new(0, 0)),
         }
     }
     fn check_context_requests(&mut self) {
@@ -51,9 +63,9 @@ where
             f(scene.as_mut(), &mut self.context);
         }
         self.check_context_requests();
-    }  
+    }
     fn goto_scene(&mut self, index: usize) {
-        if index >= S::COUNT  || index == self.current_scene_index {
+        if index >= S::COUNT || index == self.current_scene_index {
             return;
         }
         // call on_exit on the current scene
@@ -64,12 +76,19 @@ where
             self.scenes[index].as_mut().unwrap().on_init(&mut self.context);
             self.initialized[index] = true;
         }
-        self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);        
+        self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);
         self.current_scene_index = index;
-    }  
+    }
     fn update_context_size(&mut self, new_size: Size) {
         // GDT: for now
-        self.context.size = new_size;
+        match self.scene_size {
+            SceneSize::Terminal => self.context.size = new_size,
+            SceneSize::Fixed(size) => {
+                self.context.size = size;
+                let point = Point::new((new_size.width as i32 - size.width as i32) / 2, (new_size.height as i32 - size.height as i32) / 2);
+                self.scene_rect = Rect::with_point_and_size(point, size);
+            }
+        }
     }
 }
 impl<D, S> OnPaint for AppDesktop<D, S>
@@ -82,8 +101,19 @@ where
         if let Some(ch) = self.clear_screen_char {
             surface.reset(ch);
         }
+        match self.scene_size {
+            SceneSize::Terminal => {}
+            SceneSize::Fixed(_) => {
+                surface.set_base_clip(
+                    self.scene_rect.left(),
+                    self.scene_rect.top(),
+                    self.scene_rect.right(),
+                    self.scene_rect.bottom(),
+                );
+                surface.set_base_origin(self.scene_rect.left(), self.scene_rect.top());
+            }
+        }
         if let Some(Some(scene)) = self.scenes.get(self.current_scene_index) {
-            surface.reset_clip_and_origin();
             scene.on_paint(&self.context, surface);
         }
     }
@@ -160,7 +190,11 @@ where
         EventProcessStatus::Processed
     }
 }
-pub struct SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + 'static {
+pub struct SceneAppBuilder<D, S>
+where
+    D: SharedData + 'static,
+    S: SceneType + 'static,
+{
     builder: InternalBuilder,
     fps: u32,
     auto_close: bool,
@@ -168,9 +202,14 @@ pub struct SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
     scenes: Vec<Option<Box<dyn Scene<D, S>>>>,
     start_scene: Option<S>,
     clear_screen_char: Option<Character>,
+    scene_size: SceneSize,
 }
 
-impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + 'static {
+impl<D, S> SceneAppBuilder<D, S>
+where
+    D: SharedData + 'static,
+    S: SceneType + 'static,
+{
     pub(crate) fn new(data: D) -> Self {
         let mut scenes = Vec::with_capacity(S::COUNT);
         scenes.resize_with(S::COUNT, || None);
@@ -182,6 +221,7 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
             scenes,
             start_scene: None,
             clear_screen_char: None,
+            scene_size: SceneSize::Terminal,
         }
     }
     #[inline(always)]
@@ -198,10 +238,24 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
     pub fn clear_char(mut self, ch: Option<Character>) -> Self {
         self.clear_screen_char = ch;
         self
-    }    
+    }
+    #[inline(always)]
+    pub fn scene_size(mut self, size: SceneSize) -> Self {
+        self.scene_size = size;
+        self
+    }
     pub fn scene(mut self, scene_type: S, scene: impl Scene<D, S> + 'static) -> Self {
-        assert!(scene_type.index() < S::COUNT, "Scene type index out of bounds (value: {}), expected: 0..{}", scene_type.index(), S::COUNT);
-        assert!(self.scenes[scene_type.index()].is_none(), "Scene type already defined (value: {})", scene_type.name());
+        assert!(
+            scene_type.index() < S::COUNT,
+            "Scene type index out of bounds (value: {}), expected: 0..{}",
+            scene_type.index(),
+            S::COUNT
+        );
+        assert!(
+            self.scenes[scene_type.index()].is_none(),
+            "Scene type already defined (value: {})",
+            scene_type.name()
+        );
         self.scenes[scene_type.index()] = Some(Box::new(scene));
         self
     }
@@ -211,15 +265,30 @@ impl<D, S> SceneAppBuilder<D, S> where D: SharedData + 'static, S: SceneType + '
     }
     #[inline(always)]
     pub fn run(mut self) -> Result<(), crate::system::Error> {
-        assert!(self.start_scene.is_some(), "Start scene not defined (have you add .start_scene(...) before .run()?)s");
+        assert!(
+            self.start_scene.is_some(),
+            "Start scene not defined (have you add .start_scene(...) before .run()?)s"
+        );
         let start_scene = self.start_scene.unwrap();
-        assert!(self.scenes[start_scene.index()].is_some(), "Start scene not defined (have you add .scene(...)  association for Scene : {} before .run()?)s", start_scene.name());
+        assert!(
+            self.scenes[start_scene.index()].is_some(),
+            "Start scene not defined (have you add .scene(...)  association for Scene : {} before .run()?)s",
+            start_scene.name()
+        );
         let ctx = Context {
             data: self.data,
             next_scene: None,
-            size: Size::new(0,0),
+            size: Size::new(0, 0),
         };
-        let dsk = AppDesktop::new(ctx, self.scenes, self.fps, self.auto_close, start_scene.index(), self.clear_screen_char);
+        let dsk = AppDesktop::new(
+            ctx,
+            self.scenes,
+            self.fps,
+            self.auto_close,
+            start_scene.index(),
+            self.clear_screen_char,
+            self.scene_size,
+        );
         self.builder.desktop(dsk);
         let app = self.builder.build()?;
         app.start_app()

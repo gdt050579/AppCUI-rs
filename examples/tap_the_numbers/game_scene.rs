@@ -1,6 +1,4 @@
-use std::time::Duration;
 use std::time::Instant;
-
 use super::common::*;
 use appcui::prelude::*;
 use appcui::scene::*;
@@ -118,7 +116,7 @@ impl Scene<MyData, MyScene> for GameScene {
             _ => {}
         }
     }
-    fn on_update(&mut self, ctx: &mut Context<MyData, MyScene>, ticks: u64) {
+    fn on_update(&mut self, _: &mut Context<MyData, MyScene>, _: u64) {
         self.duration = self.start_time.elapsed().as_millis() as u64;
     }
 }
