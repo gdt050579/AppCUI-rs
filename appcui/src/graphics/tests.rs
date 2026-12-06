@@ -3437,3 +3437,15 @@ fn check_sprite_rect() {
     //s.print(false);
     assert_eq!(s.compute_hash(), 0x2E860C3ED8792281);
 }
+
+#[test]
+fn check_size_is_valid() {
+    assert!(!Size::ZERO.is_valid());
+    assert!(Size::new(1, 1).is_valid());
+    assert!(Size::new(1, 2).is_valid());
+    assert!(Size::new(2, 1).is_valid());
+    assert!(Size::new(2, 2).is_valid());
+    assert!(!Size::new(0, 0).is_valid());
+    assert!(!Size::new(0, 1).is_valid());
+    assert!(!Size::new(1, 0).is_valid());
+}

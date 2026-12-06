@@ -50,7 +50,7 @@ where
             context,
             clear_screen_char,
             scene_size,
-            scene_rect: Rect::with_point_and_size(Point::ORIGIN, Size::new(0, 0)),
+            scene_rect: Rect::with_point_and_size(Point::ORIGIN, Size::ZERO),
         }
     }
     fn check_context_requests(&mut self) {
@@ -79,17 +79,25 @@ where
         self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);
         self.current_scene_index = index;
     }
+    fn compute_scene_rect(&mut self, size: Size, terminal_size: Size) {
+        self.context.size = size;
+        let point = Point::new(
+            (terminal_size.width as i32 - size.width as i32) / 2,
+            (terminal_size.height as i32 - size.height as i32) / 2,
+        );
+        self.scene_rect = Rect::with_point_and_size(point, size);
+    }
     fn update_context_size(&mut self, new_size: Size) {
         // GDT: for now
         match self.scene_size {
-            SceneSize::Terminal => self.context.size = new_size,
-            SceneSize::Fixed(size) => {
-                self.context.size = size;
-                let point = Point::new(
-                    (new_size.width as i32 - size.width as i32) / 2,
-                    (new_size.height as i32 - size.height as i32) / 2,
-                );
-                self.scene_rect = Rect::with_point_and_size(point, size);
+            SceneSize::Terminal => self.compute_scene_rect(new_size, new_size),
+            SceneSize::Fixed(size) => self.compute_scene_rect(size, new_size),
+            SceneSize::Fit(size) => {
+                let rap_width = (new_size.width / size.width).max(1);
+                let rap_height = (new_size.height / size.height).max(1);
+                let rap = rap_width.min(rap_height);
+                let sz = Size::new(size.width * rap, size.height * rap);
+                self.compute_scene_rect(sz, new_size);
             }
         }
     }
@@ -106,7 +114,7 @@ where
         }
         match self.scene_size {
             SceneSize::Terminal => {}
-            SceneSize::Fixed(_) => {
+            SceneSize::Fixed(_) | SceneSize::Fit(_) => {
                 surface.set_base_clip(
                     self.scene_rect.left(),
                     self.scene_rect.top(),
