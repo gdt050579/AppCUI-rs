@@ -103,7 +103,7 @@ where
                 let rap_width = new_size.width as f32 / width as f32;
                 let rap_height = new_size.height as f32 / height as f32;
                 let rap = rap_width.min(rap_height);
-                let sz = Size::new(((width as f32 * rap) as u32).min(1), ((height as f32 * rap) as u32).min(1));
+                let sz = Size::new(((width as f32 * rap) as u32).max(1), ((height as f32 * rap) as u32).max(1));
                 self.compute_scene_rect(sz, new_size);
             }
         }
