@@ -237,10 +237,9 @@ where
     fn on_close(&mut self) -> ActionRequest {
         // still to check if exit is allow - to do !
         self.timer().unwrap().stop();
-        for (index, value) in self.initialized.iter().enumerate() {
-            if *value {
-                self.scenes[index].as_mut().unwrap().on_exit(&mut self.context);
-            }
+        if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
+            scene.on_exit(&mut self.context);
+            self.clear_next_scene();
         }
         for (index, value) in self.initialized.iter().enumerate() {
             if *value {
