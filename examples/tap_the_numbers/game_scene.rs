@@ -38,6 +38,19 @@ impl GameScene {
         }
         None
     }
+    fn reposition(&mut self, ctx: &mut Ctx) {
+        let size = ctx.scene_size();
+        let w = (size.width / 5).max(4);
+        let h = ((size.height.saturating_sub(4)) / 5).max(3);
+        let s_x = ((size.width - w * 5) / 2) as i32;
+        let s_y = ((size.height - h * 5) / 2) as i32;
+        for x in 0..5 {
+            for y in 0..5 {
+                let id = x + y * 5;
+                self.numbers[id].rect = Rect::with_size(x as i32 * w as i32 + s_x, y as i32 * h as i32 + s_y, w as u16, h as u16);
+            }
+        }
+    }
 }
 impl Scene<MyData, MyScene> for GameScene {
     fn on_paint(&self, ctx: &Ctx, surface: &mut Surface) {
@@ -53,7 +66,8 @@ impl Scene<MyData, MyScene> for GameScene {
             if number.value < 10 {
                 buf[0] = 32;
             }
-            surface.write_ascii(number.rect.left() + 2, number.rect.top() + 1, &buf, charattr!("w,black"), false);
+            let c = number.rect.center();
+            surface.write_ascii(c.x - 1, c.y, &buf, charattr!("w,black"), false);
         }
         let sec = self.duration / 1000;
         let min = (sec / 60) as u8;
@@ -77,15 +91,9 @@ impl Scene<MyData, MyScene> for GameScene {
         );
     }
     fn on_enter(&mut self, ctx: &mut Context<MyData, MyScene>) {
-        let size = ctx.scene_size();
-        let s_x = ((size.width - 4 * 7) / 2) as i32 - 1;
-        let s_y = ((size.height - 3 * 5) / 2) as i32;
-        for x in 0..5 {
-            for y in 0..5 {
-                let id = x + y * 5;
-                self.numbers[id].rect = Rect::with_size(x as i32 * 6 + s_x, y as i32 * 3 + s_y, 6, 3);
-                self.numbers[id].value = id as u8 + 1;
-            }
+        self.reposition(ctx);
+        for (index, number) in self.numbers.iter_mut().enumerate() {
+            number.value = index as u8 + 1;
         }
         // shuffle
         for i in 0..25 {
@@ -119,5 +127,8 @@ impl Scene<MyData, MyScene> for GameScene {
     }
     fn on_update(&mut self, _: &mut Context<MyData, MyScene>, _: u64) {
         self.duration = self.start_time.elapsed().as_millis() as u64;
+    }
+    fn on_resize(&mut self, ctx: &mut Context<MyData, MyScene>, _: Size) {
+        self.reposition(ctx);
     }
 }
