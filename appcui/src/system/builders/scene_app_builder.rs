@@ -64,7 +64,7 @@ where
         self.check_context_requests();
     }
     fn goto_scene(&mut self, index: usize) {
-        if index >= S::COUNT{
+        if index >= S::COUNT {
             // panic on debug mode
             #[cfg(debug_assertions)]
             {
@@ -82,13 +82,16 @@ where
         // call on_exit on the current scene
         if let Some(Some(scene)) = self.scenes.get_mut(self.current_scene_index) {
             scene.on_exit(&mut self.context);
+            self.clear_next_scene();
         }
         if !self.initialized[index] {
             self.scenes[index].as_mut().unwrap().on_init(&mut self.context);
             self.initialized[index] = true;
+            self.clear_next_scene();
         }
         self.scenes[index].as_mut().unwrap().on_enter(&mut self.context);
         self.current_scene_index = index;
+        self.clear_next_scene();
     }
     fn compute_scene_rect(&mut self, size: Size, terminal_size: Size) {
         self.context.size = size;
@@ -99,7 +102,6 @@ where
         self.scene_rect = Rect::with_point_and_size(point, size);
     }
     fn update_context_size(&mut self, new_size: Size) {
-        // GDT: for now
         match self.scene_size {
             SceneSize::Terminal => self.compute_scene_rect(new_size, new_size),
             SceneSize::Fixed(size) => self.compute_scene_rect(size, new_size),
@@ -119,6 +121,14 @@ where
                     ((height as f32 * rap).round() as u32).max(1),
                 );
                 self.compute_scene_rect(sz, new_size);
+            }
+        }
+    }
+    fn clear_next_scene(&mut self) {
+        if self.context.next_scene.take().is_some() {
+            #[cfg(debug_assertions)]
+            {
+                panic!("You can not call goto_scene(...) while in on_init(...), on_enter(....), on_exit(...) or on_close(...) !");
             }
         }
     }
@@ -225,11 +235,19 @@ where
     }
 
     fn on_close(&mut self) -> ActionRequest {
+        // still to check if exit is allow - to do !
+        self.timer().unwrap().stop();
         for (index, value) in self.initialized.iter().enumerate() {
             if *value {
                 self.scenes[index].as_mut().unwrap().on_exit(&mut self.context);
             }
         }
+        for (index, value) in self.initialized.iter().enumerate() {
+            if *value {
+                self.scenes[index].as_mut().unwrap().on_close(&mut self.context);
+            }
+        }
+        self.clear_next_scene();
         ActionRequest::Allow
     }
 }
@@ -349,7 +367,9 @@ where
                 ErrorKind::InvalidParameter,
                 format!(
                     "Start scene index out of bounds (value: {} for scene: {}) - expected: 0..{}",
-                    start_scene.index(), start_scene.name(), S::COUNT
+                    start_scene.index(),
+                    start_scene.name(),
+                    S::COUNT
                 ),
             ));
         }
