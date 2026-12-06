@@ -8,10 +8,10 @@ pub struct Context<D,S> where D: SharedData, S: SceneType {
 }
 
 impl<D,S> Context<D,S> where D: SharedData, S: SceneType {
-    pub fn shared_data(&self) -> &D {
+    pub fn data(&self) -> &D {
         &self.data
     }
-    pub fn shared_data_mut(&mut self) -> &mut D {
+    pub fn data_mut(&mut self) -> &mut D {
         &mut self.data
     }
     pub fn goto_scene(&mut self, scene: S) {

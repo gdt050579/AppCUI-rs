@@ -109,7 +109,7 @@ impl Scene<MyData, MyScene> for GameScene {
                         self.numbers[id].value = 0;
                         self.next_number += 1;
                         if self.next_number > 25 {
-                            ctx.shared_data_mut().duration = self.start_time.elapsed().as_millis() as u64;
+                            ctx.data_mut().duration = self.start_time.elapsed().as_millis() as u64;
                             ctx.goto_scene(MyScene::Result);
                         }
                     }
