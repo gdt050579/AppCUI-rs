@@ -177,6 +177,35 @@ fn check_frame_app_fps() {
 }
 
 #[test]
+fn check_frame_app_default_input() {
+    // on_key_event and on_mouse_event keep the empty defaults.
+    struct Demo;
+    impl FrameApp for Demo {
+        fn on_paint(&self, surface: &mut Surface) {
+            surface.write_string(1, 1, "Still here", charattr!("white,black"), false);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial frame')
+        Screen.Assert(0xA217FB5E50E7C291)
+        Keyboard.Press(Space)
+        Screen.Paint('2. After Space')
+        Screen.Assert(0xA217FB5E50E7C291)
+        Mouse.Click(4,2,left)
+        Screen.Paint('3. After click')
+        Screen.Assert(0xA217FB5E50E7C291)
+    ";
+    App::frame_app(Demo)
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .run()
+        .unwrap();
+}
+
+#[test]
 fn check_input_app() {
     struct Demo {
         message: String,
@@ -226,6 +255,35 @@ fn check_input_app() {
     .auto_close(false)
     .run()
     .unwrap();
+}
+
+#[test]
+fn check_input_app_default_input() {
+    // on_key_event and on_mouse_event keep the empty defaults.
+    struct Demo;
+    impl InputApp for Demo {
+        fn on_paint(&self, surface: &mut Surface) {
+            surface.write_string(1, 1, "Still here", charattr!("white,black"), false);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial input surface')
+        Screen.Assert(0xA217FB5E50E7C291)
+        Keyboard.Press(Space)
+        Screen.Paint('2. After Space')
+        Screen.Assert(0xA217FB5E50E7C291)
+        Mouse.Click(4,2,left)
+        Screen.Paint('3. After click')
+        Screen.Assert(0xA217FB5E50E7C291)
+    ";
+    App::input_app(Demo)
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .run()
+        .unwrap();
 }
 
 #[test]
@@ -511,6 +569,43 @@ fn check_scene_app_fps() {
         .debug_script("{ screen.visible = false }")
         .auto_close(false)
         .fps(60)
+        .scene(Screens::Main, Main)
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_scene_app_default_input() {
+    // on_key_pressed and on_mouse_event keep the empty defaults.
+    #[derive(SharedData)]
+    struct Data;
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main;
+    impl Scene<Data, Screens> for Main {
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            surface.write_string(1, 1, "Still here", charattr!("white,black"), false);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial scene')
+        Screen.Assert(0xA217FB5E50E7C291)
+        Keyboard.Press(Space)
+        Screen.Paint('2. After Space')
+        Screen.Assert(0xA217FB5E50E7C291)
+        Mouse.Click(4,2,left)
+        Screen.Paint('3. After click')
+        Screen.Assert(0xA217FB5E50E7C291)
+    ";
+    App::scene_app(Data)
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
         .scene(Screens::Main, Main)
         .start_scene(Screens::Main)
         .run()
