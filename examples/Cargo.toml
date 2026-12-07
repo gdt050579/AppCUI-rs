@@ -537,5 +537,9 @@ path = "tap_the_numbers/main.rs"
 name = "login"
 path = "login/main.rs"
 
+[[example]]
+name = "todo_list"
+path = "todo_list/main.rs"
+
 [lints]
 workspace = true
