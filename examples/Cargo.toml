@@ -346,6 +346,10 @@ name = "threestatebox_types"
 path = "threestatebox_types/main.rs"
 
 [[example]]
+name = "togglebutton"
+path = "togglebutton/main.rs"
+
+[[example]]
 name = "ramit"
 path = "ramit/main.rs"
 
