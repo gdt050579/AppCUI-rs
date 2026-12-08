@@ -2,7 +2,7 @@
 
 The classic Snake game: steer the snake to the food, grow longer with every bite and avoid the walls and your own tail.
 
-![Snake](../../docs/gallery/img/games/snake.png)
+![Snake](screenshot.png)
 
 ## Run
 

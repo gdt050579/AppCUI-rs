@@ -2,7 +2,7 @@
 
 A Tic Tac Toe game for two players, where each player can be a human or the computer.
 
-![Tic Tac Toe](../../docs/gallery/img/games/tic-tac-toe.png)
+![Tic Tac Toe](screenshot.png)
 
 ## Run
 

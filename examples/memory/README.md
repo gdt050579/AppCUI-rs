@@ -2,7 +2,7 @@
 
 A card-matching Memory game: flip two cards at a time and find all the pairs in as few moves as possible.
 
-![Memory](../../docs/gallery/img/games/memory.png)
+![Memory](screenshot.png)
 
 ## Run
 
