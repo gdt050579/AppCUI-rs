@@ -33,4 +33,5 @@ pub mod system;
 pub mod backend;
 pub mod ui;
 pub mod scene;
+pub mod imui;
 mod utils;
