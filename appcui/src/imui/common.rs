@@ -1,10 +1,16 @@
-use crate::{graphics::*, input::{Key, MouseEvent}};
+use crate::{
+    graphics::*,
+    input::{Key, MouseEvent},
+};
 use EnumBitFlags::EnumBitFlags;
 
 #[EnumBitFlags(bits = 8)]
 enum WidgetState {
     Visible = 1,
     Enabled = 2,
+    Hovered = 4,
+    Pressed = 8,
+    Focused = 16,
 }
 
 pub trait Widget {
@@ -37,10 +43,41 @@ pub trait Widget {
             self.base_mut().state.remove(WidgetState::Enabled);
         }
     }
+
+    fn is_pressed(&self) -> bool {
+        self.base().state.contains(WidgetState::Pressed)
+    }
+
+    fn is_focused(&self) -> bool {
+        self.base().state.contains(WidgetState::Focused)
+    }
 }
 pub struct WidgetBase {
     pub(super) rect: Rect,
-    pub(super) state: WidgetState,
+    state: WidgetState,
+}
+impl WidgetBase {
+    pub(super) fn set_focused(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Focused);
+        } else {
+            self.state.remove(WidgetState::Focused);
+        }
+    }
+    pub(super) fn set_hovered(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Hovered);
+        } else {
+            self.state.remove(WidgetState::Hovered);
+        }
+    }
+    pub(super) fn set_pressed(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Pressed);
+        } else {
+            self.state.remove(WidgetState::Pressed);
+        }
+    }
 }
 pub enum Input {
     Key(Key),
