@@ -1,4 +1,4 @@
-use crate::graphics::*;
+use crate::{graphics::*, input::{Key, MouseEvent}};
 use EnumBitFlags::EnumBitFlags;
 
 #[EnumBitFlags(bits = 8)]
@@ -39,6 +39,29 @@ pub trait Widget {
     }
 }
 pub struct WidgetBase {
-    rect: Rect,
-    state: WidgetState,
+    pub(super) rect: Rect,
+    pub(super) state: WidgetState,
+}
+pub enum Input {
+    Key(Key),
+    KeyAndChar((Key, char)),
+    Mouse(MouseEvent),
+}
+impl From<Key> for Input {
+    fn from(key: Key) -> Self {
+        Input::Key(key)
+    }
+}
+impl From<MouseEvent> for Input {
+    fn from(event: MouseEvent) -> Self {
+        Input::Mouse(event)
+    }
+}
+impl From<(Key, char)> for Input {
+    fn from((key, char): (Key, char)) -> Self {
+        Input::KeyAndChar((key, char))
+    }
+}
+pub trait Painter {
+    fn paint(&self, surface: &mut Surface, size: Size);
 }
