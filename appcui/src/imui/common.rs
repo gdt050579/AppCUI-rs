@@ -5,7 +5,7 @@ use crate::{
 use EnumBitFlags::EnumBitFlags;
 
 #[EnumBitFlags(bits = 8)]
-enum WidgetState {
+pub enum WidgetState {
     Visible = 1,
     Enabled = 2,
     Hovered = 4,
@@ -54,7 +54,7 @@ pub trait Widget {
 }
 pub struct WidgetBase {
     pub(super) rect: Rect,
-    state: WidgetState,
+    pub(super) state: WidgetState,
 }
 impl WidgetBase {
     pub(super) fn set_focused(&mut self, v: bool) {
@@ -100,5 +100,5 @@ impl From<(Key, char)> for Input {
     }
 }
 pub trait Painter {
-    fn paint(&self, surface: &mut Surface, size: Size);
+    fn paint(&self, surface: &mut Surface, size: Size, state: WidgetState);
 }

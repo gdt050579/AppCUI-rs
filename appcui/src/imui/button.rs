@@ -57,6 +57,10 @@ impl<P: Painter> Button<P> {
             return;
         }
         let r = self.base.rect;
-        self.painter.paint(surface, r.size());
+        surface.set_clip(r.left(), r.top(), r.right(), r.bottom());
+        surface.set_origin(r.left(), r.top());
+        self.painter.paint(surface, r.size(), self.base.state);
+        surface.reset_clip();
+        surface.reset_origin();
     }
 }
