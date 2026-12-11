@@ -1,4 +1,6 @@
-use super::common::*;
+use std::ops::{Deref, DerefMut};
+
+use super::common::{impl_widget_methods, *};
 use crate::graphics::{Point, Surface};
 use crate::input::MouseEvent;
 
@@ -17,6 +19,8 @@ pub struct Button<P: Painter> {
     painter: P,
 }
 impl<P: Painter> Button<P> {
+    impl_widget_methods!(base);
+
     pub fn process(&mut self, input: impl Into<Input>) -> ButtonProcessResult {
         let mut clicked = false;
         let b = &mut self.base;
@@ -26,22 +30,22 @@ impl<P: Painter> Button<P> {
         if let Input::Mouse(event) = input.into() {
             let r = b.rect;
             match event {
-                MouseEvent::Over(p) => b.set_hovered(r.contains(p)),
+                MouseEvent::Over(p) => self.set_hovered(r.contains(p)),
                 MouseEvent::Pressed(md) | MouseEvent::DoubleClick(md) => {
                     let inside = r.contains(Point::new(md.x, md.y));
-                    b.set_pressed(inside);
-                    b.set_hovered(inside);
+                    self.set_pressed(inside);
+                    self.set_hovered(inside);
                 }
                 MouseEvent::Drag(md) => {
                     if b.state.contains(WidgetState::Pressed) {
-                        b.set_hovered(r.contains(Point::new(md.x, md.y)));
+                        self.set_hovered(r.contains(Point::new(md.x, md.y)));
                     }
                 }
                 MouseEvent::Released(md) => {
                     let inside = r.contains(Point::new(md.x, md.y));
                     clicked = b.state.contains(WidgetState::Pressed) && inside;
-                    b.set_pressed(false);
-                    b.set_hovered(inside);
+                    self.set_pressed(false);
+                    self.set_hovered(inside);
                 }
                 _ => {}
             }
@@ -51,5 +55,16 @@ impl<P: Painter> Button<P> {
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {
         self.base.paint(surface, &self.painter);
+    }
+}
+impl<P: Painter> Deref for Button<P> {
+    type Target = P;
+    fn deref(&self) -> &Self::Target {
+        &self.painter
+    }
+}
+impl<P: Painter> DerefMut for Button<P> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        &mut self.painter
     }
 }
