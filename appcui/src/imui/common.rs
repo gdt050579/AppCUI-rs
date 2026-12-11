@@ -5,58 +5,58 @@ use crate::{
 use EnumBitFlags::EnumBitFlags;
 
 #[EnumBitFlags(bits = 8)]
-pub enum WidgetState {
+pub(super) enum WidgetState {
     Visible = 1,
     Enabled = 2,
     Hovered = 4,
     Pressed = 8,
     Focused = 16,
+    Checked = 32,
 }
 
-pub trait Widget {
-    fn base(&self) -> &WidgetBase;
-    fn base_mut(&mut self) -> &mut WidgetBase;
-
-    fn rect(&self) -> Rect {
-        self.base().rect
-    }
-    fn set_rect(&mut self, r: Rect) {
-        self.base_mut().rect = r;
-    }
-    fn is_visible(&self) -> bool {
-        self.base().state.contains(WidgetState::Visible)
-    }
-    fn set_visible(&mut self, v: bool) {
-        if v {
-            self.base_mut().state.set(WidgetState::Visible);
-        } else {
-            self.base_mut().state.remove(WidgetState::Visible);
-        }
-    }
-    fn is_enabled(&self) -> bool {
-        self.base().state.contains(WidgetState::Enabled)
-    }
-    fn set_enabled(&mut self, v: bool) {
-        if v {
-            self.base_mut().state.set(WidgetState::Enabled);
-        } else {
-            self.base_mut().state.remove(WidgetState::Enabled);
-        }
-    }
-
-    fn is_pressed(&self) -> bool {
-        self.base().state.contains(WidgetState::Pressed)
-    }
-
-    fn is_focused(&self) -> bool {
-        self.base().state.contains(WidgetState::Focused)
-    }
-}
 pub struct WidgetBase {
     pub(super) rect: Rect,
     pub(super) state: WidgetState,
 }
 impl WidgetBase {
+   
+    pub fn rect(&self) -> Rect {
+        self.rect
+    }
+    pub fn set_rect(&mut self, r: Rect) {
+        self.rect = r;
+    }
+    pub fn visible(&self) -> bool {
+        self.state.contains(WidgetState::Visible)
+    }
+    pub fn set_visible(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Visible);
+        } else {
+            self.state.remove(WidgetState::Visible);
+        }
+    }
+    pub fn enabled(&self) -> bool {
+        self.state.contains(WidgetState::Enabled)
+    }
+    pub fn set_enabled(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Enabled);
+        } else {
+            self.state.remove(WidgetState::Enabled);
+        }
+    }
+
+    pub fn pressed(&self) -> bool {
+        self.state.contains(WidgetState::Pressed)
+    }
+
+    pub fn focused(&self) -> bool {
+        self.state.contains(WidgetState::Focused)
+    }
+    pub fn checked(&self) -> bool {
+        self.state.contains(WidgetState::Checked)
+    }    
     pub(super) fn set_focused(&mut self, v: bool) {
         if v {
             self.state.set(WidgetState::Focused);
@@ -78,6 +78,16 @@ impl WidgetBase {
             self.state.remove(WidgetState::Pressed);
         }
     }
+    pub fn paint<P: Painter>(&self, surface: &mut Surface, painter: &P) {
+        if !self.state.contains(WidgetState::Visible) {
+            return;
+        }
+        surface.set_relative_clip(self.rect.left(), self.rect.top(), self.rect.right(), self.rect.bottom());
+        surface.set_origin(self.rect.left(), self.rect.top());
+        painter.paint(surface, self);
+        surface.reset_clip();
+        surface.reset_origin();
+    } 
 }
 pub enum Input {
     Key(Key),
@@ -100,5 +110,5 @@ impl From<(Key, char)> for Input {
     }
 }
 pub trait Painter {
-    fn paint(&self, surface: &mut Surface, size: Size, state: WidgetState);
+    fn paint(&self, surface: &mut Surface, base: &WidgetBase);
 }

@@ -2,6 +2,7 @@ use super::common::*;
 use crate::graphics::{Point, Surface};
 use crate::input::MouseEvent;
 
+#[derive(Copy, Clone, Debug)]
 pub struct ButtonProcessResult {
     clicked: bool,
 }
@@ -14,18 +15,6 @@ impl ButtonProcessResult {
 pub struct Button<P: Painter> {
     base: WidgetBase,
     painter: P,
-}
-impl<P> Widget for Button<P>
-where
-    P: Painter,
-{
-    fn base(&self) -> &WidgetBase {
-        &self.base
-    }
-
-    fn base_mut(&mut self) -> &mut WidgetBase {
-        &mut self.base
-    }
 }
 impl<P: Painter> Button<P> {
     pub fn process(&mut self, input: impl Into<Input>) -> ButtonProcessResult {
@@ -59,15 +48,8 @@ impl<P: Painter> Button<P> {
         }
         ButtonProcessResult { clicked }
     }
+    #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {
-        if !Widget::is_visible(self) {
-            return;
-        }
-        let r = self.base.rect;
-        surface.set_relative_clip(r.left(), r.top(), r.right(), r.bottom());
-        surface.set_origin(r.left(), r.top());
-        self.painter.paint(surface, r.size(), self.base.state);
-        surface.reset_clip();
-        surface.reset_origin();
+        self.base.paint(surface, &self.painter);
     }
 }
