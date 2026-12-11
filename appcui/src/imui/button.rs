@@ -29,25 +29,32 @@ where
 }
 impl<P: Painter> Button<P> {
     pub fn process(&mut self, input: impl Into<Input>) -> ButtonProcessResult {
-        let mut clicked = false;        
+        let mut clicked = false;
+        let b = &mut self.base;
+        if !b.state.contains(WidgetState::Visible | WidgetState::Enabled) {
+            return ButtonProcessResult { clicked };
+        }
         if let Input::Mouse(event) = input.into() {
-            let rect = self.base.rect;
+            let r = b.rect;
             match event {
-                MouseEvent::Enter | MouseEvent::Leave => {}
-                MouseEvent::Over(point) => self.base.set_hovered(rect.contains(point)),
-                MouseEvent::Pressed(md) => {
-                    if rect.contains(Point::new(md.x, md.y)) {
-                        self.base.set_pressed(true);
-                    }
-                }
-                MouseEvent::Released(md) | MouseEvent::DoubleClick(md) => {
-                    self.base.set_pressed(false);
-                    clicked = rect.contains(Point::new(md.x, md.y));
+                MouseEvent::Over(p) => b.set_hovered(r.contains(p)),
+                MouseEvent::Pressed(md) | MouseEvent::DoubleClick(md) => {
+                    let inside = r.contains(Point::new(md.x, md.y));
+                    b.set_pressed(inside);
+                    b.set_hovered(inside);
                 }
                 MouseEvent::Drag(md) => {
-                    self.base.set_hovered(rect.contains(Point::new(md.x, md.y)));
+                    if b.state.contains(WidgetState::Pressed) {
+                        b.set_hovered(r.contains(Point::new(md.x, md.y)));
+                    }
                 }
-                MouseEvent::Wheel(_) => {}
+                MouseEvent::Released(md) => {
+                    let inside = r.contains(Point::new(md.x, md.y));
+                    clicked = b.state.contains(WidgetState::Pressed) && inside;
+                    b.set_pressed(false);
+                    b.set_hovered(inside);
+                }
+                _ => {}
             }
         }
         ButtonProcessResult { clicked }
@@ -57,7 +64,7 @@ impl<P: Painter> Button<P> {
             return;
         }
         let r = self.base.rect;
-        surface.set_clip(r.left(), r.top(), r.right(), r.bottom());
+        surface.set_relative_clip(r.left(), r.top(), r.right(), r.bottom());
         surface.set_origin(r.left(), r.top());
         self.painter.paint(surface, r.size(), self.base.state);
         surface.reset_clip();
