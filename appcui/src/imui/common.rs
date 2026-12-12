@@ -38,45 +38,41 @@ impl State {
         self.flags.contains(WidgetState::Checked)
     }
 }
+#[derive(Copy, Clone, Debug)]
 pub struct StateAttr {
     hovered: CharAttribute,
     inactive: CharAttribute,
     pressed: CharAttribute,
     normal: CharAttribute,
-    checked: CharAttribute,
 }
 impl StateAttr {
-    pub fn new(attr: CharAttribute) -> Self {
+    pub const fn new(attr: CharAttribute) -> Self {
         Self {
             hovered: attr,
             inactive: attr,
             pressed: attr,
             normal: attr,
-            checked: attr,
         }
     }
-    pub fn hovered(mut self, attr: CharAttribute) -> Self {
+    pub const fn with_hovered(mut self, attr: CharAttribute) -> Self {
         self.hovered = attr;
         self
     }
-    pub fn inactive(mut self, attr: CharAttribute) -> Self {
+    pub const fn with_inactive(mut self, attr: CharAttribute) -> Self {
         self.inactive = attr;
         self
     }
-    pub fn pressed(mut self, attr: CharAttribute) -> Self {
+    pub const fn with_pressed(mut self, attr: CharAttribute) -> Self {
         self.pressed = attr;
-        self
-    }
-    pub fn checked(mut self, attr: CharAttribute) -> Self {
-        self.checked = attr;
         self
     }
     pub fn get(&self, state: State) -> CharAttribute {
         if !state.enabled() { return self.inactive; }
-        if state.pressed() { return self.pressed; }
-        if state.hovered() { return self.hovered; }
-        if state.checked() { return self.checked; }
-        self.normal
+        if state.hovered() {
+            if state.pressed() { self.pressed } else { self.hovered }
+        } else {
+            self.normal
+        }
     }
 }
 
