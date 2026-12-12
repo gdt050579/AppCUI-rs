@@ -138,10 +138,17 @@ impl WidgetBase {
             self.state.remove(WidgetState::Pressed);
         }
     }
-    pub(super) fn process_click(&mut self, input: Input) -> bool {
+    pub(super) fn process_input(&mut self, input: Input) -> (bool, bool, bool) {
         if !self.state.contains(WidgetState::Visible | WidgetState::Enabled) {
-            return false;
+            return (false, false, false);
         }
+        let old_state = self.state;
+        let clicked = self.process_mouse_input(input);
+        let hovered = self.state.contains(WidgetState::Hovered);
+        let repaint = old_state != self.state; 
+        (clicked, hovered, repaint)
+    }
+    fn process_mouse_input(&mut self, input: Input) -> bool {
         let mut clicked = false;
         if let Input::Mouse(event) = input {
             let r = self.rect;
