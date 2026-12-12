@@ -1327,3 +1327,106 @@ fn check_input_app() {
         ]
     );
 }
+
+#[test]
+fn check_frame_app() {
+    // A FrameApp repaints every frame, so the widgets only have to react to input; time passes only
+    // through Timer.Tick (at 10 fps, 10 ticks = 1 second).
+    struct Stopwatch {
+        time: Display<TextPainter>,
+        start: Button<TextButtonPainter>,
+        reset: Button<TextButtonPainter>,
+        tenths: Toggle<CheckBoxPainter>,
+        running: bool,
+        elapsed: u64, // in ticks (tenths of a second)
+        updates: Arc<Mutex<u64>>,
+    }
+    impl Stopwatch {
+        fn refresh(&mut self) {
+            let text = if self.tenths.is_checked() {
+                format!("Time: {}.{} s", self.elapsed / 10, self.elapsed % 10)
+            } else {
+                format!("Time: {} s", self.elapsed / 10)
+            };
+            self.time.set_text(&text);
+            self.start.set_text(if self.running { "Stop" } else { "Start" });
+        }
+    }
+    impl FrameApp for Stopwatch {
+        fn on_update(&mut self, _ticks: u64) {
+            *self.updates.lock().unwrap() += 1;
+            if self.running {
+                self.elapsed += 1;
+            }
+            self.refresh();
+        }
+        fn on_mouse_event(&mut self, ev: &MouseEvent) {
+            if self.start.process(*ev).clicked() {
+                self.running = !self.running;
+            }
+            if self.reset.process(*ev).clicked() {
+                self.elapsed = 0;
+            }
+            self.tenths.process(*ev);
+            self.refresh();
+        }
+        fn on_paint(&self, surface: &mut Surface) {
+            self.time.paint(surface);
+            self.start.paint(surface);
+            self.reset.paint(surface);
+            self.tenths.paint(surface);
+        }
+    }
+
+    // Time: row 1. Start: columns 2..=11 on row 3. Reset: columns 14..=23 on row 3. Tenths: row 5.
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Stopped at 0.0 s')
+        Screen.Assert(0x507F3608A9026273)
+        Timer.Tick(5)
+        Screen.Paint('2. Stopped: 5 ticks change nothing')
+        Screen.Assert(0x507F3608A9026273)
+        Mouse.Move(6,3)
+        Screen.Paint('3. Start hovered')
+        Screen.Assert(0x9D42626FB85657F7)
+        Mouse.Click(6,3,left)
+        Timer.Tick(15)
+        Screen.Paint('4. Running for 15 ticks: 1.5 s, button shows Stop')
+        Screen.Assert(0x5E970E28936255C3)
+        Mouse.Click(3,5,left)
+        Timer.Tick(10)
+        Screen.Paint('5. Tenths unchecked, 10 more ticks: 2 s')
+        Screen.Assert(0x9285B1E86BB162B8)
+        Mouse.Click(6,3,left)
+        Timer.Tick(10)
+        Screen.Paint('6. Stopped: still 2 s, button shows Start')
+        Screen.Assert(0x7120AABD89D40F0B)
+        Mouse.Click(18,3,left)
+        Screen.Paint('7. Reset hovered and clicked: 0 s')
+        Screen.Assert(0x1925027F0AA71F8D)
+        Mouse.Click(3,5,left)
+        Mouse.Move(30,8)
+        Timer.Tick(1)
+        Screen.Paint('8. Tenths checked again, nothing hovered: 0.0 s')
+        Screen.Assert(0x507F3608A9026273)
+    ";
+    let button_attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"));
+    let text_attr = StateAttr::new(charattr!("white,black")).with_hovered(charattr!("yellow,black"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black")).with_hovered(charattr!("black,aqua"));
+    let updates = Arc::new(Mutex::new(0));
+    let mut app = Stopwatch {
+        time: Display::new(Rect::with_size(2, 1, 20, 1), TextPainter::new("", charattr!("green,black"))),
+        start: Button::new(Rect::with_size(2, 3, 10, 1), TextButtonPainter::new("", button_attr)),
+        reset: Button::new(Rect::with_size(14, 3, 10, 1), TextButtonPainter::new("Reset", button_attr)),
+        tenths: Toggle::new(Rect::with_size(2, 5, 20, 1), CheckBoxPainter::new("Show tenths", text_attr, mark_attr), true),
+        running: false,
+        elapsed: 0,
+        updates: updates.clone(),
+    };
+    app.refresh();
+    App::frame_app(app).fps(10).size(Size::new(40, 10)).debug_script(script).run().unwrap();
+    // every tick reached on_update: 5 + 15 + 10 + 10 + 1
+    assert_eq!(*updates.lock().unwrap(), 41);
+}
