@@ -1,6 +1,8 @@
 use std::sync::{Arc, Mutex};
 
-use crate::imui::painters::{CheckBoxPainter, FrameButtonPainter, OnOffPainter, RadioBoxPainter, TextButtonPainter, TextPainter};
+use crate::imui::painters::{
+    CheckBoxPainter, FrameButtonPainter, OnOffPainter, RadioBoxPainter, TextButtonPainter, TextEditPainter, TextPainter,
+};
 use crate::imui::{Button, Display, Edit, Painter, Radio, State, StateAttr, Toggle};
 use crate::prelude::*;
 
@@ -1103,6 +1105,95 @@ fn check_state_text() {
             Main {
                 name,
                 play: Button::new(Rect::with_size(2, 4, 20, 1), ShowText),
+            },
+        )
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_text_edit_painter() {
+    #[derive(SharedData)]
+    struct Data;
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        name: Edit<TextEditPainter>,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, _: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            if self.name.process(*ev).focus_requested() {
+                self.name.set_focused(true);
+            }
+        }
+        fn on_key_pressed(&mut self, _: &mut Context<Data, Screens>, key: Key, ch: char) {
+            match key.value() {
+                key!("Escape") => self.name.set_focused(false),
+                key!("F2") => {
+                    let enabled = self.name.is_enabled();
+                    self.name.set_enabled(!enabled);
+                }
+                _ => {
+                    self.name.process((key, ch));
+                }
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.name.paint(surface);
+        }
+    }
+
+    // The field occupies columns 2..=13 on row 2 (12 wide): text from column 3, at most 10 characters
+    // (9 while focused, to leave room for the cursor), column 13 stays empty.
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Empty, no focus -> no cursor')
+        Screen.Assert(0x6D234FF04AF7D385)
+        Cursor.Assert(hidden)
+        Mouse.Click(6,2,left)
+        Screen.Paint('2. Clicked -> focused, cursor right after the left space (hovered)')
+        Screen.Assert(0x503DED439DEFDCED)
+        Cursor.Assert(3,2)
+        Keyboard.TypeText('Hello')
+        Screen.Paint('3. Hello, cursor after it')
+        Screen.Assert(0x85558CE480AE1BFF)
+        Cursor.Assert(8,2)
+        Keyboard.TypeText('World!!')
+        Screen.Paint('4. HelloWorld!! (12 chars) -> shows the last 9: loWorld!!, cursor at the end')
+        Screen.Assert(0x20D1FF85A65E57CC)
+        Cursor.Assert(12,2)
+        Keyboard.Press(Escape)
+        Screen.Paint('5. Focus removed -> shows the last 10: lloWorld!!, no cursor')
+        Screen.Assert(0xE8A76DC1EACE528C)
+        Cursor.Assert(hidden)
+        Mouse.Click(6,2,left)
+        Keyboard.Press(Backspace)
+        Keyboard.Press(Backspace)
+        Keyboard.Press(Backspace)
+        Screen.Paint('6. Focused again, 3 backspaces -> HelloWorl (9 chars) fits, cursor at the end')
+        Screen.Assert(0x254EE91706760409)
+        Cursor.Assert(12,2)
+        Mouse.Move(30,7)
+        Keyboard.Press(F2)
+        Screen.Paint('7. Disabled while focused -> inactive colors, no cursor')
+        Screen.Assert(0xA3B8E3D9FF395DE1)
+        Cursor.Assert(hidden)
+    ";
+    let attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("yellow,blue"))
+        .with_inactive(charattr!("gray,black"));
+    App::scene_app(Data)
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("' ',white,black")))
+        .scene(
+            Screens::Main,
+            Main {
+                name: Edit::new(Rect::with_size(2, 2, 12, 1), TextEditPainter::new(attr), ""),
             },
         )
         .start_scene(Screens::Main)
