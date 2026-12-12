@@ -1,7 +1,7 @@
 use std::ops::{Deref, DerefMut};
 
 use super::common::{impl_widget_methods, *};
-use crate::graphics::Surface;
+use crate::graphics::{Rect, Surface};
 
 #[derive(Copy, Clone, Debug)]
 pub struct ButtonProcessResult {
@@ -18,8 +18,12 @@ pub struct Button<P: Painter> {
     painter: P,
 }
 impl<P: Painter> Button<P> {
-    impl_widget_methods!(base);
-
+    pub fn new(rect: Rect, painter: P) -> Self {
+        Self {
+            base: WidgetBase::new(rect),
+            painter,
+        }
+    }
     pub fn process(&mut self, input: impl Into<Input>) -> ButtonProcessResult {
         ButtonProcessResult { clicked: self.base.process_click(input.into()) }
     }
@@ -27,6 +31,8 @@ impl<P: Painter> Button<P> {
     pub fn paint(&self, surface: &mut Surface) {
         self.base.paint(surface, &self.painter);
     }
+
+    impl_widget_methods!(base);
 }
 impl<P: Painter> Deref for Button<P> {
     type Target = P;

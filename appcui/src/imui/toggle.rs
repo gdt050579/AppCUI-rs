@@ -1,7 +1,7 @@
 use std::ops::{Deref, DerefMut};
 
 use super::common::{impl_widget_methods, *};
-use crate::graphics::{Point, Surface};
+use crate::graphics::{Point, Rect, Surface};
 use crate::input::MouseEvent;
 
 #[derive(Copy, Clone, Debug)]
@@ -24,9 +24,16 @@ pub struct Toggle<P: Painter> {
     painter: P,
 }
 impl<P: Painter> Toggle<P> {
-    impl_widget_methods!(base);
-
-
+    pub fn new(rect: Rect, painter: P, checked: bool) -> Self {
+        let mut me = Self {
+            base: WidgetBase::new(rect),
+            painter,
+        };
+        if checked {
+            me.set_checked(true);
+        }
+        me
+    }
     pub fn set_checked(&mut self, checked: bool) {
         if checked {
             self.base.state.set(WidgetState::Checked);
@@ -51,6 +58,7 @@ impl<P: Painter> Toggle<P> {
     pub fn paint(&self, surface: &mut Surface) {
         self.base.paint(surface, &self.painter);
     }
+    impl_widget_methods!(base);
 }
 impl<P: Painter> Deref for Toggle<P> {
     type Target = P;

@@ -86,6 +86,9 @@ pub struct WidgetBase {
     pub(super) state: WidgetState,
 }
 impl WidgetBase {
+    pub(super) fn new(rect: Rect) -> Self {
+        Self { rect, state: WidgetState::Visible | WidgetState::Enabled }
+    }
     pub(super) fn set_hovered(&mut self, v: bool) {
         if v {
             self.state.set(WidgetState::Hovered);
@@ -105,7 +108,7 @@ impl WidgetBase {
             return false;
         }
         let mut clicked = false;
-        if let Input::Mouse(event) = input.into() {
+        if let Input::Mouse(event) = input {
             let r = self.rect;
             match event {
                 MouseEvent::Over(p) => self.set_hovered(r.contains(p)),
