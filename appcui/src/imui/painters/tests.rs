@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
-use crate::imui::painters::{FrameButtonPainter, OnOffPainter, TextButtonPainter};
-use crate::imui::{Button, StateAttr, Toggle};
+use crate::imui::painters::{FrameButtonPainter, OnOffPainter, TextButtonPainter, TextPainter};
+use crate::imui::{Button, Display, StateAttr, Toggle};
 use crate::prelude::*;
 
 #[test]
@@ -251,4 +251,79 @@ fn check_on_off_painter() {
         .run()
         .unwrap();
     assert_eq!(changes.lock().unwrap().as_slice(), [true, false]);
+}
+
+#[test]
+fn check_text_painter() {
+    #[derive(SharedData)]
+    struct Data;
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        add: Button<TextButtonPainter>,
+        label: Display<TextPainter>,
+        count: u32,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, _: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            if self.add.process(*ev).clicked() {
+                self.count += 1;
+                let text = format!("Clicks: {}", self.count);
+                self.label.set_text(&text);
+            }
+        }
+        fn on_key_pressed(&mut self, _: &mut Context<Data, Screens>, key: Key, _: char) {
+            if key.value() == key!("Space") {
+                let visible = self.label.is_visible();
+                self.label.set_visible(!visible);
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.add.paint(surface);
+            self.label.paint(surface);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial: label Clicks: 0 (yellow on dark blue, filled on 20 columns)')
+        Screen.Assert(0xDE596FED0CBE6F83)
+        Mouse.Move(5,5)
+        Screen.Paint('2. Mouse over the label -> no change (label has no state)')
+        Screen.Assert(0xDE596FED0CBE6F83)
+        Mouse.Click(5,2,left)
+        Screen.Paint('3. Add clicked -> Clicks: 1')
+        Screen.Assert(0x6A15C586C7E8B58A)
+        Mouse.Click(5,2,left)
+        Screen.Paint('4. Add clicked again -> Clicks: 2')
+        Screen.Assert(0x5117F7EC89EF9899)
+        Keyboard.Press(Space)
+        Screen.Paint('5. Label hidden')
+        Screen.Assert(0x8866C29B77993FCC)
+        Keyboard.Press(Space)
+        Screen.Paint('6. Label visible again, still Clicks: 2')
+        Screen.Assert(0x5117F7EC89EF9899)
+    ";
+    let button_attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"))
+        .with_inactive(charattr!("gray,black"));
+    App::scene_app(Data)
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("' ',white,black")))
+        .scene(
+            Screens::Main,
+            Main {
+                add: Button::new(Rect::with_size(2, 2, 10, 1), TextButtonPainter::new("Add", button_attr)),
+                label: Display::new(Rect::with_size(2, 5, 20, 1), TextPainter::new("Clicks: 0", charattr!("yellow,darkblue"))),
+                count: 0,
+            },
+        )
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
 }

@@ -1,5 +1,5 @@
 use crate::{
-    graphics::{CharAttribute, Character, Point, Rect, Size, Surface},
+    graphics::{Character, Point, Rect, Size, Surface},
     imui::*,
 };
 
