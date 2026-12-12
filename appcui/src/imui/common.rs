@@ -76,7 +76,7 @@ macro_rules! impl_widget_methods {
             } else {
                 self.$($prefix)*state.remove(WidgetState::Enabled);
             }
-        }      
+        }
         // non public
         pub(super) fn set_hovered(&mut self, v: bool) {
             if v {
@@ -84,14 +84,14 @@ macro_rules! impl_widget_methods {
             } else {
                 self.$($prefix)*state.remove(WidgetState::Hovered);
             }
-        }  
+        }
         pub(super) fn set_pressed(&mut self, v: bool) {
             if v {
                 self.$($prefix)*state.set(WidgetState::Pressed);
             } else {
                 self.$($prefix)*state.remove(WidgetState::Pressed);
             }
-        }         
+        }
     };
 }
 pub(super) use impl_widget_methods;
@@ -110,7 +110,7 @@ impl WidgetBase {
         painter.paint(surface, self.rect.size(), State { flags: self.state });
         surface.reset_clip();
         surface.reset_origin();
-    } 
+    }
 }
 pub enum Input {
     Key(Key),
@@ -134,4 +134,13 @@ impl From<(Key, char)> for Input {
 }
 pub trait Painter {
     fn paint(&self, surface: &mut Surface, size: Size, state: State);
+}
+
+impl<T> Painter for T
+where
+    T: Fn(&mut Surface, Size, State),
+{
+    fn paint(&self, surface: &mut Surface, size: Size, state: State) {
+        self(surface, size, state);
+    }
 }
