@@ -75,7 +75,7 @@ impl<P: Painter> Toggle<P> {
     }
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {
-        self.base.paint(surface, &self.painter);
+        self.base.paint(surface, &self.painter, None);
     }
     impl_widget_methods!(base);
 }

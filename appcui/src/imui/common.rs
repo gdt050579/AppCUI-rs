@@ -15,10 +15,11 @@ pub(super) enum WidgetState {
 }
 
 #[derive(Copy, Clone, Debug)]
-pub struct State {
+pub struct State<'a> {
     pub(super) flags: WidgetState,
+    pub(super) text: Option<&'a str>,
 }
-impl State {
+impl<'a> State<'a> {
     pub fn visible(&self) -> bool {
         self.flags.contains(WidgetState::Visible)
     }
@@ -36,6 +37,9 @@ impl State {
     }
     pub fn checked(&self) -> bool {
         self.flags.contains(WidgetState::Checked)
+    }
+    pub fn text(&self) -> Option<&'a str> {
+        self.text
     }
 }
 #[derive(Copy, Clone, Debug)]
@@ -187,13 +191,13 @@ impl WidgetBase {
         }
         clicked
     }
-    pub fn paint<P: Painter>(&self, surface: &mut Surface, painter: &P) {
+    pub fn paint<P: Painter>(&self, surface: &mut Surface, painter: &P, text: Option<&str>) {
         if !self.state.contains(WidgetState::Visible) {
             return;
         }
         surface.set_relative_clip(self.rect.left(), self.rect.top(), self.rect.right(), self.rect.bottom());
         surface.set_origin(self.rect.left(), self.rect.top());
-        painter.paint(surface, self.rect.size(), State { flags: self.state });
+        painter.paint(surface, self.rect.size(), State { flags: self.state, text });
         surface.reset_clip();
         surface.reset_origin();
     }

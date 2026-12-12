@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use crate::imui::painters::{CheckBoxPainter, FrameButtonPainter, OnOffPainter, RadioBoxPainter, TextButtonPainter, TextPainter};
-use crate::imui::{Button, Display, Edit, Radio, StateAttr, Toggle};
+use crate::imui::{Button, Display, Edit, Painter, Radio, State, StateAttr, Toggle};
 use crate::prelude::*;
 
 #[test]
@@ -1048,4 +1048,64 @@ fn check_edit_in_scene() {
             "submitted: Ab2"
         ]
     );
+}
+
+#[test]
+fn check_state_text() {
+    // Draws the text it receives through State, or "<none>" when there is no text.
+    struct ShowText;
+    impl Painter for ShowText {
+        fn paint(&self, surface: &mut Surface, _size: Size, state: State) {
+            surface.write_string(0, 0, state.text().unwrap_or("<none>"), charattr!("white,black"), false);
+        }
+    }
+    #[derive(SharedData)]
+    struct Data;
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        name: Edit<ShowText>,
+        play: Button<ShowText>,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_key_pressed(&mut self, _: &mut Context<Data, Screens>, key: Key, ch: char) {
+            self.name.process((key, ch));
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.name.paint(surface);
+            self.play.paint(surface);
+        }
+    }
+
+    // Edit on row 2 (columns 2..=21) shows its text; Button on row 4 gets no text.
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Edit text is empty, Button shows <none>')
+        Screen.Assert(0x5B27F61E1457898D)
+        Keyboard.TypeText('Hi')
+        Screen.Paint('2. Edit shows Hi')
+        Screen.Assert(0x4795A7327D764A2C)
+        Keyboard.Press(Backspace)
+        Screen.Paint('3. Edit shows H')
+        Screen.Assert(0xBB671D814980AA65)
+    ";
+    let mut name = Edit::new(Rect::with_size(2, 2, 20, 1), ShowText, "");
+    name.set_focused(true);
+    App::scene_app(Data)
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("' ',white,black")))
+        .scene(
+            Screens::Main,
+            Main {
+                name,
+                play: Button::new(Rect::with_size(2, 4, 20, 1), ShowText),
+            },
+        )
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
 }

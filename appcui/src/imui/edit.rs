@@ -122,7 +122,7 @@ impl<P: Painter> Edit<P> {
     }
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {
-        self.base.paint(surface, &self.painter);
+        self.base.paint(surface, &self.painter, Some(&self.text));
     }
     impl_widget_methods!(base);
 
