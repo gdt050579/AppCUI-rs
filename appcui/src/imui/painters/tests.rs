@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
-use crate::imui::painters::{FrameButtonPainter, TextButtonPainter};
-use crate::imui::{Button, StateAttr};
+use crate::imui::painters::{FrameButtonPainter, OnOffPainter, TextButtonPainter};
+use crate::imui::{Button, StateAttr, Toggle};
 use crate::prelude::*;
 
 #[test]
@@ -165,4 +165,90 @@ fn check_frame_button_painter() {
         .run()
         .unwrap();
     assert_eq!(*clicks.lock().unwrap(), 2);
+}
+
+#[test]
+fn check_on_off_painter() {
+    #[derive(SharedData)]
+    struct Data {
+        changes: Arc<Mutex<Vec<bool>>>,
+    }
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        sound: Toggle<OnOffPainter>,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            let r = self.sound.process(*ev);
+            if r.changed() {
+                ctx.data().changes.lock().unwrap().push(r.checked());
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.sound.paint(surface);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial: OFF selected (black on green), ON unselected (silver on gray)')
+        Screen.Assert(0x237D915E374B3D54)
+        Mouse.Move(5,2)
+        Screen.Paint('2. Hovered: OFF selected (black on aqua), text yellow')
+        Screen.Assert(0xE9A8D91200E953E7)
+        Mouse.Press(5,2,left)
+        Screen.Paint('3. Pressed: OFF selected (white on dark green)')
+        Screen.Assert(0xBCF645C21921D63)
+        Mouse.Release(5,2,left)
+        Screen.Paint('4. Released inside -> ON selected, still hovered')
+        Screen.Assert(0x8F6701568E4213F1)
+        Mouse.Move(30,7)
+        Screen.Paint('5. Mouse left the toggle -> ON selected, normal')
+        Screen.Assert(0x17C1D0F5E16EF6C9)
+        Mouse.Click(15,2,left)
+        Screen.Paint('6. Click on the text -> OFF selected, hovered')
+        Screen.Assert(0xE9A8D91200E953E7)
+        Mouse.Drag(5,2,30,7)
+        Screen.Paint('7. Pressed inside, released outside -> still OFF')
+        Screen.Assert(0x237D915E374B3D54)
+        Mouse.Press(30,7,left)
+        Mouse.Release(5,2,left)
+        Screen.Paint('8. Pressed outside, released inside -> still OFF, hovered')
+        Screen.Assert(0xE9A8D91200E953E7)
+    ";
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("yellow,black"))
+        .with_inactive(charattr!("gray,black"));
+    let selected_attr = StateAttr::new(charattr!("black,green"))
+        .with_hovered(charattr!("black,aqua"))
+        .with_pressed(charattr!("white,darkgreen"))
+        .with_inactive(charattr!("black,gray"));
+    let unselected_attr = StateAttr::new(charattr!("silver,gray"))
+        .with_hovered(charattr!("white,gray"))
+        .with_pressed(charattr!("white,gray"))
+        .with_inactive(charattr!("black,gray"));
+    let changes = Arc::new(Mutex::new(Vec::new()));
+    App::scene_app(Data { changes: changes.clone() })
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .clear_char(Some(char!("' ',white,black")))
+        .scene(
+            Screens::Main,
+            Main {
+                sound: Toggle::new(
+                    Rect::with_size(2, 2, 20, 1),
+                    OnOffPainter::new("Sound", text_attr, selected_attr, unselected_attr),
+                    false,
+                ),
+            },
+        )
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
+    assert_eq!(changes.lock().unwrap().as_slice(), [true, false]);
 }
