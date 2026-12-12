@@ -3,11 +3,11 @@ use crate::prelude::*;
 #[test]
 fn check_panel_with_border() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         // we should see something like: ┌─ Options ────┐┌─ Optio… ─┐┌─ Options ─┐┌─ Opt… ─┐┌─ O… ─┐┌─────┐┌──────┐
         //                               ┌─ Inactive panel ───────────────────────────────────────────────────────┐
-        Paint('Border panel')   
-        CheckHash(0xDE639472091C422)   
+        Screen.Paint('Border panel')   
+        Screen.Assert(0xDE639472091C422)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -27,9 +27,9 @@ fn check_panel_with_border() {
 #[test]
 fn check_panel_with_macro() {
     let script = "
-        Paint.Enable(false)
-        Paint('Border panel & Inactive panel')   
-        CheckHash(0xAB475871E6A0AD8A)   
+        { screen.visible = false }
+        Screen.Paint('Border panel & Inactive panel')   
+        Screen.Assert(0xAB475871E6A0AD8A)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -42,9 +42,9 @@ fn check_panel_with_macro() {
 #[test]
 fn check_panel_with_macro_no_title() {
     let script = "
-        Paint.Enable(false)
-        Paint('No title panel')   
-        CheckHash(0x4718D94609DBF8B4)   
+        { screen.visible = false }
+        Screen.Paint('No title panel')   
+        Screen.Assert(0x4718D94609DBF8B4)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -56,9 +56,9 @@ fn check_panel_with_macro_no_title() {
 #[test]
 fn check_panel_with_page() {
     let script = "
-        Paint.Enable(false)
-        Paint('Page panel')   
-        CheckHash(0xBF28919C860D0024)   
+        { screen.visible = false }
+        Screen.Paint('Page panel')   
+        Screen.Assert(0xBF28919C860D0024)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -75,11 +75,11 @@ fn check_panel_with_page() {
 #[test]
 fn check_panel_with_window() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         // we should see something like: ┌─── Options ──┐┌─ Optio… ─┐┌─ Options ─┐┌─ Opt… ─┐┌─ O… ─┐┌─────┐┌──────┐
         //                               ┌──────────────────────────── Inactive panel ────────────────────────────┐ 
-        Paint('window panel')   
-        CheckHash(0x48A952908E22B5CA)   
+        Screen.Paint('window panel')   
+        Screen.Assert(0x48A952908E22B5CA)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -100,9 +100,9 @@ fn check_panel_with_window() {
 #[test]
 fn check_panel_with_topbar() {
     let script = "
-        Paint.Enable(false)
-        Paint('TopBar panel')   
-        CheckHash(0x77A2D12C49F335CE)   
+        { screen.visible = false }
+        Screen.Paint('TopBar panel')   
+        Screen.Assert(0x77A2D12C49F335CE)   
     ";
     App::new().size(Size::new(90, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:88,h:11");
@@ -123,33 +123,33 @@ fn check_panel_with_topbar() {
 #[test]
 fn check_panel_add_controls() {
     let script = "
-        Paint.Enable(false)
-        Paint('focus on checkbox')   
-        CheckHash(0x6B19FDCD55FD95BA)
-        Key.Pressed(Tab)
-        Paint('focus on but-1')   
-        CheckHash(0x85CDF462A05261BE)
-        Key.Pressed(Tab)
-        Paint('focus on <some option> checkbox')   
-        CheckHash(0x3A38555BCB031722)
-        Key.Pressed(Tab)
-        Paint('focus on but-2')   
-        CheckHash(0x794498E2F096BECB)
-        Key.Pressed(Tab)
-        Paint('focus on checkbox (again)')   
-        CheckHash(0x6B19FDCD55FD95BA)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards: focus on but-2')   
-        CheckHash(0x794498E2F096BECB)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards: focus on <some option> checkbox')   
-        CheckHash(0x3A38555BCB031722)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards: focus on but-1')   
-        CheckHash(0x85CDF462A05261BE)
-        Key.Pressed(Shift+Tab)
-        Paint('Back to start')   
-        CheckHash(0x6B19FDCD55FD95BA)
+        { screen.visible = false }
+        Screen.Paint('focus on checkbox')   
+        Screen.Assert(0x6B19FDCD55FD95BA)
+        Keyboard.Press(Tab)
+        Screen.Paint('focus on but-1')   
+        Screen.Assert(0x85CDF462A05261BE)
+        Keyboard.Press(Tab)
+        Screen.Paint('focus on <some option> checkbox')   
+        Screen.Assert(0x3A38555BCB031722)
+        Keyboard.Press(Tab)
+        Screen.Paint('focus on but-2')   
+        Screen.Assert(0x794498E2F096BECB)
+        Keyboard.Press(Tab)
+        Screen.Paint('focus on checkbox (again)')   
+        Screen.Assert(0x6B19FDCD55FD95BA)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards: focus on but-2')   
+        Screen.Assert(0x794498E2F096BECB)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards: focus on <some option> checkbox')   
+        Screen.Assert(0x3A38555BCB031722)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards: focus on but-1')   
+        Screen.Assert(0x85CDF462A05261BE)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Back to start')   
+        Screen.Assert(0x6B19FDCD55FD95BA)
     ";
     App::new().size(Size::new(60, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:40,h:11");
@@ -166,94 +166,94 @@ fn check_panel_add_controls() {
 #[test]
 fn check_panel_navigate() {
     let script = "
-        Paint.Enable(false)
-        Paint('Focus: button (11) (initial state)')   
-        CheckHash(0x250A86FF5B2DE3B5)
-        Key.Pressed(Tab)
-        Paint('Focus: button (12)')   
-        CheckHash(0x6EFE19BE6FB9DAB9)
-        Key.Pressed(Tab)
+        { screen.visible = false }
+        Screen.Paint('Focus: button (11) (initial state)')   
+        Screen.Assert(0x250A86FF5B2DE3B5)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (12)')   
+        Screen.Assert(0x6EFE19BE6FB9DAB9)
+        Keyboard.Press(Tab)
         // we will skip buttons 13,14 and 15 that are inactive
-        Paint('Focus: button (16)')   
-        CheckHash(0x40081ECFB94F6B1)
-        Key.Pressed(Tab)
-        Paint('Focus: button (17)')   
-        CheckHash(0x838352A7081D9CD1)
-        Key.Pressed(Tab)
-        Paint('Focus: button (1)')   
-        CheckHash(0xA6EEFE23A11FAE35)
-        Key.Pressed(Tab)
-        Paint('Focus: button (2)')   
-        CheckHash(0x14E5F43F047C86B1)
-        Key.Pressed(Tab)
-        Paint('Focus: button (3)')   
-        CheckHash(0xB1058BEE8BCB0171)
-        Key.Pressed(Tab)
-        Paint('Focus: button (4)')   
-        CheckHash(0xA7AC355CF0DF9B75)
-        Key.Pressed(Tab)
-        Paint('Focus: button (5)')   
-        CheckHash(0x832C9AB6555DB9D5)
-        Key.Pressed(Tab)
-        Paint('Focus: button (6)')   
-        CheckHash(0xA33577C3EBE688B1)
-        Key.Pressed(Tab)
-        Paint('Focus: button (7)')   
-        CheckHash(0xAF8A6C6B0936C4B9)
-        Key.Pressed(Tab)
-        Paint('Focus: button (8)')   
-        CheckHash(0x631DA185E82FF475)
-        Key.Pressed(Tab)
-        Paint('Focus: button (9)')   
-        CheckHash(0xFCDDDE9C513587A5)
-        Key.Pressed(Tab)
-        Paint('Focus: button (10)')   
-        CheckHash(0xBE87E6DF332D1125)
-        Key.Pressed(Tab)
-        Paint('Focus: button (11) - back to start')   
-        CheckHash(0x250A86FF5B2DE3B5)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (10)')   
-        CheckHash(0xBE87E6DF332D1125)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (9)')   
-        CheckHash(0xFCDDDE9C513587A5)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (8)')   
-        CheckHash(0x631DA185E82FF475)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (7)')   
-        CheckHash(0xAF8A6C6B0936C4B9)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (6)')   
-        CheckHash(0xA33577C3EBE688B1)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (5)')   
-        CheckHash(0x832C9AB6555DB9D5)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (4)')   
-        CheckHash(0xA7AC355CF0DF9B75)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (3)')   
-        CheckHash(0xB1058BEE8BCB0171)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (2)')   
-        CheckHash(0x14E5F43F047C86B1)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (1)')   
-        CheckHash(0xA6EEFE23A11FAE35)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (17)')   
-        CheckHash(0x838352A7081D9CD1)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (16)')   
-        CheckHash(0x40081ECFB94F6B1)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (12)')   
-        CheckHash(0x6EFE19BE6FB9DAB9)
-        Key.Pressed(Shift+Tab)
-        Paint('Backwards -> Focus: button (11) (initial state)')   
-        CheckHash(0x250A86FF5B2DE3B5)
+        Screen.Paint('Focus: button (16)')   
+        Screen.Assert(0x40081ECFB94F6B1)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (17)')   
+        Screen.Assert(0x838352A7081D9CD1)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (1)')   
+        Screen.Assert(0xA6EEFE23A11FAE35)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (2)')   
+        Screen.Assert(0x14E5F43F047C86B1)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (3)')   
+        Screen.Assert(0xB1058BEE8BCB0171)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (4)')   
+        Screen.Assert(0xA7AC355CF0DF9B75)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (5)')   
+        Screen.Assert(0x832C9AB6555DB9D5)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (6)')   
+        Screen.Assert(0xA33577C3EBE688B1)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (7)')   
+        Screen.Assert(0xAF8A6C6B0936C4B9)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (8)')   
+        Screen.Assert(0x631DA185E82FF475)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (9)')   
+        Screen.Assert(0xFCDDDE9C513587A5)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (10)')   
+        Screen.Assert(0xBE87E6DF332D1125)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus: button (11) - back to start')   
+        Screen.Assert(0x250A86FF5B2DE3B5)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (10)')   
+        Screen.Assert(0xBE87E6DF332D1125)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (9)')   
+        Screen.Assert(0xFCDDDE9C513587A5)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (8)')   
+        Screen.Assert(0x631DA185E82FF475)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (7)')   
+        Screen.Assert(0xAF8A6C6B0936C4B9)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (6)')   
+        Screen.Assert(0xA33577C3EBE688B1)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (5)')   
+        Screen.Assert(0x832C9AB6555DB9D5)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (4)')   
+        Screen.Assert(0xA7AC355CF0DF9B75)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (3)')   
+        Screen.Assert(0xB1058BEE8BCB0171)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (2)')   
+        Screen.Assert(0x14E5F43F047C86B1)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (1)')   
+        Screen.Assert(0xA6EEFE23A11FAE35)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (17)')   
+        Screen.Assert(0x838352A7081D9CD1)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (16)')   
+        Screen.Assert(0x40081ECFB94F6B1)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (12)')   
+        Screen.Assert(0x6EFE19BE6FB9DAB9)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('Backwards -> Focus: button (11) (initial state)')   
+        Screen.Assert(0x250A86FF5B2DE3B5)
     ";
     App::new().size(Size::new(80, 22)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:70,h:20");
@@ -293,42 +293,42 @@ fn check_panel_navigate() {
 #[test]
 fn check_panel_navigate_keys() {
     let script = "
-        Paint.Enable(false)
-        Paint('Focus: button (11) (initial state)')   
-        CheckHash(0x250A86FF5B2DE3B5)
-        Key.Pressed(Up)
-        Paint('Focus: button (10)')   
-        CheckHash(0xBE87E6DF332D1125)
-        Key.Pressed(Ctrl+Up)
-        Paint('Focus: button (9)')   
-        CheckHash(0xFCDDDE9C513587A5)
-        Key.Pressed(Alt+Up)
-        Paint('Focus: button (2)')   
-        CheckHash(0x14E5F43F047C86B1)
-        Key.Pressed(Right)
-        Paint('Focus: button (4)')   
-        CheckHash(0xA7AC355CF0DF9B75)
-        Key.Pressed(Ctrl+Right)
-        Paint('Focus: button (6)')   
-        CheckHash(0xA33577C3EBE688B1)
-        Key.Pressed(Alt+Right)
-        Paint('Focus: button (7)')   
-        CheckHash(0xAF8A6C6B0936C4B9)
-        Key.Pressed(Down)
-        Paint('Focus: button (8)')   
-        CheckHash(0x631DA185E82FF475)
-        Key.Pressed(Ctrl+Down)
-        Paint('Focus: button (16)')   
-        CheckHash(0x40081ECFB94F6B1)
-        Key.Pressed(Alt+Down)
-        Paint('Focus: button (17)')   
-        CheckHash(0x838352A7081D9CD1)
-        Key.Pressed(Left)
-        Paint('Focus: button (12)')   
-        CheckHash(0x6EFE19BE6FB9DAB9)
-        Key.Pressed(Left)
-        Paint('Focus: button (10)')   
-        CheckHash(0xBE87E6DF332D1125)
+        { screen.visible = false }
+        Screen.Paint('Focus: button (11) (initial state)')   
+        Screen.Assert(0x250A86FF5B2DE3B5)
+        Keyboard.Press(Up)
+        Screen.Paint('Focus: button (10)')   
+        Screen.Assert(0xBE87E6DF332D1125)
+        Keyboard.Press(Ctrl+Up)
+        Screen.Paint('Focus: button (9)')   
+        Screen.Assert(0xFCDDDE9C513587A5)
+        Keyboard.Press(Alt+Up)
+        Screen.Paint('Focus: button (2)')   
+        Screen.Assert(0x14E5F43F047C86B1)
+        Keyboard.Press(Right)
+        Screen.Paint('Focus: button (4)')   
+        Screen.Assert(0xA7AC355CF0DF9B75)
+        Keyboard.Press(Ctrl+Right)
+        Screen.Paint('Focus: button (6)')   
+        Screen.Assert(0xA33577C3EBE688B1)
+        Keyboard.Press(Alt+Right)
+        Screen.Paint('Focus: button (7)')   
+        Screen.Assert(0xAF8A6C6B0936C4B9)
+        Keyboard.Press(Down)
+        Screen.Paint('Focus: button (8)')   
+        Screen.Assert(0x631DA185E82FF475)
+        Keyboard.Press(Ctrl+Down)
+        Screen.Paint('Focus: button (16)')   
+        Screen.Assert(0x40081ECFB94F6B1)
+        Keyboard.Press(Alt+Down)
+        Screen.Paint('Focus: button (17)')   
+        Screen.Assert(0x838352A7081D9CD1)
+        Keyboard.Press(Left)
+        Screen.Paint('Focus: button (12)')   
+        Screen.Assert(0x6EFE19BE6FB9DAB9)
+        Keyboard.Press(Left)
+        Screen.Paint('Focus: button (10)')   
+        Screen.Assert(0xBE87E6DF332D1125)
     ";
     App::new().size(Size::new(80, 22)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:70,h:20");
@@ -368,9 +368,9 @@ fn check_panel_navigate_keys() {
 #[test]
 fn check_panel_api() {
     let script = "
-        Paint.Enable(false)
-        Paint('Border panel -> New title')   
-        CheckHash(0x226838AC6C4DC67)   
+        { screen.visible = false }
+        Screen.Paint('Border panel -> New title')   
+        Screen.Assert(0x226838AC6C4DC67)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -387,9 +387,9 @@ fn check_panel_api() {
 #[test]
 fn check_panel_raised() {
     let script = "
-        Paint.Enable(false)
-        Paint('Raised panel with title')   
-        CheckHash(0xB83F9EDE2216F153)   
+        { screen.visible = false }
+        Screen.Paint('Raised panel with title')   
+        Screen.Assert(0xB83F9EDE2216F153)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");
@@ -401,9 +401,9 @@ fn check_panel_raised() {
 #[test]
 fn check_panel_sunken() {
     let script = "
-        Paint.Enable(false)
-        Paint('Raised panel with title')   
-        CheckHash(0xCFA5AD06480D095C)   
+        { screen.visible = false }
+        Screen.Paint('Raised panel with title')   
+        Screen.Assert(0xCFA5AD06480D095C)   
     ";
     App::new().size(Size::new(80, 13)).debug_script(script).window(|| {
         let mut w = window!("Title,a:c,w:78,h:11");

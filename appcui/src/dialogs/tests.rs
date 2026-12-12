@@ -175,12 +175,12 @@ impl ButtonEvents for FolderSelectDialog {
 #[test]
 fn check_small_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0x847C1B71CF1BAB79)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0x847C1B71CF1BAB79)
     ";
     App::new()
         .size(Size::new(60, 12))
@@ -193,12 +193,12 @@ fn check_small_error() {
 #[test]
 fn check_large_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0x563DF7AC2DDD7DAE)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0x563DF7AC2DDD7DAE)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
         dialogs::error("Error", "An error has occured while running the code.")
@@ -208,12 +208,12 @@ fn check_large_error() {
 #[test]
 fn check_very_large_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0xF83F2AE0FC4EC4ED)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0xF83F2AE0FC4EC4ED)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
         dialogs::error(
@@ -226,16 +226,16 @@ fn check_very_large_error() {
 #[test]
 fn check_too_large_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
         // should print:
         // An error has occured while running the code.
         // Because of this certain operations are no 
         // longer possible. All connection to the
-        Paint('Message box');
-        CheckHash(0xD8F2736351150900)
+        Screen.Paint('Message box');
+        Screen.Assert(0xD8F2736351150900)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::error("Error", "An error has occured while running the code. Because of this certain operations are no longer possible. All connection to the database have been stop and the file system has been reverted to its original state before this operation has started !"))).run().unwrap();
 }
@@ -243,12 +243,12 @@ fn check_too_large_error() {
 #[test]
 fn check_multi_line_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x7948D22070789869)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0x3E34FCDDB9B49649)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x7948D22070789869)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0x3E34FCDDB9B49649)
     ";
     App::new().size(Size::new(60, 16)).debug_script(script).window(|| CallbackWin::new(|| dialogs::error("Error", "An error has occured during the last operarion. To recover perform the following:\n1. Run the diagnostics\n2. Restart the computer\n3. Reboot"))).run().unwrap();
 }
@@ -256,15 +256,15 @@ fn check_multi_line_error() {
 #[test]
 fn check_return_from_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0x847C1B71CF1BAB79)
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0x847C1B71CF1BAB79)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::error("Error", "123"))).run().unwrap();
 }
@@ -272,33 +272,33 @@ fn check_return_from_error() {
 #[test]
 fn check_retry_error() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry');
-        CheckHash(0x7C19591705072D6D)
-        Key.Pressed(Enter)
-        Paint('Back to initial State (result is cancel)')   
-        CheckHash(0x937CE126B66578D9)
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry (second time)');
-        CheckHash(0x7C19591705072D6D)
-        Key.Pressed(Escape)
-        Paint('Back to initial State (after escape)')   
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry (third time)');
-        CheckHash(0x7C19591705072D6D)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('Now we need to retry');
-        CheckHash(0xC88A5ABECB445F81)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry');
+        Screen.Assert(0x7C19591705072D6D)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State (result is cancel)')   
+        Screen.Assert(0x937CE126B66578D9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry (second time)');
+        Screen.Assert(0x7C19591705072D6D)
+        Keyboard.Press(Escape)
+        Screen.Paint('Back to initial State (after escape)')   
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry (third time)');
+        Screen.Assert(0x7C19591705072D6D)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('Now we need to retry');
+        Screen.Assert(0xC88A5ABECB445F81)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
         if dialogs::retry("Error", "An error occured. Retry ?") {
@@ -312,12 +312,12 @@ fn check_retry_error() {
 #[test]
 fn check_alert() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0xBCA6A406AE5AE98E)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0xBCA6A406AE5AE98E)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::alert("Error", "A problem occured while running the code."))).run().unwrap();
 }
@@ -325,35 +325,35 @@ fn check_alert() {
 #[test]
 fn check_proceed() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('No (do not continue)');
-        CheckHash(0x24B39A0A49793368)
-        Key.Pressed(Enter)
-        Paint('Back to initial State (result is cancel)')   
-        CheckHash(0x937CE126B66578D9)
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry (second time)');
-        CheckHash(0x24B39A0A49793368)
-        Key.Pressed(Escape)
-        Paint('Back to initial State (after escape)')   
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry (third time)');
-        CheckHash(0x24B39A0A49793368)
-        Key.Pressed(Tab)
-        Paint('Yes button selected')
-        CheckHash(0x7DB1B8B269F1DAB8)
-        Key.Pressed(Enter)
-        Paint('Now we should continue');
-        CheckHash(0xF8045E482E522D83)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('No (do not continue)');
+        Screen.Assert(0x24B39A0A49793368)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State (result is cancel)')   
+        Screen.Assert(0x937CE126B66578D9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry (second time)');
+        Screen.Assert(0x24B39A0A49793368)
+        Keyboard.Press(Escape)
+        Screen.Paint('Back to initial State (after escape)')   
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry (third time)');
+        Screen.Assert(0x24B39A0A49793368)
+        Keyboard.Press(Tab)
+        Screen.Paint('Yes button selected')
+        Screen.Assert(0x7DB1B8B269F1DAB8)
+        Keyboard.Press(Enter)
+        Screen.Paint('Now we should continue');
+        Screen.Assert(0xF8045E482E522D83)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
         if dialogs::proceed("Alert", "An problem occured.\nContinue anyway ?") {
@@ -367,12 +367,12 @@ fn check_proceed() {
 #[test]
 fn check_message() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Message box');
-        CheckHash(0xE2E128A51D518819)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Message box');
+        Screen.Assert(0xE2E128A51D518819)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| dialogs::message("Success", "Operation completed succesifully."))).run().unwrap();
 }
@@ -380,35 +380,35 @@ fn check_message() {
 #[test]
 fn check_validate() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('No (do not start the action)');
-        CheckHash(0xA081FA6B7B9761A1)
-        Key.Pressed(Enter)
-        Paint('Back to initial State (result is cancel)')   
-        CheckHash(0x937CE126B66578D9)
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry (second time)');
-        CheckHash(0xA081FA6B7B9761A1)
-        Key.Pressed(Escape)
-        Paint('Back to initial State (after escape)')   
-        Key.Pressed(Enter)
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Retry (third time)');
-        CheckHash(0xA081FA6B7B9761A1)
-        Key.Pressed(Tab)
-        Paint('Yes button selected')
-        CheckHash(0x1D8F2EAA023E3949)
-        Key.Pressed(Enter)
-        Paint('Now we should start the action');
-        CheckHash(0x893A6F5432DC3312)
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('No (do not start the action)');
+        Screen.Assert(0xA081FA6B7B9761A1)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State (result is cancel)')   
+        Screen.Assert(0x937CE126B66578D9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry (second time)');
+        Screen.Assert(0xA081FA6B7B9761A1)
+        Keyboard.Press(Escape)
+        Screen.Paint('Back to initial State (after escape)')   
+        Keyboard.Press(Enter)
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Retry (third time)');
+        Screen.Assert(0xA081FA6B7B9761A1)
+        Keyboard.Press(Tab)
+        Screen.Paint('Yes button selected')
+        Screen.Assert(0x1D8F2EAA023E3949)
+        Keyboard.Press(Enter)
+        Screen.Paint('Now we should start the action');
+        Screen.Assert(0x893A6F5432DC3312)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
         if dialogs::validate("Alert", "Are you sure that you want to start the action ?") {
@@ -422,35 +422,35 @@ fn check_validate() {
 #[test]
 fn check_validate_or_cancel() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Save all files ?');
-        CheckHash(0xAEC8093ED340EABD)    
-        Key.Pressed(Enter)
-        Paint('Cancel exit')  
-        CheckHash(0xE75AE21563966113)
-        Key.Pressed(Enter)   
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Save all files ?');
-        CheckHash(0xAEC8093ED340EABD) 
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('Save, then exit')
-        CheckHash(0xB4DED0FD1E127409) 
-        Key.Pressed(Enter)   
-        Paint('Back to initial State')   
-        CheckHash(0x90DB478C0FC0C3A9)
-        Key.Pressed(Enter)
-        Paint('Save all files ?');
-        CheckHash(0xAEC8093ED340EABD) 
-        Key.Pressed(Tab,2)
-        Key.Pressed(Enter)
-        Paint('Exit without saving')
-        CheckHash(0x1E7B8615E4DBEF3F)  
+        { screen.visible = false }
+        Screen.Paint('Initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Save all files ?');
+        Screen.Assert(0xAEC8093ED340EABD)    
+        Keyboard.Press(Enter)
+        Screen.Paint('Cancel exit')  
+        Screen.Assert(0xE75AE21563966113)
+        Keyboard.Press(Enter)   
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Save all files ?');
+        Screen.Assert(0xAEC8093ED340EABD) 
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('Save, then exit')
+        Screen.Assert(0xB4DED0FD1E127409) 
+        Keyboard.Press(Enter)   
+        Screen.Paint('Back to initial State')   
+        Screen.Assert(0x90DB478C0FC0C3A9)
+        Keyboard.Press(Enter)
+        Screen.Paint('Save all files ?');
+        Screen.Assert(0xAEC8093ED340EABD) 
+        Keyboard.Press(Tab,2)
+        Keyboard.Press(Enter)
+        Screen.Paint('Exit without saving')
+        Screen.Assert(0x1E7B8615E4DBEF3F)  
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| CallbackWin::new(|| {
         let result = dialogs::validate_or_cancel("Exit", "Save all files ?");
@@ -466,28 +466,28 @@ fn check_validate_or_cancel() {
 #[test]
 fn check_save_dialog_select_existent() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x21756A7594358988)    
-        Key.Pressed(Alt+T)
-        Paint('3. Open type list');
-        CheckHash(0x45D8222BE460849C)   
-        Key.Pressed(End)
-        Key.Pressed(Enter) 
-        Paint('4. All files selected');
-        CheckHash(0x5F99B748EA7DF5CD)
-        Key.Pressed(Tab,4)   
-        Paint('5. File list has focus');
-        CheckHash(0xFF7E9BC315253CE1)
-        Key.Pressed(Down,3)   
-        Paint('6. readme.txt is selected');
-        CheckHash(0x66FB1C04540FF3B8)
-        Key.Pressed(Enter)   
-        Paint('7. readme.txt is chosen');
-        CheckHash(0xEB21471DE6FDA1EA)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x21756A7594358988)    
+        Keyboard.Press(Alt+T)
+        Screen.Paint('3. Open type list');
+        Screen.Assert(0x45D8222BE460849C)   
+        Keyboard.Press(End)
+        Keyboard.Press(Enter) 
+        Screen.Paint('4. All files selected');
+        Screen.Assert(0x5F99B748EA7DF5CD)
+        Keyboard.Press(Tab,4)   
+        Screen.Paint('5. File list has focus');
+        Screen.Assert(0xFF7E9BC315253CE1)
+        Keyboard.Press(Down,3)   
+        Screen.Paint('6. readme.txt is selected');
+        Screen.Assert(0x66FB1C04540FF3B8)
+        Keyboard.Press(Enter)   
+        Screen.Paint('7. readme.txt is chosen');
+        Screen.Assert(0xEB21471DE6FDA1EA)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
         "Save",
@@ -501,28 +501,28 @@ fn check_save_dialog_select_existent() {
 #[test]
 fn check_save_dialog_cancelt_existent() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x21756A7594358988)    
-        Key.Pressed(Alt+T)
-        Paint('3. Open type list');
-        CheckHash(0x45D8222BE460849C)   
-        Key.Pressed(End)
-        Key.Pressed(Enter) 
-        Paint('4. All files selected');
-        CheckHash(0x5F99B748EA7DF5CD)
-        Key.Pressed(Tab,4)   
-        Paint('5. File list has focus');
-        CheckHash(0xFF7E9BC315253CE1)
-        Key.Pressed(Down,3)   
-        Paint('6. readme.txt is selected');
-        CheckHash(0x66FB1C04540FF3B8)
-        Key.Pressed(Escape)   
-        Paint('7. readme.txt is chosen');
-        CheckHash(0xAD065263787B818A)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x21756A7594358988)    
+        Keyboard.Press(Alt+T)
+        Screen.Paint('3. Open type list');
+        Screen.Assert(0x45D8222BE460849C)   
+        Keyboard.Press(End)
+        Keyboard.Press(Enter) 
+        Screen.Paint('4. All files selected');
+        Screen.Assert(0x5F99B748EA7DF5CD)
+        Keyboard.Press(Tab,4)   
+        Screen.Paint('5. File list has focus');
+        Screen.Assert(0xFF7E9BC315253CE1)
+        Keyboard.Press(Down,3)   
+        Screen.Paint('6. readme.txt is selected');
+        Screen.Assert(0x66FB1C04540FF3B8)
+        Keyboard.Press(Escape)   
+        Screen.Paint('7. readme.txt is chosen');
+        Screen.Assert(0xAD065263787B818A)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
         "Save",
@@ -536,33 +536,33 @@ fn check_save_dialog_cancelt_existent() {
 #[test]
 fn check_save_dialog_select_existent_with_validate_overwrite() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x21756A7594358988)    
-        Key.Pressed(Alt+T)
-        Paint('3. Open type list');
-        CheckHash(0x45D8222BE460849C)   
-        Key.Pressed(End)
-        Key.Pressed(Enter) 
-        Paint('4. All files selected');
-        CheckHash(0x5F99B748EA7DF5CD)
-        Key.Pressed(Tab,4)   
-        Paint('5. File list has focus');
-        CheckHash(0xFF7E9BC315253CE1)
-        Key.Pressed(Down,3)   
-        Paint('6. readme.txt is selected');
-        CheckHash(0x66FB1C04540FF3B8)
-        Key.Pressed(Enter)   
-        Paint('7. Validate overwrite question');
-        CheckHash(0xCA110EB5BB5ADEAA)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)  
-        Key.Pressed(Tab)
-        Paint('8. readme.txt is chosen');
-        CheckHash(0xEB21471DE6FDA1EA)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x21756A7594358988)    
+        Keyboard.Press(Alt+T)
+        Screen.Paint('3. Open type list');
+        Screen.Assert(0x45D8222BE460849C)   
+        Keyboard.Press(End)
+        Keyboard.Press(Enter) 
+        Screen.Paint('4. All files selected');
+        Screen.Assert(0x5F99B748EA7DF5CD)
+        Keyboard.Press(Tab,4)   
+        Screen.Paint('5. File list has focus');
+        Screen.Assert(0xFF7E9BC315253CE1)
+        Keyboard.Press(Down,3)   
+        Screen.Paint('6. readme.txt is selected');
+        Screen.Assert(0x66FB1C04540FF3B8)
+        Keyboard.Press(Enter)   
+        Screen.Paint('7. Validate overwrite question');
+        Screen.Assert(0xCA110EB5BB5ADEAA)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)  
+        Keyboard.Press(Tab)
+        Screen.Paint('8. readme.txt is chosen');
+        Screen.Assert(0xEB21471DE6FDA1EA)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
         "Save",
@@ -576,15 +576,15 @@ fn check_save_dialog_select_existent_with_validate_overwrite() {
 #[test]
 fn check_open_dialog_hardcoded_relative_path() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x301AEE3E32DC3466)    
-        Key.Pressed(Enter)
-        Paint('3. Selected path: Some(C:\\abc.exe)');
-        CheckHash(0x66405B20EE6A5135)            
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x301AEE3E32DC3466)    
+        Keyboard.Press(Enter)
+        Screen.Paint('3. Selected path: Some(C:\\abc.exe)');
+        Screen.Assert(0x66405B20EE6A5135)            
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
         "Open",
@@ -598,15 +598,15 @@ fn check_open_dialog_hardcoded_relative_path() {
 #[test]
 fn check_open_dialog_hardcoded_absolute_path() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x9D35411CA46289A9)    
-        Key.Pressed(Enter)
-        Paint('3. Selected path: Some(E:\\abc.exe)');
-        CheckHash(0x1F861B0B7CF0B263)            
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x9D35411CA46289A9)    
+        Keyboard.Press(Enter)
+        Screen.Paint('3. Selected path: Some(E:\\abc.exe)');
+        Screen.Assert(0x1F861B0B7CF0B263)            
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
         "Open",
@@ -620,21 +620,21 @@ fn check_open_dialog_hardcoded_absolute_path() {
 #[test]
 fn check_open_dialog_invalid_path_with_validation_flag() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x9D35411CA46289A9)    
-        Key.Pressed(Enter)
-        Paint('3. Error (File E:\\abc.exe does not exists)');
-        CheckHash(0xEF1EBEE444B0A935) 
-        Key.Pressed(Enter)
-        Paint('4. back to open dialog window');
-        CheckHash(0x9D35411CA46289A9)    
-        Key.Pressed(Escape)
-        Paint('5. No file selected (None)');
-        CheckHash(0xAD065263787B818A)    
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x9D35411CA46289A9)    
+        Keyboard.Press(Enter)
+        Screen.Paint('3. Error (File E:\\abc.exe does not exists)');
+        Screen.Assert(0xEF1EBEE444B0A935) 
+        Keyboard.Press(Enter)
+        Screen.Paint('4. back to open dialog window');
+        Screen.Assert(0x9D35411CA46289A9)    
+        Keyboard.Press(Escape)
+        Screen.Paint('5. No file selected (None)');
+        Screen.Assert(0xAD065263787B818A)    
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
         "Open",
@@ -648,26 +648,26 @@ fn check_open_dialog_invalid_path_with_validation_flag() {
 #[test]
 fn check_open_dialog_last_path() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x6D0409A7FCA6AE9B)    
-        Key.Pressed(Tab,6)
-        Paint('3. Focus on File list');
-        CheckHash(0x7E2C45D95E26E3FB) 
-        Key.Pressed(Down)
-        Key.Pressed(Enter)
-        Key.Pressed(Tab)
-        Paint('4. Back on the file name list - folder is C:\\Program Files\\Windows');
-        CheckHash(0x830F7746A03258A2) 
-        Key.Pressed(Enter)
-        Paint('5. Selected file is Some(C:\\Program Files\\Windows\\myfile.exe)');
-        CheckHash(0x3703567C51F0C71A)                    
-        Key.Pressed(Enter)
-        Paint('6. Open the file dialog again (Directory should be C:\\Program Files\\Windows)');
-        CheckHash(0xC8E329F1E80B6D04)                    
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x6D0409A7FCA6AE9B)    
+        Keyboard.Press(Tab,6)
+        Screen.Paint('3. Focus on File list');
+        Screen.Assert(0x7E2C45D95E26E3FB) 
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Tab)
+        Screen.Paint('4. Back on the file name list - folder is C:\\Program Files\\Windows');
+        Screen.Assert(0x830F7746A03258A2) 
+        Keyboard.Press(Enter)
+        Screen.Paint('5. Selected file is Some(C:\\Program Files\\Windows\\myfile.exe)');
+        Screen.Assert(0x3703567C51F0C71A)                    
+        Keyboard.Press(Enter)
+        Screen.Paint('6. Open the file dialog again (Directory should be C:\\Program Files\\Windows)');
+        Screen.Assert(0xC8E329F1E80B6D04)                    
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open(
         "Open",
@@ -681,19 +681,19 @@ fn check_open_dialog_last_path() {
 #[test]
 fn check_open_dialog_select_drive() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x2328A3E49BBF7A06)    
-        Key.Pressed(Alt+D)
-        Paint('3. Drive selection window is chosen');
-        CheckHash(0xB3EBC64EAA555682) 
-        Key.Pressed(Down)
-        Key.Pressed(Enter)
-        Paint('4. Now the folder is D:\');
-        CheckHash(0x9C98C24AA885FA47) 
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x2328A3E49BBF7A06)    
+        Keyboard.Press(Alt+D)
+        Screen.Paint('3. Drive selection window is chosen');
+        Screen.Assert(0xB3EBC64EAA555682) 
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Now the folder is D:\');
+        Screen.Assert(0x9C98C24AA885FA47) 
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open_all(
         "Open",
@@ -707,22 +707,22 @@ fn check_open_dialog_select_drive() {
 #[test]
 fn check_open_dialog_change_path_manually() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x2328A3E49BBF7A06)    
-        Key.Pressed(Tab,5)
-        Paint('3. PathFinder is selected (C:\\Program Files)');
-        CheckHash(0xCE4C8945F94D4A52) 
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x2328A3E49BBF7A06)    
+        Keyboard.Press(Tab,5)
+        Screen.Paint('3. PathFinder is selected (C:\\Program Files)');
+        Screen.Assert(0xCE4C8945F94D4A52) 
         // delete the entire content
-        Key.Pressed(Backspace,100)
-        Key.TypeText('C:\\Program Files\\Windows\\System32\\drivers')
-        Key.Pressed(Enter)
-        Key.Pressed(Tab);
-        Paint('4. Showing files from C:\\Program Files\\Windows\\System32\\drivers');
-        CheckHash(0xB593E849F4871BAD) 
+        Keyboard.Press(Backspace,100)
+        Keyboard.TypeText('C:\\Program Files\\Windows\\System32\\drivers')
+        Keyboard.Press(Enter)
+        Keyboard.Press(Tab);
+        Screen.Paint('4. Showing files from C:\\Program Files\\Windows\\System32\\drivers');
+        Screen.Assert(0xB593E849F4871BAD) 
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open_all(
         "Open",
@@ -736,25 +736,25 @@ fn check_open_dialog_change_path_manually() {
 #[test]
 fn check_open_dialog_select_drive_with_mouse() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show open dialog');
-        CheckHash(0x2328A3E49BBF7A06)    
-        Key.Pressed(Alt+D)
-        Paint('3. Drive selection window is chosen');
-        CheckHash(0xB3EBC64EAA555682) 
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show open dialog');
+        Screen.Assert(0x2328A3E49BBF7A06)    
+        Keyboard.Press(Alt+D)
+        Screen.Paint('3. Drive selection window is chosen');
+        Screen.Assert(0xB3EBC64EAA555682) 
         Mouse.Click(45,20,left)
-        Paint('4. Back to open dialog');
-        CheckHash(0x6EA9497308742D9A) 
+        Screen.Paint('4. Back to open dialog');
+        Screen.Assert(0x6EA9497308742D9A) 
         Mouse.Click(10,7,left)    
-        Paint('5. Back to drive selection dialog');
-        CheckHash(0xB3EBC64EAA555682)  
+        Screen.Paint('5. Back to drive selection dialog');
+        Screen.Assert(0xB3EBC64EAA555682)  
         Mouse.Click(22,13,left)
         Mouse.Click(30,20,left)          
-        Paint('6. Now the folder is D:\');
-        CheckHash(0x9C98C24AA885FA47) 
+        Screen.Paint('6. Now the folder is D:\');
+        Screen.Assert(0x9C98C24AA885FA47) 
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::open_all(
@@ -769,47 +769,47 @@ fn check_open_dialog_select_drive_with_mouse() {
 #[test]
 fn check_save_dialog_navigate() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.Pressed(Tab,6) 
-        Paint('3. Focus on file list');
-        CheckHash(0x78626038BB410A89)
-        Key.Pressed(Enter)  
-        Paint('4. Now path is C:\\');
-        CheckHash(0x680204A38D010F47)
-        Key.Pressed(Alt+T)
-        Paint('5. Open type list');
-        CheckHash(0x787D5122AD4B01F4)
-        Key.Pressed(Down,4)
-        Paint('6. Select all files');
-        CheckHash(0x16EAEE304AD5967A)
-        Key.Pressed(Enter)
-        Key.Pressed(Tab,4)
-        Paint('7. File list has focus');
-        CheckHash(0x3235F6FF0D20FA17)
-        Key.Pressed(Enter)
-        Paint('8. C:\\Program Files selected');
-        CheckHash(0x492F4FCA68F37B10)
-        Key.Pressed(End)
-        Key.Pressed(Enter)
-        Paint('9. Check is readme.txt can be overwritten');
-        CheckHash(0xCA110EB5BB5ADEAA)  
-        Key.Pressed(Escape)
-        Key.TypeText('run')
-        Paint('10. Now focus on runme.exe');
-        CheckHash(0xC00E126B14811E14)   
-        Key.Pressed(Enter)
-        Paint('11. Ask to overwrite Runme.exe');
-        CheckHash(0xCA110EB5BB5ADEAA)
-        Key.Pressed(Left)
-        Key.Pressed(Enter)
-        Key.Pressed(Tab)
-        Paint('12. Return with Runme.exe as selection');
-        CheckHash(0xEB21471DE6FDA1EA)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.Press(Tab,6) 
+        Screen.Paint('3. Focus on file list');
+        Screen.Assert(0x78626038BB410A89)
+        Keyboard.Press(Enter)  
+        Screen.Paint('4. Now path is C:\\');
+        Screen.Assert(0x680204A38D010F47)
+        Keyboard.Press(Alt+T)
+        Screen.Paint('5. Open type list');
+        Screen.Assert(0x787D5122AD4B01F4)
+        Keyboard.Press(Down,4)
+        Screen.Paint('6. Select all files');
+        Screen.Assert(0x16EAEE304AD5967A)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Tab,4)
+        Screen.Paint('7. File list has focus');
+        Screen.Assert(0x3235F6FF0D20FA17)
+        Keyboard.Press(Enter)
+        Screen.Paint('8. C:\\Program Files selected');
+        Screen.Assert(0x492F4FCA68F37B10)
+        Keyboard.Press(End)
+        Keyboard.Press(Enter)
+        Screen.Paint('9. Check is readme.txt can be overwritten');
+        Screen.Assert(0xCA110EB5BB5ADEAA)  
+        Keyboard.Press(Escape)
+        Keyboard.TypeText('run')
+        Screen.Paint('10. Now focus on runme.exe');
+        Screen.Assert(0xC00E126B14811E14)   
+        Keyboard.Press(Enter)
+        Screen.Paint('11. Ask to overwrite Runme.exe');
+        Screen.Assert(0xCA110EB5BB5ADEAA)
+        Keyboard.Press(Left)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Tab)
+        Screen.Paint('12. Return with Runme.exe as selection');
+        Screen.Assert(0xEB21471DE6FDA1EA)
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -824,21 +824,21 @@ fn check_save_dialog_navigate() {
 #[test]
 fn check_create_folder_select_dialog() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0xD04C3E714AC5A212)
-        Key.Pressed(Space)
-        Paint('3. Program Files expanded')   
-        CheckHash(0xB4761C157E0BC65C)
-        Key.Pressed(Down)
-        Paint('4. Windows selected')   
-        CheckHash(0x5DD2E869CAAA2C2F)
-        Key.Pressed(Enter)
-        Paint('5. `C:\\Program Files\\Windows` returned')   
-        CheckHash(0x57FDC0A388354481)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0xD04C3E714AC5A212)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Program Files expanded')   
+        Screen.Assert(0xB4761C157E0BC65C)
+        Keyboard.Press(Down)
+        Screen.Paint('4. Windows selected')   
+        Screen.Assert(0x5DD2E869CAAA2C2F)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. `C:\\Program Files\\Windows` returned')   
+        Screen.Assert(0x57FDC0A388354481)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -847,37 +847,37 @@ fn check_create_folder_select_dialog() {
 #[test]
 fn check_expand_collapse_select_dialog() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0xD04C3E714AC5A212)
-        Key.Pressed(Space)
-        Paint('3. Program Files expanded')   
-        CheckHash(0xB4761C157E0BC65C)
-        Key.Pressed(Down)
-        Paint('4. Windows selected')   
-        CheckHash(0x5DD2E869CAAA2C2F)
-        Key.Pressed(Space)
-        Paint('5. `Windows` expanded')   
-        CheckHash(0xE04DF44556D7054B)
-        Key.Pressed(Down)
-        Key.Pressed(Space)
-        Paint('6. `System32` expanded (no children)')   
-        CheckHash(0xEC7FE1642903A5BE)
-        Key.Pressed(Down,2)
-        Key.Pressed(Space)
-        Paint('7. `D:` expanded')   
-        CheckHash(0x965AB5F9A62E278C)
-        Key.Pressed(Down)
-        Key.Pressed(Space)
-        Paint('8. `Windows` from D expanded (no children)')   
-        CheckHash(0xCC5E647E8E8B8379)
-        Key.Pressed(Home)
-        Key.Pressed(Space)
-        Paint('9. `C` is collapsed')   
-        CheckHash(0x1EF4952E6256D245)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0xD04C3E714AC5A212)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Program Files expanded')   
+        Screen.Assert(0xB4761C157E0BC65C)
+        Keyboard.Press(Down)
+        Screen.Paint('4. Windows selected')   
+        Screen.Assert(0x5DD2E869CAAA2C2F)
+        Keyboard.Press(Space)
+        Screen.Paint('5. `Windows` expanded')   
+        Screen.Assert(0xE04DF44556D7054B)
+        Keyboard.Press(Down)
+        Keyboard.Press(Space)
+        Screen.Paint('6. `System32` expanded (no children)')   
+        Screen.Assert(0xEC7FE1642903A5BE)
+        Keyboard.Press(Down,2)
+        Keyboard.Press(Space)
+        Screen.Paint('7. `D:` expanded')   
+        Screen.Assert(0x965AB5F9A62E278C)
+        Keyboard.Press(Down)
+        Keyboard.Press(Space)
+        Screen.Paint('8. `Windows` from D expanded (no children)')   
+        Screen.Assert(0xCC5E647E8E8B8379)
+        Keyboard.Press(Home)
+        Keyboard.Press(Space)
+        Screen.Paint('9. `C` is collapsed')   
+        Screen.Assert(0x1EF4952E6256D245)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -886,13 +886,13 @@ fn check_expand_collapse_select_dialog() {
 #[test]
 fn check_folder_select_dialog_with_icons() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Key.Pressed(Home)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0x541A8C33A6975193)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Home)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0x541A8C33A6975193)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new(
         "C:\\Program Files\\Windows\\System32\\drivers",
@@ -904,21 +904,21 @@ fn check_folder_select_dialog_with_icons() {
 #[test]
 fn check_folder_select_dialog_cancel() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0xD04C3E714AC5A212)
-        Key.Pressed(Space)
-        Paint('3. Program Files expanded')   
-        CheckHash(0xB4761C157E0BC65C)
-        Key.Pressed(Down)
-        Paint('4. Windows selected')   
-        CheckHash(0x5DD2E869CAAA2C2F)
-        Key.Pressed(Escape)
-        Paint('5. Nothing selected')   
-        CheckHash(0x4BA44613FC503131)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0xD04C3E714AC5A212)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Program Files expanded')   
+        Screen.Assert(0xB4761C157E0BC65C)
+        Keyboard.Press(Down)
+        Screen.Paint('4. Windows selected')   
+        Screen.Assert(0x5DD2E869CAAA2C2F)
+        Keyboard.Press(Escape)
+        Screen.Paint('5. Nothing selected')   
+        Screen.Assert(0x4BA44613FC503131)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -927,22 +927,22 @@ fn check_folder_select_dialog_cancel() {
 #[test]
 fn check_folder_select_dialog_cancel_via_button() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0xD04C3E714AC5A212)
-        Key.Pressed(Space)
-        Paint('3. Program Files expanded')   
-        CheckHash(0xB4761C157E0BC65C)
-        Key.Pressed(Down)
-        Paint('4. Windows selected')   
-        CheckHash(0x5DD2E869CAAA2C2F)
-        Key.Pressed(Tab,2)
-        Key.Pressed(Enter)
-        Paint('5. Nothing selected')   
-        CheckHash(0x4BA44613FC503131)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0xD04C3E714AC5A212)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Program Files expanded')   
+        Screen.Assert(0xB4761C157E0BC65C)
+        Keyboard.Press(Down)
+        Screen.Paint('4. Windows selected')   
+        Screen.Assert(0x5DD2E869CAAA2C2F)
+        Keyboard.Press(Tab,2)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. Nothing selected')   
+        Screen.Assert(0x4BA44613FC503131)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -951,22 +951,22 @@ fn check_folder_select_dialog_cancel_via_button() {
 #[test]
 fn check_folder_select_dialog_ok_via_button() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0xD04C3E714AC5A212)
-        Key.Pressed(Space)
-        Paint('3. Program Files expanded')   
-        CheckHash(0xB4761C157E0BC65C)
-        Key.Pressed(Down)
-        Paint('4. Windows selected')   
-        CheckHash(0x5DD2E869CAAA2C2F)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('5. C:\\Program Files\\Windows selected')   
-        CheckHash(0x57FDC0A388354481)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0xD04C3E714AC5A212)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Program Files expanded')   
+        Screen.Assert(0xB4761C157E0BC65C)
+        Keyboard.Press(Down)
+        Screen.Paint('4. Windows selected')   
+        Screen.Assert(0x5DD2E869CAAA2C2F)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. C:\\Program Files\\Windows selected')   
+        Screen.Assert(0x57FDC0A388354481)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("C:\\Program Files\\", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -975,25 +975,25 @@ fn check_folder_select_dialog_ok_via_button() {
 #[test]
 fn check_folder_select_dialog_navigator() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0x9F2DE0204475624D)
-        Key.Pressed(Alt+P)
-        Key.TypeText('Program Files\\Windows\\')
-        Key.Pressed(Enter)
-        Paint('3. C:\\Program Files\\Windows selected from Navigator')   
-        CheckHash(0x2D7EA2EA5CC21257)
-        Key.Pressed(Tab)
-        Key.Pressed(Down)
-        Paint('4. D:\\ selected')   
-        CheckHash(0xBCF70255B3E29322)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('5. D:\\ selected')   
-        CheckHash(0xE2640A216D7BFEDC)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0x9F2DE0204475624D)
+        Keyboard.Press(Alt+P)
+        Keyboard.TypeText('Program Files\\Windows\\')
+        Keyboard.Press(Enter)
+        Screen.Paint('3. C:\\Program Files\\Windows selected from Navigator')   
+        Screen.Assert(0x2D7EA2EA5CC21257)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Down)
+        Screen.Paint('4. D:\\ selected')   
+        Screen.Assert(0xBCF70255B3E29322)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. D:\\ selected')   
+        Screen.Assert(0xE2640A216D7BFEDC)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -1002,19 +1002,19 @@ fn check_folder_select_dialog_navigator() {
 #[test]
 fn check_folder_select_dialog_mouse_usage() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0xDC27AD6BE7A637F4)
-        Key.Pressed(Enter)
-        Mouse.Wheel(40,15,up,2)
-        Paint('2. Folder Select Dialog shown')   
-        CheckHash(0xDE086D26B8B708B7)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0xDC27AD6BE7A637F4)
+        Keyboard.Press(Enter)
+        Mouse.Scroll(40,15,up,2)
+        Screen.Paint('2. Folder Select Dialog shown')   
+        Screen.Assert(0xDE086D26B8B708B7)
         Mouse.Click(9,9,left)
-        Paint('3. C:\\ expanded')   
-        CheckHash(0xDD33C7F7498AD706)
+        Screen.Paint('3. C:\\ expanded')   
+        Screen.Assert(0xDD33C7F7498AD706)
         Mouse.Click(15,10,left)
-        Paint('4. C:\\Program Files\\ expanded')   
-        CheckHash(0x6F576C7EE1F145D7)
+        Screen.Paint('4. C:\\Program Files\\ expanded')   
+        Screen.Assert(0x6F576C7EE1F145D7)
     ";
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| FolderSelectDialog::new("D:\\Windows", SelectFolderDialogFlags::None)).run().unwrap();
 }
@@ -1122,55 +1122,55 @@ fn check_extension_list() {
 #[test]
 fn check_input_no_validation() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x126FE1C3874DA20C)
-        Key.Pressed(Space)
-        Paint('2. InputBox opened')   
-        CheckHash(0xFDF1E1D1B8DDE540)
-        Key.TypeText('123')
-        Paint('3. <123> value added')   
-        CheckHash(0x43B3BF19A2CA7D30)
-        Key.Pressed(Enter)
-        Paint('4. Back to main window (title is 123)')   
-        CheckHash(0x1E02C66F2D12D285)
-        Key.Pressed(Space)
-        Paint('5. InputBox opened')   
-        CheckHash(0xFDF1E1D1B8DDE540)
-        Key.Pressed(Escape)
-        Paint('6. Back to main window (title is canceled)')   
-        CheckHash(0x42E05DD410E2F1AD)
-        Key.Pressed(Space)
-        Paint('7. InputBox opened')   
-        CheckHash(0xFDF1E1D1B8DDE540)
-        Key.TypeText('blablabla')
-        Paint('8. <blablabla> invalid value added')   
-        CheckHash(0x41A0D938CD104527)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('9. Conversion error showed')   
-        CheckHash(0xC1D875ED3682CBF8)
-        Key.Pressed(Enter)
-        Paint('10. Back to the input box')   
-        CheckHash(0xC038D5EFF53F966E)
-        Key.Pressed(Tab,2)
-        Key.Pressed(Ctrl+A)
-        Key.TypeText('-1234')
-        Paint('11. <-1234> invalid value added')   
-        CheckHash(0x3D95BDAB623C7CD5)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('12. Back to main window (title is -1234)')   
-        CheckHash(0x925677BC32B5898)
-        Key.Pressed(Enter)
-        Paint('13. Input dialog showed')   
-        CheckHash(0xFDF1E1D1B8DDE540)
-        Key.Pressed(Tab,2)
-        Paint('14. Focus on cancel button')   
-        CheckHash(0x534E994BE4EED6C9)
-        Key.Pressed(Enter)
-        Paint('15. Back to main window (title is canceled)')   
-        CheckHash(0x42E05DD410E2F1AD)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x126FE1C3874DA20C)
+        Keyboard.Press(Space)
+        Screen.Paint('2. InputBox opened')   
+        Screen.Assert(0xFDF1E1D1B8DDE540)
+        Keyboard.TypeText('123')
+        Screen.Paint('3. <123> value added')   
+        Screen.Assert(0x43B3BF19A2CA7D30)
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Back to main window (title is 123)')   
+        Screen.Assert(0x1E02C66F2D12D285)
+        Keyboard.Press(Space)
+        Screen.Paint('5. InputBox opened')   
+        Screen.Assert(0xFDF1E1D1B8DDE540)
+        Keyboard.Press(Escape)
+        Screen.Paint('6. Back to main window (title is canceled)')   
+        Screen.Assert(0x42E05DD410E2F1AD)
+        Keyboard.Press(Space)
+        Screen.Paint('7. InputBox opened')   
+        Screen.Assert(0xFDF1E1D1B8DDE540)
+        Keyboard.TypeText('blablabla')
+        Screen.Paint('8. <blablabla> invalid value added')   
+        Screen.Assert(0x41A0D938CD104527)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('9. Conversion error showed')   
+        Screen.Assert(0xC1D875ED3682CBF8)
+        Keyboard.Press(Enter)
+        Screen.Paint('10. Back to the input box')   
+        Screen.Assert(0xC038D5EFF53F966E)
+        Keyboard.Press(Tab,2)
+        Keyboard.Press(Ctrl+A)
+        Keyboard.TypeText('-1234')
+        Screen.Paint('11. <-1234> invalid value added')   
+        Screen.Assert(0x3D95BDAB623C7CD5)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('12. Back to main window (title is -1234)')   
+        Screen.Assert(0x925677BC32B5898)
+        Keyboard.Press(Enter)
+        Screen.Paint('13. Input dialog showed')   
+        Screen.Assert(0xFDF1E1D1B8DDE540)
+        Keyboard.Press(Tab,2)
+        Screen.Paint('14. Focus on cancel button')   
+        Screen.Assert(0x534E994BE4EED6C9)
+        Keyboard.Press(Enter)
+        Screen.Paint('15. Back to main window (title is canceled)')   
+        Screen.Assert(0x42E05DD410E2F1AD)
     ";
 
     #[Window(events = ButtonEvents, internal: true)]
@@ -1203,25 +1203,25 @@ fn check_input_no_validation() {
 #[test]
 fn check_input_validation() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x126FE1C3874DA20C)
-        Key.Pressed(Space)
-        Paint('2. InputBox opened')   
-        CheckHash(0x97A2D438E0E074B1)
-        Key.TypeText('123')
-        Paint('3. <123> value added')   
-        CheckHash(0xAEA3A85BCAAAE961)
-        Key.Pressed(Enter)
-        Paint('4. Validation fails with error')   
-        CheckHash(0xA3ED5C76A4A16AF6)
-        Key.Pressed(Enter)
-        Paint('5. Back to input window')   
-        CheckHash(0x117DCE6F7053870E)
-        Key.TypeText(50)
-        Key.Pressed(Enter)
-        Paint('6. Back t original window (title is 50)')   
-        CheckHash(0x635EC263AD67AB3)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x126FE1C3874DA20C)
+        Keyboard.Press(Space)
+        Screen.Paint('2. InputBox opened')   
+        Screen.Assert(0x97A2D438E0E074B1)
+        Keyboard.TypeText('123')
+        Screen.Paint('3. <123> value added')   
+        Screen.Assert(0xAEA3A85BCAAAE961)
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Validation fails with error')   
+        Screen.Assert(0xA3ED5C76A4A16AF6)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. Back to input window')   
+        Screen.Assert(0x117DCE6F7053870E)
+        Keyboard.TypeText(50)
+        Keyboard.Press(Enter)
+        Screen.Paint('6. Back t original window (title is 50)')   
+        Screen.Assert(0x635EC263AD67AB3)
     ";
 
     #[Window(events = ButtonEvents, internal: true)]
@@ -1265,12 +1265,12 @@ fn check_input_validation() {
 #[test]
 fn check_input_with_initial_value() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x126FE1C3874DA20C)
-        Key.Pressed(Space)
-        Paint('2. InputBox opened (with value 95 written)')   
-        CheckHash(0xD718042D771F9CCC)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x126FE1C3874DA20C)
+        Keyboard.Press(Space)
+        Screen.Paint('2. InputBox opened (with value 95 written)')   
+        Screen.Assert(0xD718042D771F9CCC)
     ";
 
     #[Window(events = ButtonEvents, internal: true)]
@@ -1304,25 +1304,25 @@ fn check_input_with_initial_value() {
 #[test]
 fn check_save_select_extension() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
-        CheckHash(0x276FB959EE1AE207)   
-        Key.Pressed(Enter)
-        Paint('4. Validate extension selection');
-        CheckHash(0xDD59640B190846EE)
-        Key.Pressed(Enter)
-        Paint('5. combobox opened');
-        CheckHash(0x2840F03ECF7FFA00)           
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('6. selected extension: png -> file is: C:\\Program Files\\myfile.png');
-        CheckHash(0x5AEDD66519EB7207)           
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile')
+        Screen.Paint('3. myfile without extension is typed');
+        Screen.Assert(0x276FB959EE1AE207)   
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Validate extension selection');
+        Screen.Assert(0xDD59640B190846EE)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. combobox opened');
+        Screen.Assert(0x2840F03ECF7FFA00)           
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('6. selected extension: png -> file is: C:\\Program Files\\myfile.png');
+        Screen.Assert(0x5AEDD66519EB7207)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -1337,25 +1337,25 @@ fn check_save_select_extension() {
 #[test]
 fn check_save_select_extension_but_quit() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
-        CheckHash(0x276FB959EE1AE207)   
-        Key.Pressed(Enter)
-        Paint('4. Validate extension selection');
-        CheckHash(0xDD59640B190846EE)
-        Key.Pressed(Enter)
-        Paint('5. combobox opened');
-        CheckHash(0x2840F03ECF7FFA00)           
-        Key.Pressed(Tab)
-        Key.Pressed(Escape)
-        Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
-        CheckHash(0x7F769C57E0A16CE4)           
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile')
+        Screen.Paint('3. myfile without extension is typed');
+        Screen.Assert(0x276FB959EE1AE207)   
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Validate extension selection');
+        Screen.Assert(0xDD59640B190846EE)
+        Keyboard.Press(Enter)
+        Screen.Paint('5. combobox opened');
+        Screen.Assert(0x2840F03ECF7FFA00)           
+        Keyboard.Press(Tab)
+        Keyboard.Press(Escape)
+        Screen.Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
+        Screen.Assert(0x7F769C57E0A16CE4)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -1370,26 +1370,26 @@ fn check_save_select_extension_but_quit() {
 #[test]
 fn check_save_select_extension_different() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
-        CheckHash(0x276FB959EE1AE207)   
-        Key.Pressed(Enter)
-        Paint('4. Validate extension selection');
-        CheckHash(0xDD59640B190846EE)
-        Key.Pressed(Enter)
-        Key.Pressed(Down,2)
-        Paint('5. combobox opened + select jpg');
-        CheckHash(0xCCFB713ECDD5FFB8)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('6. selected extension: jpg -> file is: C:\\Program Files\\myfile.jpg');
-        CheckHash(0xA446E306398B35EF)           
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile')
+        Screen.Paint('3. myfile without extension is typed');
+        Screen.Assert(0x276FB959EE1AE207)   
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Validate extension selection');
+        Screen.Assert(0xDD59640B190846EE)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Down,2)
+        Screen.Paint('5. combobox opened + select jpg');
+        Screen.Assert(0xCCFB713ECDD5FFB8)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('6. selected extension: jpg -> file is: C:\\Program Files\\myfile.jpg');
+        Screen.Assert(0xA446E306398B35EF)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -1404,26 +1404,26 @@ fn check_save_select_extension_different() {
 #[test]
 fn check_save_select_extension_do_not_change() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile')
-        Paint('3. myfile without extension is typed');
-        CheckHash(0x276FB959EE1AE207)   
-        Key.Pressed(Enter)
-        Paint('4. Validate extension selection');
-        CheckHash(0xDD59640B190846EE)
-        Key.Pressed(Enter)
-        Key.Pressed(Down,3)
-        Paint('5. combobox opened + select do_not_change');
-        CheckHash(0x403BD91BBB561AEF)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
-        CheckHash(0x7F769C57E0A16CE4)           
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile')
+        Screen.Paint('3. myfile without extension is typed');
+        Screen.Assert(0x276FB959EE1AE207)   
+        Keyboard.Press(Enter)
+        Screen.Paint('4. Validate extension selection');
+        Screen.Assert(0xDD59640B190846EE)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Down,3)
+        Screen.Paint('5. combobox opened + select do_not_change');
+        Screen.Assert(0x403BD91BBB561AEF)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('6. selected extension: None -> file is: C:\\Program Files\\myfile');
+        Screen.Assert(0x7F769C57E0A16CE4)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -1438,18 +1438,18 @@ fn check_save_select_extension_do_not_change() {
 #[test]
 fn check_save_select_extension_not_called_due_to_correct_extension() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile.png')
-        Paint('3. myfile.png typed');
-        CheckHash(0x1AC52ACDDC935620)   
-        Key.Pressed(Enter)
-        Paint('4. selected extension: png -> file is: C:\\Program Files\\myfile.png');
-        CheckHash(0x5AEDD66519EB7207)           
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile.png')
+        Screen.Paint('3. myfile.png typed');
+        Screen.Assert(0x1AC52ACDDC935620)   
+        Keyboard.Press(Enter)
+        Screen.Paint('4. selected extension: png -> file is: C:\\Program Files\\myfile.png');
+        Screen.Assert(0x5AEDD66519EB7207)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -1464,24 +1464,24 @@ fn check_save_select_extension_not_called_due_to_correct_extension() {
 #[test]
 fn check_save_select_extension_not_called_due_one_extension() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile')
-        Paint('3. myfile typed (no extension0');
-        CheckHash(0x276FB959EE1AE207)   
-        Key.Pressed(Tab, 2)
-        Key.Pressed(Down,3)
-        Paint('4. Selected Presentation type')
-        CheckHash(0x7992999EBAE045ED)           
-        Key.Pressed(Alt+O)
-        Key.Pressed(Tab)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile')
+        Screen.Paint('3. myfile typed (no extension0');
+        Screen.Assert(0x276FB959EE1AE207)   
+        Keyboard.Press(Tab, 2)
+        Keyboard.Press(Down,3)
+        Screen.Paint('4. Selected Presentation type')
+        Screen.Assert(0x7992999EBAE045ED)           
+        Keyboard.Press(Alt+O)
+        Keyboard.Press(Tab)
         // selection dialog should not be triggered because there is only one selection in the Presentation category
-        Paint('5. selected extension: ppt -> file is: C:\\Program Files\\myfile.ppt');
-        CheckHash(0x4C351F165DC22042)           
+        Screen.Paint('5. selected extension: ppt -> file is: C:\\Program Files\\myfile.ppt');
+        Screen.Assert(0x4C351F165DC22042)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(
@@ -1496,25 +1496,25 @@ fn check_save_select_extension_not_called_due_one_extension() {
 #[test]
 fn check_save_select_extension_not_called_due_all_files_mask() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial State')   
-        CheckHash(0x5ED47A4336110FC4)
-        Key.Pressed(Enter)
-        Paint('2. Show save dialog');
-        CheckHash(0x6D6E678D8633D6C1)   
-        Key.TypeText('myfile')
-        Paint('3. myfile typed (no extension0');
-        CheckHash(0x276FB959EE1AE207)   
-        Key.Pressed(Tab, 2)
+        { screen.visible = false }
+        Screen.Paint('1. Initial State')   
+        Screen.Assert(0x5ED47A4336110FC4)
+        Keyboard.Press(Enter)
+        Screen.Paint('2. Show save dialog');
+        Screen.Assert(0x6D6E678D8633D6C1)   
+        Keyboard.TypeText('myfile')
+        Screen.Paint('3. myfile typed (no extension0');
+        Screen.Assert(0x276FB959EE1AE207)   
+        Keyboard.Press(Tab, 2)
         // make sure that we select the 'All files' mask
-        Key.Pressed(Down,100)
-        Paint('4. Selected All Files type')
-        CheckHash(0xB9275C623A71C4E6)           
-        Key.Pressed(Alt+O)
-        Key.Pressed(Tab)
+        Keyboard.Press(Down,100)
+        Screen.Paint('4. Selected All Files type')
+        Screen.Assert(0xB9275C623A71C4E6)           
+        Keyboard.Press(Alt+O)
+        Keyboard.Press(Tab)
         // selection dialog should not be trigered because we have used the All Files mask
-        Paint('5. selected extension: None -> file is: C:\\Program Files\\myfile');
-        CheckHash(0x7F769C57E0A16CE4)           
+        Screen.Paint('5. selected extension: None -> file is: C:\\Program Files\\myfile');
+        Screen.Assert(0x7F769C57E0A16CE4)           
     ";
 
     App::new().size(Size::new(80, 30)).debug_script(script).window(|| OpenSaveTestWindow::save(

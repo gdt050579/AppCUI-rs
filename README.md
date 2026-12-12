@@ -72,6 +72,7 @@ AppCUI-rs is a fast, cross-platform Rust library for building modern, text-based
 - [x] mouse support
 - [x] clipboard support
 - [x] color themes
+- [x] color palettes (16 named colors and 24-bit RGB colors)
 - [x] support for Unicode characters
 - [x] predefined dialogs (message box, input box, color picker, save & open dialogs, folder navigator, etc.)
 - [x] true-color support (24 bits per pixel) for terminals that support it.
@@ -134,6 +135,7 @@ AppCUI-rs ships with a rich set of controls and widgets for building terminal us
 - **UsageChart** — horizontal bar split into segments that share one total (per-segment fill and a hover tooltip)
 - **HeatMap** — grid of cells with values, labels, and colors
 - **VStackedBarChart** — stacked vertical bar chart for a numeric series (scale, axes, and per-bar appearance)
+- **HStackedBarChart** — stacked horizontal bar chart for a numeric series (scale, axes, and per-bar appearance)
 
 ### Text
 - **TextField** — single-line text input
@@ -169,6 +171,35 @@ AppCUI supports various backends depending on the operating system:
 
 More on the supported backends can be found [here](https://gdt050579.github.io/AppCUI-rs/chapter-2/backends.html)
 
+
+## 🎛️ Modes
+
+Every AppCUI program starts in one of five modes. In the first two, you place controls and the framework paints them. In the last three, you paint the whole surface yourself.
+
+* **Multi-window** — `App::new()`. A desktop that hosts one or more windows that can overlap, move and resize. [Details](https://gdt050579.github.io/AppCUI-rs/chapter-2/multi_window.html)
+* **Main window** — `App::main_window(...)`. A single `#[MainWindow]` that fills the terminal, with no title, border or buttons. Closing it ends the application. [Details](https://gdt050579.github.io/AppCUI-rs/chapter-2/main_window.html)
+* **Frame app** — `App::frame_app(...)`. Implement `FrameApp` and paint every frame (30 FPS by default). Good for games and animations. [Details](https://gdt050579.github.io/AppCUI-rs/chapter-2/frame_app.html)
+* **Input app** — `App::input_app(...)`. Implement `InputApp` and repaint only when input is processed. Good for editors and menus. [Details](https://gdt050579.github.io/AppCUI-rs/chapter-2/input_app.html)
+* **Scene app** — `App::scene_app(...)`. Several scenes share one data value and paint every frame. Good for multi-screen games. [Details](https://gdt050579.github.io/AppCUI-rs/chapter-2/scene_app.html)
+
+```rust
+App::main_window(MyWindow::new())?.run();   // one full-screen window
+```
+
+|                        | Multi-window            | Main window                           | Frame app             | Input app             | Scene app                          |
+| ---------------------- | ----------------------- | ------------------------------------- | --------------------- | --------------------- | ---------------------------------- |
+| Constructor            | `App::new()`            | `App::main_window(...)`               | `App::frame_app(...)` | `App::input_app(...)` | `App::scene_app(...)`              |
+| UI Model               | Retained                | Retained                              | Immediate             | Immediate             | Immediate                          |
+| Who paints             | Framework               | Framework                             | You                   | You                   | You                                |
+| Windows                | Many, movable           | One, fixed, full screen               | None                  | None                  | None (scenes)                      |
+| Stock controls, themes | Yes                     | Yes                                   | No                    | No                    | No                                 |
+| App bar, command bar   | Yes                     | Yes                                   | No                    | No                    | No                                 |
+| Custom desktop         | Yes                     | No                                    | No                    | No                    | No                                 |
+| Screen updates         | On UI events            | On UI events                          | Every frame           | On processed input    | Every frame                        |
+| Exit                   | `Esc` or `App::close()` | `Esc` (`on_cancel`) or `App::close()` | `Esc` (`.auto_close`) | `Esc` (`.auto_close`) | `Esc` or `Context::close()`        |
+| Typical use            | Several-window apps     | A single full-screen tool             | Games, animations     | Editors, menus        | Multi-screen games                 |
+
+`ModalWindow` dialogs work in every mode (in a ModalWindow you can use all existing UI controls)
 
 ## 🚀 Quick Start
 
@@ -297,6 +328,13 @@ fn main() -> Result<(), appcui::system::Error> {
     App::new().window(|| CounterWindow::new()).run()
 }
 ```
+
+## 📊 Benchmarks
+
+AppCUI-rs is fast. You can see the benchmarks [here](https://gdt050579.github.io/AppCUI-rs/benchmarks/benchmarks.html).
+- `~1 nano second` per cell to build a frame (a 200x60 screen repaints in `0.1 milli seconds or less`)
+- `95-97%` of a frame's time is the terminal, not AppCUI
+- The backend matters, and so does the terminal it runs in
 
 ## 🛣️ Roadmap
 

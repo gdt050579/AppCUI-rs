@@ -5,9 +5,9 @@ use crate::ui::hslider::Type;
 #[test]
 fn check_creation_all_types() {
     let script = "
-        Paint.Enable(false)
-        Paint('all five visual types')
-        CheckHash(0x7E04695FCF180859)
+        { screen.visible = false }
+        Screen.Paint('all five visual types')
+        Screen.Assert(0x7E04695FCF180859)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:58,h:11");
@@ -40,9 +40,9 @@ fn check_creation_all_types() {
 #[test]
 fn check_creation_all_flags_and_numeric_types() {
     let script = "
-        Paint.Enable(false)
-        Paint('every flag combination over several numeric types')
-        CheckHash(0x9E2DF4B2EE3B3EE5)
+        { screen.visible = false }
+        Screen.Paint('every flag combination over several numeric types')
+        Screen.Assert(0x9E2DF4B2EE3B3EE5)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:58,h:11");
@@ -137,9 +137,9 @@ fn check_creation_all_flags_and_numeric_types() {
 #[test]
 fn check_creation_procmacro() {
     let script = "
-        Paint.Enable(false)
-        Paint('controls built through the hslider! macro')
-        CheckHash(0xD6E790A46F62F0CB)
+        { screen.visible = false }
+        Screen.Paint('controls built through the hslider! macro')
+        Screen.Assert(0xD6E790A46F62F0CB)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:58,h:11");
@@ -170,9 +170,9 @@ fn check_creation_procmacro() {
 #[test]
 fn check_setters_and_getters() {
     let script = "
-        Paint.Enable(false)
-        Paint('after the setters ran')
-        CheckHash(0x4CD4A4E8C2993CC6)
+        { screen.visible = false }
+        Screen.Paint('after the setters ran')
+        Screen.Assert(0x4CD4A4E8C2993CC6)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:0,y:0,w:58,h:9");
@@ -248,35 +248,35 @@ fn check_setters_and_getters() {
 #[test]
 fn check_keyboard_step() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, value 5')
-        CheckHash(0x556B92331A5FB8F5)
-        CheckCursor(hidden)
-        Key.Pressed(Right)
-        Paint('value 6')
-        CheckHash(0x667E0BA40D9C3E7D)
-        Key.Pressed(Right,3)
-        Paint('value 9')
-        CheckHash(0x4F8396875AB1AC4A)
-        Key.Pressed(Right)
-        Paint('value 10, clamped to max')
-        CheckHash(0x3E2CEB4F3ECC826A)
-        Key.Pressed(Right)
-        Paint('still 10, nothing changes')
-        CheckHash(0x3E2CEB4F3ECC826A)
-        Key.Pressed(Left,5)
-        Paint('value 5')
-        CheckHash(0x556B92331A5FB8F5)
-        Key.Pressed(Left,5)
-        Paint('value 0, clamped to min')
-        CheckHash(0xB3A3C3AEE8ADEB8C)
-        Key.Pressed(Left)
-        Paint('still 0, nothing changes')
-        CheckHash(0xB3A3C3AEE8ADEB8C)
-        Key.Pressed(A)
-        Paint('unhandled key is ignored, nothing changes')
-        CheckHash(0xB3A3C3AEE8ADEB8C)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, value 5')
+        Screen.Assert(0x556B92331A5FB8F5)
+        Cursor.Assert(hidden)
+        Keyboard.Press(Right)
+        Screen.Paint('value 6')
+        Screen.Assert(0x667E0BA40D9C3E7D)
+        Keyboard.Press(Right,3)
+        Screen.Paint('value 9')
+        Screen.Assert(0x4F8396875AB1AC4A)
+        Keyboard.Press(Right)
+        Screen.Paint('value 10, clamped to max')
+        Screen.Assert(0x3E2CEB4F3ECC826A)
+        Keyboard.Press(Right)
+        Screen.Paint('still 10, nothing changes')
+        Screen.Assert(0x3E2CEB4F3ECC826A)
+        Keyboard.Press(Left,5)
+        Screen.Paint('value 5')
+        Screen.Assert(0x556B92331A5FB8F5)
+        Keyboard.Press(Left,5)
+        Screen.Paint('value 0, clamped to min')
+        Screen.Assert(0xB3A3C3AEE8ADEB8C)
+        Keyboard.Press(Left)
+        Screen.Paint('still 0, nothing changes')
+        Screen.Assert(0xB3A3C3AEE8ADEB8C)
+        Keyboard.Press(A)
+        Screen.Paint('unhandled key is ignored, nothing changes')
+        Screen.Assert(0xB3A3C3AEE8ADEB8C)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -290,28 +290,28 @@ fn check_keyboard_step() {
 #[test]
 fn check_keyboard_ticks() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, tick 0 -> value 0')
-        CheckHash(0xBF3013E8676292DC)
-        Key.Pressed(Right)
-        Paint('tick 1 -> value 25')
-        CheckHash(0x415A61B9805C1482)
-        Key.Pressed(Right)
-        Paint('tick 2 -> value 50')
-        CheckHash(0xF2F9358408A8CD14)
-        Key.Pressed(Right,2)
-        Paint('tick 4 -> value 100')
-        CheckHash(0x76B25ED943AC2F62)
-        Key.Pressed(Right)
-        Paint('already on the last tick, nothing changes')
-        CheckHash(0x76B25ED943AC2F62)
-        Key.Pressed(Left,4)
-        Paint('back on tick 0 -> value 0')
-        CheckHash(0xBF3013E8676292DC)
-        Key.Pressed(Left)
-        Paint('already on the first tick, nothing changes')
-        CheckHash(0xBF3013E8676292DC)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, tick 0 -> value 0')
+        Screen.Assert(0xBF3013E8676292DC)
+        Keyboard.Press(Right)
+        Screen.Paint('tick 1 -> value 25')
+        Screen.Assert(0x415A61B9805C1482)
+        Keyboard.Press(Right)
+        Screen.Paint('tick 2 -> value 50')
+        Screen.Assert(0xF2F9358408A8CD14)
+        Keyboard.Press(Right,2)
+        Screen.Paint('tick 4 -> value 100')
+        Screen.Assert(0x76B25ED943AC2F62)
+        Keyboard.Press(Right)
+        Screen.Paint('already on the last tick, nothing changes')
+        Screen.Assert(0x76B25ED943AC2F62)
+        Keyboard.Press(Left,4)
+        Screen.Paint('back on tick 0 -> value 0')
+        Screen.Assert(0xBF3013E8676292DC)
+        Keyboard.Press(Left)
+        Screen.Paint('already on the first tick, nothing changes')
+        Screen.Assert(0xBF3013E8676292DC)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -332,25 +332,25 @@ fn check_keyboard_ticks() {
 #[test]
 fn check_keyboard_ticks_shorter_than_one_unit() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('tick 0 -> value 0')
-        CheckHash(0x36931940B35D8A40)
-        Key.Pressed(Right)
-        Paint('tick 1 -> marker moved even though the value barely changed')
-        CheckHash(0x3FB19E50A7D23F2)
-        Key.Pressed(Right)
-        Paint('tick 2')
-        CheckHash(0xE9EC1E31272521C)
-        Key.Pressed(Right)
-        Paint('tick 3')
-        CheckHash(0xB999FE93954B5AF7)
-        Key.Pressed(Right)
-        Paint('tick 4 -> value 3')
-        CheckHash(0x7FDAC326A3F25224)
-        Key.Pressed(Right)
-        Paint('last tick, nothing changes')
-        CheckHash(0x7FDAC326A3F25224)
+        { screen.visible = false }
+        
+        Screen.Paint('tick 0 -> value 0')
+        Screen.Assert(0x36931940B35D8A40)
+        Keyboard.Press(Right)
+        Screen.Paint('tick 1 -> marker moved even though the value barely changed')
+        Screen.Assert(0x3FB19E50A7D23F2)
+        Keyboard.Press(Right)
+        Screen.Paint('tick 2')
+        Screen.Assert(0xE9EC1E31272521C)
+        Keyboard.Press(Right)
+        Screen.Paint('tick 3')
+        Screen.Assert(0xB999FE93954B5AF7)
+        Keyboard.Press(Right)
+        Screen.Paint('tick 4 -> value 3')
+        Screen.Assert(0x7FDAC326A3F25224)
+        Keyboard.Press(Right)
+        Screen.Paint('last tick, nothing changes')
+        Screen.Assert(0x7FDAC326A3F25224)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -371,34 +371,34 @@ fn check_keyboard_ticks_shorter_than_one_unit() {
 #[test]
 fn check_mouse_click_and_drag() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, value 0')
-        CheckHash(0xB3A3C3AEE8ADEB8C)
-        Mouse.Hold(12,3,left)
-        Paint('button held near the middle, marker is pressed')
-        CheckHash(0xD7202032234A5BF)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, value 0')
+        Screen.Assert(0xB3A3C3AEE8ADEB8C)
+        Mouse.Press(12,3,left)
+        Screen.Paint('button held near the middle, marker is pressed')
+        Screen.Assert(0xD7202032234A5BF)
         Mouse.Release(12,3,left)
-        Paint('released, marker no longer pressed')
-        CheckHash(0x667E0BA40D9C3E7D)
+        Screen.Paint('released, marker no longer pressed')
+        Screen.Assert(0x667E0BA40D9C3E7D)
         Mouse.Click(20,3,left)
-        Paint('clicked on the right end -> value 10')
-        CheckHash(0x3E2CEB4F3ECC826A)
+        Screen.Paint('clicked on the right end -> value 10')
+        Screen.Assert(0x3E2CEB4F3ECC826A)
         Mouse.Click(5,3,left)
-        Paint('clicked on the left end -> value 0')
-        CheckHash(0xB3A3C3AEE8ADEB8C)
+        Screen.Paint('clicked on the left end -> value 0')
+        Screen.Assert(0xB3A3C3AEE8ADEB8C)
         Mouse.Click(3,3,left)
-        Paint('clicked on the left cap, clamped to min')
-        CheckHash(0xB3A3C3AEE8ADEB8C)
+        Screen.Paint('clicked on the left cap, clamped to min')
+        Screen.Assert(0xB3A3C3AEE8ADEB8C)
         Mouse.Click(22,3,left)
-        Paint('clicked on the right cap, clamped to max')
-        CheckHash(0x3E2CEB4F3ECC826A)
+        Screen.Paint('clicked on the right cap, clamped to max')
+        Screen.Assert(0x3E2CEB4F3ECC826A)
         Mouse.Drag(5,3,12,3)
-        Paint('dragged from the left end to the middle')
-        CheckHash(0x667E0BA40D9C3E7D)
+        Screen.Paint('dragged from the left end to the middle')
+        Screen.Assert(0x667E0BA40D9C3E7D)
         Mouse.Drag(12,3,20,3)
-        Paint('dragged on to the right end')
-        CheckHash(0x3E2CEB4F3ECC826A)
+        Screen.Paint('dragged on to the right end')
+        Screen.Assert(0x3E2CEB4F3ECC826A)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -410,28 +410,28 @@ fn check_mouse_click_and_drag() {
 #[test]
 fn check_mouse_ticks() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, tick 0')
-        CheckHash(0xBF3013E8676292DC)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, tick 0')
+        Screen.Assert(0xBF3013E8676292DC)
         Mouse.Click(11,3,left)
-        Paint('clicked the middle tick -> value 50')
-        CheckHash(0xF2F9358408A8CD14)
+        Screen.Paint('clicked the middle tick -> value 50')
+        Screen.Assert(0xF2F9358408A8CD14)
         Mouse.Click(11,3,left)
-        Paint('clicked the same tick again, nothing changes')
-        CheckHash(0xF2F9358408A8CD14)
+        Screen.Paint('clicked the same tick again, nothing changes')
+        Screen.Assert(0xF2F9358408A8CD14)
         Mouse.Click(13,3,left)
-        Paint('clicked between two ticks, snapped to the nearer one -> value 75')
-        CheckHash(0x190CB01261E0420C)
+        Screen.Paint('clicked between two ticks, snapped to the nearer one -> value 75')
+        Screen.Assert(0x190CB01261E0420C)
         Mouse.Click(18,3,left)
-        Paint('clicked the last tick -> value 100')
-        CheckHash(0x76B25ED943AC2F62)
+        Screen.Paint('clicked the last tick -> value 100')
+        Screen.Assert(0x76B25ED943AC2F62)
         Mouse.Click(3,3,left)
-        Paint('clicked the first tick -> value 0')
-        CheckHash(0xBF3013E8676292DC)
+        Screen.Paint('clicked the first tick -> value 0')
+        Screen.Assert(0xBF3013E8676292DC)
         Mouse.Drag(3,3,22,3)
-        Paint('dragged past the right end, clamped onto the last tick')
-        CheckHash(0x76B25ED943AC2F62)
+        Screen.Paint('dragged past the right end, clamped onto the last tick')
+        Screen.Assert(0x76B25ED943AC2F62)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -452,40 +452,40 @@ fn check_mouse_ticks() {
 #[test]
 fn check_mouse_enter_leave_and_wheel() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, value 5, mouse outside')
-        CheckHash(0x556B92331A5FB8F5)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, value 5, mouse outside')
+        Screen.Assert(0x556B92331A5FB8F5)
         Mouse.Move(12,3)
-        Paint('mouse entered the control, hovered look + tooltip')
-        CheckHash(0x90097CE53B4FC504)
+        Screen.Paint('mouse entered the control, hovered look + tooltip')
+        Screen.Assert(0x90097CE53B4FC504)
         Mouse.Move(12,7)
-        Paint('mouse left the control, back to the normal look')
-        CheckHash(0x556B92331A5FB8F5)
-        Mouse.Wheel(12,3,up,1)
-        Paint('wheel up -> value 6')
-        CheckHash(0xD7202032234A5BF)
-        Mouse.Wheel(12,3,left,1)
-        Paint('wheel left -> value 7')
-        CheckHash(0x2E046F87EB731190)
-        Mouse.Wheel(12,3,down,1)
-        Paint('wheel down -> value 6')
-        CheckHash(0xD7202032234A5BF)
-        Mouse.Wheel(12,3,right,1)
-        Paint('wheel right -> value 5')
-        CheckHash(0x90097CE53B4FC504)
-        Mouse.Wheel(12,3,up,10)
-        Paint('wheel up ten times -> clamped to max')
-        CheckHash(0x6E0FA6DF27ABD4EF)
-        Mouse.Wheel(12,3,down,20)
-        Paint('wheel down twenty times -> clamped to min')
-        CheckHash(0x3C2BB3D7B28F3268)
-        Mouse.Hold(12,3,left)
-        Paint('button held, marker is pressed')
-        CheckHash(0xD7202032234A5BF)
+        Screen.Paint('mouse left the control, back to the normal look')
+        Screen.Assert(0x556B92331A5FB8F5)
+        Mouse.Scroll(12,3,up,1)
+        Screen.Paint('wheel up -> value 6')
+        Screen.Assert(0xD7202032234A5BF)
+        Mouse.Scroll(12,3,left,1)
+        Screen.Paint('wheel left -> value 7')
+        Screen.Assert(0x2E046F87EB731190)
+        Mouse.Scroll(12,3,down,1)
+        Screen.Paint('wheel down -> value 6')
+        Screen.Assert(0xD7202032234A5BF)
+        Mouse.Scroll(12,3,right,1)
+        Screen.Paint('wheel right -> value 5')
+        Screen.Assert(0x90097CE53B4FC504)
+        Mouse.Scroll(12,3,up,10)
+        Screen.Paint('wheel up ten times -> clamped to max')
+        Screen.Assert(0x6E0FA6DF27ABD4EF)
+        Mouse.Scroll(12,3,down,20)
+        Screen.Paint('wheel down twenty times -> clamped to min')
+        Screen.Assert(0x3C2BB3D7B28F3268)
+        Mouse.Press(12,3,left)
+        Screen.Paint('button held, marker is pressed')
+        Screen.Assert(0xD7202032234A5BF)
         Mouse.Move(12,7)
-        Paint('left the control while holding, pressed state is cleared')
-        CheckHash(0xD7202032234A5BF)
+        Screen.Paint('left the control while holding, pressed state is cleared')
+        Screen.Assert(0xD7202032234A5BF)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -499,28 +499,28 @@ fn check_mouse_enter_leave_and_wheel() {
 #[test]
 fn check_focus_and_disabled() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, the second slider is disabled')
-        CheckHash(0x6C762A7443D358D5)
-        Key.Pressed(Tab)
-        Paint('focus wrapped around to the first slider')
-        CheckHash(0x32DD4D6D63848DE5)
-        Key.Pressed(Right)
-        Paint('the first slider moved, the other two did not')
-        CheckHash(0x65D04004BDCD8CE7)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, the second slider is disabled')
+        Screen.Assert(0x6C762A7443D358D5)
+        Keyboard.Press(Tab)
+        Screen.Paint('focus wrapped around to the first slider')
+        Screen.Assert(0x32DD4D6D63848DE5)
+        Keyboard.Press(Right)
+        Screen.Paint('the first slider moved, the other two did not')
+        Screen.Assert(0x65D04004BDCD8CE7)
         Mouse.Click(8,4,left)
-        Paint('clicked the disabled slider, nothing changes')
-        CheckHash(0x65D04004BDCD8CE7)
+        Screen.Paint('clicked the disabled slider, nothing changes')
+        Screen.Assert(0x65D04004BDCD8CE7)
         Mouse.Move(8,4)
-        Paint('hovering the disabled slider, still inactive')
-        CheckHash(0x65D04004BDCD8CE7)
-        Key.Pressed(Tab)
-        Paint('tab skipped the disabled slider, focus is on the third one')
-        CheckHash(0xF3DE8C8ED1D59147)
-        Key.Pressed(Right)
-        Paint('the third slider moved, the disabled one is still at 5')
-        CheckHash(0xF9B3690B8000C592)
+        Screen.Paint('hovering the disabled slider, still inactive')
+        Screen.Assert(0x65D04004BDCD8CE7)
+        Keyboard.Press(Tab)
+        Screen.Paint('tab skipped the disabled slider, focus is on the third one')
+        Screen.Assert(0xF3DE8C8ED1D59147)
+        Keyboard.Press(Right)
+        Screen.Paint('the third slider moved, the disabled one is still at 5')
+        Screen.Assert(0xF9B3690B8000C592)
     ";
     App::new().size(Size::new(40, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:8");
@@ -540,25 +540,25 @@ fn check_focus_and_disabled() {
 #[test]
 fn check_resize() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial width')
-        CheckHash(0xCCA9DC1597CDF7F0)
-        Resize(70,12)
-        Paint('wider terminal, ticks spread out')
-        CheckHash(0xF3F97D3A892C9938)
-        Resize(30,12)
-        Paint('narrow terminal, ticks pack together')
-        CheckHash(0xA963F0DB82EDAF92)
-        Resize(12,12)
-        Paint('very narrow, the track nearly disappears')
-        CheckHash(0x3FE22FDA69E28DA6)
-        Key.Pressed(Right,2)
-        Paint('the third slider stepped twice by step, still usable while narrow')
-        CheckHash(0x1AF368FD72E68773)
-        Resize(50,12)
-        Paint('back to a usable width, the value survived the resize')
-        CheckHash(0xAEA61BA6D4EDBA06)
+        { screen.visible = false }
+        
+        Screen.Paint('initial width')
+        Screen.Assert(0xCCA9DC1597CDF7F0)
+        Terminal.Resize(70,12)
+        Screen.Paint('wider terminal, ticks spread out')
+        Screen.Assert(0xF3F97D3A892C9938)
+        Terminal.Resize(30,12)
+        Screen.Paint('narrow terminal, ticks pack together')
+        Screen.Assert(0xA963F0DB82EDAF92)
+        Terminal.Resize(12,12)
+        Screen.Paint('very narrow, the track nearly disappears')
+        Screen.Assert(0x3FE22FDA69E28DA6)
+        Keyboard.Press(Right,2)
+        Screen.Paint('the third slider stepped twice by step, still usable while narrow')
+        Screen.Assert(0x1AF368FD72E68773)
+        Terminal.Resize(50,12)
+        Screen.Paint('back to a usable width, the value survived the resize')
+        Screen.Assert(0xAEA61BA6D4EDBA06)
     ";
     App::new().size(Size::new(50, 12)).debug_script(script).window(|| {
         let mut w = window!("Test,x:0,y:0,w:100%,h:100%,flags: Sizeable");
@@ -593,25 +593,25 @@ fn check_resize() {
 #[test]
 fn check_degenerate_geometry() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('degenerate sliders')
-        CheckHash(0xD64325E17A48E995)
+        { screen.visible = false }
+        
+        Screen.Paint('degenerate sliders')
+        Screen.Assert(0xD64325E17A48E995)
         Mouse.Click(4,3,left)
-        Paint('clicked the one-column slider, nothing to move')
-        CheckHash(0x23E0712CEC8F4ADD)
-        Key.Pressed(Right)
-        Paint('stepping the one-column slider changes nothing on screen')
-        CheckHash(0x23E0712CEC8F4ADD)
+        Screen.Paint('clicked the one-column slider, nothing to move')
+        Screen.Assert(0x23E0712CEC8F4ADD)
+        Keyboard.Press(Right)
+        Screen.Paint('stepping the one-column slider changes nothing on screen')
+        Screen.Assert(0x23E0712CEC8F4ADD)
         Mouse.Click(10,5,left)
-        Paint('clicked the min == max slider, the value cannot move')
-        CheckHash(0x54F6262E566323ED)
+        Screen.Paint('clicked the min == max slider, the value cannot move')
+        Screen.Assert(0x54F6262E566323ED)
         Mouse.Click(10,7,left)
-        Paint('clicked the zero-step slider, the raw position is used')
-        CheckHash(0x941C5E48DCFCD47E)
-        Key.Pressed(Right)
-        Paint('stepping by zero changes nothing')
-        CheckHash(0x941C5E48DCFCD47E)
+        Screen.Paint('clicked the zero-step slider, the raw position is used')
+        Screen.Assert(0x941C5E48DCFCD47E)
+        Keyboard.Press(Right)
+        Screen.Paint('stepping by zero changes nothing')
+        Screen.Assert(0x941C5E48DCFCD47E)
     ";
     App::new().size(Size::new(40, 12)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:9");
@@ -640,25 +640,25 @@ fn check_degenerate_geometry() {
 #[test]
 fn check_more_ticks_than_columns() {
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('forty ticks over a twenty column track')
-        CheckHash(0xAEC2A472A58F7F66)
-        Key.Pressed(Right,5)
-        Paint('five ticks forward')
-        CheckHash(0xAF15122073FA6E68)
-        Key.Pressed(Right,40)
-        Paint('walked past the end, sitting on the last tick')
-        CheckHash(0x76B762C8B9ACDEFF)
-        Key.Pressed(Left,40)
-        Paint('walked back, sitting on the first tick')
-        CheckHash(0xAEC2A472A58F7F66)
+        { screen.visible = false }
+        
+        Screen.Paint('forty ticks over a twenty column track')
+        Screen.Assert(0xAEC2A472A58F7F66)
+        Keyboard.Press(Right,5)
+        Screen.Paint('five ticks forward')
+        Screen.Assert(0xAF15122073FA6E68)
+        Keyboard.Press(Right,40)
+        Screen.Paint('walked past the end, sitting on the last tick')
+        Screen.Assert(0x76B762C8B9ACDEFF)
+        Keyboard.Press(Left,40)
+        Screen.Paint('walked back, sitting on the first tick')
+        Screen.Assert(0xAEC2A472A58F7F66)
         Mouse.Click(12,3,left)
-        Paint('clicked in the middle, snapped to the closest tick')
-        CheckHash(0x69833AD0E1D3385C)
+        Screen.Paint('clicked in the middle, snapped to the closest tick')
+        Screen.Assert(0x69833AD0E1D3385C)
         Mouse.Drag(3,3,22,3)
-        Paint('dragged across the whole track')
-        CheckHash(0x76B762C8B9ACDEFF)
+        Screen.Paint('dragged across the whole track')
+        Screen.Assert(0x76B762C8B9ACDEFF)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Title,x:1,y:1,w:38,h:5");
@@ -699,22 +699,22 @@ fn check_events_i32() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, value 5')
-        CheckHash(0x556B92331A5FB8F5)
-        Key.Pressed(Right)
-        Paint('title reads val = 6')
-        CheckHash(0xEAFD332D3AA37FDD)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, value 5')
+        Screen.Assert(0x556B92331A5FB8F5)
+        Keyboard.Press(Right)
+        Screen.Paint('title reads val = 6')
+        Screen.Assert(0xEAFD332D3AA37FDD)
         Mouse.Click(20,3,left)
-        Paint('title reads val = 10')
-        CheckHash(0xC10D5F94843C6D0A)
+        Screen.Paint('title reads val = 10')
+        Screen.Assert(0xC10D5F94843C6D0A)
         Mouse.Click(20,3,left)
-        Paint('already at max, no event is raised, title stays')
-        CheckHash(0xC10D5F94843C6D0A)
-        Mouse.Wheel(12,3,down,1)
-        Paint('title reads val = 9')
-        CheckHash(0xCB63B3FB3425E861)
+        Screen.Paint('already at max, no event is raised, title stays')
+        Screen.Assert(0xC10D5F94843C6D0A)
+        Mouse.Scroll(12,3,down,1)
+        Screen.Paint('title reads val = 9')
+        Screen.Assert(0xCB63B3FB3425E861)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -749,19 +749,19 @@ fn check_events_f32_with_ticks() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        //Error.Disable(true)
-        Paint('initial state, value 0')
-        CheckHash(0x1CF0F50F95BC27D3)
-        Key.Pressed(Right)
-        Paint('title reads val = 0.25')
-        CheckHash(0x8D4B75DFA2D12856)
-        Key.Pressed(Right,3)
-        Paint('title reads val = 1')
-        CheckHash(0xE759E3EBB51FB6D)
+        { screen.visible = false }
+        
+        Screen.Paint('initial state, value 0')
+        Screen.Assert(0x1CF0F50F95BC27D3)
+        Keyboard.Press(Right)
+        Screen.Paint('title reads val = 0.25')
+        Screen.Assert(0x8D4B75DFA2D12856)
+        Keyboard.Press(Right,3)
+        Screen.Paint('title reads val = 1')
+        Screen.Assert(0xE759E3EBB51FB6D)
         Mouse.Click(3,3,left)
-        Paint('back to the first tick, title reads val = 0')
-        CheckHash(0xB211799884927B01)
+        Screen.Paint('back to the first tick, title reads val = 0')
+        Screen.Assert(0xB211799884927B01)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }

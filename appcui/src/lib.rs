@@ -32,4 +32,5 @@ pub mod prelude;
 pub mod system;
 pub mod backend;
 pub mod ui;
+pub mod scene;
 mod utils;

@@ -67,38 +67,38 @@ const CSV_DATA_UNICODE: &str = "
 fn check_display_out_of_focus() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0x30CF64266AE3901)
-        Key.Pressed(Tab)
-        Paint('After Focus on control')
-        CheckHash(0x4DE8E80C248B41E0)
-        Key.TypeText('W')
-        Key.Pressed(Down)
-        Key.Pressed(Enter)
-        Paint('Selected Windows folder')
-        CheckHash(0x19156F9829B5EE07)
-        Key.Pressed(Tab)
-        Paint('Windows folder out of focus')
-        CheckHash(0xAD1DF8ADAB3DA0B2)
-        Key.Pressed(Tab)
-        Key.TypeText('\\S')
-        Key.Pressed(Down)
-        Key.Pressed(Enter)
-        Paint('Selected System32 folder')
-        CheckHash(0xEC4AB50225FA43DF)
-        Key.Pressed(Tab)
-        Paint('Out of focus System32')
-        CheckHash(0xEC9D919B63523643)
-        Key.Pressed(Tab)
-        Key.TypeText('\\')
-        Key.Pressed(Down)
-        Key.Pressed(Enter)
-        Paint('After Selecting cmd.exe')
-        CheckHash(0x8BAD279C7FDC5DBA)
-        Key.Pressed(Tab)
-        Paint('Out of focus cmd.exe')
-        CheckHash(0x44EF2500D0F0F67B)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0x30CF64266AE3901)
+        Keyboard.Press(Tab)
+        Screen.Paint('After Focus on control')
+        Screen.Assert(0x4DE8E80C248B41E0)
+        Keyboard.TypeText('W')
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected Windows folder')
+        Screen.Assert(0x19156F9829B5EE07)
+        Keyboard.Press(Tab)
+        Screen.Paint('Windows folder out of focus')
+        Screen.Assert(0xAD1DF8ADAB3DA0B2)
+        Keyboard.Press(Tab)
+        Keyboard.TypeText('\\S')
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected System32 folder')
+        Screen.Assert(0xEC4AB50225FA43DF)
+        Keyboard.Press(Tab)
+        Screen.Paint('Out of focus System32')
+        Screen.Assert(0xEC9D919B63523643)
+        Keyboard.Press(Tab)
+        Keyboard.TypeText('\\')
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Screen.Paint('After Selecting cmd.exe')
+        Screen.Assert(0x8BAD279C7FDC5DBA)
+        Keyboard.Press(Tab)
+        Screen.Paint('Out of focus cmd.exe')
+        Screen.Assert(0x44EF2500D0F0F67B)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -114,34 +114,34 @@ fn check_display_out_of_focus() {
 fn check_suggestion_box_navigation() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0xF4B84D62A7A75EB9)
-        Key.TypeText('W')
-        Key.Pressed(Down)
-        Key.Pressed(Enter)
-        Paint('Selected Windows folder')
-        CheckHash(0x32A633F34E3C3E6)
-        Key.TypeText('\\')
-        Key.Pressed(Down)
-        Paint('After scrolling down 1 position in Windows folder')
-        CheckHash(0x8DB1A80682BC6DDA)
-        Key.Pressed(Down, 6)
-        Paint('After scrolling down 6 positions in Windows folder')
-        CheckHash(0x8C830A815CAADE05)
-        Key.Pressed(Down, 10)
-        Paint('After scrolling down to last posistion in Windows folder(tried some extra scrolling)')
-        CheckHash(0x55010DC8BEFC2295)
-        Key.Pressed(Enter)
-        Paint('Selected System32 folder')
-        CheckHash(0x73883FF79A85162E)
-        Key.TypeText('\\')
-        Key.Pressed(Down, 6)
-        Paint('After scrolling down 6 positions in system32 folder')
-        CheckHash(0xEEB27ECF560D30DA)
-        Key.Pressed(Enter)
-        Paint('Selected calc.exe')
-        CheckHash(0xE63D49EF994D5EE8)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Keyboard.TypeText('W')
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected Windows folder')
+        Screen.Assert(0x32A633F34E3C3E6)
+        Keyboard.TypeText('\\')
+        Keyboard.Press(Down)
+        Screen.Paint('After scrolling down 1 position in Windows folder')
+        Screen.Assert(0x8DB1A80682BC6DDA)
+        Keyboard.Press(Down, 6)
+        Screen.Paint('After scrolling down 6 positions in Windows folder')
+        Screen.Assert(0x8C830A815CAADE05)
+        Keyboard.Press(Down, 10)
+        Screen.Paint('After scrolling down to last posistion in Windows folder(tried some extra scrolling)')
+        Screen.Assert(0x55010DC8BEFC2295)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected System32 folder')
+        Screen.Assert(0x73883FF79A85162E)
+        Keyboard.TypeText('\\')
+        Keyboard.Press(Down, 6)
+        Screen.Paint('After scrolling down 6 positions in system32 folder')
+        Screen.Assert(0xEEB27ECF560D30DA)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected calc.exe')
+        Screen.Assert(0xE63D49EF994D5EE8)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -156,34 +156,34 @@ fn check_suggestion_box_navigation() {
 fn check_suggestion_box_top_navigation() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0x19EF566F050504B1)
-        Key.TypeText('W')
-        Key.Pressed(Up)
-        Key.Pressed(Enter)
-        Paint('Selected Windows folder')
-        CheckHash(0x627F3F320AF29A46)
-        Key.TypeText('\\')
-        Key.Pressed(Up)
-        Paint('After scrolling up 1 position in Windows folder')
-        CheckHash(0x1AF2DB0C4EEA0AD0)
-        Key.Pressed(Up, 6)
-        Paint('After scrolling up 6 positions in Windows folder')
-        CheckHash(0xED6AC6635BF5A82F)
-        Key.Pressed(Up, 10)
-        Paint('After scrolling up to last posistion in Windows folder(tried some extra scrolling)')
-        CheckHash(0xB222EDCA2054BE9F)
-        Key.Pressed(Enter)
-        Paint('Selected System32 folder')
-        CheckHash(0xCA1419927C8D3C0E)
-        Key.TypeText('\\')
-        Key.Pressed(Up, 6)
-        Paint('After scrolling up 6 positions in system32 folder')
-        CheckHash(0x56EB8ED8FE370968)
-        Key.Pressed(Enter)
-        Paint('Selected calc.exe')
-        CheckHash(0xB1EB01FFE3998E28)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0x19EF566F050504B1)
+        Keyboard.TypeText('W')
+        Keyboard.Press(Up)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected Windows folder')
+        Screen.Assert(0x627F3F320AF29A46)
+        Keyboard.TypeText('\\')
+        Keyboard.Press(Up)
+        Screen.Paint('After scrolling up 1 position in Windows folder')
+        Screen.Assert(0x1AF2DB0C4EEA0AD0)
+        Keyboard.Press(Up, 6)
+        Screen.Paint('After scrolling up 6 positions in Windows folder')
+        Screen.Assert(0xED6AC6635BF5A82F)
+        Keyboard.Press(Up, 10)
+        Screen.Paint('After scrolling up to last posistion in Windows folder(tried some extra scrolling)')
+        Screen.Assert(0xB222EDCA2054BE9F)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected System32 folder')
+        Screen.Assert(0xCA1419927C8D3C0E)
+        Keyboard.TypeText('\\')
+        Keyboard.Press(Up, 6)
+        Screen.Paint('After scrolling up 6 positions in system32 folder')
+        Screen.Assert(0x56EB8ED8FE370968)
+        Keyboard.Press(Enter)
+        Screen.Paint('Selected calc.exe')
+        Screen.Assert(0xB1EB01FFE3998E28)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:10");
@@ -198,11 +198,11 @@ fn check_suggestion_box_top_navigation() {
 fn check_case_sensitive() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        Key.TypeText('w')
-        Paint('No suggestion should appear because Windows starts with capital letter')
-        CheckHash(0xD608AC36C2B2E322)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Keyboard.TypeText('w')
+        Screen.Paint('No suggestion should appear because Windows starts with capital letter')
+        Screen.Assert(0xD608AC36C2B2E322)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -217,11 +217,11 @@ fn check_case_sensitive() {
 fn check_case_insensitive() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        Key.TypeText('w')
-        Paint('Suggestion Windows should appear even though w was inserted')
-        CheckHash(0x6D0B14A9ADEA92B5)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Keyboard.TypeText('w')
+        Screen.Paint('Suggestion Windows should appear even though w was inserted')
+        Screen.Assert(0x6D0B14A9ADEA92B5)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -235,15 +235,15 @@ fn check_case_insensitive() {
 fn check_readonly_flag() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0xF4B84D62A7A75EB9)
-        Key.TypeText('w')
-        Paint('After trying to write text')
-        CheckHash(0xF4B84D62A7A75EB9)
-        Key.Pressed(Backspace)
-        Paint('After trying to delete text with backspace')
-        CheckHash(0xF4B84D62A7A75EB9)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Keyboard.TypeText('w')
+        Screen.Paint('After trying to write text')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Keyboard.Press(Backspace)
+        Screen.Paint('After trying to delete text with backspace')
+        Screen.Assert(0xF4B84D62A7A75EB9)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -257,21 +257,21 @@ fn check_readonly_flag() {
 fn check_select_all() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0xF4B84D62A7A75EB9)
-        Key.Pressed(Ctrl+A)
-        Paint('After Ctrl+A')
-        CheckHash(0x78BD3BFA11A509BE)
-        Key.Pressed(Left)
-        Paint('Pressed left arrow to deselect all')
-        CheckHash(0xF4B84D62A7A75EB9)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Keyboard.Press(Ctrl+A)
+        Screen.Paint('After Ctrl+A')
+        Screen.Assert(0x78BD3BFA11A509BE)
+        Keyboard.Press(Left)
+        Screen.Paint('Pressed left arrow to deselect all')
+        Screen.Assert(0xF4B84D62A7A75EB9)
         Mouse.DoubleClick(30,5,left)
-        Paint('Double clicked for selecting all')
-        CheckHash(0x78BD3BFA11A509BE)
+        Screen.Paint('Double clicked for selecting all')
+        Screen.Assert(0x78BD3BFA11A509BE)
         Mouse.Click(30,5,left)
-        Paint('Clicked for deselecting all')
-        CheckHash(0xF4B84D62A7A75EB9)
+        Screen.Paint('Clicked for deselecting all')
+        Screen.Assert(0xF4B84D62A7A75EB9)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -285,38 +285,38 @@ fn check_select_all() {
 fn check_mouse_click_move_cursor() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(30,5)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(30,5)
         Mouse.Click(20,5,left)
-        Paint('Clicked inside text')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(20,5)
+        Screen.Paint('Clicked inside text')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(20,5)
         Mouse.Click(13,5,left)
-        Paint('Clicked at start of text')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(13,5)
+        Screen.Paint('Clicked at start of text')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(13,5)
         Mouse.Click(30,5,left)
-        Paint('Clicked at end of text')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(30,5)
+        Screen.Paint('Clicked at end of text')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(30,5)
         Mouse.Click(11,5,left)
-        Paint('Clicked outside of text to the left')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(30,5)
+        Screen.Paint('Clicked outside of text to the left')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(30,5)
         Mouse.Click(35,5,left)
-        Paint('Clicked outside of text to the right')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(30,5)
+        Screen.Paint('Clicked outside of text to the right')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(30,5)
         Mouse.Click(15,4,left)
-        Paint('Clicked outside of text to the top')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(30,5)
+        Screen.Paint('Clicked outside of text to the top')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(30,5)
         Mouse.Click(15,6,left)
-        Paint('Clicked outside of text to the bottom')
-        CheckHash(0xF4B84D62A7A75EB9)
-        CheckCursor(30,5)
+        Screen.Paint('Clicked outside of text to the bottom')
+        Screen.Assert(0xF4B84D62A7A75EB9)
+        Cursor.Assert(30,5)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -331,25 +331,25 @@ fn check_mouse_click_move_cursor() {
 fn check_mouse_hover() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0xEC9D919B63523643)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0xEC9D919B63523643)
         Mouse.Move(20,5)
-        Paint('Mouse hover when out of focus')
-        CheckHash(0xB2898339EE3B49F3)
-        Key.Pressed(Tab)
-        Paint('Mouse hover when in focus')
-        CheckHash(0xEC4AB50225FA43DF)
+        Screen.Paint('Mouse hover when out of focus')
+        Screen.Assert(0xB2898339EE3B49F3)
+        Keyboard.Press(Tab)
+        Screen.Paint('Mouse hover when in focus')
+        Screen.Assert(0xEC4AB50225FA43DF)
         Mouse.Move(20,7)
-        Paint('Mouse not over when in focus')
-        CheckHash(0xEC4AB50225FA43DF)
+        Screen.Paint('Mouse not over when in focus')
+        Screen.Assert(0xEC4AB50225FA43DF)
         Mouse.Move(20,5)
-        Key.Pressed(Tab)
-        Paint('Mouse hover when out of focus')
-        CheckHash(0xB2898339EE3B49F3)
+        Keyboard.Press(Tab)
+        Screen.Paint('Mouse hover when out of focus')
+        Screen.Assert(0xB2898339EE3B49F3)
         Mouse.Move(20,7)
-        Paint('Mouse not over when out of focus')
-        CheckHash(0xEC9D919B63523643)
+        Screen.Paint('Mouse not over when out of focus')
+        Screen.Assert(0xEC9D919B63523643)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -369,27 +369,27 @@ fn check_mouse_hover() {
 fn check_mouse_select_and_clipboard() {
     let nav = NavSimulator::with_csv(CSV_DATA, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0x73883FF79A85162E)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0x73883FF79A85162E)
         Mouse.Drag(15,5,29,5)
-        Paint('After Mouse select Program Files')
-        CheckHash(0x996E1BBDDE69F18A)
-        Key.Pressed(Ctrl+X)
-        Paint('After Ctrl+X (Cut)')
-        CheckHash(0x84BD994B0080D697)
-        Key.Pressed(End)
-        Key.Pressed(Ctrl+V)
-        Paint('After Paste Program Files at end')
-        CheckHash(0x4D712C6B5A0B8DCE)
+        Screen.Paint('After Mouse select Program Files')
+        Screen.Assert(0x996E1BBDDE69F18A)
+        Keyboard.Press(Ctrl+X)
+        Screen.Paint('After Ctrl+X (Cut)')
+        Screen.Assert(0x84BD994B0080D697)
+        Keyboard.Press(End)
+        Keyboard.Press(Ctrl+V)
+        Screen.Paint('After Paste Program Files at end')
+        Screen.Assert(0x4D712C6B5A0B8DCE)
         Mouse.Drag(15,5,23,5)
-        Paint('After Mouse select Windows')
-        CheckHash(0xAD80728B963D302)
-        Key.Pressed(Ctrl+C)
-        Key.Pressed(End)
-        Key.Pressed(Ctrl+V)
-        Paint('After Paste Windows at end')
-        CheckHash(0x8702BC116CD2B48B)
+        Screen.Paint('After Mouse select Windows')
+        Screen.Assert(0xAD80728B963D302)
+        Keyboard.Press(Ctrl+C)
+        Keyboard.Press(End)
+        Keyboard.Press(Ctrl+V)
+        Screen.Paint('After Paste Windows at end')
+        Screen.Assert(0x8702BC116CD2B48B)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -407,9 +407,9 @@ fn check_mouse_select_and_clipboard() {
 #[test]
 fn check_pathfinder_macro() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0x4AF15626C9A556A5)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0x4AF15626C9A556A5)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");
@@ -424,12 +424,12 @@ fn check_pathfinder_macro() {
 fn check_pathfinder_unicode() {
     let nav = NavSimulator::with_csv(CSV_DATA_UNICODE, true, "C:\\");
     let script = "
-        Paint.Enable(false)
-        Paint('Initial')
-        CheckHash(0x64293773A3AA0A2D)
-        Key.TypeText('\\')
-        Paint('List Unicode containing files')
-        CheckHash(0xD4D18B655E2A98C7)
+        { screen.visible = false }
+        Screen.Paint('Initial')
+        Screen.Assert(0x64293773A3AA0A2D)
+        Keyboard.TypeText('\\')
+        Screen.Paint('List Unicode containing files')
+        Screen.Assert(0xD4D18B655E2A98C7)
     ";
     App::new().size(Size::new(80, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:60,h:15");

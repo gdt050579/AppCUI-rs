@@ -7,7 +7,7 @@ static HEATMAP_EVENTS: Mutex<Vec<Option<(u32, u32)>>> = Mutex::new(Vec::new());
 fn in_app(test: impl FnOnce() + 'static) {
     App::new()
         .size(Size::new(40, 12))
-        .debug_script("Paint.Enable(false)")
+        .debug_script("{ screen.visible = false }")
         .window(|| {
             test();
             window!("Test,d:f")
@@ -271,13 +271,13 @@ fn check_selection_events() {
     }
     HEATMAP_EVENTS.lock().unwrap().clear();
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(1,1,left)
         Mouse.Click(3,1,left)
-        Key.Pressed(Right)
-        Key.Pressed(Down)
+        Keyboard.Press(Right)
+        Keyboard.Press(Down)
         Mouse.Click(20,4,left)
-        Key.Pressed(Escape)
+        Keyboard.Press(Escape)
     ";
     App::new().size(Size::new(40, 12)).debug_script(script).window(Probe::new).run().unwrap();
     assert_eq!(
@@ -427,9 +427,9 @@ fn check_fill_with() {
     // row 0 is Dots at 0, 25, 50, 75, 100 → " ·•●●"
     // row 1 leaves the ends empty and paints shades at 0, 50, 100
     let script = "
-        Paint.Enable(false)
-        Paint('fill_with')
-        CheckHash(0x5E35E9574F918DC7)
+        { screen.visible = false }
+        Screen.Paint('fill_with')
+        Screen.Assert(0x5E35E9574F918DC7)
     ";
     App::new()
         .size(Size::new(40, 8))
@@ -482,9 +482,9 @@ fn check_fill_with() {
 fn check_clear_default_fill() {
     // after the clear, cells with no fill of their own use shades: " ▒█" and the last cell keeps stars "✹"
     let script = "
-        Paint.Enable(false)
-        Paint('clear default fill')
-        CheckHash(0xB6E0E51E9AAC0912)
+        { screen.visible = false }
+        Screen.Paint('clear default fill')
+        Screen.Assert(0xB6E0E51E9AAC0912)
     ";
     App::new()
         .size(Size::new(40, 12))
@@ -527,15 +527,15 @@ fn check_clear_default_fill() {
 fn hover_script(title: &str, moves: &[(i32, i32, &str)], hashes: &[u64]) -> String {
     let mut script = format!(
         "
-        Paint.Enable(false)
-        Paint('{title}')
-        CheckHash(0x{idle:X})
+        {{ screen.visible = false }}
+        Screen.Paint('{title}')
+        Screen.Assert(0x{idle:X})
     ",
         idle = hashes[0]
     );
     for (index, (x, y, name)) in moves.iter().enumerate() {
         script.push_str(&format!(
-            "        Mouse.Move({x},{y})\n        Paint('{title}: {name}')\n        CheckHash(0x{hash:X})\n",
+            "        Mouse.Move({x},{y})\n        Screen.Paint('{title}: {name}')\n        Screen.Assert(0x{hash:X})\n",
             hash = hashes[index + 1]
         ));
     }
@@ -685,15 +685,15 @@ fn check_percentage() {
 fn paint_selection(title: &str, flags: heatmap::Flags, height: u32, y: i32, left_x: i32, right_x: i32, hashes: [u64; 3]) {
     let script = format!(
         "
-        Paint.Enable(false)
-        Paint('{title}')
-        CheckHash(0x{idle:X})
+        {{ screen.visible = false }}
+        Screen.Paint('{title}')
+        Screen.Assert(0x{idle:X})
         Mouse.Click({left_x},{y},left)
-        Paint('{title} left')
-        CheckHash(0x{left:X})
+        Screen.Paint('{title} left')
+        Screen.Assert(0x{left:X})
         Mouse.Click({right_x},{y},left)
-        Paint('{title} right')
-        CheckHash(0x{right:X})
+        Screen.Paint('{title} right')
+        Screen.Assert(0x{right:X})
         ",
         idle = hashes[0],
         left = hashes[1],
@@ -751,15 +751,15 @@ fn scrollable_map() -> HeatMap<i32> {
 fn step_script(steps: &[(&str, &str)], hashes: &[u64]) -> String {
     let mut script = format!(
         "
-        Paint.Enable(false)
-        Paint('start')
-        CheckHash(0x{idle:X})
+        {{ screen.visible = false }}
+        Screen.Paint('start')
+        Screen.Assert(0x{idle:X})
     ",
         idle = hashes[0]
     );
     for (index, (command, name)) in steps.iter().enumerate() {
         script.push_str(&format!(
-            "        {command}\n        Paint('{name}')\n        CheckHash(0x{hash:X})\n",
+            "        {command}\n        Screen.Paint('{name}')\n        Screen.Assert(0x{hash:X})\n",
             hash = hashes[index + 1]
         ));
     }
@@ -782,19 +782,19 @@ fn show_scrollable(script: &str) {
 #[test]
 fn check_supported_keys() {
     let steps = [
-        ("Key.Pressed(Right)", "Right"),
-        ("Key.Pressed(Right)", "Right again"),
-        ("Key.Pressed(Down)", "Down"),
-        ("Key.Pressed(Left)", "Left"),
-        ("Key.Pressed(Up)", "Up"),
-        ("Key.Pressed(Escape)", "Escape"),
-        ("Key.Pressed(Ctrl+Right)", "Ctrl+Right"),
-        ("Key.Pressed(Ctrl+Down)", "Ctrl+Down"),
-        ("Key.Pressed(Ctrl+Left)", "Ctrl+Left"),
-        ("Key.Pressed(Ctrl+Up)", "Ctrl+Up"),
-        ("Key.Pressed(Ctrl+End)", "Ctrl+End"),
-        ("Key.Pressed(Ctrl+Home)", "Ctrl+Home"),
-        ("Key.Pressed(Left)", "Left from none"),
+        ("Keyboard.Press(Right)", "Right"),
+        ("Keyboard.Press(Right)", "Right again"),
+        ("Keyboard.Press(Down)", "Down"),
+        ("Keyboard.Press(Left)", "Left"),
+        ("Keyboard.Press(Up)", "Up"),
+        ("Keyboard.Press(Escape)", "Escape"),
+        ("Keyboard.Press(Ctrl+Right)", "Ctrl+Right"),
+        ("Keyboard.Press(Ctrl+Down)", "Ctrl+Down"),
+        ("Keyboard.Press(Ctrl+Left)", "Ctrl+Left"),
+        ("Keyboard.Press(Ctrl+Up)", "Ctrl+Up"),
+        ("Keyboard.Press(Ctrl+End)", "Ctrl+End"),
+        ("Keyboard.Press(Ctrl+Home)", "Ctrl+Home"),
+        ("Keyboard.Press(Left)", "Left from none"),
     ];
     show_scrollable(&step_script(
         &steps,
@@ -820,14 +820,14 @@ fn check_supported_keys() {
 #[test]
 fn check_mouse_wheel() {
     let steps = [
-        ("Mouse.Wheel(2,2,right,1)", "right"),
-        ("Mouse.Wheel(2,2,down,1)", "down"),
-        ("Mouse.Wheel(2,2,right,2)", "right twice"),
-        ("Mouse.Wheel(2,2,down,2)", "down twice"),
-        ("Mouse.Wheel(2,2,left,1)", "left"),
-        ("Mouse.Wheel(2,2,up,1)", "up"),
-        ("Mouse.Wheel(2,2,left,10)", "left to the start"),
-        ("Mouse.Wheel(2,2,up,10)", "up to the start"),
+        ("Mouse.Scroll(2,2,right,1)", "right"),
+        ("Mouse.Scroll(2,2,down,1)", "down"),
+        ("Mouse.Scroll(2,2,right,2)", "right twice"),
+        ("Mouse.Scroll(2,2,down,2)", "down twice"),
+        ("Mouse.Scroll(2,2,left,1)", "left"),
+        ("Mouse.Scroll(2,2,up,1)", "up"),
+        ("Mouse.Scroll(2,2,left,10)", "left to the start"),
+        ("Mouse.Scroll(2,2,up,10)", "up to the start"),
     ];
     show_scrollable(&step_script(
         &steps,
@@ -849,9 +849,9 @@ fn check_mouse_wheel() {
 fn paint_ramp(title: &str, hash: u64, setup: impl Fn(&mut HeatMap<i32>) + 'static) {
     let script = format!(
         "
-        Paint.Enable(false)
-        Paint('{title}')
-        CheckHash(0x{hash:X})
+        {{ screen.visible = false }}
+        Screen.Paint('{title}')
+        Screen.Assert(0x{hash:X})
     "
     );
     App::new()

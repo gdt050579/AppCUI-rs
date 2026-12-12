@@ -3,10 +3,10 @@ use crate::prelude::*;
 #[test]
 fn check_create() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0x6063E984F2B99F35)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x6063E984F2B99F35)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -28,10 +28,10 @@ fn check_create() {
 #[test]
 fn check_create_with_macro_1() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0x6063E984F2B99F35)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x6063E984F2B99F35)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -49,10 +49,10 @@ fn check_create_with_macro_1() {
 #[test]
 fn check_create_with_macro_2() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0xB00B42A9B1771A31)
+        Screen.Paint('Initial state')
+        Screen.Assert(0xB00B42A9B1771A31)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -67,9 +67,9 @@ fn check_create_with_macro_2() {
 #[test]
 fn check_create_with_macro_3() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (White is selected,Red is the first item)')
-        CheckHash(0xE2D9A09340BE3EFD)
+        { screen.visible = false }
+        Screen.Paint('Initial state (White is selected,Red is the first item)')
+        Screen.Assert(0xE2D9A09340BE3EFD)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:40,h:8,flags: Sizeable");
@@ -82,9 +82,9 @@ fn check_create_with_macro_3() {
 #[test]
 fn check_create_with_macro_4() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (White is selected,Red is the first item)')
-        CheckHash(0xAD52FAF15DEBDF73)
+        { screen.visible = false }
+        Screen.Paint('Initial state (White is selected,Red is the first item)')
+        Screen.Assert(0xAD52FAF15DEBDF73)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:40,h:8,flags: Sizeable");
@@ -97,46 +97,46 @@ fn check_create_with_macro_4() {
 #[test]
 fn check_movement_keys() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0x6063E984F2B99F35)
-        Key.Pressed(Down)
-        Paint('Item 1 selected')
-        CheckHash(0xAC9889BE6AB84F91)
-        Key.Pressed(Down,10)
-        Paint('Item 11 selected')
-        CheckHash(0xA3883875FC9A3271)
-        Key.Pressed(PageDown)
-        Paint('Item 16 selected')
-        CheckHash(0x2FBC55EEB1DDF27F)
-        Key.Pressed(PageUp)
-        Paint('Item 11 selected (first from the page)')
-        CheckHash(0xA1ED77DFFAE5B01)
-        Key.Pressed(Home)
-        Paint('Back to initial state')
-        CheckHash(0x6063E984F2B99F35)
-        Key.Pressed(End)
-        Paint('Item 99 selected')
-        CheckHash(0xBB5E6CFADECD2695)
-        Key.Pressed(Up,2)
-        Paint('Item 97 selected')
-        CheckHash(0x7D4E807C521DA5D)
-        Key.Pressed(Enter)
-        Paint('Item 97 Checked')
-        CheckHash(0xBC6601936E1716C1)
-        Key.Pressed(Space)
-        Paint('Item 97 un-Checked')
-        CheckHash(0x7D4E807C521DA5D)
-        Key.Pressed(Ctrl+Alt+Up)
-        Paint('Item 97 selected, scroll starts from item 94')
-        CheckHash(0x485E17D81967435A)
-        Key.Pressed(Ctrl+Alt+Up,2)
-        Paint('No visible selection, scroll starts from item 92')
-        CheckHash(0x8434A20459C1FA52)
-        Key.Pressed(Ctrl+Alt+Down,4)
-        Paint('Item 97 selected, scroll starts from item 95')
-        CheckHash(0x7D4E807C521DA5D)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x6063E984F2B99F35)
+        Keyboard.Press(Down)
+        Screen.Paint('Item 1 selected')
+        Screen.Assert(0xAC9889BE6AB84F91)
+        Keyboard.Press(Down,10)
+        Screen.Paint('Item 11 selected')
+        Screen.Assert(0xA3883875FC9A3271)
+        Keyboard.Press(PageDown)
+        Screen.Paint('Item 16 selected')
+        Screen.Assert(0x2FBC55EEB1DDF27F)
+        Keyboard.Press(PageUp)
+        Screen.Paint('Item 11 selected (first from the page)')
+        Screen.Assert(0xA1ED77DFFAE5B01)
+        Keyboard.Press(Home)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x6063E984F2B99F35)
+        Keyboard.Press(End)
+        Screen.Paint('Item 99 selected')
+        Screen.Assert(0xBB5E6CFADECD2695)
+        Keyboard.Press(Up,2)
+        Screen.Paint('Item 97 selected')
+        Screen.Assert(0x7D4E807C521DA5D)
+        Keyboard.Press(Enter)
+        Screen.Paint('Item 97 Checked')
+        Screen.Assert(0xBC6601936E1716C1)
+        Keyboard.Press(Space)
+        Screen.Paint('Item 97 un-Checked')
+        Screen.Assert(0x7D4E807C521DA5D)
+        Keyboard.Press(Ctrl+Alt+Up)
+        Screen.Paint('Item 97 selected, scroll starts from item 94')
+        Screen.Assert(0x485E17D81967435A)
+        Keyboard.Press(Ctrl+Alt+Up,2)
+        Screen.Paint('No visible selection, scroll starts from item 92')
+        Screen.Assert(0x8434A20459C1FA52)
+        Keyboard.Press(Ctrl+Alt+Down,4)
+        Screen.Paint('Item 97 selected, scroll starts from item 95')
+        Screen.Assert(0x7D4E807C521DA5D)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -158,31 +158,31 @@ fn check_movement_keys() {
 #[test]
 fn check_horizontal_scroll_keys() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(20,3,left)
-        Paint('Initial state')
-        CheckHash(0x48187EA7A323BEB9)
-        Key.Pressed(Right,3)
-        Paint('Text: long...')
-        CheckHash(0x91A7B533331C0C5E)
-        Key.Pressed(Right,4)
-        Paint('Text ends with number 0 plus 2 spaces')
-        CheckHash(0x7CB43A82FA003A0F)
-        Key.Pressed(Left,2)
-        Paint('Text ends with number 0')
-        CheckHash(0x4D0E74FA48AD993A)
-        Key.Pressed(Left,10)
-        Paint('Back to initial state')
-        CheckHash(0x48187EA7A323BEB9)
-        Key.Pressed(Ctrl+Alt+Right)
-        Paint('(2) Text ends with number 0 plus two space')
-        CheckHash(0x7CB43A82FA003A0F)
-        Key.Pressed(End)
-        Paint('(2) Text ends with number 99 plus one space')
-        CheckHash(0x65673E7122B34563)
-        Key.Pressed(Ctrl+Alt+Left)
-        Paint('Text: My long 0 textual ...')
-        CheckHash(0xF552C5DD89A89A58)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x48187EA7A323BEB9)
+        Keyboard.Press(Right,3)
+        Screen.Paint('Text: long...')
+        Screen.Assert(0x91A7B533331C0C5E)
+        Keyboard.Press(Right,4)
+        Screen.Paint('Text ends with number 0 plus 2 spaces')
+        Screen.Assert(0x7CB43A82FA003A0F)
+        Keyboard.Press(Left,2)
+        Screen.Paint('Text ends with number 0')
+        Screen.Assert(0x4D0E74FA48AD993A)
+        Keyboard.Press(Left,10)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x48187EA7A323BEB9)
+        Keyboard.Press(Ctrl+Alt+Right)
+        Screen.Paint('(2) Text ends with number 0 plus two space')
+        Screen.Assert(0x7CB43A82FA003A0F)
+        Keyboard.Press(End)
+        Screen.Paint('(2) Text ends with number 99 plus one space')
+        Screen.Assert(0x65673E7122B34563)
+        Keyboard.Press(Ctrl+Alt+Left)
+        Screen.Paint('Text: My long 0 textual ...')
+        Screen.Assert(0xF552C5DD89A89A58)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:35,h:11,flags: Sizeable");
@@ -204,31 +204,31 @@ fn check_horizontal_scroll_keys() {
 #[test]
 fn check_horizontal_scroll_keys_no_checkboxes() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(20,3,left)
-        Paint('Initial state')
-        CheckHash(0x8E353010059659F2)
-        Key.Pressed(Right,3)
-        Paint('Text: long...')
-        CheckHash(0xF37B858D1F32F6E6)
-        Key.Pressed(Right,4)
-        Paint('Text ends with number 0 plus 2 spaces')
-        CheckHash(0xA35208251E5B262)
-        Key.Pressed(Left,2)
-        Paint('Text ends with number 0')
-        CheckHash(0xEFA93D65A82F9DDE)
-        Key.Pressed(Left,10)
-        Paint('Back to initial state')
-        CheckHash(0x8E353010059659F2)
-        Key.Pressed(Ctrl+Alt+Right)
-        Paint('(2) Text ends with number 0 plus two space')
-        CheckHash(0xA35208251E5B262)
-        Key.Pressed(End)
-        Paint('(2) Text ends with number 99 plus one space')
-        CheckHash(0x275F91C95C024736)
-        Key.Pressed(Ctrl+Alt+Left)
-        Paint('Text: My long 0 textual ...')
-        CheckHash(0xB5EF8D0830462D7F)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x8E353010059659F2)
+        Keyboard.Press(Right,3)
+        Screen.Paint('Text: long...')
+        Screen.Assert(0xF37B858D1F32F6E6)
+        Keyboard.Press(Right,4)
+        Screen.Paint('Text ends with number 0 plus 2 spaces')
+        Screen.Assert(0xA35208251E5B262)
+        Keyboard.Press(Left,2)
+        Screen.Paint('Text ends with number 0')
+        Screen.Assert(0xEFA93D65A82F9DDE)
+        Keyboard.Press(Left,10)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x8E353010059659F2)
+        Keyboard.Press(Ctrl+Alt+Right)
+        Screen.Paint('(2) Text ends with number 0 plus two space')
+        Screen.Assert(0xA35208251E5B262)
+        Keyboard.Press(End)
+        Screen.Paint('(2) Text ends with number 99 plus one space')
+        Screen.Assert(0x275F91C95C024736)
+        Keyboard.Press(Ctrl+Alt+Left)
+        Screen.Paint('Text: My long 0 textual ...')
+        Screen.Assert(0xB5EF8D0830462D7F)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:35,h:11,flags: Sizeable");
@@ -247,58 +247,58 @@ fn check_horizontal_scroll_keys_no_checkboxes() {
 #[test]
 fn check_search() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0x6063E984F2B99F35)
-        Key.Pressed(3)
-        Paint('item with number 3 selected')
-        CheckHash(0x77F2B2A16DC57592)
-        Key.Pressed(Enter)
-        Paint('item with number 13 selected')
-        CheckHash(0x6A06D517F0AFD720)
-        Key.Pressed(Enter)
-        Paint('My long 3 textual item number 14')
-        CheckHash(0x839A3B3FE1C88B62)
-        Key.Pressed(Enter)
-        Paint('item with number 23 selected')
-        CheckHash(0xF8FAEE7802252B2B)
-        CheckCursor(12,8)
-        Key.Pressed(4)
-        Paint('item with number 34 selected')
-        CheckHash(0xA310DECEF6DAD532)
-        CheckCursor(13,8)
-        Key.Pressed(Enter)
-        Paint('item with number 34 remains selected')
-        CheckHash(0xA310DECEF6DAD532)
-        CheckCursor(13,8)
-        Key.Pressed(Up)
-        Paint('item with number 33 selected')
-        CheckHash(0x321DDD364829236)
-        CheckCursor(hidden)
-        Key.Pressed(Backspace,2)
-        Paint('item with number 33 selected, nothing on filter')
-        CheckHash(0xC67D8535BB675FCC)
-        CheckCursor(11,8)
-        Key.TypeText('textual')
-        Paint('99+ matches, item with number 33 remains selected')
-        CheckHash(0xB326140771C7B175)
-        CheckCursor(18,8)
-        Key.TypeText(' item')
-        Paint('99+ matches, filter contains: ual item')
-        CheckHash(0xB9D4D59DB11028AD)
-        CheckCursor(19,8)
-        Key.Pressed(Backspace)
-        Paint('99+ matches, filter contains: tual ite')
-        CheckHash(0x557FB0D9EF43F0D4)
-        CheckCursor(19,8)
-        Key.Pressed(Escape)
-        Paint('Filter is cleared, item with number 33 remains selected')
-        CheckHash(0xD14E71E597E07A1C)
-        CheckCursor(hidden)
-        Key.Pressed(Escape)
-        Paint('Window is closed (in non-edit mode Escape is not proccessed)')
-        CheckHash(0x3900AF2CBDF4157D)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x6063E984F2B99F35)
+        Keyboard.Press(3)
+        Screen.Paint('item with number 3 selected')
+        Screen.Assert(0x77F2B2A16DC57592)
+        Keyboard.Press(Enter)
+        Screen.Paint('item with number 13 selected')
+        Screen.Assert(0x6A06D517F0AFD720)
+        Keyboard.Press(Enter)
+        Screen.Paint('My long 3 textual item number 14')
+        Screen.Assert(0x839A3B3FE1C88B62)
+        Keyboard.Press(Enter)
+        Screen.Paint('item with number 23 selected')
+        Screen.Assert(0xF8FAEE7802252B2B)
+        Cursor.Assert(12,8)
+        Keyboard.Press(4)
+        Screen.Paint('item with number 34 selected')
+        Screen.Assert(0xA310DECEF6DAD532)
+        Cursor.Assert(13,8)
+        Keyboard.Press(Enter)
+        Screen.Paint('item with number 34 remains selected')
+        Screen.Assert(0xA310DECEF6DAD532)
+        Cursor.Assert(13,8)
+        Keyboard.Press(Up)
+        Screen.Paint('item with number 33 selected')
+        Screen.Assert(0x321DDD364829236)
+        Cursor.Assert(hidden)
+        Keyboard.Press(Backspace,2)
+        Screen.Paint('item with number 33 selected, nothing on filter')
+        Screen.Assert(0xC67D8535BB675FCC)
+        Cursor.Assert(11,8)
+        Keyboard.TypeText('textual')
+        Screen.Paint('99+ matches, item with number 33 remains selected')
+        Screen.Assert(0xB326140771C7B175)
+        Cursor.Assert(18,8)
+        Keyboard.TypeText(' item')
+        Screen.Paint('99+ matches, filter contains: ual item')
+        Screen.Assert(0xB9D4D59DB11028AD)
+        Cursor.Assert(19,8)
+        Keyboard.Press(Backspace)
+        Screen.Paint('99+ matches, filter contains: tual ite')
+        Screen.Assert(0x557FB0D9EF43F0D4)
+        Cursor.Assert(19,8)
+        Keyboard.Press(Escape)
+        Screen.Paint('Filter is cleared, item with number 33 remains selected')
+        Screen.Assert(0xD14E71E597E07A1C)
+        Cursor.Assert(hidden)
+        Keyboard.Press(Escape)
+        Screen.Paint('Window is closed (in non-edit mode Escape is not proccessed)')
+        Screen.Assert(0x3900AF2CBDF4157D)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -320,52 +320,52 @@ fn check_search() {
 #[test]
 fn check_resize() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0x6063E984F2B99F35)
-        Key.TypeText('textual item')
-        Paint('99+ matches, filter contains: ual item')
-        CheckHash(0x1AAEFD071EA0A6AC)
-        CheckCursor(19,8)    
-        Mouse.Hold(54,10,left)    
+        Screen.Paint('Initial state')
+        Screen.Assert(0x6063E984F2B99F35)
+        Keyboard.TypeText('textual item')
+        Screen.Paint('99+ matches, filter contains: ual item')
+        Screen.Assert(0x1AAEFD071EA0A6AC)
+        Cursor.Assert(19,8)    
+        Mouse.Press(54,10,left)    
         Mouse.Move(53,10)
-        Paint('1. resize -1')
-        CheckHash(0x62CCB6C4ADF7A944)
+        Screen.Paint('1. resize -1')
+        Screen.Assert(0x62CCB6C4ADF7A944)
         Mouse.Move(43,10)
-        Paint('2. resize -11 (hscrollbar enabeled)')
-        CheckHash(0xA613C1648737F792)
+        Screen.Paint('2. resize -11 (hscrollbar enabeled)')
+        Screen.Assert(0xA613C1648737F792)
         Mouse.Move(33,10)
-        Paint('3. resize -21 (hscrollbar 4 characters)')
-        CheckHash(0xB26C43B1BE3E2AAC)
+        Screen.Paint('3. resize -21 (hscrollbar 4 characters)')
+        Screen.Assert(0xB26C43B1BE3E2AAC)
         Mouse.Move(32,10)
-        Paint('4. resize -22 (searchbar: |al item 99+|)')
-        CheckHash(0xA79F143C4D6A2A24)
-        CheckCursor(18,8)
+        Screen.Paint('4. resize -22 (searchbar: |al item 99+|)')
+        Screen.Assert(0xA79F143C4D6A2A24)
+        Cursor.Assert(18,8)
         Mouse.Move(30,10)
-        Paint('5. resize -24 (searchbar: | item 99+|)')
-        CheckHash(0xCC8BDA112FEA5274)
-        CheckCursor(16,8)
+        Screen.Paint('5. resize -24 (searchbar: | item 99+|)')
+        Screen.Assert(0xCC8BDA112FEA5274)
+        Cursor.Assert(16,8)
         Mouse.Move(29,10)
-        Paint('6. resize -25 (searchbar: |item 99+|)')
-        CheckHash(0x8AA1B5E6E52D57FC)
-        CheckCursor(15,8)
+        Screen.Paint('6. resize -25 (searchbar: |item 99+|)')
+        Screen.Assert(0x8AA1B5E6E52D57FC)
+        Cursor.Assert(15,8)
         Mouse.Move(28,10)
-        Paint('7. resize -26 (searchbar: |tem 99+|)')
-        CheckHash(0xA5EFB2617AC4A6D9)
-        CheckCursor(14,8)
+        Screen.Paint('7. resize -26 (searchbar: |tem 99+|)')
+        Screen.Assert(0xA5EFB2617AC4A6D9)
+        Cursor.Assert(14,8)
         Mouse.Move(27,10)
-        Paint('8. resize -27 (searchbar: |l item| - count is not shown)')
-        CheckHash(0xBD85603D712F9F21)
-        CheckCursor(17,8)
+        Screen.Paint('8. resize -27 (searchbar: |l item| - count is not shown)')
+        Screen.Assert(0xBD85603D712F9F21)
+        Cursor.Assert(17,8)
         Mouse.Move(25,10)
-        Paint('9. resize -29 (searchbar: |item| - count is not shown)')
-        CheckHash(0x10203BA9F674373C)
-        CheckCursor(15,8)
+        Screen.Paint('9. resize -29 (searchbar: |item| - count is not shown)')
+        Screen.Assert(0x10203BA9F674373C)
+        Cursor.Assert(15,8)
         Mouse.Move(23,10)
-        Paint('10. resize -31 (searchbar is not visible)')
-        CheckHash(0x815B0867843C1DE0)
-        CheckCursor(hidden)
+        Screen.Paint('10. resize -31 (searchbar is not visible)')
+        Screen.Assert(0x815B0867843C1DE0)
+        Cursor.Assert(hidden)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -387,29 +387,29 @@ fn check_resize() {
 #[test]
 fn check_search_ignore_case() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xB158DD83CDC989A2)
-        Key.TypeText('green')
-        Paint('4 matches, all green (now at Green)')
-        CheckHash(0x82A41F9E2DCA2055)
-        CheckCursor(14,10)
-        Key.Pressed(Enter)
-        Paint('4 matches, all green (now at dark green)')
-        CheckHash(0x1A61E75B7D994F7E)
-        CheckCursor(14,10)
-        Key.Pressed(Enter)
-        Paint('4 matches, all green (now at light GREEn)')
-        CheckHash(0x8C1D65C5086980E9)
-        CheckCursor(14,10)
-        Key.Pressed(Enter)
-        Paint('4 matches, all green (now at Special GrEeN)')
-        CheckHash(0xB1A0CB915D5EC26D)
-        CheckCursor(14,10)
-        Key.Pressed(Enter)
-        Paint('4 matches, all green (back to initial Green)')
-        CheckHash(0x82A41F9E2DCA2055)
-        CheckCursor(14,10)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xB158DD83CDC989A2)
+        Keyboard.TypeText('green')
+        Screen.Paint('4 matches, all green (now at Green)')
+        Screen.Assert(0x82A41F9E2DCA2055)
+        Cursor.Assert(14,10)
+        Keyboard.Press(Enter)
+        Screen.Paint('4 matches, all green (now at dark green)')
+        Screen.Assert(0x1A61E75B7D994F7E)
+        Cursor.Assert(14,10)
+        Keyboard.Press(Enter)
+        Screen.Paint('4 matches, all green (now at light GREEn)')
+        Screen.Assert(0x8C1D65C5086980E9)
+        Cursor.Assert(14,10)
+        Keyboard.Press(Enter)
+        Screen.Paint('4 matches, all green (now at Special GrEeN)')
+        Screen.Assert(0xB1A0CB915D5EC26D)
+        Cursor.Assert(14,10)
+        Keyboard.Press(Enter)
+        Screen.Paint('4 matches, all green (back to initial Green)')
+        Screen.Assert(0x82A41F9E2DCA2055)
+        Cursor.Assert(14,10)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -422,23 +422,23 @@ fn check_search_ignore_case() {
 #[test]
 fn check_search_use_space() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x711F311CB5D1D016)
-        Key.Pressed(Space)
-        Paint('Red is checked')
-        CheckHash(0xA2566D97A4924322)
-        Key.Pressed(K)
-        Paint('Edit mode - dark green is selected (2 matches)')
-        CheckHash(0xB7E19FA73A5AFB7A)
-        Key.Pressed(Backspace)
-        Key.Pressed(Space)
-        Paint('Edit mode - dark green is selected (3 matches that contain space)')
-        CheckHash(0x716D450967818537)
-        Key.Pressed(Down)
-        Key.Pressed(Space)
-        Paint('Normal mode - light green is checked')
-        CheckHash(0x9EC9834D8A0DDBB8)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x711F311CB5D1D016)
+        Keyboard.Press(Space)
+        Screen.Paint('Red is checked')
+        Screen.Assert(0xA2566D97A4924322)
+        Keyboard.Press(K)
+        Screen.Paint('Edit mode - dark green is selected (2 matches)')
+        Screen.Assert(0xB7E19FA73A5AFB7A)
+        Keyboard.Press(Backspace)
+        Keyboard.Press(Space)
+        Screen.Paint('Edit mode - dark green is selected (3 matches that contain space)')
+        Screen.Assert(0x716D450967818537)
+        Keyboard.Press(Down)
+        Keyboard.Press(Space)
+        Screen.Paint('Normal mode - light green is checked')
+        Screen.Assert(0x9EC9834D8A0DDBB8)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -509,19 +509,19 @@ fn check_events() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,1,left)
-        Paint('Initial state')
-        CheckHash(0x869E551D2A656160)
-        Key.Pressed(Down)
-        Paint('One item in log')
-        CheckHash(0x79F6E686682C941E)
-        Key.Pressed(Space)
-        Paint('two items in log')
-        CheckHash(0xD180C851FE95ADD1)
-        Key.Pressed(Space)
-        Paint('three items in log')
-        CheckHash(0x6B1BBAB7CC71CFC9)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x869E551D2A656160)
+        Keyboard.Press(Down)
+        Screen.Paint('One item in log')
+        Screen.Assert(0x79F6E686682C941E)
+        Keyboard.Press(Space)
+        Screen.Paint('two items in log')
+        Screen.Assert(0xD180C851FE95ADD1)
+        Keyboard.Press(Space)
+        Screen.Paint('three items in log')
+        Screen.Assert(0x6B1BBAB7CC71CFC9)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -555,21 +555,21 @@ fn check_autoscroll() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0x50250C606662391B)
-        Key.Pressed(Enter)
-        Paint('Items: 1')
-        CheckHash(0x4F9BCD302EA34064)
-        Key.Pressed(Enter,5)
-        Paint('Items: 6')
-        CheckHash(0xB3C12E90A284F20)
-        Key.Pressed(Enter,10)
-        Paint('Items: 16 (last item index is 16)')
-        CheckHash(0x87CEEDA275074E5F)
-        Key.Pressed(Tab)
-        Paint('ListBox is focused and has vscroll enabled and position to last char')
-        CheckHash(0x2BA891709571BF8D)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0x50250C606662391B)
+        Keyboard.Press(Enter)
+        Screen.Paint('Items: 1')
+        Screen.Assert(0x4F9BCD302EA34064)
+        Keyboard.Press(Enter,5)
+        Screen.Paint('Items: 6')
+        Screen.Assert(0xB3C12E90A284F20)
+        Keyboard.Press(Enter,10)
+        Screen.Paint('Items: 16 (last item index is 16)')
+        Screen.Assert(0x87CEEDA275074E5F)
+        Keyboard.Press(Tab)
+        Screen.Paint('ListBox is focused and has vscroll enabled and position to last char')
+        Screen.Assert(0x2BA891709571BF8D)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -606,22 +606,22 @@ fn check_clear() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xF6AD8317293168DA)
-        Key.Pressed(Tab)
-        Paint('Listbox has scrollbar and is focused')
-        CheckHash(0x88628681D2D53749)
-        Key.Pressed(End)
-        Paint('Listbox has scrollbar - last element selected')
-        CheckHash(0xDAB730F14A7DCA4E)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('Listbox is cleared')
-        CheckHash(0xC86821FC74AB4BA)
-        Key.Pressed(Tab)
-        Paint('Listbox has inactive vertical scrollbar')
-        CheckHash(0xB80B6F0694BA7F8B)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xF6AD8317293168DA)
+        Keyboard.Press(Tab)
+        Screen.Paint('Listbox has scrollbar and is focused')
+        Screen.Assert(0x88628681D2D53749)
+        Keyboard.Press(End)
+        Screen.Paint('Listbox has scrollbar - last element selected')
+        Screen.Assert(0xDAB730F14A7DCA4E)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('Listbox is cleared')
+        Screen.Assert(0xC86821FC74AB4BA)
+        Keyboard.Press(Tab)
+        Screen.Paint('Listbox has inactive vertical scrollbar')
+        Screen.Assert(0xB80B6F0694BA7F8B)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -629,9 +629,9 @@ fn check_clear() {
 #[test]
 fn check_autoscroll_on_create() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (15 should be selected and on the bottom of the window)')
-        CheckHash(0x64D5987E9F212984)
+        { screen.visible = false }
+        Screen.Paint('Initial state (15 should be selected and on the bottom of the window)')
+        Screen.Assert(0x64D5987E9F212984)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -645,13 +645,13 @@ fn check_autoscroll_on_create() {
 #[test]
 fn check_empty_list_message() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0x5D6BE4A96323ECD6)
-        Key.Pressed(Tab);
-        Paint('Width focus')    
-        CheckHash(0x3D264DF35A9248A9)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x5D6BE4A96323ECD6)
+        Keyboard.Press(Tab);
+        Screen.Paint('Width focus')    
+        Screen.Assert(0x3D264DF35A9248A9)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -669,13 +669,13 @@ fn check_empty_list_message() {
 #[test]
 fn check_empty_list_message_with_macro() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state')
-        CheckHash(0xA2D72BDE0BE182DC)
-        Key.Pressed(Tab);
-        Paint('Width focus')    
-        CheckHash(0x36162E7E39B5F673)
+        Screen.Paint('Initial state')
+        Screen.Assert(0xA2D72BDE0BE182DC)
+        Keyboard.Press(Tab);
+        Screen.Paint('Width focus')    
+        Screen.Assert(0x36162E7E39B5F673)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -718,22 +718,22 @@ fn check_sort() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xC02891D8E535215)
-        Key.Pressed(Tab)
-        Paint('Listbox has scrollbar and is focused')
-        CheckHash(0xE86843629485A14D)
-        Key.Pressed(Down,3)
-        Paint('Yellow is selected')
-        CheckHash(0x19199C80DA1101F2)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('List is sorted')
-        CheckHash(0x1C8CADCF8F9DBA81)
-        Key.Pressed(Tab)
-        Paint('Listbox is sorted, Yellow is selected')
-        CheckHash(0x14EC25C01F6E20A6)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xC02891D8E535215)
+        Keyboard.Press(Tab)
+        Screen.Paint('Listbox has scrollbar and is focused')
+        Screen.Assert(0xE86843629485A14D)
+        Keyboard.Press(Down,3)
+        Screen.Paint('Yellow is selected')
+        Screen.Assert(0x19199C80DA1101F2)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('List is sorted')
+        Screen.Assert(0x1C8CADCF8F9DBA81)
+        Keyboard.Press(Tab)
+        Screen.Paint('Listbox is sorted, Yellow is selected')
+        Screen.Assert(0x14EC25C01F6E20A6)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -768,22 +768,22 @@ fn check_sort_by() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')
-        CheckHash(0xC02891D8E535215)
-        Key.Pressed(Tab)
-        Paint('Listbox has scrollbar and is focused')
-        CheckHash(0xE86843629485A14D)
-        Key.Pressed(Down,3)
-        Paint('Yellow is selected')
-        CheckHash(0x19199C80DA1101F2)
-        Key.Pressed(Tab)
-        Key.Pressed(Enter)
-        Paint('List is sorted (based on length: Red,Blue,Greem,Black,White,Yellow,Orange,Purple)')
-        CheckHash(0xEC290E75D5C9A6C9)
-        Key.Pressed(Tab)
-        Paint('Listbox is sorted, Yellow is selected')
-        CheckHash(0x7793BA7F95CF1B06)
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xC02891D8E535215)
+        Keyboard.Press(Tab)
+        Screen.Paint('Listbox has scrollbar and is focused')
+        Screen.Assert(0xE86843629485A14D)
+        Keyboard.Press(Down,3)
+        Screen.Paint('Yellow is selected')
+        Screen.Assert(0x19199C80DA1101F2)
+        Keyboard.Press(Tab)
+        Keyboard.Press(Enter)
+        Screen.Paint('List is sorted (based on length: Red,Blue,Greem,Black,White,Yellow,Orange,Purple)')
+        Screen.Assert(0xEC290E75D5C9A6C9)
+        Keyboard.Press(Tab)
+        Screen.Paint('Listbox is sorted, Yellow is selected')
+        Screen.Assert(0x7793BA7F95CF1B06)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -791,19 +791,19 @@ fn check_sort_by() {
 #[test]
 fn check_empty_highlight_selected_when_inactive() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state (1st item highlighed)')
-        CheckHash(0x8BF3E970899BE985)
-        Key.Pressed(Tab);
-        Paint('Width focus (first item)')    
-        CheckHash(0xE06F3CA0C8FEC6E9)
-        Key.Pressed(Down,3)
-        Paint('Width focus (4th item)')    
-        CheckHash(0x967F46130D49EB19)
-        Key.Pressed(Tab)
-        Paint('Button has focus (4th item is highlighet)')    
-        CheckHash(0x791D611DAE470635)
+        Screen.Paint('Initial state (1st item highlighed)')
+        Screen.Assert(0x8BF3E970899BE985)
+        Keyboard.Press(Tab);
+        Screen.Paint('Width focus (first item)')    
+        Screen.Assert(0xE06F3CA0C8FEC6E9)
+        Keyboard.Press(Down,3)
+        Screen.Paint('Width focus (4th item)')    
+        Screen.Assert(0x967F46130D49EB19)
+        Keyboard.Press(Tab)
+        Screen.Paint('Button has focus (4th item is highlighet)')    
+        Screen.Assert(0x791D611DAE470635)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -819,19 +819,19 @@ fn check_empty_highlight_selected_when_inactive() {
 #[test]
 fn check_empty_highlight_selected_when_inactive_2() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,3,left)
-        Paint('Initial state (1st item highlighed)')
-        CheckHash(0xD162FF2B84F7A4D5)
-        Key.Pressed(Tab);
-        Paint('Width focus (first item)')    
-        CheckHash(0x6001DC468E08D2F1)
-        Key.Pressed(Down,3)
-        Paint('Width focus (4th item)')    
-        CheckHash(0x206A093518CCEB39)
-        Key.Pressed(Tab)
-        Paint('Button has focus (4th item is highlighet)')    
-        CheckHash(0xABD626D0EDE05CAD)
+        Screen.Paint('Initial state (1st item highlighed)')
+        Screen.Assert(0xD162FF2B84F7A4D5)
+        Keyboard.Press(Tab);
+        Screen.Paint('Width focus (first item)')    
+        Screen.Assert(0x6001DC468E08D2F1)
+        Keyboard.Press(Down,3)
+        Screen.Paint('Width focus (4th item)')    
+        Screen.Assert(0x206A093518CCEB39)
+        Keyboard.Press(Tab)
+        Screen.Paint('Button has focus (4th item is highlighet)')    
+        Screen.Assert(0xABD626D0EDE05CAD)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");
@@ -896,22 +896,22 @@ fn check_items_checked_with_mouse() {
     }
 
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(10,1,left)
-        Paint('Initial state')
-        CheckHash(0x869E551D2A656160)
+        Screen.Paint('Initial state')
+        Screen.Assert(0x869E551D2A656160)
         Mouse.Click(1,2,left)
-        Paint('Checked: Green, ItemsChecked: 1')
-        CheckHash(0xAE2962CC9B98DAFB)
+        Screen.Paint('Checked: Green, ItemsChecked: 1')
+        Screen.Assert(0xAE2962CC9B98DAFB)
         Mouse.Click(1,4,left)
-        Paint('Checked: Green,Yellow, ItemsChecked: 2')
-        CheckHash(0x9DD60AF5535A49CC)
+        Screen.Paint('Checked: Green,Yellow, ItemsChecked: 2')
+        Screen.Assert(0x9DD60AF5535A49CC)
         Mouse.Click(1,5,left)
-        Paint('Checked: Green,Yellow,Black, ItemsChecked: 3')
-        CheckHash(0x139815234DC93155)
+        Screen.Paint('Checked: Green,Yellow,Black, ItemsChecked: 3')
+        Screen.Assert(0x139815234DC93155)
         Mouse.Click(1,5,left)
-        Paint('Checked: Green,Yellow, ItemsChecked: 2')
-        CheckHash(0x6855A969D5D764BC)
+        Screen.Paint('Checked: Green,Yellow, ItemsChecked: 2')
+        Screen.Assert(0x6855A969D5D764BC)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
@@ -919,24 +919,24 @@ fn check_items_checked_with_mouse() {
 #[test]
 fn check_scroll_from_scrollbar() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (White is selected,Red is the first item)')
-        CheckHash(0x77D7DB5C1EE81C58)
+        { screen.visible = false }
+        Screen.Paint('Initial state (White is selected,Red is the first item)')
+        Screen.Assert(0x77D7DB5C1EE81C58)
         Mouse.Click(29,7,left)
-        Paint('Scroll: Green -> Yellow')
-        CheckHash(0x24ADD0AFDD88A744)
+        Screen.Paint('Scroll: Green -> Yellow')
+        Screen.Assert(0x24ADD0AFDD88A744)
         Mouse.Click(29,7,left)
-        Paint('Scroll: Blue -> Purple')
-        CheckHash(0xC761A8E1BB84BA1E)
+        Screen.Paint('Scroll: Blue -> Purple')
+        Screen.Assert(0xC761A8E1BB84BA1E)
         Mouse.Click(20,5,left)
-        Paint('Scroll: Blue -> Purple, selected: Orange')
-        CheckHash(0x4718103A7AA79E79)
+        Screen.Paint('Scroll: Blue -> Purple, selected: Orange')
+        Screen.Assert(0x4718103A7AA79E79)
         Mouse.Click(29,2,left)
-        Paint('Scroll: Green -> Yellow')
-        CheckHash(0x576DA8ED102C4F24)
+        Screen.Paint('Scroll: Green -> Yellow')
+        Screen.Assert(0x576DA8ED102C4F24)
         Mouse.Click(29,2,left)
-        Paint('Scroll: Red -> Orange')
-        CheckHash(0x9C13452BDE1FBA10)
+        Screen.Paint('Scroll: Red -> Orange')
+        Screen.Assert(0x9C13452BDE1FBA10)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:20,h:8,flags: Sizeable");
@@ -949,24 +949,24 @@ fn check_scroll_from_scrollbar() {
 #[test]
 fn check_scroll_from_mouse_wheel() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (White is selected,Red is the first item)')
-        CheckHash(0x77D7DB5C1EE81C58)
-        Mouse.Wheel(20,5,down,1)
-        Paint('Scroll down by wheel: Green->Yellow')
-        CheckHash(0x92DB91CD71A7864F)
-        Mouse.Wheel(20,5,down,1)
-        Paint('Scroll down by wheel: Blue->Purple')
-        CheckHash(0xB63121D5EC6EF23D)
-        Mouse.Wheel(20,5,down,1)
-        Paint('Scroll down by wheel: Blue->Purple')
-        CheckHash(0xB63121D5EC6EF23D)
-        Mouse.Wheel(20,5,up,1)
-        Paint('Scroll down by wheel: Green->Yellow')
-        CheckHash(0x92DB91CD71A7864F)
-        Mouse.Wheel(20,5,up,100)
-        Paint('Back to initial state')
-        CheckHash(0x77D7DB5C1EE81C58)
+        { screen.visible = false }
+        Screen.Paint('Initial state (White is selected,Red is the first item)')
+        Screen.Assert(0x77D7DB5C1EE81C58)
+        Mouse.Scroll(20,5,down,1)
+        Screen.Paint('Scroll down by wheel: Green->Yellow')
+        Screen.Assert(0x92DB91CD71A7864F)
+        Mouse.Scroll(20,5,down,1)
+        Screen.Paint('Scroll down by wheel: Blue->Purple')
+        Screen.Assert(0xB63121D5EC6EF23D)
+        Mouse.Scroll(20,5,down,1)
+        Screen.Paint('Scroll down by wheel: Blue->Purple')
+        Screen.Assert(0xB63121D5EC6EF23D)
+        Mouse.Scroll(20,5,up,1)
+        Screen.Paint('Scroll down by wheel: Green->Yellow')
+        Screen.Assert(0x92DB91CD71A7864F)
+        Mouse.Scroll(20,5,up,100)
+        Screen.Paint('Back to initial state')
+        Screen.Assert(0x77D7DB5C1EE81C58)
     ";
     App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:20,h:8,flags: Sizeable");
@@ -1005,15 +1005,15 @@ fn check_search_enter_on_empty_or_cleared_list_does_not_overflow() {
 #[test]
 fn check_search_enter_on_empty_list_ui() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial empty list')
-        CheckHash(0x66C560163CE331EB)
-        Key.TypeText('a')
-        Paint('Search mode with letter a')
-        CheckHash(0x1F2C0EA31A130551)
-        Key.Pressed(Enter)
-        Paint('Enter in search mode on empty list (no overflow)')
-        CheckHash(0x1F2C0EA31A130551)
+        { screen.visible = false }
+        Screen.Paint('Initial empty list')
+        Screen.Assert(0x66C560163CE331EB)
+        Keyboard.TypeText('a')
+        Screen.Paint('Search mode with letter a')
+        Screen.Assert(0x1F2C0EA31A130551)
+        Keyboard.Press(Enter)
+        Screen.Paint('Enter in search mode on empty list (no overflow)')
+        Screen.Assert(0x1F2C0EA31A130551)
     ";
     App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
         let mut w = window!("Test,a:c,w:50,h:11,flags: Sizeable");

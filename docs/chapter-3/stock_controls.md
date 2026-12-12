@@ -20,6 +20,7 @@ AppCUI comes with a set of out-of-the-box controls that can be used:
 | [HLine](stock-controls/hline.md)                        | ui::HLine                     | `hline!`             | <img src="stock-controls/img/hline.png" width=300/>             |
 | [HSlider](stock-controls/hslider.md)                    | ui::HSlider&lt;T&gt;          | `hslider!`           | <img src="stock-controls/img/hslider.png" width=300/>           |
 | [HSplitter](stock-controls/hsplitter.md)                | ui::HSplitter                 | `hsplitter!`         | <img src="stock-controls/img/hsplitter.png" width=300/>         |
+| [HStackedBarChart](stock-controls/hstackedbarchart.md)  | ui::HStackedBarChart&lt;T&gt; | `hstackedbarchart!`  | <img src="stock-controls/img/hstackedbarchart.png" width=300/>  |
 | [HyperLink](stock-controls/hyperlink.md)                | ui::HyperLink                 | `hyperlink!`         | <img src="stock-controls/img/hyperlink.png" width=300/>         |
 | [ImageViewer](stock-controls/imageviewer.md)            | ui::ImageViewer               | `imageviewer!`       | <img src="stock-controls/img/imageviewer.png" width=300/>       |
 | [KeySelector](stock-controls/keyselector.md)            | ui::KeySelector               | `keyselector!`       | <img src="stock-controls/img/keyselector.png" width=300/>       |

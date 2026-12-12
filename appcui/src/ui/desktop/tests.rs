@@ -17,9 +17,9 @@ fn check_custom_paint_for_desktop() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('desktop with red and green')
-        CheckHash(0xD490E8FF2EC89965)
+        { screen.visible = false }
+        Screen.Paint('desktop with red and green')
+        Screen.Assert(0xD490E8FF2EC89965)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }
@@ -56,9 +56,9 @@ fn check_on_start_for_desktop() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('desktop with yellow dots and started written with red background')
-        CheckHash(0x7B0B399907719797)
+        { screen.visible = false }
+        Screen.Paint('desktop with yellow dots and started written with red background')
+        Screen.Assert(0x7B0B399907719797)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }
@@ -102,12 +102,12 @@ fn check_on_resize_for_desktop() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (30x10)')
-        CheckHash(0x8608DBE8396759BC)
-        Resize(40,5)
-        Paint('Old: 30x10, New: 40x5')
-        CheckHash(0x6CDE4060C8AB8E26)
+        { screen.visible = false }
+        Screen.Paint('Initial state (30x10)')
+        Screen.Assert(0x8608DBE8396759BC)
+        Terminal.Resize(40,5)
+        Screen.Paint('Old: 30x10, New: 40x5')
+        Screen.Assert(0x6CDE4060C8AB8E26)
     ";
     App::new().size(Size::new(30, 7)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }
@@ -150,12 +150,12 @@ fn check_menus() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with menus)')
-        CheckHash(0x8FCFD286F8A503DB)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with menus)')
+        Screen.Assert(0x8FCFD286F8A503DB)
         Mouse.Click(3,0,left)
-        Paint('Menu opem')
-        CheckHash(0x610ADBDB875BBED1)
+        Screen.Paint('Menu opem')
+        Screen.Assert(0x610ADBDB875BBED1)
     ";
     App::new().size(Size::new(40, 12)).debug_script(script).desktop(MyDesktop::new()).app_bar().run().unwrap();
 }
@@ -179,19 +179,19 @@ fn check_on_close() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with menus)')
-        CheckHash(0xAB06844D69595285)
-        Key.Pressed(Escape)
-        Paint('Exit question')
-        CheckHash(0xD156AD73229C5DB6)
-        Key.Pressed(Escape)
-        Paint('Back to original state')
-        CheckHash(0xAB06844D69595285)
-        Key.Pressed(Escape)
-        Paint('Exit question')
-        CheckHash(0xD156AD73229C5DB6)
-        Key.Pressed(Alt+Y)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with menus)')
+        Screen.Assert(0xAB06844D69595285)
+        Keyboard.Press(Escape)
+        Screen.Paint('Exit question')
+        Screen.Assert(0xD156AD73229C5DB6)
+        Keyboard.Press(Escape)
+        Screen.Paint('Back to original state')
+        Screen.Assert(0xAB06844D69595285)
+        Keyboard.Press(Escape)
+        Screen.Paint('Exit question')
+        Screen.Assert(0xD156AD73229C5DB6)
+        Keyboard.Press(Alt+Y)
     ";
     App::new().size(Size::new(40, 6)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }
@@ -199,27 +199,27 @@ fn check_on_close() {
 #[test]
 fn check_keys() {
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (Win-3 has focus)')
-        CheckHash(0x4BFB9A7144462371)
-        Key.Pressed(Ctrl+Tab)
-        Paint('Win-1 has focus')
-        CheckHash(0xEC4FE4476E3A7665)
-        Key.Pressed(Ctrl+Tab)
-        Paint('Win-2 has focus')
-        CheckHash(0x14C5966515628B45)
-        Key.Pressed(Ctrl+Tab)
-        Paint('Win-3 has focus (again)')
-        CheckHash(0x4BFB9A7144462371)
-        Key.Pressed(Ctrl+Shift+Tab)
-        Paint('Win-2 has focus (again)')
-        CheckHash(0x14C5966515628B45)
-        Key.Pressed(Ctrl+Shift+Tab)
-        Paint('Win-1 has focus (again)')
-        CheckHash(0xEC4FE4476E3A7665)
-        Key.Pressed(Ctrl+Shift+Tab)
-        Paint('Win-3 has focus (final)')
-        CheckHash(0x4BFB9A7144462371)
+        { screen.visible = false }
+        Screen.Paint('Initial state (Win-3 has focus)')
+        Screen.Assert(0x4BFB9A7144462371)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('Win-1 has focus')
+        Screen.Assert(0xEC4FE4476E3A7665)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('Win-2 has focus')
+        Screen.Assert(0x14C5966515628B45)
+        Keyboard.Press(Ctrl+Tab)
+        Screen.Paint('Win-3 has focus (again)')
+        Screen.Assert(0x4BFB9A7144462371)
+        Keyboard.Press(Ctrl+Shift+Tab)
+        Screen.Paint('Win-2 has focus (again)')
+        Screen.Assert(0x14C5966515628B45)
+        Keyboard.Press(Ctrl+Shift+Tab)
+        Screen.Paint('Win-1 has focus (again)')
+        Screen.Assert(0xEC4FE4476E3A7665)
+        Keyboard.Press(Ctrl+Shift+Tab)
+        Screen.Paint('Win-3 has focus (final)')
+        Screen.Assert(0x4BFB9A7144462371)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| window!("Win-1,x:0,y:0,w:20,h:7")).window(|| window!("Win-2,x:20,y:0,w:40,h:7")).window(|| window!("Win-3,x:0,y:7,w:60,h:8")).run().unwrap();
 }
@@ -251,21 +251,21 @@ fn check_arrange() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with commandbar)')
-        CheckHash(0x2F1B69CC9EBAEB2C)
-        Key.Pressed(F1)
-        Paint('Cascade organize')
-        CheckHash(0x5E252D3B71E80DD2)
-        Key.Pressed(F2)
-        Paint('Vertical organize')
-        CheckHash(0x7BA6DFEB4FF5DFCE)
-        Key.Pressed(F3)
-        Paint('Horizontal organize')
-        CheckHash(0xF8776ED5B111BA06)
-        Key.Pressed(F4)
-        Paint('Grid organize')
-        CheckHash(0x10C3635607CCDB8A)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with commandbar)')
+        Screen.Assert(0x2F1B69CC9EBAEB2C)
+        Keyboard.Press(F1)
+        Screen.Paint('Cascade organize')
+        Screen.Assert(0x5E252D3B71E80DD2)
+        Keyboard.Press(F2)
+        Screen.Paint('Vertical organize')
+        Screen.Assert(0x7BA6DFEB4FF5DFCE)
+        Keyboard.Press(F3)
+        Screen.Paint('Horizontal organize')
+        Screen.Assert(0xF8776ED5B111BA06)
+        Keyboard.Press(F4)
+        Screen.Paint('Grid organize')
+        Screen.Assert(0x10C3635607CCDB8A)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().window(|| window!("Win-1,x:1,y:1,w:20,h:10")).window(|| window!("Win-2,x:16,y:1,w:20,h:10")).window(|| window!("Win-3,x:31,y:1,w:20,h:10")).window(|| window!("Win-4,x:46,y:1,w:20,h:10")).window(|| window!("Win-5,x:61,y:1,w:20,h:10")).run().unwrap();
 }
@@ -297,21 +297,21 @@ fn check_arrange_no_windows() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with commandbar)')
-        CheckHash(0xF14FFEF9847C30AF)
-        Key.Pressed(F1)
-        Paint('Cascade organize (nothing happens)')
-        CheckHash(0xF14FFEF9847C30AF)
-        Key.Pressed(F2)
-        Paint('Vertical organize (nothing happens)')
-        CheckHash(0xF14FFEF9847C30AF)
-        Key.Pressed(F3)
-        Paint('Horizontal organize (nothing happens)')
-        CheckHash(0xF14FFEF9847C30AF)
-        Key.Pressed(F4)
-        Paint('Grid organize (nothing happens)')
-        CheckHash(0xF14FFEF9847C30AF)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with commandbar)')
+        Screen.Assert(0xF14FFEF9847C30AF)
+        Keyboard.Press(F1)
+        Screen.Paint('Cascade organize (nothing happens)')
+        Screen.Assert(0xF14FFEF9847C30AF)
+        Keyboard.Press(F2)
+        Screen.Paint('Vertical organize (nothing happens)')
+        Screen.Assert(0xF14FFEF9847C30AF)
+        Keyboard.Press(F3)
+        Screen.Paint('Horizontal organize (nothing happens)')
+        Screen.Assert(0xF14FFEF9847C30AF)
+        Keyboard.Press(F4)
+        Screen.Paint('Grid organize (nothing happens)')
+        Screen.Assert(0xF14FFEF9847C30AF)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().run().unwrap();
 }
@@ -343,21 +343,21 @@ fn check_arrange_10() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with commandbar)')
-        CheckHash(0x97096A5866923F2F)
-        Key.Pressed(F1)
-        Paint('Cascade organize')
-        CheckHash(0x1E6593D92DF7369B)
-        Key.Pressed(F2)
-        Paint('Vertical organize')
-        CheckHash(0xB95352C9DBCD30FC)
-        Key.Pressed(F3)
-        Paint('Horizontal organize')
-        CheckHash(0x561C682770B3564)
-        Key.Pressed(F4)
-        Paint('Grid organize')
-        CheckHash(0xAE251A2349BDB8C0)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with commandbar)')
+        Screen.Assert(0x97096A5866923F2F)
+        Keyboard.Press(F1)
+        Screen.Paint('Cascade organize')
+        Screen.Assert(0x1E6593D92DF7369B)
+        Keyboard.Press(F2)
+        Screen.Paint('Vertical organize')
+        Screen.Assert(0xB95352C9DBCD30FC)
+        Keyboard.Press(F3)
+        Screen.Paint('Horizontal organize')
+        Screen.Assert(0x561C682770B3564)
+        Keyboard.Press(F4)
+        Screen.Paint('Grid organize')
+        Screen.Assert(0xAE251A2349BDB8C0)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().window(|| window!("Win-1,x:1,y:1,w:20,h:10")).window(|| window!("Win-2,x:16,y:1,w:20,h:10")).window(|| window!("Win-3,x:31,y:1,w:20,h:10")).window(|| window!("Win-4,x:46,y:1,w:20,h:10")).window(|| window!("Win-5,x:61,y:1,w:20,h:10")).window(|| window!("Win-6,x:1,y:4,w:20,h:10")).window(|| window!("Win-7,x:16,y:4,w:20,h:10")).window(|| window!("Win-8,x:31,y:4,w:20,h:10")).window(|| window!("Win-9,x:46,y:4,w:20,h:10")).window(|| window!("Win-10,x:61,y:4,w:20,h:10")).run().unwrap();
 }
@@ -393,45 +393,45 @@ fn check_add_window() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (no windows)')
-        CheckHash(0xC7E76D8C5E7F81DC)
-        Key.Pressed(Insert)
-        Paint('Windows: 1')
-        CheckHash(0x5BFA1E0142EF45ED)
-        Key.Pressed(Insert)
-        Paint('Windows: 2')
-        CheckHash(0xD2012C0AB876B397)
-        Key.Pressed(Insert)
-        Paint('Windows: 3')
-        CheckHash(0xC918078AE4AF3A0)
-        Key.Pressed(Insert)
-        Paint('Windows: 4')
-        CheckHash(0xE6DFAA0914BD140C)
-        Key.Pressed(Insert)
-        Paint('Windows: 5')
-        CheckHash(0x3303AB0FB4415E89)
-        Key.Pressed(Insert)
-        Paint('Windows: 6')
-        CheckHash(0x2A9128EBDC49B9AB)
-        Key.Pressed(Insert)
-        Paint('Windows: 7')
-        CheckHash(0x4CAA81F585A26D04)
-        Key.Pressed(Insert)
-        Paint('Windows: 8')
-        CheckHash(0x78EAF9A6F827646C)
-        Key.Pressed(Insert)
-        Paint('Windows: 9')
-        CheckHash(0xB5B9048D1B38E8F9)
-        Key.Pressed(Insert)
-        Paint('Windows: 10')
-        CheckHash(0xC13EF322B9A8FA1B)
-        Key.Pressed(Insert)
-        Paint('Windows: 11')
-        CheckHash(0xBCAC5EC3B4B59F0C)
-        Key.Pressed(Insert)
-        Paint('Windows: 12')
-        CheckHash(0xDC880EC0932210A4)
+        { screen.visible = false }
+        Screen.Paint('Initial state (no windows)')
+        Screen.Assert(0xC7E76D8C5E7F81DC)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 1')
+        Screen.Assert(0x5BFA1E0142EF45ED)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 2')
+        Screen.Assert(0xD2012C0AB876B397)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 3')
+        Screen.Assert(0xC918078AE4AF3A0)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 4')
+        Screen.Assert(0xE6DFAA0914BD140C)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 5')
+        Screen.Assert(0x3303AB0FB4415E89)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 6')
+        Screen.Assert(0x2A9128EBDC49B9AB)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 7')
+        Screen.Assert(0x4CAA81F585A26D04)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 8')
+        Screen.Assert(0x78EAF9A6F827646C)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 9')
+        Screen.Assert(0xB5B9048D1B38E8F9)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 10')
+        Screen.Assert(0xC13EF322B9A8FA1B)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 11')
+        Screen.Assert(0xBCAC5EC3B4B59F0C)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 12')
+        Screen.Assert(0xDC880EC0932210A4)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().run().unwrap();
 }
@@ -471,31 +471,31 @@ fn check_update_desktop_windows_count() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (no windows)')
-        CheckHash(0xC7E76D8C5E7F81DC)
-        Key.Pressed(Insert)
-        Paint('Windows: 1')
-        CheckHash(0x5BFA1E0142EF45ED)
-        Key.Pressed(Insert)
-        Paint('Windows: 2')
-        CheckHash(0xD2012C0AB876B397)
-        Key.Pressed(Insert)
-        Paint('Windows: 3')
-        CheckHash(0xC918078AE4AF3A0)
-        Key.Pressed(Insert)
-        Paint('Windows: 4')
-        CheckHash(0xE6DFAA0914BD140C)
-        Key.Pressed(Insert)
-        Paint('Windows: 5')
-        CheckHash(0x3303AB0FB4415E89)
+        { screen.visible = false }
+        Screen.Paint('Initial state (no windows)')
+        Screen.Assert(0xC7E76D8C5E7F81DC)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 1')
+        Screen.Assert(0x5BFA1E0142EF45ED)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 2')
+        Screen.Assert(0xD2012C0AB876B397)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 3')
+        Screen.Assert(0xC918078AE4AF3A0)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 4')
+        Screen.Assert(0xE6DFAA0914BD140C)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 5')
+        Screen.Assert(0x3303AB0FB4415E89)
         Mouse.Click(77,0,left)    
         // when we close a window it first receives the focus and them it gets closed
-        Paint('Windows: 1,2,4 and 5, no window has focus')
-        CheckHash(0x18002E09EF88A2CA)
+        Screen.Paint('Windows: 1,2,4 and 5, no window has focus')
+        Screen.Assert(0x18002E09EF88A2CA)
         Mouse.Click(37,0,left)
-        Paint('Windows: 2,4 and 5, no window has focus')
-        CheckHash(0xFECF03BAC60063E7)
+        Screen.Paint('Windows: 2,4 and 5, no window has focus')
+        Screen.Assert(0xFECF03BAC60063E7)
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().run().unwrap();
 }
@@ -503,18 +503,18 @@ fn check_update_desktop_windows_count() {
 #[test]
 fn check_window_activation_from_hotkeys() {
     let script = "
-        Paint.Enable(false)
-        Paint('second window active')
-        CheckHash(0xD9C42D40B16A6F46)
-        Key.Pressed(Ctrl+3)
-        Paint('first window active')
-        CheckHash(0x775C95F0EB0C41E6)
-        Key.Pressed(F10)
-        Paint('first window active (nothing happens)')
-        CheckHash(0x775C95F0EB0C41E6)
-        Key.Pressed(Ctrl+Alt+F10)
-        Paint('second window active (again')
-        CheckHash(0xD9C42D40B16A6F46)
+        { screen.visible = false }
+        Screen.Paint('second window active')
+        Screen.Assert(0xD9C42D40B16A6F46)
+        Keyboard.Press(Ctrl+3)
+        Screen.Paint('first window active')
+        Screen.Assert(0x775C95F0EB0C41E6)
+        Keyboard.Press(F10)
+        Screen.Paint('first window active (nothing happens)')
+        Screen.Assert(0x775C95F0EB0C41E6)
+        Keyboard.Press(Ctrl+Alt+F10)
+        Screen.Paint('second window active (again')
+        Screen.Assert(0xD9C42D40B16A6F46)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| window!("Test,x:0,y:1,w:30,h:8,hotkey:Ctrl+3")).window(|| window!("Test,x:30,y:1,w:30,h:8,hotkey:Ctrl+Alt+F10")).run().unwrap();
 }
@@ -543,46 +543,46 @@ fn check_auto_hotkey_on_desktop() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (no windows)')
-        CheckHash(0xC7E76D8C5E7F81DC)
-        Key.Pressed(Insert)
-        Paint('Windows: 1')
-        CheckHash(0x9A7AB8BB639E5770)
-        Key.Pressed(Insert)
-        Paint('Windows: 2')
-        CheckHash(0x4892F1525B336110)
-        Key.Pressed(Insert)
-        Paint('Windows: 3')
-        CheckHash(0xC6C1BF7A99A1488D)
-        Key.Pressed(Insert)
-        Paint('Windows: 4')
-        CheckHash(0x262A939AE8050523)
-        Key.Pressed(Insert)
-        Paint('Windows: 5')
-        CheckHash(0x25D9AAC6C1CB281C)
+        { screen.visible = false }
+        Screen.Paint('Initial state (no windows)')
+        Screen.Assert(0xC7E76D8C5E7F81DC)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 1')
+        Screen.Assert(0x9A7AB8BB639E5770)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 2')
+        Screen.Assert(0x4892F1525B336110)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 3')
+        Screen.Assert(0xC6C1BF7A99A1488D)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 4')
+        Screen.Assert(0x262A939AE8050523)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 5')
+        Screen.Assert(0x25D9AAC6C1CB281C)
         Mouse.Click(77,0,left)    
         // when we close a window it first receives the focus and them it gets closed
-        Paint('Windows: 1,2,4 and 5, no window has focus')
-        CheckHash(0xA7D1E29A09941CCA)
+        Screen.Paint('Windows: 1,2,4 and 5, no window has focus')
+        Screen.Assert(0xA7D1E29A09941CCA)
         Mouse.Click(37,0,left)
-        Paint('Windows: 2,4 and 5, no window has focus')
-        CheckHash(0x4960349156A97285)
-        Key.Pressed(Insert)
-        Paint('Windows: 1 (again - but last and with focus)')
-        CheckHash(0xAD0E893C6548D6B9)
-        Key.Pressed(Insert)
-        Paint('Windows: 3 (again - but last and with focus)')
-        CheckHash(0x8084FB5EE9C16C34)
-        Key.Pressed(Insert,6)
-        Paint('6 more window but only 4 have keys')
-        CheckHash(0x5D21AA1DB419FADF)
+        Screen.Paint('Windows: 2,4 and 5, no window has focus')
+        Screen.Assert(0x4960349156A97285)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 1 (again - but last and with focus)')
+        Screen.Assert(0xAD0E893C6548D6B9)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: 3 (again - but last and with focus)')
+        Screen.Assert(0x8084FB5EE9C16C34)
+        Keyboard.Press(Insert,6)
+        Screen.Paint('6 more window but only 4 have keys')
+        Screen.Assert(0x5D21AA1DB419FADF)
         Mouse.Click(17,0,left)
-        Paint('Window with hotkey 2 was destroyes')
-        CheckHash(0x3A0419B78D3634E7)
-        Key.Pressed(Insert)
-        Paint('Windows: hotkey-2 (again - but last and with focus)')
-        CheckHash(0x42BE6AB1C9A89F8)
+        Screen.Paint('Window with hotkey 2 was destroyes')
+        Screen.Assert(0x3A0419B78D3634E7)
+        Keyboard.Press(Insert)
+        Screen.Paint('Windows: hotkey-2 (again - but last and with focus)')
+        Screen.Assert(0x42BE6AB1C9A89F8)
 
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().run().unwrap();
@@ -606,9 +606,9 @@ fn check_terminal_size() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('desktop with red and green')
-        CheckHash(0xD490E8FF2EC89965)
+        { screen.visible = false }
+        Screen.Paint('desktop with red and green')
+        Screen.Assert(0xD490E8FF2EC89965)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }
@@ -617,9 +617,9 @@ fn check_terminal_size() {
 #[should_panic(expected = "A desktop object can only be created once (when the application is started) !")]
 fn check_error_second_desktop() {
     let script = "
-        Paint.Enable(false)
-        Paint('initial state')
-        CheckHash(0x0)
+        { screen.visible = false }
+        Screen.Paint('initial state')
+        Screen.Assert(0x0)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).runtime_check(|| {
         let _ = EmptyDesktop::new(); // should panic
@@ -645,11 +645,11 @@ fn check_close_method() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (no windows)')
-        CheckHash(0x39939B3C25F6B388)
-        Key.Pressed(Insert)
-        Paint('Should close the app')
+        { screen.visible = false }
+        Screen.Paint('Initial state (no windows)')
+        Screen.Assert(0x39939B3C25F6B388)
+        Keyboard.Press(Insert)
+        Screen.Paint('Should close the app')
     ";
     App::new().size(Size::new(80, 15)).debug_script(script).desktop(MyDesktop::new()).command_bar().run().unwrap();
 }
@@ -669,12 +669,12 @@ fn check_on_close_allow() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with menus)')
-        CheckHash(0xAB06844D69595285)
-        Key.Pressed(Escape)
-        Paint('Exit from app')
-        CheckHash(0xD156AD73229C5DB6)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with menus)')
+        Screen.Assert(0xAB06844D69595285)
+        Keyboard.Press(Escape)
+        Screen.Paint('Exit from app')
+        Screen.Assert(0xD156AD73229C5DB6)
     ";
     App::new().size(Size::new(40, 6)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }
@@ -697,9 +697,9 @@ fn check_commands_ignored() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state (with menus)')
-        CheckHash(0xAB06844D69595285)
+        { screen.visible = false }
+        Screen.Paint('Initial state (with menus)')
+        Screen.Assert(0xAB06844D69595285)
     ";
     App::new().size(Size::new(40, 6)).debug_script(script).desktop(MyDesktop::new()).run().unwrap();
 }

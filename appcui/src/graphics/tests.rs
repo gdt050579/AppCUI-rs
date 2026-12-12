@@ -1707,6 +1707,25 @@ fn check_color_as_color_index() {
     assert_eq!(Color::Yellow.as_color_index(), 14);
     assert_eq!(Color::White.as_color_index(), 15);
     assert_eq!(Color::Transparent.as_color_index(), 16);
+    #[cfg(feature = "TRUE_COLORS")]
+    {
+        // Channels at 64 do not set a bit. 65 does. 195 stays dark. 196 sets the bright bit.
+        assert_eq!(Color::RGB(0, 0, 0).as_color_index(), 0);
+        assert_eq!(Color::RGB(64, 64, 64).as_color_index(), 0);
+        assert_eq!(Color::RGB(65, 0, 0).as_color_index(), 0b0100);
+        assert_eq!(Color::RGB(0, 65, 0).as_color_index(), 0b0010);
+        assert_eq!(Color::RGB(0, 0, 65).as_color_index(), 0b0001);
+        assert_eq!(Color::RGB(65, 65, 0).as_color_index(), 0b0110);
+        assert_eq!(Color::RGB(65, 0, 65).as_color_index(), 0b0101);
+        assert_eq!(Color::RGB(0, 65, 65).as_color_index(), 0b0011);
+        assert_eq!(Color::RGB(65, 65, 65).as_color_index(), 0b0111);
+        assert_eq!(Color::RGB(195, 195, 195).as_color_index(), 0b0111);
+        assert_eq!(Color::RGB(196, 0, 0).as_color_index(), 0b1100);
+        assert_eq!(Color::RGB(0, 196, 0).as_color_index(), 0b1010);
+        assert_eq!(Color::RGB(0, 0, 196).as_color_index(), 0b1001);
+        assert_eq!(Color::RGB(196, 196, 196).as_color_index(), 0b1111);
+        assert_eq!(Color::RGB(255, 255, 255).as_color_index(), 0b1111);
+    }
 }
 
 #[test]
@@ -1734,6 +1753,35 @@ fn check_color_to_rgb() {
         assert_eq!(Color::RGB(255, 128, 0).to_rgb(), Some((255, 128, 0)));
         assert_eq!(Color::RGB(1, 2, 3).to_rgb(), Some((1, 2, 3)));
         assert_eq!(Color::RGB(255, 255, 255).to_rgb(), Some((255, 255, 255)));
+    }
+}
+
+#[test]
+fn check_color_as_rgb() {
+    // Without TRUE_COLORS every color returns None. With it, only Color::RGB yields a triple.
+    assert_eq!(Color::Black.as_rgb(), None);
+    assert_eq!(Color::DarkBlue.as_rgb(), None);
+    assert_eq!(Color::DarkGreen.as_rgb(), None);
+    assert_eq!(Color::Teal.as_rgb(), None);
+    assert_eq!(Color::DarkRed.as_rgb(), None);
+    assert_eq!(Color::Magenta.as_rgb(), None);
+    assert_eq!(Color::Olive.as_rgb(), None);
+    assert_eq!(Color::Silver.as_rgb(), None);
+    assert_eq!(Color::Gray.as_rgb(), None);
+    assert_eq!(Color::Blue.as_rgb(), None);
+    assert_eq!(Color::Green.as_rgb(), None);
+    assert_eq!(Color::Aqua.as_rgb(), None);
+    assert_eq!(Color::Red.as_rgb(), None);
+    assert_eq!(Color::Pink.as_rgb(), None);
+    assert_eq!(Color::Yellow.as_rgb(), None);
+    assert_eq!(Color::White.as_rgb(), None);
+    assert_eq!(Color::Transparent.as_rgb(), None);
+    #[cfg(feature = "TRUE_COLORS")]
+    {
+        assert_eq!(Color::RGB(0, 0, 0).as_rgb(), Some((0, 0, 0)));
+        assert_eq!(Color::RGB(255, 128, 0).as_rgb(), Some((255, 128, 0)));
+        assert_eq!(Color::RGB(1, 2, 3).as_rgb(), Some((1, 2, 3)));
+        assert_eq!(Color::RGB(255, 255, 255).as_rgb(), Some((255, 255, 255)));
     }
 }
 
@@ -3436,4 +3484,16 @@ fn check_sprite_rect() {
     s.draw_sprite(2, 1, &sprite);
     //s.print(false);
     assert_eq!(s.compute_hash(), 0x2E860C3ED8792281);
+}
+
+#[test]
+fn check_size_is_valid() {
+    assert!(!Size::ZERO.is_valid());
+    assert!(Size::new(1, 1).is_valid());
+    assert!(Size::new(1, 2).is_valid());
+    assert!(Size::new(2, 1).is_valid());
+    assert!(Size::new(2, 2).is_valid());
+    assert!(!Size::new(0, 0).is_valid());
+    assert!(!Size::new(0, 1).is_valid());
+    assert!(!Size::new(1, 0).is_valid());
 }

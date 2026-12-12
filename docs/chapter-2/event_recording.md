@@ -17,8 +17,8 @@ Once you do this, any program that uses AppCUI will enable a special hotkey `Ctr
 <img src="img/event_recorder.png" width=400/>
 
 You can use this window to perform the following actions:
-1. Add a new state (by typing its name and pressing `Enter`)—this will effectively add new `Paint` and `CheckHash` commands.
-2. Enable automated mode (via the shortcut `F9`). Enabling auto-record mode will effectively detect whenever the screen changes because of an action performed and automatically add `Paint` and `CheckHash` commands. It will also filter out all other raw events (related to keystrokes and the mouse).
+1. Add a new state (by typing its name and pressing `Enter`)—this will effectively add new `Paint` and `Screen.Assert` commands.
+2. Enable automated mode (via the shortcut `F9`). Enabling auto-record mode will effectively detect whenever the screen changes because of an action performed and automatically add `Paint` and `Screen.Assert` commands. It will also filter out all other raw events (related to keystrokes and the mouse).
 3. Clear all events recorded up to this moment (via the hotkey `F8`).
 
 The typical way of using this feature is as follows:

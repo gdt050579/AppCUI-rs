@@ -21,24 +21,24 @@ web-sys = { version = "0.3", features = [
     "Url",
     "KeyboardEvent",
     "WheelEvent",
-    "Worker", 
+    "Worker",
     "WebGlUniformLocation",
-    "Window", 
-    "Document", 
+    "Window",
+    "Document",
     "DomRect",
     "Navigator",
     "Clipboard",
-    "HtmlCanvasElement", 
+    "HtmlCanvasElement",
     "HtmlElement",
-    "CssStyleDeclaration", 
-    "WebGlRenderingContext", 
+    "CssStyleDeclaration",
+    "WebGlRenderingContext",
     "WebGl2RenderingContext",
-    "WebGlBuffer", 
-    "WebGlProgram", 
-    "WebGlShader", 
-    "WebGlTexture", 
-    "MouseEvent", 
-    "console", 
+    "WebGlBuffer",
+    "WebGlProgram",
+    "WebGlShader",
+    "WebGlTexture",
+    "MouseEvent",
+    "console",
     "CanvasRenderingContext2d",
     "TextMetrics"]}
 js-sys = "0.3"
@@ -197,8 +197,8 @@ name = "custom_desktop"
 path = "custom_desktop/main.rs"
 
 [[example]]
-name = "single_window"
-path = "single_window/main.rs"
+name = "main_window"
+path = "main_window/main.rs"
 
 [[example]]
 name = "frame_app"
@@ -321,6 +321,10 @@ name = "counter"
 path = "counter/main.rs"
 
 [[example]]
+name = "panic"
+path = "panic/main.rs"
+
+[[example]]
 name = "window_toolbar_button"
 path = "window_toolbar_button/main.rs"
 
@@ -340,6 +344,10 @@ path = "window_toolbar_single_choice/main.rs"
 [[example]]
 name = "threestatebox_types"
 path = "threestatebox_types/main.rs"
+
+[[example]]
+name = "togglebutton"
+path = "togglebutton/main.rs"
 
 [[example]]
 name = "ramit"
@@ -390,6 +398,10 @@ name = "vstackbarchart_editor"
 path = "vstackbarchart_editor/main.rs"
 
 [[example]]
+name = "hstackbarchart_editor"
+path = "hstackbarchart_editor/main.rs"
+
+[[example]]
 name = "hbarchart_editor"
 path = "hbarchart_editor/main.rs"
 
@@ -434,6 +446,14 @@ name = "window_guide"
 path = "window_guide/main.rs"
 
 [[example]]
+name = "palette"
+path = "palette/main.rs"
+
+[[example]]
+name = "palette_gray"
+path = "palette_gray/main.rs"
+
+[[example]]
 name = "panels_3d"
 path = "panels_3d/main.rs"
 
@@ -442,8 +462,16 @@ name = "hbarchart"
 path = "hbarchart/main.rs"
 
 [[example]]
+name = "vbarchart"
+path = "vbarchart/main.rs"
+
+[[example]]
 name = "vstackedbarchart"
 path = "vstackedbarchart/main.rs"
+
+[[example]]
+name = "hstackedbarchart"
+path = "hstackedbarchart/main.rs"
 
 [[example]]
 name = "piechart"
@@ -501,6 +529,17 @@ path = "booking_form/main.rs"
 name = "progressbar"
 path = "progressbar/main.rs"
 
+[[example]]
+name = "tap_the_numbers"
+path = "tap_the_numbers/main.rs"
+
+[[example]]
+name = "login"
+path = "login/main.rs"
+
+[[example]]
+name = "todo_list"
+path = "todo_list/main.rs"
 
 [lints]
 workspace = true

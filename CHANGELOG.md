@@ -5,6 +5,153 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [0.5.13] - 2026-12-07
+
+### Added
+- **SceneApp**: a new application mode, `App::scene_app(shared_data)`, for games, menus, kiosks and
+  visualisations. The application is a set of scenes; exactly one is visible and active at a time
+  and receives all callbacks, and it paints the terminal itself. Everything lives in the new
+  `appcui::scene` module (re-exported by the prelude):
+  - `Scene<D, S>` trait with `on_init`, `on_enter`, `on_exit`, `on_close`, `on_update`,
+    `on_key_pressed`, `on_mouse_event`, `on_resize` and a required `on_paint`;
+  - `Context<D, S>`: `data()` / `data_mut()` for the shared data, `goto_scene(...)`,
+    `scene_size()` and `close()`. `goto_scene` and `close` take effect after the current callback
+    returns;
+  - `SharedData` and `SceneType` traits, with the `#[derive(SharedData)]` and
+    `#[derive(SceneType)]` proc-macros (`appcui_proc_macro`);
+  - `SceneSize`: `Terminal`, `Fixed(Size)`, `Fit(Size)` (largest whole multiple of a base size) and
+    `AspectRatio(w, h)`. The scene is centered, drawing is clipped to it, and mouse positions are
+    scene-local;
+  - builder options: `scene`, `start_scene`, `fps` (1..=120, default 30), `scene_size`,
+    `clear_char`, `auto_close` (`Escape` closes the app, on by default) and the usual terminal
+    options. `run()` returns `ErrorKind::InvalidParameter` / `InitializationFailure` for an
+    incomplete or invalid setup (missing start scene, missing or duplicate scene, zero size);
+  - closing (`ctx.close()`, `Escape`, desktop close) calls `on_exit` on the active scene, then
+    `on_close` on every scene that was entered.
+- new example: `tap_the_numbers`, a small three-scene game that uses `SceneSize::AspectRatio`.
+- documentation: rustdoc for the `scene` module and every `SceneAppBuilder` method.
+
+### Fixed
+- Mouse wheel events are no longer dropped while a mouse button is held down on a control. The
+  control that has the mouse locked (the one that received `MouseEvent::Pressed`) now receives
+  `MouseEvent::Wheel` the same way it receives `Drag` and `Released`, even when the cursor is
+  over another control. This makes "drag to select, then scroll to extend the selection" possible.
+  Wheel events are still ignored while the AppBar or CommandBar has the mouse locked. Closes #322.
+
+## [0.5.12] - 2026-12-04
+ 
+### Added
+- **HStackedBarChart** control: horizontal stacked bar chart where each row (a stack) is made of
+  several segments, with positive values growing to the right of zero and negative values to the
+  left (closes #254). Generic over any numeric type; stacks are built with `BarsStackBuilder` (or
+  from plain values / arrays), the same types used by `VStackedBarChart`. Supports:
+  - scale modes (`FromZero`, `FitData`, `Fixed`, `FromZeroMinRange`, `Percentage`);
+  - Y axis labels (none, index, stack labels, or custom spans) and an X axis with grid and step;
+  - vertical scrolling by keyboard (`Home`/`End`, `Ctrl+Up`/`Ctrl+Down`), scrollbar and mouse wheel;
+  - selection of a whole stack (`Up`/`Down`, double click) or of a segment (`Left`/`Right`, click),
+    and the `DimBarsOnSelection` flag;
+  - hover tooltips, number and percentage formatting, and `ShowZeroLineOnXAxis`;
+  - the `on_stack_selected` / `on_cell_selected` / `on_clear_selection` events
+    (`HStackedBarChartEvents`).
+  Created with `HStackedBarChart::new` or `hstackedbarchart!`.
+- `hstackedbarchart!` proc-macro (`appcui_proc_macro` 0.3.12), together with the
+  `HStackedBarChartEvents` event trait wiring for windows, modal windows and the main window.
+- `Screen.Repaint()` debug script command: repaints the virtual screen without printing it.
+- `BENCHMARKS` feature: collects run and screen update timings, available through
+  `App::statistics()`.
+- `benchmark` tool (new workspace member, not published) with scenarios for surfaces, controls and
+  real terminal backends, and the predefined `normal`, `full-screen`, `complex` and `extreme`
+  suites (#181).
+- new examples: `hstackedbarchart` and `hstackbarchart_editor`.
+- documentation: a `HStackedBarChart` chapter and gallery entry, a Benchmarks chapter, a Benchmarks
+  section in the README, and more rustdoc for `MainWindow` and the proc-macros.
+- **Settings block** for debug scripts: an optional `{ ... }` block at the very start of a script
+  that is read once, before any command runs. Entries are `key = value`, separated by commas or new
+  lines (a trailing comma is allowed), and comment lines (`//`, `#`, `;`) are accepted inside it:
+  - `screen.visible` (`true` | `false`, default `true`): when `false`, `Screen.Paint` does nothing;
+  - `screen.output` (`ansi` | `text`, default `ansi`): `text` prints the screen and the `[Error]`
+    lines without any escape sequences (useful when the output goes to a file);
+  - `assert.policy` (`panic` | `print` | `ignore`, default `panic`): what happens when a
+    `Screen.Assert`, `Cursor.Assert` or `Clipboard.Assert` fails. `ignore` skips all assertion
+    work (no hash is computed).
+  In scripts built with `format!`, the braces of the block must be escaped as `{{` and `}}`.
+- documentation: a "Settings" section in the debug scenarios chapter.
+### Changed
+- **Breaking:** the debug backend script language (`App::new().debug_script(...)`) was redesigned
+  so that every command is `Class.Verb(args)`. The old names are **no longer accepted**:
+  | Old command | New command |
+  | --- | --- |
+  | `Mouse.Hold` | `Mouse.Press` |
+  | `Mouse.Wheel` | `Mouse.Scroll` |
+  | `Key.Pressed` | `Keyboard.Press` |
+  | `Key.TypeText` | `Keyboard.TypeText` |
+  | `Key.Modifier` | `Keyboard.SetModifiers` |
+  | `Paint` | `Screen.Paint` |
+  | `CheckHash` | `Screen.Assert` |
+  | `CheckCursor(x,y)` / `CheckCursor(hidden)` | `Cursor.Assert(x,y)` / `Cursor.Assert(hidden)` (`false` is no longer accepted, use `hidden`) |
+  | `CheckClipboardText` | `Clipboard.Assert` |
+  | `Resize` | `Terminal.Resize` |
+  `Mouse.Click`, `Mouse.DoubleClick`, `Mouse.Move`, `Mouse.Drag`, `Mouse.Release`,
+  `Clipboard.SetText` and `Clipboard.Clear` keep their names.
+- **Breaking:** the script-wide commands `Paint.Enable(...)` and `Error.Disable(...)`
+  were removed. They are replaced by a settings block (see **Added**):
+  | Old command | New setting |
+  | --- | --- |
+  | `Paint.Enable(false)` | `screen.visible = false` |
+  | `Paint.Enable(true)` | `screen.visible = true` (the default) |
+  | `Error.Disable(true)` | `assert.policy = print` (the boolean sense is inverted: migrate by hand) |
+  | `Error.Disable(false)` | `assert.policy = panic` (the default) |
+- Command parameters that are words (mouse buttons, scroll directions and booleans) are now case
+  insensitive.
+- The event recorder (`record_events`) writes scripts with the new command names.
+- The CrossTerm backend reuses its screen buffer on resize instead of allocating a new one.
+- `appcui_proc_macro` bumped to 0.3.12.
+### Fixed
+- Typos in several debug script error messages.
+- documentation: typos and wording in several event loop chapters (by @klaudiakosior in #318).
+
+## [0.5.11] - 2026-11-26
+ 
+### Added
+- **Terminal restore on panic**: a panic hook restores the terminal (screen, cursor, mouse reporting,
+  palette) before the panic message is printed. On a normal exit the same restore path runs.
+  Each backend provides its own restorer: Windows Console, Windows VT, Termios, NCurses and
+  CrossTerm. New example: `panic` (closes #300).
+- **Palettes** for the 16 named colors (closes #306):
+  - `Palette` (`Terminal`, `BuiltIn`, `Custom`) and `ColorPalette` (`built_in()`, `from_pairs(...)`)
+    in `appcui::backend`;
+  - the `palette(...)` and `palette_as_rgb(...)` application builder methods;
+  - supported by Windows Console, Windows VT, Termios and CrossTerm (NCurses and the Web Terminal
+    ignore the palette). Termios and CrossTerm reset the palette with OSC 104 on exit;
+  - new examples: `palette` and `palette_gray`.
+- **MainWindow**: a borderless window with no title and no close button that fills the desktop and
+  is used with `App::main_window(...)`. Adds the `MainWindowControl` marker trait, the
+  `#[MainWindow]` proc-macro attribute and the event-trait wiring for all controls (#313).
+- `window::Type::Borderless`: a title bar without a surrounding frame and without inner margins.
+  The title is left-aligned and the toolbar items (tag, hotkey, buttons) are placed on the right
+  (closes #311, #312).
+- `window::Flags::NoTitle`: hides the title text while keeping the frame, close button, tag and
+  hotkey. `window!` accepts `Borderless` and `NoTitle`.
+- `Themes::HighContrast`, a high-contrast predefined theme (black surfaces, white text, yellow and
+  aqua accents) by @emreocell in #303 (#309).
+- documentation: a `MainWindow` chapter, palette sections in the application and backend chapters,
+  a refreshed event-loop `Window` chapter and a `HighContrast` entry in the predefined themes.
+### Changed
+- **Breaking:** `App::single_window` is renamed `App::main_window`, and `SingleWindowAppBuilder`
+  is renamed `MainWindowAppBuilder`. The window must implement `MainWindowControl`
+  (use `MainWindow` or `#[MainWindow]`).
+- **Breaking:** `color_schema(bool)` is removed from the application builders; use `palette(...)`
+  and `palette_as_rgb(...)`. `palette_as_rgb(true)` with `Palette::Terminal` makes `run()` return
+  `ErrorKind::InvalidParameter`.
+- Window tab, hotkey and title colors are now computed per window type (including `Borderless`).
+- Internal: Windows console code split into `console` and `console_restorer`;
+  `Backend::on_close` replaced by `take_restorer`.
+- `appcui_proc_macro` bumped to 0.3.11.
+### Fixed
+- The Windows console palette is restored on exit (only the palette, not the whole console state).
+- Several Termios and CrossTerm fixes found while adding palette support.
+- Various compiler and Clippy warnings.
+
 ## [0.5.10] - 2026-11-20
 
 ### Added
@@ -328,6 +475,9 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.13]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.13
+[0.5.12]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.12
+[0.5.11]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.11
 [0.5.10]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.10
 [0.5.9]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.9
 [0.5.8]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.8

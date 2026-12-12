@@ -4,6 +4,8 @@ use super::super::SystemEventReader;
 use super::input::Input;
 use crate::backend::utils::AnsiFlags;
 use crate::backend::utils::AnsiFormatter;
+use crate::backend::RestoreReason;
+use crate::backend::TerminalRestorer;
 use crate::graphics::*;
 use crate::system::Error;
 use crate::system::SystemEvent;
@@ -12,23 +14,55 @@ use std::sync::mpsc::Sender;
 pub struct WindowsVTTerminal {
     console: win32::Console,
     ansi_formatter: AnsiFormatter,
+    restorer: Option<Box<dyn TerminalRestorer>>,
+}
+
+struct WindowsVTTerminalRestorer {
+    restorer: Option<Box<win32::ConsoleRestorer>>,
+    palette_changed: bool,
+}
+
+impl TerminalRestorer for WindowsVTTerminalRestorer {
+    fn restore(mut self: Box<Self>, reason: RestoreReason) {
+        let mut af = AnsiFormatter::new(256, AnsiFlags::None);
+        af.clear();
+        if reason == RestoreReason::Normal {
+            af.reset_screen();
+        }
+        if self.palette_changed {
+            af.reset_palette();
+        }
+        af.disable_mouse_events();
+        af.execute();
+        if let Some(restorer) = self.restorer.take() {
+            restorer.restore(reason);
+        }
+    }
 }
 
 impl WindowsVTTerminal {
     pub(crate) fn new(builder: &crate::system::InternalBuilder, sender: Sender<SystemEvent>) -> Result<Self, Error> {
-        let console = win32::Console::new(builder, true)?;
+        let (console, restorer) = win32::Console::new(builder, true)?;
         let input_console = console.clone();
+        let palette_changed = builder.is_palette_changed();
+        let mut ansi_formatter = AnsiFormatter::new(
+            16384,
+            if builder.use_rgb_for_palette {
+                AnsiFlags::None
+            } else {
+                AnsiFlags::Use16ColorSchema
+            },
+        );
+        ansi_formatter.set_palette(builder.palette);
+        ansi_formatter.execute();
         Input::new(input_console).start(sender);
         Ok(WindowsVTTerminal {
             console,
-            ansi_formatter: AnsiFormatter::new(
-                16384,
-                if builder.use_color_schema {
-                    AnsiFlags::Use16ColorSchema
-                } else {
-                    AnsiFlags::None
-                },
-            ),
+            ansi_formatter,
+            restorer: Some(Box::new(WindowsVTTerminalRestorer {
+                restorer: Some(Box::new(restorer)),
+                palette_changed,
+            })),
         })
     }
 }
@@ -40,13 +74,6 @@ impl Backend for WindowsVTTerminal {
     fn on_resize(&mut self, new_size: Size) {
         self.console.on_resize(new_size);
     }
-    fn on_close(&mut self) {
-        self.ansi_formatter.clear();
-        self.ansi_formatter.reset_screen();
-        self.ansi_formatter.disable_mouse_events();
-        self.ansi_formatter.execute();
-        self.console.on_close();
-    }    
     fn update_screen(&mut self, surface: &Surface) {
         // println!("Update the screen: capacity: {}, size: {:?}, region: {:?}, surface_size: {:?}",self.chars.len(),self.size,self.visible_region,surface.size);
         // safety check --> surface size should be the same as self.width/height size
@@ -58,6 +85,9 @@ impl Backend for WindowsVTTerminal {
         let top = self.console.visible_region().top as i32;
         self.ansi_formatter.render(surface, Point::new(0, top));
         self.ansi_formatter.execute();
+    }
+    fn take_restorer(&mut self) -> Option<Box<dyn TerminalRestorer>> {
+        self.restorer.take()
     }
     #[inline(always)]
     fn size(&self) -> Size {

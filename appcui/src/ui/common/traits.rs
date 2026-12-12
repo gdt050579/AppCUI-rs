@@ -52,6 +52,7 @@ use crate::{
         usagechart::events::UsageChartEvents,
         heatmap::events::GenericHeatMapEvents,
         vstackedbarchart::events::GenericVStackedBarChartEvents,
+        hstackedbarchart::events::GenericHStackedBarChartEvents,
     },
 };
 
@@ -277,6 +278,7 @@ pub trait Control:
     + UsageChartEvents
     + GenericHeatMapEvents
     + GenericVStackedBarChartEvents
+    + GenericHStackedBarChartEvents
 {
 }
 
@@ -284,6 +286,8 @@ pub trait Control:
 pub trait DesktopControl {}
 /// Marker implemented by [`struct@crate::ui::Window`].
 pub trait WindowControl {}
+/// Marker implemented by [`struct@crate::ui::MainWindow`].
+pub trait MainWindowControl {}
 /// Marker for controls that are not windows (used to restrict generic APIs).
 pub trait NotWindow {}
 /// Marker for controls that are not the desktop.

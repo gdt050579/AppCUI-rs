@@ -54,35 +54,35 @@ enum Command {
     MouseWheel(MouseWheel),
     MouseClick(MouseClick),
     MouseDrag(MouseDrag),
-    Paint(PaintCommand),
-    CheckHash(u64),
+    ScreenPaint(PaintCommand),
+    ScreenAssert(u64),
 }
 impl Display for Command {
     fn fmt(&self, f: &mut Formatter<'_>) -> Result {
         let var_name = match self {
             Command::KeyPressed(cmd) => {
                 if cmd.times > 1 {
-                    write!(f, "Key.Pressed({},{})\n", cmd.key, cmd.times)
+                    write!(f, "Keyboard.Press({},{})\n", cmd.key, cmd.times)
                 } else {
-                    write!(f, "Key.Pressed({})\n", cmd.key)
+                    write!(f, "Keyboard.Press({})\n", cmd.key)
                 }
             }
-            Command::Resize(sz) => write!(f, "Resize({},{})\n", sz.width, sz.height),
+            Command::Resize(sz) => write!(f, "Terminal.Resize({},{})\n", sz.width, sz.height),
             Command::MouseMove(cmd) => write!(f, "Mouse.Move({},{})\n", cmd.x, cmd.y),
-            Command::MouseHold(cmd) => write!(f, "Mouse.Hold({},{},{})\n", cmd.x, cmd.y, cmd.button.name()),
+            Command::MouseHold(cmd) => write!(f, "Mouse.Press({},{},{})\n", cmd.x, cmd.y, cmd.button.name()),
             Command::MouseRelease(cmd) => write!(f, "Mouse.Release({},{},left)\n", cmd.x, cmd.y),
             Command::MouseClick(cmd) => write!(f, "Mouse.Click({},{},{})\n", cmd.x, cmd.y, cmd.button.name()),
             Command::MouseDrag(cmd) => write!(f, "Mouse.Drag({},{},{},{})\n", cmd.x1, cmd.y1, cmd.x2, cmd.y2),
 
             Command::MouseWheel(cmd) => {
                 if cmd.times > 1 {
-                    write!(f, "Mouse.Wheel({},{},{},{})\n", cmd.x, cmd.y, cmd.dir.name(), cmd.times)
+                    write!(f, "Mouse.Scroll({},{},{},{})\n", cmd.x, cmd.y, cmd.dir.name(), cmd.times)
                 } else {
-                    write!(f, "Mouse.Wheel({},{},{})\n", cmd.x, cmd.y, cmd.dir.name())
+                    write!(f, "Mouse.Scroll({},{},{})\n", cmd.x, cmd.y, cmd.dir.name())
                 }
             }
-            Command::Paint(cmd) => write!(f, "Paint('{}')\n", cmd.state_name),
-            Command::CheckHash(hash) => write!(f, "CheckHash(0x{:x})\n", hash),
+            Command::ScreenPaint(cmd) => write!(f, "Screen.Paint('{}')\n", cmd.state_name),
+            Command::ScreenAssert(hash) => write!(f, "Screen.Assert(0x{:x})\n", hash),
         };
         var_name
     }
@@ -105,11 +105,11 @@ impl EventRecorder {
     pub(super) fn save(&self) {
         let mut content = String::with_capacity(self.commands.len() * 32);
         let mut step = String::with_capacity(256);
-        content.push_str("Paint.Enable(false)\n");
+        content.push_str("{ screen.visible = false }\n");
         for cmd in &self.commands {
             step += cmd.to_string().as_str();
             match cmd {
-                Command::CheckHash(_) => {
+                Command::ScreenAssert(_) => {
                     // we need at least one check hash
                     content += step.as_str();
                     step.clear();
@@ -147,10 +147,10 @@ impl EventRecorder {
             self.last_hash = hash;
             self.state_id += 1;
             let state_id = self.state_id;
-            self.commands.push(Command::Paint(PaintCommand {
+            self.commands.push(Command::ScreenPaint(PaintCommand {
                 state_name: format!("State_{}", state_id),
             }));
-            self.commands.push(Command::CheckHash(hash));
+            self.commands.push(Command::ScreenAssert(hash));
         }
     }
     fn compute_surface_hash(surface: &Surface) -> u64 {
@@ -369,8 +369,8 @@ impl EventRecorder {
                         }
                         key!("Enter") => {
                             self.state_id += 1;
-                            self.commands.push(Command::Paint(PaintCommand { state_name }));
-                            self.commands.push(Command::CheckHash(EventRecorder::compute_surface_hash(surface)));
+                            self.commands.push(Command::ScreenPaint(PaintCommand { state_name }));
+                            self.commands.push(Command::ScreenAssert(EventRecorder::compute_surface_hash(surface)));
                             return;
                         }
                         key!("F8") => {

@@ -16,6 +16,7 @@ impl Display for Size {
 }
 
 impl Size {
+    pub const ZERO: Size = Size { width: 0, height: 0 };
     /// Creates a new `Size` with the specified width and height.
     pub fn new(width: u32, height: u32) -> Size {
         Size { width, height }
@@ -41,6 +42,10 @@ impl Size {
             width: self.width.saturating_sub(value),
             height: self.height.saturating_sub(value),
         }
+    }
+    /// Checks if the size is valid (width and height are greater than 0).
+    pub fn is_valid(&self) -> bool {
+        self.width > 0 && self.height > 0
     }
 }
 

@@ -1014,18 +1014,18 @@ mod document_folds_tests {
 #[test]
 fn check_write_text() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.TypeText('XY')
-        Paint('XY typed before abc')
-        CheckHash(0x38F54E78C45F2DC2)
-        CheckCursor(4,2)
-        Key.Pressed(Enter)
-        Key.Pressed(Tab)
-        Key.TypeText('Z')
-        Paint('new line, tab, then Z before abc')
-        CheckHash(0x872BEE4789E488E4)
-        CheckCursor(7,3)
+        Keyboard.TypeText('XY')
+        Screen.Paint('XY typed before abc')
+        Screen.Assert(0x38F54E78C45F2DC2)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Tab)
+        Keyboard.TypeText('Z')
+        Screen.Paint('new line, tab, then Z before abc')
+        Screen.Assert(0x872BEE4789E488E4)
+        Cursor.Assert(7,3)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1042,23 +1042,23 @@ fn check_write_text() {
 #[test]
 fn check_backspace_and_delete() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(End)
-        Key.Pressed(Backspace)
-        Paint('c deleted')
-        CheckHash(0xA0BA2C43220F049E)
-        CheckCursor(4,2)
-        Key.Pressed(Delete)
-        Paint('first two lines joined')
-        CheckHash(0xB6C8B2E587DB5C7E)
-        CheckCursor(4,2)
-        Key.Pressed(Down)
-        Key.Pressed(Home)
-        Key.Pressed(Backspace)
-        Paint('all lines joined')
-        CheckHash(0x91B19C4CD8EC24DE)
-        CheckCursor(7,2)
+        Keyboard.Press(End)
+        Keyboard.Press(Backspace)
+        Screen.Paint('c deleted')
+        Screen.Assert(0xA0BA2C43220F049E)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Delete)
+        Screen.Paint('first two lines joined')
+        Screen.Assert(0xB6C8B2E587DB5C7E)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Down)
+        Keyboard.Press(Home)
+        Keyboard.Press(Backspace)
+        Screen.Paint('all lines joined')
+        Screen.Assert(0x91B19C4CD8EC24DE)
+        Cursor.Assert(7,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1075,18 +1075,18 @@ fn check_backspace_and_delete() {
 #[test]
 fn check_delete_words() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Ctrl+Right)
-        Key.Pressed(Ctrl+Delete)
-        Paint('two deleted')
-        CheckHash(0xD58702B0266D90F6)
-        CheckCursor(6,2)
-        Key.Pressed(End)
-        Key.Pressed(Ctrl+Backspace)
-        Paint('three deleted')
-        CheckHash(0x8A9F450308519AE4)
-        CheckCursor(6,2)
+        Keyboard.Press(Ctrl+Right)
+        Keyboard.Press(Ctrl+Delete)
+        Screen.Paint('two deleted')
+        Screen.Assert(0xD58702B0266D90F6)
+        Cursor.Assert(6,2)
+        Keyboard.Press(End)
+        Keyboard.Press(Ctrl+Backspace)
+        Screen.Paint('three deleted')
+        Screen.Assert(0x8A9F450308519AE4)
+        Cursor.Assert(6,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1103,26 +1103,26 @@ fn check_delete_words() {
 #[test]
 fn check_crlf_line_break() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(End)
-        Key.Pressed(Delete)
-        Paint('the CRLF is deleted at once')
-        CheckHash(0x5422859A30D65624)
-        CheckCursor(4,2)
-        Key.Pressed(Enter)
-        Paint('Enter inserts a CRLF')
-        CheckHash(0x11A5B35C8EFD29E4)
-        CheckCursor(2,3)
-        Key.Pressed(Left)
-        Paint('one Left goes back over the CRLF')
-        CheckHash(0x11A5B35C8EFD29E4)
-        CheckCursor(4,2)
-        Key.Pressed(Right)
-        Key.Pressed(Backspace)
-        Paint('one Backspace removes the CRLF')
-        CheckHash(0x5422859A30D65624)
-        CheckCursor(4,2)
+        Keyboard.Press(End)
+        Keyboard.Press(Delete)
+        Screen.Paint('the CRLF is deleted at once')
+        Screen.Assert(0x5422859A30D65624)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Enter)
+        Screen.Paint('Enter inserts a CRLF')
+        Screen.Assert(0x11A5B35C8EFD29E4)
+        Cursor.Assert(2,3)
+        Keyboard.Press(Left)
+        Screen.Paint('one Left goes back over the CRLF')
+        Screen.Assert(0x11A5B35C8EFD29E4)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Right)
+        Keyboard.Press(Backspace)
+        Screen.Paint('one Backspace removes the CRLF')
+        Screen.Assert(0x5422859A30D65624)
+        Cursor.Assert(4,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1139,18 +1139,18 @@ fn check_crlf_line_break() {
 #[test]
 fn check_overwrite_and_replace_selection() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Shift+Ctrl+Right)
-        Key.TypeText('bye ')
-        Paint('selection replaced by bye')
-        CheckHash(0xD14AD9C96E3AEB0C)
-        CheckCursor(6,2)
-        Key.Pressed(Insert)
-        Key.TypeText('W')
-        Paint('overwrite: w replaced by W')
-        CheckHash(0xD1BFA590AE7E34EC)
-        CheckCursor(7,2)
+        Keyboard.Press(Shift+Ctrl+Right)
+        Keyboard.TypeText('bye ')
+        Screen.Paint('selection replaced by bye')
+        Screen.Assert(0xD14AD9C96E3AEB0C)
+        Cursor.Assert(6,2)
+        Keyboard.Press(Insert)
+        Keyboard.TypeText('W')
+        Screen.Paint('overwrite: w replaced by W')
+        Screen.Assert(0xD1BFA590AE7E34EC)
+        Cursor.Assert(7,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1167,18 +1167,18 @@ fn check_overwrite_and_replace_selection() {
 #[test]
 fn check_indent_and_outdent() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Shift+Down)
-        Key.Pressed(Shift+Right)
-        Key.Pressed(Tab)
-        Paint('first two lines indented, selection kept')
-        CheckHash(0xAC04AEFAA85DF507)
-        CheckCursor(7,3)
-        Key.Pressed(Shift+Tab)
-        Paint('back to no indentation')
-        CheckHash(0x6680168930FD4F57)
-        CheckCursor(3,3)
+        Keyboard.Press(Shift+Down)
+        Keyboard.Press(Shift+Right)
+        Keyboard.Press(Tab)
+        Screen.Paint('first two lines indented, selection kept')
+        Screen.Assert(0xAC04AEFAA85DF507)
+        Cursor.Assert(7,3)
+        Keyboard.Press(Shift+Tab)
+        Screen.Paint('back to no indentation')
+        Screen.Assert(0x6680168930FD4F57)
+        Cursor.Assert(3,3)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1195,26 +1195,26 @@ fn check_indent_and_outdent() {
 #[test]
 fn check_copy_cut_paste() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Ctrl+C)
-        Key.Pressed(Ctrl+End)
-        Key.Pressed(Ctrl+Shift+V)
-        Paint('first line copied and pasted at the end')
-        CheckHash(0xED8FB3E70117A528)
-        CheckCursor(2,4)
-        Key.Pressed(Ctrl+Home)
-        Key.Pressed(Ctrl+X)
-        Paint('first line cut')
-        CheckHash(0xED98C9AD75534016)
-        CheckCursor(2,2)
-        Key.Pressed(Shift+End)
-        Key.Pressed(Ctrl+X)
-        Key.Pressed(Ctrl+End)
-        Key.Pressed(Ctrl+Shift+V)
-        Paint('selection cut and pasted on the second line')
-        CheckHash(0x249A6178AE8B43FE)
-        CheckCursor(13,3)
+        Keyboard.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.Press(Ctrl+Shift+V)
+        Screen.Paint('first line copied and pasted at the end')
+        Screen.Assert(0xED8FB3E70117A528)
+        Cursor.Assert(2,4)
+        Keyboard.Press(Ctrl+Home)
+        Keyboard.Press(Ctrl+X)
+        Screen.Paint('first line cut')
+        Screen.Assert(0xED98C9AD75534016)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Shift+End)
+        Keyboard.Press(Ctrl+X)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.Press(Ctrl+Shift+V)
+        Screen.Paint('selection cut and pasted on the second line')
+        Screen.Assert(0x249A6178AE8B43FE)
+        Cursor.Assert(13,3)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1231,26 +1231,26 @@ fn check_copy_cut_paste() {
 #[test]
 fn check_multiple_carets() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Right)
-        Key.Modifier(Alt)
+        Keyboard.Press(Right)
+        Keyboard.SetModifiers(Alt)
         Mouse.Click(3,3,left)
         Mouse.Click(3,4,left)
-        Key.Modifier(None)
-        Key.TypeText('-')
-        Paint('- typed on every line')
-        CheckHash(0x86BDAA19FEA74175)
-        CheckCursor(4,4)
-        Key.Pressed(Ctrl+C)
-        Key.Pressed(Ctrl+Shift+V)
-        Paint('every caret pasted its own line')
-        CheckHash(0xFEBD8AC9F060B8D4)
-        CheckCursor(7,4)
-        Key.Pressed(Backspace,4)
-        Paint('back to the initial text')
-        CheckHash(0x7473547AB4FFDDD4)
-        CheckCursor(3,4)
+        Keyboard.SetModifiers(None)
+        Keyboard.TypeText('-')
+        Screen.Paint('- typed on every line')
+        Screen.Assert(0x86BDAA19FEA74175)
+        Cursor.Assert(4,4)
+        Keyboard.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+Shift+V)
+        Screen.Paint('every caret pasted its own line')
+        Screen.Assert(0xFEBD8AC9F060B8D4)
+        Cursor.Assert(7,4)
+        Keyboard.Press(Backspace,4)
+        Screen.Paint('back to the initial text')
+        Screen.Assert(0x7473547AB4FFDDD4)
+        Cursor.Assert(3,4)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1267,13 +1267,13 @@ fn check_multiple_carets() {
 #[test]
 fn check_show_spaces_and_tabs() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Down,2)
-        Key.Pressed(End)
-        Paint('dots for spaces, indentation guides for tabs and spaces, inner tab as arrow')
-        CheckHash(0xF6CB365041BAD7E1)
-        CheckCursor(16,4)
+        Keyboard.Press(Down,2)
+        Keyboard.Press(End)
+        Screen.Paint('dots for spaces, indentation guides for tabs and spaces, inner tab as arrow')
+        Screen.Assert(0xF6CB365041BAD7E1)
+        Cursor.Assert(16,4)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1294,27 +1294,27 @@ fn check_show_spaces_and_tabs() {
 #[test]
 fn check_keys_without_shortcut() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(End)
-        Key.Pressed(Shift+Backspace)
-        Paint('Shift+Backspace works as Backspace')
-        CheckHash(0x6BF58166C16B3E5B)
-        CheckCursor(14,2)
-        Key.Pressed(Ctrl+Shift+Backspace)
-        Paint('Ctrl+Shift+Backspace works as Ctrl+Backspace')
-        CheckHash(0xAA243D0AFFB41EC8)
-        CheckCursor(10,2)
-        Key.Pressed(Home)
-        Key.Pressed(Alt+Shift+Right)
-        Key.Pressed(Shift+Delete)
-        Paint('Alt+Shift+Right selected o, Shift+Delete cut it')
-        CheckHash(0xA447FEFE1E551D1F)
-        CheckCursor(2,2)
-        Key.Pressed(Shift+Insert)
-        Paint('Shift+Insert pasted o back')
-        CheckHash(0xAA243D0AFFB41EC8)
-        CheckCursor(3,2)
+        Keyboard.Press(End)
+        Keyboard.Press(Shift+Backspace)
+        Screen.Paint('Shift+Backspace works as Backspace')
+        Screen.Assert(0x6BF58166C16B3E5B)
+        Cursor.Assert(14,2)
+        Keyboard.Press(Ctrl+Shift+Backspace)
+        Screen.Paint('Ctrl+Shift+Backspace works as Ctrl+Backspace')
+        Screen.Assert(0xAA243D0AFFB41EC8)
+        Cursor.Assert(10,2)
+        Keyboard.Press(Home)
+        Keyboard.Press(Alt+Shift+Right)
+        Keyboard.Press(Shift+Delete)
+        Screen.Paint('Alt+Shift+Right selected o, Shift+Delete cut it')
+        Screen.Assert(0xA447FEFE1E551D1F)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Shift+Insert)
+        Screen.Paint('Shift+Insert pasted o back')
+        Screen.Assert(0xAA243D0AFFB41EC8)
+        Cursor.Assert(3,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1331,17 +1331,17 @@ fn check_keys_without_shortcut() {
 #[test]
 fn check_tab_inserts_spaces() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(End)
-        Key.Pressed(Tab)
-        Paint('two spaces up to the tab stop')
-        CheckHash(0x7CAC6907CC7787FB)
-        CheckCursor(6,2)
-        Key.Pressed(Backspace)
-        Paint('one space deleted')
-        CheckHash(0x91159EC9C5557473)
-        CheckCursor(5,2)
+        Keyboard.Press(End)
+        Keyboard.Press(Tab)
+        Screen.Paint('two spaces up to the tab stop')
+        Screen.Assert(0x7CAC6907CC7787FB)
+        Cursor.Assert(6,2)
+        Keyboard.Press(Backspace)
+        Screen.Paint('one space deleted')
+        Screen.Assert(0x91159EC9C5557473)
+        Cursor.Assert(5,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1358,14 +1358,14 @@ fn check_tab_inserts_spaces() {
 #[test]
 fn check_ctrl_v_paste() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
         Clipboard.SetText('xyz')
-        Key.Pressed(End)
-        Key.Pressed(Ctrl+V)
-        Paint('xyz pasted at once')
-        CheckHash(0x32B94048051672F8)
-        CheckCursor(7,2)
+        Keyboard.Press(End)
+        Keyboard.Press(Ctrl+V)
+        Screen.Paint('xyz pasted at once')
+        Screen.Assert(0x32B94048051672F8)
+        Cursor.Assert(7,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1382,12 +1382,12 @@ fn check_ctrl_v_paste() {
 #[test]
 fn check_blank_line_guides_with_word_wrap() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Alt+Z)
-        Paint('the blank line keeps the guide with word wrap')
-        CheckHash(0x14433BA685E1086C)
-        CheckCursor(2,2)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('the blank line keeps the guide with word wrap')
+        Screen.Assert(0x14433BA685E1086C)
+        Cursor.Assert(2,2)
     ";
     App::new()
         .size(Size::new(40, 10))
@@ -1436,20 +1436,20 @@ fn fold_app(script: &str) {
 #[test]
 fn check_fold_by_indentation() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Alt+F)
-        Paint('the block is folded')
-        CheckHash(0xAF49D879C81DE621)
-        CheckCursor(2,2)
-        Key.Pressed(Down)
-        Paint('down skips the hidden lines')
-        CheckCursor(2,3)
-        Key.Pressed(Up)
-        Key.Pressed(Alt+F)
-        Paint('the block is unfolded')
-        CheckHash(0x510166230BC86469)
-        CheckCursor(2,2)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('the block is folded')
+        Screen.Assert(0xAF49D879C81DE621)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Down)
+        Screen.Paint('down skips the hidden lines')
+        Cursor.Assert(2,3)
+        Keyboard.Press(Up)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('the block is unfolded')
+        Screen.Assert(0x510166230BC86469)
+        Cursor.Assert(2,2)
     ";
     fold_app(script);
 }
@@ -1457,18 +1457,18 @@ fn check_fold_by_indentation() {
 #[test]
 fn check_fold_from_inside_block() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Down,2)
-        Key.Pressed(Alt+F)
-        Paint('folded from a body line, the caret moves to the header')
-        CheckHash(0xAF49D879C81DE621)
-        CheckCursor(10,2)
-        Key.Pressed(Right)
-        Paint('right jumps over the hidden lines')
-        CheckCursor(2,3)
-        Key.Pressed(Left)
-        CheckCursor(10,2)
+        Keyboard.Press(Down,2)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('folded from a body line, the caret moves to the header')
+        Screen.Assert(0xAF49D879C81DE621)
+        Cursor.Assert(10,2)
+        Keyboard.Press(Right)
+        Screen.Paint('right jumps over the hidden lines')
+        Cursor.Assert(2,3)
+        Keyboard.Press(Left)
+        Cursor.Assert(10,2)
     ";
     fold_app(script);
 }
@@ -1476,14 +1476,14 @@ fn check_fold_from_inside_block() {
 #[test]
 fn check_fold_opens_on_enter() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Alt+F)
-        Key.Pressed(End)
-        Key.Pressed(Enter)
-        Paint('enter on a folded header opens the fold')
-        CheckHash(0xAECC6B9930F15AF9)
-        CheckCursor(2,3)
+        Keyboard.Press(Alt+F)
+        Keyboard.Press(End)
+        Keyboard.Press(Enter)
+        Screen.Paint('enter on a folded header opens the fold')
+        Screen.Assert(0xAECC6B9930F15AF9)
+        Cursor.Assert(2,3)
     ";
     fold_app(script);
 }
@@ -1491,21 +1491,21 @@ fn check_fold_opens_on_enter() {
 #[test]
 fn check_fold_markers() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Paint('markers next to the line numbers')
-        CheckHash(0xFC4C902BDF91A0CB)
-        CheckCursor(6,2)
+        Screen.Paint('markers next to the line numbers')
+        Screen.Assert(0xFC4C902BDF91A0CB)
+        Cursor.Assert(6,2)
         Mouse.Click(4,2,left)
-        Paint('click on the marker folds the block')
-        CheckHash(0xB2E764F800662A60)
-        CheckCursor(6,2)
+        Screen.Paint('click on the marker folds the block')
+        Screen.Assert(0xB2E764F800662A60)
+        Cursor.Assert(6,2)
         Mouse.Click(4,2,left)
-        Paint('click again unfolds it')
-        CheckHash(0xFC4C902BDF91A0CB)
+        Screen.Paint('click again unfolds it')
+        Screen.Assert(0xFC4C902BDF91A0CB)
         Mouse.DoubleClick(4,2,left)
-        Paint('a double click on the marker folds it too')
-        CheckHash(0xB2E764F800662A60)
+        Screen.Paint('a double click on the marker folds it too')
+        Screen.Assert(0xB2E764F800662A60)
     ";
     fold_app_with(script, Flags::ShowLineNumbers | Flags::ShowFoldMarkers);
 }
@@ -1513,12 +1513,12 @@ fn check_fold_markers() {
 #[test]
 fn check_fold_markers_without_line_numbers() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Alt+F)
-        Paint('only the marker column')
-        CheckHash(0x455FF2F7CB90112B)
-        CheckCursor(4,2)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('only the marker column')
+        Screen.Assert(0x455FF2F7CB90112B)
+        Cursor.Assert(4,2)
     ";
     fold_app_with(script, Flags::ShowFoldMarkers);
 }
@@ -1526,22 +1526,22 @@ fn check_fold_markers_without_line_numbers() {
 #[test]
 fn check_fold_outer_block_over_folded_inner_block() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         //Error.Disable(true)
-        Key.Pressed(Down)
-        Key.Pressed(Alt+F)
-        Key.Pressed(Down)
-        Key.Pressed(Alt+F)
-        Paint('both inner blocks are folded')
-        CheckHash(0xEBF39EC912FB9EF7)
-        Key.Pressed(Up,2)
-        Key.Pressed(Alt+F)
-        Paint('the outer block is folded too')
-        CheckHash(0xCB7A035E52A7D6D)
-        CheckCursor(2,2)
-        Key.Pressed(Alt+F)
-        Paint('the outer block is open, the first inner block stays folded')
-        CheckHash(0x44AC3275A2FE5F88)
+        Keyboard.Press(Down)
+        Keyboard.Press(Alt+F)
+        Keyboard.Press(Down)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('both inner blocks are folded')
+        Screen.Assert(0xEBF39EC912FB9EF7)
+        Keyboard.Press(Up,2)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('the outer block is folded too')
+        Screen.Assert(0xCB7A035E52A7D6D)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Alt+F)
+        Screen.Paint('the outer block is open, the first inner block stays folded')
+        Screen.Assert(0x44AC3275A2FE5F88)
     ";
     App::new()
         .size(Size::new(40, 10))

@@ -135,6 +135,7 @@ pub mod linechart;
 pub mod usagechart;
 pub mod heatmap;
 pub mod vstackedbarchart;
+pub mod hstackedbarchart;
 
 // re-export
 pub use common::ControlBase;
@@ -150,6 +151,7 @@ pub use label::Label;
 pub use panel::Panel;
 pub use window::Window;
 pub use window::ModalWindow;
+pub use window::MainWindow;
 pub use button::Button;
 pub use tab::Tab;
 pub use accordion::Accordion;
@@ -198,3 +200,4 @@ pub use markdown_composer::MarkdownComposer;
 pub use usagechart::UsageChart;
 pub use heatmap::HeatMap;
 pub use vstackedbarchart::VStackedBarChart;
+pub use hstackedbarchart::HStackedBarChart;

@@ -49,7 +49,9 @@ use crate::ui::{
     heatmap,
     heatmap::events::GenericHeatMapEvents,
     vstackedbarchart,
+    hstackedbarchart,
     vstackedbarchart::events::GenericVStackedBarChartEvents,
+    hstackedbarchart::events::GenericHStackedBarChartEvents,
 };
 
 #[derive(Copy, Clone)]
@@ -97,6 +99,7 @@ pub(crate) enum ControlEventData {
     UsageChart(usagechart::events::EventData),
     HeatMap(heatmap::events::EventData),
     VStackedBarChart(vstackedbarchart::events::EventData),
+    HStackedBarChart(hstackedbarchart::events::EventData),
 }
 
 pub(crate) struct ControlEvent {
@@ -284,6 +287,17 @@ impl ControlEvent {
                 }
                 vstackedbarchart::events::EventType::CellSelected { stack_index, cell_index } => {
                     GenericVStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
+                }
+            },
+            ControlEventData::HStackedBarChart(data) => match data.event_type {
+                hstackedbarchart::events::EventType::ClearSelection => {
+                    GenericHStackedBarChartEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id)
+                }
+                hstackedbarchart::events::EventType::StackSelected(index) => {
+                    GenericHStackedBarChartEvents::on_stack_selected(receiver, self.emitter.cast(), data.type_id, index)
+                }
+                hstackedbarchart::events::EventType::CellSelected { stack_index, cell_index } => {
+                    GenericHStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
                 }
             },
         }

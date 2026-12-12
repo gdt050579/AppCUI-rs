@@ -1,16 +1,15 @@
 use std::marker::PhantomData;
 use std::sync::Mutex;
 
-use crate::ui::common::traits::Control;
-use crate::ui::common::traits::NotModalWindow;
-use crate::ui::common::traits::WindowControl;
+use crate::ui::common::traits::{Control, MainWindowControl, NotModalWindow, WindowControl};
 
+use super::terminal_restorer;
 use super::Error;
 use super::ErrorKind;
 use super::RuntimeManager;
 use super::Theme;
 use super::ThemeMethods;
-
+use crate::backend::RestoreReason;
 static APP_CREATED_MUTEX: Mutex<bool> = Mutex::new(false);
 
 /// HTML message displayed at the end of the application for WASM targets.
@@ -31,9 +30,10 @@ const WEBTERMINAL_END_MESSAGE_HTML: &str = "<h1>{} has ended</h1><p>To re-start 
 /// | Constructor | Builder | Use when |
 /// |-------------|---------|----------|
 /// | [`App::new`] | [`crate::system::MultiWindowAppBuilder`] | Classic desktop with one or more windows |
-/// | [`App::single_window`] | [`crate::system::SingleWindowAppBuilder`] | A single window that fills the desktop |
+/// | [`App::main_window`] | [`crate::system::MainWindowAppBuilder`] | A single window that fills the desktop |
 /// | [`App::frame_app`] | [`crate::system::FrameAppBuilder`] | Games or animations that update every frame |
 /// | [`App::input_app`] | [`crate::system::InputAppBuilder`] | Custom paint and input without window chrome |
+/// | [`App::scene_app`] | [`crate::system::SceneAppBuilder`] | Several scenes that share data and paint every frame |
 ///
 /// # Examples
 ///
@@ -105,9 +105,9 @@ impl App {
     /// and closing it ends the application.
     ///
     /// The factory can be a **closure** or a **function** (`FnOnce() -> T`):
-    /// * `App::single_window(|| window!("title:'Demo',d:f"))` — a closure, useful when
+    /// * `App::main_window(|| window!("title:'Demo',d:f"))` — a closure, useful when
     ///   you build the window inline or `new` takes arguments (`|| MyWin::new("Title")`).
-    /// * `App::single_window(MyWin::new)` — a constructor / function with no arguments.
+    /// * `App::main_window(MyWin::new)` — a constructor / function with no arguments.
     ///   Pass `MyWin::new` (no parentheses). Writing `MyWin::new()` would construct the
     ///   window immediately, before the runtime exists.
     ///
@@ -125,7 +125,7 @@ impl App {
     /// use appcui::prelude::*;
     ///
     /// fn main() -> Result<(), appcui::system::Error> {
-    ///     App::single_window(|| window!("title:'Demo',d:f"))
+    ///     App::main_window(MainWindow::new)
     ///         .size(Size::new(40, 10))
     ///         .run()
     /// }
@@ -136,21 +136,23 @@ impl App {
     /// ```rust, no_run
     /// use appcui::prelude::*;
     ///
-    /// fn demo_window() -> Window {
-    ///     window!("title:'Demo',d:f")
+    /// fn demo_window() -> MainWindow {
+    ///     let mut win = MainWindow::new();
+    ///     win.add(label!("'Hello World !',a:c,w:13,h:1"));
+    ///     win
     /// }
     ///
     /// fn main() -> Result<(), appcui::system::Error> {
-    ///     App::single_window(demo_window).size(Size::new(40, 10)).run()
+    ///     App::main_window(demo_window).size(Size::new(40, 10)).run()
     /// }
     /// ```
     #[allow(clippy::new_ret_no_self)]
-    pub fn single_window<F, T>(factory: F) -> crate::system::SingleWindowAppBuilder
+    pub fn main_window<F, T>(factory: F) -> crate::system::MainWindowAppBuilder
     where
         F: FnOnce() -> T + 'static,
-        T: Control + WindowControl + NotModalWindow + 'static,
+        T: Control + WindowControl + MainWindowControl + NotModalWindow + 'static,
     {
-        crate::system::SingleWindowAppBuilder::new(factory)
+        crate::system::MainWindowAppBuilder::new(factory)
     }
     /// Creates a builder for a frame-based application.
     ///
@@ -212,6 +214,60 @@ impl App {
         crate::system::InputAppBuilder::new(input_app)
     }
 
+    /// Creates a builder for a scene-based application.
+    ///
+    /// A scene app is a set of screens that share `data` and paint on a frame
+    /// timer. `D` implements [`SharedData`](crate::scene::SharedData). `S`
+    /// implements [`SceneType`](crate::scene::SceneType) and names the scenes.
+    /// Register one [`Scene`](crate::scene::Scene) per variant on the returned
+    /// [`SceneAppBuilder`](crate::system::SceneAppBuilder), then call
+    /// [`start_scene`](crate::system::SceneAppBuilder::start_scene) and
+    /// [`run`](crate::system::SceneAppBuilder::run).
+    ///
+    /// Scenes read and update `data` through [`Context`](crate::scene::Context).
+    /// [`Context::goto_scene`](crate::scene::Context::goto_scene) switches screens.
+    /// The scene rectangle is described by [`SceneSize`](crate::scene::SceneSize)
+    /// (the whole terminal by default).
+    ///
+    /// # Parameters
+    /// * `data` - The value shared by every scene.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// #[derive(SharedData)]
+    /// struct Data;
+    ///
+    /// #[derive(SceneType, Copy, Clone)]
+    /// enum Screens {
+    ///     Main,
+    /// }
+    ///
+    /// struct Main;
+    /// impl Scene<Data, Screens> for Main {
+    ///     fn on_paint(&self, _ctx: &Context<Data, Screens>, surface: &mut Surface) {
+    ///         surface.write_string(0, 0, "Hello", charattr!("white"), false);
+    ///     }
+    /// }
+    ///
+    /// fn main() -> Result<(), appcui::system::Error> {
+    ///     App::scene_app(Data)
+    ///         .scene(Screens::Main, Main)
+    ///         .start_scene(Screens::Main)
+    ///         .run()
+    /// }
+    /// ```
+    #[allow(clippy::new_ret_no_self)]
+    pub fn scene_app<D, S>(data: D) -> crate::system::SceneAppBuilder<D, S>
+    where
+        D: crate::scene::SharedData,
+        S: crate::scene::SceneType,
+    {
+        crate::system::SceneAppBuilder::new(data)
+    }
+
     /// Runs the current appcui application. This command will display all windows, and allow you to run the cod that perform the event logic for every control.
     pub(crate) fn start_app(self) -> Result<(), crate::system::Error> {
         #[cfg(target_arch = "wasm32")]
@@ -221,18 +277,34 @@ impl App {
             console_error_panic_hook::set_once();
         }
         // must pe self so that after a run a second call will not be possible
+        #[cfg(feature = "BENCHMARKS")]
+        let start_run_time = std::time::Instant::now();
         RuntimeManager::get().run();
-        // close the backend
-        RuntimeManager::get().backend_mut().on_close();
+        #[cfg(feature = "BENCHMARKS")]
+        let end_run_time = std::time::Instant::now();
+        // close/restore the backend
+        terminal_restorer::restore(RestoreReason::Normal);
+        // RuntimeManager::get().backend_mut().on_close();
         // clear the mutex from open_save_dialog to clear the last path
         crate::dialogs::clear_last_path();
 
         // clear the mutex so that other apps can be created after this step
         #[cfg(not(target_arch = "wasm32"))]
         {
+            #[cfg(feature = "BENCHMARKS")]
+            RuntimeManager::get().save_statistics();
+            // destroy
             RuntimeManager::destroy();
             let mut app_created = APP_CREATED_MUTEX.lock().unwrap();
             *app_created = false;
+        }
+        #[cfg(feature = "BENCHMARKS")]
+        {
+            let uninit_time = std::time::Instant::now();
+            RuntimeManager::update_statistics(|s| {
+                s.run_time = end_run_time - start_run_time;
+                s.uninit_time = uninit_time - start_run_time;
+            });
         }
         // For WASM, APP_CREATED_MUTEX is reset via drop_app
         // called from RuntimeManager's animation loop when it terminates.
@@ -287,11 +359,19 @@ impl App {
         }
     }
 
+    #[cfg(feature = "BENCHMARKS")]
+    pub fn statistics() -> super::statistics::Statistics {
+        RuntimeManager::clone_statistics()
+    }
+
     pub(crate) fn drop_app() {
         if APP_CREATED_MUTEX.is_poisoned() {
             APP_CREATED_MUTEX.clear_poison();
         }
         if RuntimeManager::is_instantiated() {
+            #[cfg(feature = "BENCHMARKS")]
+            RuntimeManager::get().save_statistics();
+            // destroy the runtime manager
             RuntimeManager::destroy();
         }
         let mut app_created = APP_CREATED_MUTEX.lock().unwrap();
