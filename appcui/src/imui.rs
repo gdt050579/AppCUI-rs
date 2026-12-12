@@ -5,6 +5,7 @@ mod toggle;
 mod radio;
 
 pub use common::State;
+pub use common::StateAttr;
 pub use common::Painter;
 pub use button::Button;
 pub use display::Display;

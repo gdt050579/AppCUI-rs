@@ -38,11 +38,48 @@ impl State {
         self.flags.contains(WidgetState::Checked)
     }
 }
+pub struct StateAttr {
+    hovered: CharAttribute,
+    inactive: CharAttribute,
+    pressed: CharAttribute,
+    normal: CharAttribute,
+    checked: CharAttribute,
+}
+impl StateAttr {
+    pub fn new(attr: CharAttribute) -> Self {
+        Self {
+            hovered: attr,
+            inactive: attr,
+            pressed: attr,
+            normal: attr,
+            checked: attr,
+        }
+    }
+    pub fn hovered(mut self, attr: CharAttribute) -> Self {
+        self.hovered = attr;
+        self
+    }
+    pub fn inactive(mut self, attr: CharAttribute) -> Self {
+        self.inactive = attr;
+        self
+    }
+    pub fn pressed(mut self, attr: CharAttribute) -> Self {
+        self.pressed = attr;
+        self
+    }
+    pub fn checked(mut self, attr: CharAttribute) -> Self {
+        self.checked = attr;
+        self
+    }
+    pub fn get(&self, state: State) -> CharAttribute {
+        if !state.enabled() { return self.inactive; }
+        if state.pressed() { return self.pressed; }
+        if state.hovered() { return self.hovered; }
+        if state.checked() { return self.checked; }
+        self.normal
+    }
+}
 
-/// `rect`/`set_rect`, `visible`/`set_visible`, and `enabled`/`set_enabled`.
-///
-/// Call it inside the struct's `impl`. The path is the value that holds `rect` and `state`.
-/// `impl_widget_methods!()` uses `self`. `impl_widget_methods!(base)` uses `self.base`.
 macro_rules! impl_widget_methods {
     () => {
         impl_widget_methods!(@emit);
