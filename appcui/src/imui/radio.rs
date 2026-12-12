@@ -49,10 +49,16 @@ impl<P: Painter> Radio<P> {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> RadioProcessResult {
-        let (clicked, hovered, repaint) = self.base.process_input(input.into());
-        let selected = clicked && !self.is_selected();
-        if selected { self.set_selected(true); }
-        RadioProcessResult { selected, hovered, repaint }
+        let r = self.base.process_input(input.into());
+        let selected = r.clicked && !self.is_selected();
+        if selected {
+            self.set_selected(true);
+        }
+        RadioProcessResult {
+            selected,
+            hovered: r.hovered,
+            repaint: r.repaint || selected,
+        }
     }
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {

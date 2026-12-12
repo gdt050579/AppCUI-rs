@@ -35,8 +35,12 @@ impl<P: Painter> Button<P> {
         }
     }
     pub fn process(&mut self, input: impl Into<Input>) -> ButtonProcessResult {
-        let (clicked, hovered, repaint) = self.base.process_input(input.into());
-        ButtonProcessResult { clicked, hovered, repaint }
+        let r = self.base.process_input(input.into());
+        ButtonProcessResult {
+            clicked: r.clicked,
+            hovered: r.hovered,
+            repaint: r.repaint,
+        }
     }
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {

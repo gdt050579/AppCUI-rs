@@ -54,13 +54,23 @@ impl<P: Painter> Toggle<P> {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> ToggleProcessResult {
-        let (clicked, hovered, repaint) = self.base.process_input(input.into());
+        let r = self.base.process_input(input.into());
         let checked = self.is_checked();
-        if clicked {
+        if r.clicked {
             self.set_checked(!checked);
-            ToggleProcessResult { changed: true, checked: !checked, hovered, repaint }
+            ToggleProcessResult {
+                changed: true,
+                checked: !checked,
+                hovered: r.hovered,
+                repaint: true,
+            }
         } else {
-            ToggleProcessResult { changed: false, checked, hovered, repaint }
+            ToggleProcessResult {
+                changed: false,
+                checked,
+                hovered: r.hovered,
+                repaint: r.repaint,
+            }
         }
     }
     #[inline(always)]

@@ -116,6 +116,12 @@ macro_rules! impl_widget_methods {
 }
 pub(super) use impl_widget_methods;
 
+pub(super) struct ProcessInputResult {
+    pub(super) clicked: bool,
+    pub(super) hovered: bool,
+    pub(super) repaint: bool,
+}
+
 pub struct WidgetBase {
     pub(super) rect: Rect,
     pub(super) state: WidgetState,
@@ -138,15 +144,21 @@ impl WidgetBase {
             self.state.remove(WidgetState::Pressed);
         }
     }
-    pub(super) fn process_input(&mut self, input: Input) -> (bool, bool, bool) {
+    pub(super) fn process_input(&mut self, input: Input) -> ProcessInputResult {
         if !self.state.contains(WidgetState::Visible | WidgetState::Enabled) {
-            return (false, false, false);
+            return ProcessInputResult {
+                clicked: false,
+                hovered: false,
+                repaint: false,
+            };
         }
         let old_state = self.state;
         let clicked = self.process_mouse_input(input);
-        let hovered = self.state.contains(WidgetState::Hovered);
-        let repaint = old_state != self.state; 
-        (clicked, hovered, repaint)
+        ProcessInputResult {
+            clicked,
+            hovered: self.state.contains(WidgetState::Hovered),
+            repaint: old_state != self.state,
+        }
     }
     fn process_mouse_input(&mut self, input: Input) -> bool {
         let mut clicked = false;
