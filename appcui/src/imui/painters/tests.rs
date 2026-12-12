@@ -844,9 +844,8 @@ fn check_radio_should_repaint_and_hovered() {
     assert!(rd.is_selected(), "radio: still selected at the end");
 }
 
-fn type_char(edit: &mut Edit<TextPainter>, ch: char) -> (bool, bool) {
-    let r = edit.process((Key::from(ch), ch));
-    (r.changed(), r.rejected())
+fn type_char(edit: &mut Edit<TextPainter>, ch: char) -> bool {
+    edit.process((Key::from(ch), ch)).changed()
 }
 fn press_key(edit: &mut Edit<TextPainter>, code: KeyCode) -> KeyResult {
     let r = edit.process(Key::new(code, KeyModifier::None));
@@ -869,12 +868,12 @@ fn new_edit(text: &str) -> Edit<TextPainter> {
 #[test]
 fn check_edit_typing() {
     let mut e = new_edit("");
-    assert_eq!(type_char(&mut e, 'a'), (false, false), "not focused: typing is ignored");
+    assert!(!type_char(&mut e, 'a'), "not focused: typing is ignored");
     assert_eq!(e.text(), "");
 
     e.set_focused(true);
     for ch in "Ab 1".chars() {
-        assert_eq!(type_char(&mut e, ch), (true, false), "typing {ch:?}");
+        assert!(type_char(&mut e, ch), "typing {ch:?}");
     }
     assert_eq!(e.text(), "Ab 1");
 
@@ -893,15 +892,15 @@ fn check_edit_typing() {
     assert_eq!(e.text(), "Ab ");
 
     // Multi-byte characters are removed whole.
-    assert_eq!(type_char(&mut e, 'ă'), (true, false));
+    assert!(type_char(&mut e, 'ă'));
     assert_eq!(e.text(), "Ab ă");
     press_key(&mut e, KeyCode::Backspace);
     assert_eq!(e.text(), "Ab ");
 
-    // Ctrl and Alt combinations and control characters are ignored, not rejected.
+    // Ctrl and Alt combinations and control characters are ignored.
     let r = e.process((Key::new(KeyCode::A, KeyModifier::Ctrl), 'a'));
-    assert_eq!((r.changed(), r.rejected()), (false, false), "ctrl+a is ignored");
-    assert_eq!(type_char(&mut e, '\t'), (false, false), "tab character is ignored");
+    assert!(!r.changed(), "ctrl+a is ignored");
+    assert!(!type_char(&mut e, '\t'), "tab character is ignored");
     assert_eq!(e.text(), "Ab ");
 
     // Backspace on an empty text changes nothing.
@@ -914,23 +913,43 @@ fn check_edit_typing() {
 
     // Losing focus stops typing again.
     e.set_focused(false);
-    assert_eq!(type_char(&mut e, 'x'), (false, false), "focus removed: typing is ignored");
+    assert!(!type_char(&mut e, 'x'), "focus removed: typing is ignored");
     assert_eq!(e.text(), "");
+}
+
+#[test]
+fn check_edit_focus_requested() {
+    let mut e = new_edit("");
+    e.process(over(6, 2));
+    e.process(pressed(6, 2));
+    assert!(e.process(released(6, 2)).focus_requested(), "click on a field without focus");
+
+    e.set_focused(true);
+    e.process(pressed(6, 2));
+    assert!(!e.process(released(6, 2)).focus_requested(), "click on a field that has focus");
+
+    e.set_focused(false);
+    e.process(pressed(30, 7));
+    assert!(!e.process(released(30, 7)).focus_requested(), "click outside the field");
+
+    e.set_enabled(false);
+    e.process(pressed(6, 2));
+    assert!(!e.process(released(6, 2)).focus_requested(), "click on a disabled field");
 }
 
 #[test]
 fn check_edit_filter_and_max_len() {
     let mut e = new_edit("").with_filter(|c| c.is_ascii_digit()).with_max_len(3);
     e.set_focused(true);
-    assert_eq!(type_char(&mut e, '1'), (true, false));
-    assert_eq!(type_char(&mut e, '2'), (true, false));
-    assert_eq!(type_char(&mut e, 'a'), (false, true), "letter refused by the filter");
-    assert_eq!(type_char(&mut e, '3'), (true, false));
-    assert_eq!(type_char(&mut e, '4'), (false, true), "refused: already 3 characters");
+    assert!(type_char(&mut e, '1'));
+    assert!(type_char(&mut e, '2'));
+    assert!(!type_char(&mut e, 'a'), "letter refused by the filter");
+    assert!(type_char(&mut e, '3'));
+    assert!(!type_char(&mut e, '4'), "refused: already 3 characters");
     assert_eq!(e.text(), "123");
 
     press_key(&mut e, KeyCode::Backspace);
-    assert_eq!(type_char(&mut e, '9'), (true, false), "room again after backspace");
+    assert!(type_char(&mut e, '9'), "room again after backspace");
     assert_eq!(e.text(), "129");
 
     // Text set by the program is cut to the maximum length (counted in characters), but not filtered.
@@ -945,14 +964,14 @@ fn check_edit_disabled_and_hidden() {
     let mut e = new_edit("ab");
     e.set_focused(true);
     e.set_enabled(false);
-    assert_eq!(type_char(&mut e, 'c'), (false, false), "disabled: typing is ignored");
+    assert!(!type_char(&mut e, 'c'), "disabled: typing is ignored");
     assert!(!press_key(&mut e, KeyCode::Backspace).changed, "disabled: backspace is ignored");
     e.set_enabled(true);
     e.set_visible(false);
-    assert_eq!(type_char(&mut e, 'c'), (false, false), "hidden: typing is ignored");
+    assert!(!type_char(&mut e, 'c'), "hidden: typing is ignored");
     assert!(!press_key(&mut e, KeyCode::Enter).submitted, "hidden: enter is ignored");
     e.set_visible(true);
-    assert_eq!(type_char(&mut e, 'c'), (true, false), "visible and enabled again");
+    assert!(type_char(&mut e, 'c'), "visible and enabled again");
     assert_eq!(e.text(), "abc");
 }
 
@@ -971,7 +990,7 @@ fn check_edit_in_scene() {
     }
     impl Scene<Data, Screens> for Main {
         fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
-            if self.name.process(*ev).clicked() {
+            if self.name.process(*ev).focus_requested() {
                 self.name.set_focused(true);
                 ctx.data().log.lock().unwrap().push("focused".to_string());
             }
@@ -981,9 +1000,6 @@ fn check_edit_in_scene() {
             let mut log = ctx.data().log.lock().unwrap();
             if r.changed() {
                 log.push(format!("changed: {}", self.name.text()));
-            }
-            if r.rejected() {
-                log.push(format!("rejected: {ch}"));
             }
             if r.submitted() {
                 log.push(format!("submitted: {}", self.name.text()));
@@ -995,10 +1011,12 @@ fn check_edit_in_scene() {
     }
 
     // Typing before the field is focused does nothing; a click on the field (columns 5..=24, row 2) focuses it.
+    // A second click on the focused field does not request focus again ('!' is refused by the filter).
     let script = "
         { screen.visible = false }
         Keyboard.TypeText('x')
         Mouse.Click(8,2,left)
+        Mouse.Click(9,2,left)
         Keyboard.TypeText('Ab1')
         Keyboard.Press(Backspace)
         Keyboard.TypeText('2!')
@@ -1027,7 +1045,6 @@ fn check_edit_in_scene() {
             "changed: Ab1",
             "changed: Ab",
             "changed: Ab2",
-            "rejected: !",
             "submitted: Ab2"
         ]
     );

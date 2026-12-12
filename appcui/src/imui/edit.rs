@@ -8,8 +8,7 @@ use crate::input::{KeyCode, KeyModifier};
 pub struct EditProcessResult {
     changed: bool,
     submitted: bool,
-    rejected: bool,
-    clicked: bool,
+    focus_requested: bool,
     hovered: bool,
     repaint: bool,
 }
@@ -23,12 +22,8 @@ impl EditProcessResult {
         self.submitted
     }
     #[inline(always)]
-    pub fn rejected(&self) -> bool {
-        self.rejected
-    }
-    #[inline(always)]
-    pub fn clicked(&self) -> bool {
-        self.clicked
+    pub fn focus_requested(&self) -> bool {
+        self.focus_requested
     }
     #[inline(always)]
     pub fn hovered(&self) -> bool {
@@ -97,8 +92,7 @@ impl<P: Painter> Edit<P> {
         let mut result = EditProcessResult {
             changed: false,
             submitted: false,
-            rejected: false,
-            clicked: r.clicked,
+            focus_requested: r.clicked && !self.is_focused(),
             hovered: r.hovered,
             repaint: r.repaint,
         };
@@ -117,13 +111,9 @@ impl<P: Painter> Edit<P> {
             KeyCode::Backspace => result.changed = self.text.pop().is_some(),
             KeyCode::Enter => result.submitted = true,
             _ => {
-                if ch != '\0' && !ch.is_control() {
-                    if (self.filter)(ch) && !self.is_full() {
-                        self.text.push(ch);
-                        result.changed = true;
-                    } else {
-                        result.rejected = true;
-                    }
+                if ch != '\0' && !ch.is_control() && (self.filter)(ch) && !self.is_full() {
+                    self.text.push(ch);
+                    result.changed = true;
                 }
             }
         }
