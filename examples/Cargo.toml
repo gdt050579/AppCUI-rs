@@ -277,6 +277,10 @@ name = "timer"
 path = "timer/main.rs"
 
 [[example]]
+name = "frameapp_timer"
+path = "frameapp_timer/main.rs"
+
+[[example]]
 name = "treeview"
 path = "treeview/main.rs"
 
