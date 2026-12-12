@@ -191,7 +191,7 @@ impl WidgetBase {
         }
         clicked
     }
-    pub fn paint<P: Painter>(&self, surface: &mut Surface, painter: &P, text: Option<&str>) {
+    pub(super) fn paint<P: Painter>(&self, surface: &mut Surface, painter: &P, text: Option<&str>) {
         if !self.state.contains(WidgetState::Visible) {
             return;
         }
