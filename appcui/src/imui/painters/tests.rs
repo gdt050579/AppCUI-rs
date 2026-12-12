@@ -774,6 +774,13 @@ fn check_button_should_repaint_and_hovered() {
         ("release inside -> click", released(6, 2), true, true, true),
         ("press outside -> loses hover", pressed(30, 7), false, false, true),
         ("release outside", released(30, 7), false, false, false),
+        ("enter again", over(6, 2), false, true, true),
+        ("pointer leaves (e.g. a dialog opens on top)", MouseEvent::Leave, false, false, true),
+        ("leave again -> nothing to repaint", MouseEvent::Leave, false, false, false),
+        ("press inside", pressed(6, 2), false, true, true),
+        ("pointer leaves while pressed -> press is dropped", MouseEvent::Leave, false, false, true),
+        ("release inside -> no click", released(6, 2), false, true, true),
+        ("move outside", over(30, 7), false, false, true),
     ];
     for (step, ev, clicked, hovered, repaint) in steps {
         let r = b.process(ev);
@@ -814,6 +821,8 @@ fn check_toggle_should_repaint_and_hovered() {
         ("release inside -> unchecked", released(7, 4), true, false, true, true),
         ("leave the toggle", over(30, 7), false, false, false, true),
         ("move outside", over(31, 7), false, false, false, false),
+        ("enter again", over(6, 4), false, false, true, true),
+        ("pointer leaves", MouseEvent::Leave, false, false, false, true),
     ];
     for (step, ev, changed, checked, hovered, repaint) in steps {
         let r = t.process(ev);
@@ -838,6 +847,8 @@ fn check_radio_should_repaint_and_hovered() {
         ("press on the selected radio", pressed(7, 6), false, true, true),
         ("release on the selected radio -> stays selected", released(7, 6), false, true, true),
         ("leave the radio", over(30, 7), false, false, true),
+        ("enter again", over(6, 6), false, true, true),
+        ("pointer leaves", MouseEvent::Leave, false, false, true),
     ];
     for (step, ev, selected, hovered, repaint) in steps {
         let r = rd.process(ev);
@@ -1429,4 +1440,51 @@ fn check_frame_app() {
     App::frame_app(app).fps(10).size(Size::new(40, 10)).debug_script(script).run().unwrap();
     // every tick reached on_update: 5 + 15 + 10 + 10 + 1
     assert_eq!(*updates.lock().unwrap(), 41);
+}
+
+#[test]
+fn check_hover_cleared_when_a_dialog_opens() {
+    // When a dialog opens over the app and the mouse moves onto it, the app receives MouseEvent::Leave.
+    // The widget must stop being hovered, otherwise it is still drawn hovered after the dialog closes.
+    struct Demo {
+        play: Button<TextButtonPainter>,
+    }
+    impl FrameApp for Demo {
+        fn on_mouse_event(&mut self, ev: &MouseEvent) {
+            self.play.process(*ev);
+        }
+        fn on_key_event(&mut self, key: Key, _ch: char) {
+            if key.value() == key!("F2") {
+                dialogs::validate("Quit", "Do you want to quit?");
+            }
+        }
+        fn on_paint(&self, surface: &mut Surface) {
+            self.play.paint(surface);
+        }
+    }
+    // Play: columns 1..=10 on row 0, outside the dialog.
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Nothing hovered')
+        Screen.Assert(0x4DB43A8784CB47BD)
+        Mouse.Move(5,0)
+        Screen.Paint('2. Play hovered')
+        Screen.Assert(0x8F00D745F7FD2D1D)
+        Keyboard.Press(F2)
+        Mouse.Move(20,5)
+        Screen.Paint('3. Dialog open, mouse on it')
+        Screen.Assert(0xF67EB37C34F2C5CA)
+        Keyboard.Press(Escape)
+        Screen.Paint('4. Dialog closed: Play no longer hovered')
+        Screen.Assert(0x4DB43A8784CB47BD)
+    ";
+    let attr = StateAttr::new(charattr!("white,blue")).with_hovered(charattr!("black,yellow"));
+    App::frame_app(Demo {
+        play: Button::new(Rect::with_size(1, 0, 10, 1), TextButtonPainter::new("Play", attr)),
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .run()
+    .unwrap();
 }

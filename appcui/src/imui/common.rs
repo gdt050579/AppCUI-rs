@@ -186,6 +186,12 @@ impl WidgetBase {
                     self.set_pressed(false);
                     self.set_hovered(inside);
                 }
+                MouseEvent::Leave => {
+                    // the pointer left the app (for example, a dialog opened on top of it):
+                    // nothing is hovered any more, and a press in progress will not become a click
+                    self.set_hovered(false);
+                    self.set_pressed(false);
+                }
                 _ => {}
             }
         }
