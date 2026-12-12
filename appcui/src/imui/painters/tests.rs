@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use crate::imui::painters::{CheckBoxPainter, FrameButtonPainter, OnOffPainter, RadioBoxPainter, TextButtonPainter, TextPainter};
-use crate::imui::{Button, Display, Radio, StateAttr, Toggle};
+use crate::imui::{Button, Display, Edit, Radio, StateAttr, Toggle};
 use crate::prelude::*;
 
 #[test]
@@ -842,4 +842,193 @@ fn check_radio_should_repaint_and_hovered() {
         assert_eq!((r.selected(), r.hovered(), r.should_repaint()), (selected, hovered, repaint), "radio: {step}");
     }
     assert!(rd.is_selected(), "radio: still selected at the end");
+}
+
+fn type_char(edit: &mut Edit<TextPainter>, ch: char) -> (bool, bool) {
+    let r = edit.process((Key::from(ch), ch));
+    (r.changed(), r.rejected())
+}
+fn press_key(edit: &mut Edit<TextPainter>, code: KeyCode) -> KeyResult {
+    let r = edit.process(Key::new(code, KeyModifier::None));
+    KeyResult {
+        changed: r.changed(),
+        submitted: r.submitted(),
+        repaint: r.should_repaint(),
+    }
+}
+#[derive(Debug, PartialEq)]
+struct KeyResult {
+    changed: bool,
+    submitted: bool,
+    repaint: bool,
+}
+fn new_edit(text: &str) -> Edit<TextPainter> {
+    Edit::new(Rect::with_size(5, 2, 20, 1), TextPainter::new("", charattr!("white,black")), text)
+}
+
+#[test]
+fn check_edit_typing() {
+    let mut e = new_edit("");
+    assert_eq!(type_char(&mut e, 'a'), (false, false), "not focused: typing is ignored");
+    assert_eq!(e.text(), "");
+
+    e.set_focused(true);
+    for ch in "Ab 1".chars() {
+        assert_eq!(type_char(&mut e, ch), (true, false), "typing {ch:?}");
+    }
+    assert_eq!(e.text(), "Ab 1");
+
+    assert_eq!(
+        press_key(&mut e, KeyCode::Backspace),
+        KeyResult { changed: true, submitted: false, repaint: true },
+        "backspace removes the last character"
+    );
+    assert_eq!(e.text(), "Ab ");
+
+    assert_eq!(
+        press_key(&mut e, KeyCode::Enter),
+        KeyResult { changed: false, submitted: true, repaint: false },
+        "enter submits and keeps the text"
+    );
+    assert_eq!(e.text(), "Ab ");
+
+    // Multi-byte characters are removed whole.
+    assert_eq!(type_char(&mut e, 'ă'), (true, false));
+    assert_eq!(e.text(), "Ab ă");
+    press_key(&mut e, KeyCode::Backspace);
+    assert_eq!(e.text(), "Ab ");
+
+    // Ctrl and Alt combinations and control characters are ignored, not rejected.
+    let r = e.process((Key::new(KeyCode::A, KeyModifier::Ctrl), 'a'));
+    assert_eq!((r.changed(), r.rejected()), (false, false), "ctrl+a is ignored");
+    assert_eq!(type_char(&mut e, '\t'), (false, false), "tab character is ignored");
+    assert_eq!(e.text(), "Ab ");
+
+    // Backspace on an empty text changes nothing.
+    e.clear();
+    assert_eq!(
+        press_key(&mut e, KeyCode::Backspace),
+        KeyResult { changed: false, submitted: false, repaint: false },
+        "backspace on empty text"
+    );
+
+    // Losing focus stops typing again.
+    e.set_focused(false);
+    assert_eq!(type_char(&mut e, 'x'), (false, false), "focus removed: typing is ignored");
+    assert_eq!(e.text(), "");
+}
+
+#[test]
+fn check_edit_filter_and_max_len() {
+    let mut e = new_edit("").with_filter(|c| c.is_ascii_digit()).with_max_len(3);
+    e.set_focused(true);
+    assert_eq!(type_char(&mut e, '1'), (true, false));
+    assert_eq!(type_char(&mut e, '2'), (true, false));
+    assert_eq!(type_char(&mut e, 'a'), (false, true), "letter refused by the filter");
+    assert_eq!(type_char(&mut e, '3'), (true, false));
+    assert_eq!(type_char(&mut e, '4'), (false, true), "refused: already 3 characters");
+    assert_eq!(e.text(), "123");
+
+    press_key(&mut e, KeyCode::Backspace);
+    assert_eq!(type_char(&mut e, '9'), (true, false), "room again after backspace");
+    assert_eq!(e.text(), "129");
+
+    // Text set by the program is cut to the maximum length (counted in characters), but not filtered.
+    e.set_text("ăbcdef");
+    assert_eq!(e.text(), "ăbc");
+    let e = new_edit("abcdef").with_max_len(2);
+    assert_eq!(e.text(), "ab", "initial text is cut too");
+}
+
+#[test]
+fn check_edit_disabled_and_hidden() {
+    let mut e = new_edit("ab");
+    e.set_focused(true);
+    e.set_enabled(false);
+    assert_eq!(type_char(&mut e, 'c'), (false, false), "disabled: typing is ignored");
+    assert!(!press_key(&mut e, KeyCode::Backspace).changed, "disabled: backspace is ignored");
+    e.set_enabled(true);
+    e.set_visible(false);
+    assert_eq!(type_char(&mut e, 'c'), (false, false), "hidden: typing is ignored");
+    assert!(!press_key(&mut e, KeyCode::Enter).submitted, "hidden: enter is ignored");
+    e.set_visible(true);
+    assert_eq!(type_char(&mut e, 'c'), (true, false), "visible and enabled again");
+    assert_eq!(e.text(), "abc");
+}
+
+#[test]
+fn check_edit_in_scene() {
+    #[derive(SharedData)]
+    struct Data {
+        log: Arc<Mutex<Vec<String>>>,
+    }
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        name: Edit<TextPainter>,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            if self.name.process(*ev).clicked() {
+                self.name.set_focused(true);
+                ctx.data().log.lock().unwrap().push("focused".to_string());
+            }
+        }
+        fn on_key_pressed(&mut self, ctx: &mut Context<Data, Screens>, key: Key, ch: char) {
+            let r = self.name.process((key, ch));
+            let mut log = ctx.data().log.lock().unwrap();
+            if r.changed() {
+                log.push(format!("changed: {}", self.name.text()));
+            }
+            if r.rejected() {
+                log.push(format!("rejected: {ch}"));
+            }
+            if r.submitted() {
+                log.push(format!("submitted: {}", self.name.text()));
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.name.paint(surface);
+        }
+    }
+
+    // Typing before the field is focused does nothing; a click on the field (columns 5..=24, row 2) focuses it.
+    let script = "
+        { screen.visible = false }
+        Keyboard.TypeText('x')
+        Mouse.Click(8,2,left)
+        Keyboard.TypeText('Ab1')
+        Keyboard.Press(Backspace)
+        Keyboard.TypeText('2!')
+        Keyboard.Press(Enter)
+    ";
+    let log = Arc::new(Mutex::new(Vec::new()));
+    App::scene_app(Data { log: log.clone() })
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .auto_close(false)
+        .scene(
+            Screens::Main,
+            Main {
+                name: new_edit("").with_filter(|c| c.is_alphanumeric()).with_max_len(8),
+            },
+        )
+        .start_scene(Screens::Main)
+        .run()
+        .unwrap();
+    assert_eq!(
+        log.lock().unwrap().as_slice(),
+        [
+            "focused",
+            "changed: A",
+            "changed: Ab",
+            "changed: Ab1",
+            "changed: Ab",
+            "changed: Ab2",
+            "rejected: !",
+            "submitted: Ab2"
+        ]
+    );
 }
