@@ -35,12 +35,12 @@ impl<P: Painter> Radio<P> {
             self.base.state.remove(WidgetState::Checked);
         }
     }
-    pub fn selected(&self) -> bool {
+    pub fn is_selected(&self) -> bool {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> RadioProcessResult {
         let clicked = self.base.process_click(input.into());
-        let selected = clicked && !self.selected();
+        let selected = clicked && !self.is_selected();
         if selected { self.set_selected(true); }
         RadioProcessResult { selected }
     }

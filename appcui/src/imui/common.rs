@@ -57,7 +57,7 @@ macro_rules! impl_widget_methods {
         pub fn set_rect(&mut self, r: $crate::graphics::Rect) {
             self.$($prefix)*rect = r;
         }
-        pub fn visible(&self) -> bool {
+        pub fn is_visible(&self) -> bool {
             self.$($prefix)*state.contains(WidgetState::Visible)
         }
         pub fn set_visible(&mut self, v: bool) {
@@ -68,7 +68,7 @@ macro_rules! impl_widget_methods {
                 self.$($prefix)*state.remove(WidgetState::Pressed | WidgetState::Hovered);
             }
         }
-        pub fn enabled(&self) -> bool {
+        pub fn is_enabled(&self) -> bool {
             self.$($prefix)*state.contains(WidgetState::Enabled)
         }
         pub fn set_enabled(&mut self, v: bool) {
