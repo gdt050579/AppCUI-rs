@@ -505,3 +505,233 @@ fn check_radio_box_painter() {
     .unwrap();
     assert_eq!(selections.lock().unwrap().as_slice(), [0, 2]);
 }
+
+#[test]
+fn check_disabled_widgets() {
+    #[derive(SharedData)]
+    struct Data {
+        clicks: Arc<Mutex<u32>>,
+        changes: Arc<Mutex<Vec<bool>>>,
+    }
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        play: Button<TextButtonPainter>,
+        sound: Toggle<CheckBoxPainter>,
+        count: u32,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            if self.play.process(*ev).clicked() {
+                self.count += 1;
+                *ctx.data().clicks.lock().unwrap() = self.count;
+                let text = format!("Play ({})", self.count);
+                self.play.set_text(&text);
+            }
+            let r = self.sound.process(*ev);
+            if r.changed() {
+                ctx.data().changes.lock().unwrap().push(r.checked());
+            }
+        }
+        fn on_key_pressed(&mut self, _: &mut Context<Data, Screens>, key: Key, _: char) {
+            if key.value() == key!("D") {
+                let enabled = self.play.is_enabled();
+                self.play.set_enabled(!enabled);
+                self.sound.set_enabled(!enabled);
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.play.paint(surface);
+            self.sound.paint(surface);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial: Play and Sound enabled')
+        Screen.Assert(0xA7D318BBCB0EF9EC)
+        Mouse.Move(5,2)
+        Screen.Paint('2. Play hovered')
+        Screen.Assert(0x60894EC3167C3F54)
+        Keyboard.Press(D)
+        Screen.Paint('3. Both disabled -> inactive colors')
+        Screen.Assert(0x11E4989FFDAFF4E4)
+        Mouse.Move(6,2)
+        Screen.Paint('4. Mouse over disabled Play -> no hover')
+        Screen.Assert(0x11E4989FFDAFF4E4)
+        Mouse.Click(6,2,left)
+        Screen.Paint('5. Click on disabled Play -> no click')
+        Screen.Assert(0x11E4989FFDAFF4E4)
+        Mouse.Click(4,4,left)
+        Screen.Paint('6. Click on disabled Sound -> stays unchecked')
+        Screen.Assert(0x11E4989FFDAFF4E4)
+        Keyboard.Press(D)
+        Screen.Paint('7. Both enabled again -> normal colors, no hover left over')
+        Screen.Assert(0xA7D318BBCB0EF9EC)
+        Mouse.Press(6,2,left)
+        Screen.Paint('8. Play pressed')
+        Screen.Assert(0x190CE2B4FBB09938)
+        Keyboard.Press(D)
+        Keyboard.Press(D)
+        Screen.Paint('9. Disabled and enabled while pressed -> normal, press dropped')
+        Screen.Assert(0xA7D318BBCB0EF9EC)
+        Mouse.Release(6,2,left)
+        Screen.Paint('10. Release on Play -> no click (press was dropped), hovered')
+        Screen.Assert(0x60894EC3167C3F54)
+        Mouse.Click(6,2,left)
+        Screen.Paint('11. Click on Play -> Play (1)')
+        Screen.Assert(0xF182241DEAFACAA8)
+        Mouse.Click(4,4,left)
+        Screen.Paint('12. Click on Sound -> checked')
+        Screen.Assert(0xEF98534CF2BE548F)
+    ";
+    let button_attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"))
+        .with_inactive(charattr!("gray,black"));
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("yellow,black"))
+        .with_inactive(charattr!("gray,black"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black"))
+        .with_hovered(charattr!("black,aqua"))
+        .with_pressed(charattr!("black,white"))
+        .with_inactive(charattr!("gray,black"));
+    let clicks = Arc::new(Mutex::new(0));
+    let changes = Arc::new(Mutex::new(Vec::new()));
+    App::scene_app(Data {
+        clicks: clicks.clone(),
+        changes: changes.clone(),
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .clear_char(Some(char!("' ',white,black")))
+    .scene(
+        Screens::Main,
+        Main {
+            play: Button::new(Rect::with_size(2, 2, 12, 1), TextButtonPainter::new("Play", button_attr)),
+            sound: Toggle::new(Rect::with_size(2, 4, 20, 1), CheckBoxPainter::new("Sound", text_attr, mark_attr), false),
+            count: 0,
+        },
+    )
+    .start_scene(Screens::Main)
+    .run()
+    .unwrap();
+    assert_eq!(*clicks.lock().unwrap(), 1);
+    assert_eq!(changes.lock().unwrap().as_slice(), [true]);
+}
+
+#[test]
+fn check_hidden_widgets() {
+    #[derive(SharedData)]
+    struct Data {
+        clicks: Arc<Mutex<u32>>,
+        changes: Arc<Mutex<Vec<bool>>>,
+    }
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        play: Button<TextButtonPainter>,
+        sound: Toggle<CheckBoxPainter>,
+        count: u32,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            if self.play.process(*ev).clicked() {
+                self.count += 1;
+                *ctx.data().clicks.lock().unwrap() = self.count;
+                let text = format!("Play ({})", self.count);
+                self.play.set_text(&text);
+            }
+            let r = self.sound.process(*ev);
+            if r.changed() {
+                ctx.data().changes.lock().unwrap().push(r.checked());
+            }
+        }
+        fn on_key_pressed(&mut self, _: &mut Context<Data, Screens>, key: Key, _: char) {
+            if key.value() == key!("H") {
+                let visible = self.play.is_visible();
+                self.play.set_visible(!visible);
+                self.sound.set_visible(!visible);
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            self.play.paint(surface);
+            self.sound.paint(surface);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial: Play and Sound visible')
+        Screen.Assert(0xA7D318BBCB0EF9EC)
+        Mouse.Move(5,2)
+        Screen.Paint('2. Play hovered')
+        Screen.Assert(0x60894EC3167C3F54)
+        Keyboard.Press(H)
+        Screen.Paint('3. Both hidden -> nothing painted')
+        Screen.Assert(0xCAFF123DF0C7DA25)
+        Mouse.Click(6,2,left)
+        Screen.Paint('4. Click where Play was -> no click')
+        Screen.Assert(0xCAFF123DF0C7DA25)
+        Mouse.Click(4,4,left)
+        Screen.Paint('5. Click where Sound was -> stays unchecked')
+        Screen.Assert(0xCAFF123DF0C7DA25)
+        Keyboard.Press(H)
+        Screen.Paint('6. Both visible again -> normal colors, no hover left over')
+        Screen.Assert(0xA7D318BBCB0EF9EC)
+        Mouse.Press(6,2,left)
+        Screen.Paint('7. Play pressed')
+        Screen.Assert(0x190CE2B4FBB09938)
+        Keyboard.Press(H)
+        Keyboard.Press(H)
+        Screen.Paint('8. Hidden and shown while pressed -> normal, press dropped')
+        Screen.Assert(0xA7D318BBCB0EF9EC)
+        Mouse.Release(6,2,left)
+        Screen.Paint('9. Release on Play -> no click (press was dropped), hovered')
+        Screen.Assert(0x60894EC3167C3F54)
+        Mouse.Click(6,2,left)
+        Screen.Paint('10. Click on Play -> Play (1)')
+        Screen.Assert(0xF182241DEAFACAA8)
+    ";
+    let button_attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"))
+        .with_inactive(charattr!("gray,black"));
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("yellow,black"))
+        .with_inactive(charattr!("gray,black"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black"))
+        .with_hovered(charattr!("black,aqua"))
+        .with_pressed(charattr!("black,white"))
+        .with_inactive(charattr!("gray,black"));
+    let clicks = Arc::new(Mutex::new(0));
+    let changes = Arc::new(Mutex::new(Vec::new()));
+    App::scene_app(Data {
+        clicks: clicks.clone(),
+        changes: changes.clone(),
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .clear_char(Some(char!("' ',white,black")))
+    .scene(
+        Screens::Main,
+        Main {
+            play: Button::new(Rect::with_size(2, 2, 12, 1), TextButtonPainter::new("Play", button_attr)),
+            sound: Toggle::new(Rect::with_size(2, 4, 20, 1), CheckBoxPainter::new("Sound", text_attr, mark_attr), false),
+            count: 0,
+        },
+    )
+    .start_scene(Screens::Main)
+    .run()
+    .unwrap();
+    assert_eq!(*clicks.lock().unwrap(), 1);
+    assert_eq!(changes.lock().unwrap().as_slice(), [] as [bool; 0]);
+}
