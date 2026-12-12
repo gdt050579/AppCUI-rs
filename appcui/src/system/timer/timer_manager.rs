@@ -63,13 +63,18 @@ impl TimerManager {
             }
         }
     }
-    /// one tick round: every running (simulated) timer receives its next tick
-    pub(crate) fn simulate_tick(&mut self, events: &mut VecDeque<SystemEvent>) {
-        for timer in self.slots.iter_mut().flatten() {
-            if let Some(event) = timer.simulated_tick() {
+    /// One step of a tick round: the first running (simulated) timer whose slot is `from_slot` or later
+    /// receives its next tick. Returns the slot where the next step continues, or `None` if the round is over.
+    /// Timers are ticked one at a time, so a tick that pauses or stops another timer is seen by the rest of
+    /// the round.
+    pub(crate) fn simulate_tick(&mut self, from_slot: usize, events: &mut VecDeque<SystemEvent>) -> Option<usize> {
+        for (index, slot) in self.slots.iter_mut().enumerate().skip(from_slot) {
+            if let Some(event) = slot.as_mut().and_then(|timer| timer.simulated_tick()) {
                 events.push_back(event);
+                return Some(index + 1);
             }
         }
+        None
     }
     pub(crate) fn control_handle(&self, index: u8) -> Handle<()> {
         if (index as usize) < self.slots.len() {

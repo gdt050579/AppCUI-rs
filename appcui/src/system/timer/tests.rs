@@ -204,3 +204,93 @@ fn check_simulated_timer_events() {
         ]
     );
 }
+
+#[test]
+fn check_simulated_timer_paused_by_another_timer() {
+    use crate::prelude::*;
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    // the window's timer (allocated first, slot 0) pauses the child's timer (slot 1) on its second tick;
+    // within that same Timer.Tick round the child must not receive a tick any more
+    #[CustomControl(overwrite = OnPaint, events = TimerEvents, internal = true)]
+    struct Child {
+        log: Arc<Mutex<Vec<String>>>,
+    }
+    impl Child {
+        fn new(log: Arc<Mutex<Vec<String>>>) -> Self {
+            let mut c = Self {
+                base: ControlBase::new(layout!("x:0,y:0,w:100%,h:100%"), true),
+                log,
+            };
+            if let Some(timer) = c.timer() {
+                timer.start(Duration::from_millis(100));
+            }
+            c
+        }
+    }
+    impl OnPaint for Child {
+        fn on_paint(&self, surface: &mut Surface, _theme: &Theme) {
+            surface.clear(char!("' ',white,black"));
+        }
+    }
+    impl TimerEvents for Child {
+        fn on_update(&mut self, ticks: u64) -> EventProcessStatus {
+            self.log.lock().unwrap().push(format!("child update {ticks}"));
+            EventProcessStatus::Processed
+        }
+        fn on_pause(&mut self, ticks: u64) -> EventProcessStatus {
+            self.log.lock().unwrap().push(format!("child pause {ticks}"));
+            EventProcessStatus::Processed
+        }
+    }
+
+    #[Window(events = TimerEvents, internal = true)]
+    struct Controller {
+        child: Handle<Child>,
+        log: Arc<Mutex<Vec<String>>>,
+    }
+    impl Controller {
+        fn new(log: Arc<Mutex<Vec<String>>>) -> Self {
+            let mut w = Self {
+                base: Window::new("Timers", layout!("a:c,w:20,h:5"), window::Flags::None),
+                child: Handle::None,
+                log: log.clone(),
+            };
+            if let Some(timer) = w.timer() {
+                timer.start(Duration::from_millis(100));
+            }
+            w.child = w.add(Child::new(log));
+            w
+        }
+    }
+    impl TimerEvents for Controller {
+        fn on_update(&mut self, ticks: u64) -> EventProcessStatus {
+            self.log.lock().unwrap().push(format!("window update {ticks}"));
+            if ticks == 2 {
+                let h = self.child;
+                if let Some(timer) = self.control_mut(h).and_then(|c| c.timer()) {
+                    timer.pause();
+                }
+            }
+            EventProcessStatus::Processed
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Timer.Tick(3)
+    ";
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let window_log = log.clone();
+    App::new()
+        .size(Size::new(30, 10))
+        .debug_script(script)
+        .window(move || Controller::new(window_log.clone()))
+        .run()
+        .unwrap();
+    assert_eq!(
+        log.lock().unwrap().as_slice(),
+        ["window update 1", "child update 1", "window update 2", "child pause 1", "window update 3"]
+    );
+}

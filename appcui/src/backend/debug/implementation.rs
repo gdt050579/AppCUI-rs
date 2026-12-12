@@ -30,6 +30,7 @@ pub(crate) struct DebugTerminal {
     clipboard_text: String,
     settings: Settings,
     pending_timer_ticks: u32,
+    timer_slot: usize,
 }
 impl DebugTerminal {
     fn build_commands(script: &str) -> VecDeque<Command> {
@@ -83,6 +84,7 @@ impl DebugTerminal {
             clipboard_text: String::new(),
             settings,
             pending_timer_ticks: 0,
+            timer_slot: 0,
         })
     }
 
@@ -400,11 +402,17 @@ impl Backend for DebugTerminal {
             }
             return Some(event);
         }
-        // if a Timer.Tick(n) command is still running --> deliver the next tick to every running timer
-        // (the runtime processes the resulting events before asking the backend for a new one)
+        // if a Timer.Tick(n) command is still running --> deliver the next tick of the current round
+        // (one timer at a time: the runtime processes the resulting events before asking the backend again)
         if self.pending_timer_ticks > 0 {
-            self.pending_timer_ticks -= 1;
-            RuntimeManager::get().simulate_timer_tick();
+            match RuntimeManager::get().simulate_timer_tick(self.timer_slot) {
+                Some(next_slot) => self.timer_slot = next_slot,
+                None => {
+                    // round finished --> the next one starts from the first slot
+                    self.timer_slot = 0;
+                    self.pending_timer_ticks -= 1;
+                }
+            }
             return None;
         }
         // if no events are in the event queue --> check if a command is present

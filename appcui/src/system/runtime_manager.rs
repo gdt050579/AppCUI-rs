@@ -503,10 +503,10 @@ impl RuntimeManager {
     pub(crate) fn push_simulated_event(&mut self, event: SystemEvent) {
         self.simulated_events.push_back(event);
     }
-    /// delivers the next tick to every running simulated timer (used by the Timer.Tick debug command)
+    /// one step of a Timer.Tick round (see TimerManager::simulate_tick)
     #[inline(always)]
-    pub(crate) fn simulate_timer_tick(&mut self) {
-        self.timers_manager.simulate_tick(&mut self.simulated_events);
+    pub(crate) fn simulate_timer_tick(&mut self, from_slot: usize) -> Option<usize> {
+        self.timers_manager.simulate_tick(from_slot, &mut self.simulated_events)
     }
     #[inline(always)]
     pub(crate) fn get_system_event_sender(&self) -> std::sync::mpsc::Sender<SystemEvent> {
