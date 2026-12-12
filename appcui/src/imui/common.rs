@@ -65,6 +65,7 @@ macro_rules! impl_widget_methods {
                 self.$($prefix)*state.set(WidgetState::Visible);
             } else {
                 self.$($prefix)*state.remove(WidgetState::Visible);
+                self.$($prefix)*state.remove(WidgetState::Pressed | WidgetState::Hovered);
             }
         }
         pub fn enabled(&self) -> bool {
@@ -75,6 +76,7 @@ macro_rules! impl_widget_methods {
                 self.$($prefix)*state.set(WidgetState::Enabled);
             } else {
                 self.$($prefix)*state.remove(WidgetState::Enabled);
+                self.$($prefix)*state.remove(WidgetState::Pressed | WidgetState::Hovered);
             }
         }
     };

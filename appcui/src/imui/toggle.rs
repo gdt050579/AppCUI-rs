@@ -1,8 +1,7 @@
 use std::ops::{Deref, DerefMut};
 
 use super::common::{impl_widget_methods, *};
-use crate::graphics::{Point, Rect, Surface};
-use crate::input::MouseEvent;
+use crate::graphics::{Rect, Surface};
 
 #[derive(Copy, Clone, Debug)]
 pub struct ToggleProcessResult {
