@@ -205,7 +205,7 @@ impl WidgetBase {
 #[derive(Copy, Clone, Debug)]
 pub enum Input {
     Key(Key),
-    KeyAndChar((Key, char)),
+    KeyAndChar(Key, char),
     Mouse(MouseEvent),
 }
 impl From<Key> for Input {
@@ -220,7 +220,7 @@ impl From<MouseEvent> for Input {
 }
 impl From<(Key, char)> for Input {
     fn from((key, char): (Key, char)) -> Self {
-        Input::KeyAndChar((key, char))
+        Input::KeyAndChar(key, char)
     }
 }
 pub trait Painter {

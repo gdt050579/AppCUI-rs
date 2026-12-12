@@ -101,7 +101,7 @@ impl<P: Painter> Edit<P> {
         }
         let (key, ch) = match input {
             Input::Key(key) => (key, '\0'),
-            Input::KeyAndChar((key, ch)) => (key, ch),
+            Input::KeyAndChar(key, ch) => (key, ch),
             Input::Mouse(_) => return result,
         };
         if key.modifier.contains_one(KeyModifier::Ctrl | KeyModifier::Alt) {
