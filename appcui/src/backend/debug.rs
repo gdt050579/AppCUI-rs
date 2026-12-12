@@ -7,6 +7,7 @@ mod keyboard_commands;
 mod cursor_commands;
 mod terminal_commands;
 mod screen_commands;
+mod timer_commands;
 mod command;
 mod settings;
 
@@ -18,4 +19,4 @@ use self::parser_error::ParserError;
 use self::settings::Settings;
 use self::settings::AssertPolicy;
 use self::settings::ScreenOutputFormat;
-use self::command_parser::CommandParser;
+use self::command_parser::CommandParser;
