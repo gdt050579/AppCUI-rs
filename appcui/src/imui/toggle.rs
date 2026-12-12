@@ -40,12 +40,12 @@ impl<P: Painter> Toggle<P> {
             self.base.state.remove(WidgetState::Checked);
         }
     }
-    pub fn checked(&self) -> bool {
+    pub fn is_checked(&self) -> bool {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> ToggleProcessResult {
         let clicked = self.base.process_click(input.into());
-        let checked = self.checked();
+        let checked = self.is_checked();
         if clicked {
             self.set_checked(!checked);
             ToggleProcessResult { changed: true, checked: !checked }
