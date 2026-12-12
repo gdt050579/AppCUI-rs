@@ -7,8 +7,21 @@ pub struct TextButtonPainter {
     text: String,
 }
 impl TextButtonPainter {
-    pub fn new(text: String, attr: StateAttr) -> Self {
-        Self { attr, text }
+    pub fn new(text: &str, attr: StateAttr) -> Self {
+        Self { attr, text: text.to_string() }
+    }
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+    pub fn set_text(&mut self, text: &str) {
+        self.text.clear();
+        self.text.push_str(text);
+    }
+    pub fn attr(&self) -> StateAttr {
+        self.attr
+    }
+    pub fn set_attr(&mut self, attr: StateAttr) {
+        self.attr = attr;
     }
 }
 impl Painter for TextButtonPainter {
