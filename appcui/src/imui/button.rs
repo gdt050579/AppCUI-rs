@@ -22,13 +22,12 @@ impl<P: Painter> Button<P> {
     impl_widget_methods!(base);
 
     pub fn process(&mut self, input: impl Into<Input>) -> ButtonProcessResult {
-        let mut clicked = false;
-        let b = &mut self.base;
-        if !b.state.contains(WidgetState::Visible | WidgetState::Enabled) {
-            return ButtonProcessResult { clicked };
+        if !self.base.state.contains(WidgetState::Visible | WidgetState::Enabled) {
+            return ButtonProcessResult { clicked: false };
         }
+        let mut clicked = false;
         if let Input::Mouse(event) = input.into() {
-            let r = b.rect;
+            let r = self.base.rect;
             match event {
                 MouseEvent::Over(p) => self.set_hovered(r.contains(p)),
                 MouseEvent::Pressed(md) | MouseEvent::DoubleClick(md) => {
@@ -37,13 +36,13 @@ impl<P: Painter> Button<P> {
                     self.set_hovered(inside);
                 }
                 MouseEvent::Drag(md) => {
-                    if b.state.contains(WidgetState::Pressed) {
+                    if self.base.state.contains(WidgetState::Pressed) {
                         self.set_hovered(r.contains(Point::new(md.x, md.y)));
                     }
                 }
                 MouseEvent::Released(md) => {
                     let inside = r.contains(Point::new(md.x, md.y));
-                    clicked = b.state.contains(WidgetState::Pressed) && inside;
+                    clicked = self.base.state.contains(WidgetState::Pressed) && inside;
                     self.set_pressed(false);
                     self.set_hovered(inside);
                 }
