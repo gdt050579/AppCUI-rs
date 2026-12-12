@@ -1200,3 +1200,130 @@ fn check_text_edit_painter() {
         .run()
         .unwrap();
 }
+
+#[test]
+fn check_input_app() {
+    struct Panel {
+        play: Button<TextButtonPainter>,
+        sound: Toggle<CheckBoxPainter>,
+        name: Edit<TextEditPainter>,
+        status: Display<TextPainter>,
+        clicks: u32,
+        log: Arc<Mutex<Vec<String>>>,
+    }
+    impl Panel {
+        fn result(&self, event: String, repaint: bool) -> EventProcessStatus {
+            let status = if repaint { "Processed" } else { "Ignored" };
+            self.log.lock().unwrap().push(format!("{event} -> {status}"));
+            if repaint {
+                EventProcessStatus::Processed
+            } else {
+                EventProcessStatus::Ignored
+            }
+        }
+    }
+    impl InputApp for Panel {
+        fn on_mouse_event(&mut self, ev: &MouseEvent) -> EventProcessStatus {
+            let mut repaint = false;
+            let r = self.play.process(*ev);
+            repaint |= r.should_repaint();
+            if r.clicked() {
+                self.clicks += 1;
+                let text = format!("Play ({})", self.clicks);
+                self.play.set_text(&text);
+                self.status.set_text("Status: Play clicked");
+                repaint = true;
+            }
+            let r = self.sound.process(*ev);
+            repaint |= r.should_repaint();
+            if r.changed() {
+                self.status.set_text(if r.checked() { "Status: sound on" } else { "Status: sound off" });
+            }
+            repaint |= self.name.process(*ev).should_repaint();
+            let event = match ev {
+                MouseEvent::Over(p) => format!("over {},{}", p.x, p.y),
+                MouseEvent::Pressed(d) => format!("press {},{}", d.x, d.y),
+                MouseEvent::Released(d) => format!("release {},{}", d.x, d.y),
+                other => format!("{other:?}"),
+            };
+            self.result(event, repaint)
+        }
+        fn on_key_event(&mut self, key: Key, ch: char) -> EventProcessStatus {
+            let repaint = self.name.process((key, ch)).should_repaint();
+            self.result(format!("key {:?}", key.code), repaint)
+        }
+        fn on_paint(&self, surface: &mut Surface) {
+            surface.clear(char!("' ',white,black"));
+            self.play.paint(surface);
+            self.sound.paint(surface);
+            self.name.paint(surface);
+            self.status.paint(surface);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial: Play, Sound unchecked, empty focused Name')
+        Screen.Assert(0xC8D282C341D5D69)
+        Cursor.Assert(3,5)
+        Mouse.Move(5,1)
+        Screen.Paint('2. Mouse enters Play -> hover colors')
+        Screen.Assert(0xE0453F6ECBE77B11)
+        Mouse.Move(9,1)
+        Screen.Paint('3. Mouse moves inside Play -> same screen')
+        Screen.Assert(0xE0453F6ECBE77B11)
+        Mouse.Click(9,1,left)
+        Screen.Paint('4. Play clicked -> Play (1), status updated')
+        Screen.Assert(0xC4F50C09DEF472ED)
+        Mouse.Click(3,3,left)
+        Screen.Paint('5. Sound clicked -> checked, status sound on, Play no longer hovered')
+        Screen.Assert(0xDAA488DD674A1003)
+        Keyboard.TypeText('Ana')
+        Screen.Paint('6. Typed Ana in Name, cursor after it')
+        Screen.Assert(0x492FC43FD6CE87A5)
+        Cursor.Assert(6,5)
+        Keyboard.Press(F1)
+        Screen.Paint('7. F1 is ignored by every widget -> same screen')
+        Screen.Assert(0x492FC43FD6CE87A5)
+    ";
+    let button_attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"))
+        .with_inactive(charattr!("gray,black"));
+    let text_attr = StateAttr::new(charattr!("white,black")).with_hovered(charattr!("yellow,black"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black")).with_hovered(charattr!("black,aqua"));
+    let edit_attr = StateAttr::new(charattr!("white,darkblue")).with_hovered(charattr!("yellow,darkblue"));
+    let mut name = Edit::new(Rect::with_size(2, 5, 20, 1), TextEditPainter::new(edit_attr), "");
+    name.set_focused(true);
+    let log = Arc::new(Mutex::new(Vec::new()));
+    App::input_app(Panel {
+        play: Button::new(Rect::with_size(2, 1, 12, 1), TextButtonPainter::new("Play", button_attr)),
+        sound: Toggle::new(Rect::with_size(2, 3, 20, 1), CheckBoxPainter::new("Sound", text_attr, mark_attr), false),
+        name,
+        status: Display::new(Rect::with_size(2, 7, 30, 1), TextPainter::new("Status: ready", charattr!("gray,black"))),
+        clicks: 0,
+        log: log.clone(),
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .run()
+    .unwrap();
+    // Processed exactly when a widget's look changes; Ignored otherwise.
+    assert_eq!(
+        log.lock().unwrap().as_slice(),
+        [
+            "Enter -> Ignored",
+            "over 5,1 -> Processed",
+            "over 9,1 -> Ignored",
+            "press 9,1 -> Processed",
+            "release 9,1 -> Processed",
+            "over 3,3 -> Processed",
+            "press 3,3 -> Processed",
+            "release 3,3 -> Processed",
+            "key A -> Processed",
+            "key N -> Processed",
+            "key A -> Processed",
+            "key F1 -> Ignored",
+        ]
+    );
+}
