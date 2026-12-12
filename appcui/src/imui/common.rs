@@ -42,7 +42,7 @@ impl<'a> State<'a> {
         self.text
     }
 }
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug, PartialEq)]
 pub struct StateAttr {
     hovered: CharAttribute,
     inactive: CharAttribute,

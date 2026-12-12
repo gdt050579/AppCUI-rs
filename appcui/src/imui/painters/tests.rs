@@ -1488,3 +1488,221 @@ fn check_hover_cleared_when_a_dialog_opens() {
     .run()
     .unwrap();
 }
+
+#[test]
+fn check_check_box_painter_text_and_attributes() {
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("white,red"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black"))
+        .with_hovered(charattr!("black,aqua"))
+        .with_inactive(charattr!("gray,black"));
+    let mut painter = CheckBoxPainter::new("Sound", text_attr, mark_attr);
+
+    assert_eq!(painter.text(), "Sound");
+    assert_eq!(painter.text_attr(), text_attr);
+    assert_eq!(painter.mark_attr(), mark_attr);
+
+    painter.set_text("Show tenths of a second");
+    assert_eq!(painter.text(), "Show tenths of a second", "longer text replaces the old one");
+    painter.set_text("On");
+    assert_eq!(painter.text(), "On", "shorter text does not keep the previous characters");
+    painter.set_text("");
+    assert_eq!(painter.text(), "", "empty text clears the label");
+    painter.set_text("Muzică");
+    assert_eq!(painter.text(), "Muzică", "multi-byte characters are stored whole");
+
+    let new_text_attr = StateAttr::new(charattr!("black,white")).with_inactive(charattr!("silver,black"));
+    painter.set_text_attr(new_text_attr);
+    assert_eq!(painter.text_attr(), new_text_attr);
+    assert_eq!(painter.mark_attr(), mark_attr, "changing the text attribute leaves the mark attribute");
+    assert_eq!(painter.text(), "Muzică", "changing attributes leaves the text");
+
+    let new_mark_attr = StateAttr::new(charattr!("green,black")).with_pressed(charattr!("black,green"));
+    painter.set_mark_attr(new_mark_attr);
+    assert_eq!(painter.mark_attr(), new_mark_attr);
+    assert_eq!(painter.text_attr(), new_text_attr, "changing the mark attribute leaves the text attribute");
+}
+
+#[test]
+fn check_on_off_painter_text_and_attributes() {
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("white,red"));
+    let selected_attr = StateAttr::new(charattr!("black,green")).with_hovered(charattr!("white,green"));
+    let unselected_attr = StateAttr::new(charattr!("silver,gray"))
+        .with_hovered(charattr!("white,gray"))
+        .with_inactive(charattr!("gray,black"));
+    let mut painter = OnOffPainter::new("Sound", text_attr, selected_attr, unselected_attr);
+
+    assert_eq!(painter.text(), "Sound");
+    assert_eq!(painter.text_attr(), text_attr);
+    assert_eq!(painter.selected_attr(), selected_attr);
+    assert_eq!(painter.unselected_attr(), unselected_attr);
+
+    painter.set_text("Show tenths of a second");
+    assert_eq!(painter.text(), "Show tenths of a second", "longer text replaces the old one");
+    painter.set_text("On");
+    assert_eq!(painter.text(), "On", "shorter text does not keep the previous characters");
+    painter.set_text("");
+    assert_eq!(painter.text(), "", "empty text clears the label");
+    painter.set_text("Muzică");
+    assert_eq!(painter.text(), "Muzică", "multi-byte characters are stored whole");
+
+    let new_text_attr = StateAttr::new(charattr!("black,white")).with_inactive(charattr!("silver,black"));
+    painter.set_text_attr(new_text_attr);
+    assert_eq!(painter.text_attr(), new_text_attr);
+    assert_eq!(painter.selected_attr(), selected_attr, "changing the text attribute leaves the selected attribute");
+    assert_eq!(painter.unselected_attr(), unselected_attr, "changing the text attribute leaves the unselected attribute");
+    assert_eq!(painter.text(), "Muzică", "changing attributes leaves the text");
+
+    let new_selected_attr = StateAttr::new(charattr!("white,darkgreen")).with_pressed(charattr!("black,green"));
+    painter.set_selected_attr(new_selected_attr);
+    assert_eq!(painter.selected_attr(), new_selected_attr);
+    assert_eq!(painter.text_attr(), new_text_attr, "changing the selected attribute leaves the text attribute");
+    assert_eq!(painter.unselected_attr(), unselected_attr, "changing the selected attribute leaves the unselected attribute");
+
+    let new_unselected_attr = StateAttr::new(charattr!("black,red")).with_inactive(charattr!("gray,black"));
+    painter.set_unselected_attr(new_unselected_attr);
+    assert_eq!(painter.unselected_attr(), new_unselected_attr);
+    assert_eq!(painter.text_attr(), new_text_attr, "changing the unselected attribute leaves the text attribute");
+    assert_eq!(painter.selected_attr(), new_selected_attr, "changing the unselected attribute leaves the selected attribute");
+}
+
+#[test]
+fn check_frame_button_painter_text_and_attributes() {
+    let text_attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"));
+    let frame_attr = StateAttr::new(charattr!("aqua,blue"))
+        .with_hovered(charattr!("red,yellow"))
+        .with_inactive(charattr!("gray,black"));
+    let mut painter = FrameButtonPainter::new("Press me", text_attr, frame_attr, LineType::Single);
+
+    assert_eq!(painter.text(), "Press me");
+    assert_eq!(painter.text_attr(), text_attr);
+    assert_eq!(painter.frame_attr(), frame_attr);
+    assert_eq!(painter.frame_type(), LineType::Single);
+
+    painter.set_text("Show tenths of a second");
+    assert_eq!(painter.text(), "Show tenths of a second", "longer text replaces the old one");
+    painter.set_text("On");
+    assert_eq!(painter.text(), "On", "shorter text does not keep the previous characters");
+    painter.set_text("");
+    assert_eq!(painter.text(), "", "empty text clears the label");
+    painter.set_text("Muzică");
+    assert_eq!(painter.text(), "Muzică", "multi-byte characters are stored whole");
+
+    let new_text_attr = StateAttr::new(charattr!("black,white")).with_inactive(charattr!("silver,black"));
+    painter.set_text_attr(new_text_attr);
+    assert_eq!(painter.text_attr(), new_text_attr);
+    assert_eq!(painter.frame_attr(), frame_attr, "changing the text attribute leaves the frame attribute");
+    assert_eq!(painter.frame_type(), LineType::Single, "changing the text attribute leaves the frame type");
+    assert_eq!(painter.text(), "Muzică", "changing attributes leaves the text");
+
+    let new_frame_attr = StateAttr::new(charattr!("yellow,red")).with_pressed(charattr!("white,red"));
+    painter.set_frame_attr(new_frame_attr);
+    assert_eq!(painter.frame_attr(), new_frame_attr);
+    assert_eq!(painter.text_attr(), new_text_attr, "changing the frame attribute leaves the text attribute");
+    assert_eq!(painter.frame_type(), LineType::Single, "changing the frame attribute leaves the frame type");
+
+    painter.set_frame_type(LineType::Double);
+    assert_eq!(painter.frame_type(), LineType::Double);
+    assert_eq!(painter.text_attr(), new_text_attr, "changing the frame type leaves the text attribute");
+    assert_eq!(painter.frame_attr(), new_frame_attr, "changing the frame type leaves the frame attribute");
+    assert_eq!(painter.text(), "Muzică", "changing the frame type leaves the text");
+}
+
+#[test]
+fn check_radio_box_painter_text_and_attributes() {
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("white,red"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black"))
+        .with_hovered(charattr!("black,aqua"))
+        .with_inactive(charattr!("gray,black"));
+    let mut painter = RadioBoxPainter::new("Easy", text_attr, mark_attr);
+
+    assert_eq!(painter.text(), "Easy");
+    assert_eq!(painter.text_attr(), text_attr);
+    assert_eq!(painter.mark_attr(), mark_attr);
+
+    painter.set_text("Show tenths of a second");
+    assert_eq!(painter.text(), "Show tenths of a second", "longer text replaces the old one");
+    painter.set_text("On");
+    assert_eq!(painter.text(), "On", "shorter text does not keep the previous characters");
+    painter.set_text("");
+    assert_eq!(painter.text(), "", "empty text clears the label");
+    painter.set_text("Muzică");
+    assert_eq!(painter.text(), "Muzică", "multi-byte characters are stored whole");
+
+    let new_text_attr = StateAttr::new(charattr!("black,white")).with_inactive(charattr!("silver,black"));
+    painter.set_text_attr(new_text_attr);
+    assert_eq!(painter.text_attr(), new_text_attr);
+    assert_eq!(painter.mark_attr(), mark_attr, "changing the text attribute leaves the mark attribute");
+    assert_eq!(painter.text(), "Muzică", "changing attributes leaves the text");
+
+    let new_mark_attr = StateAttr::new(charattr!("green,black")).with_pressed(charattr!("black,green"));
+    painter.set_mark_attr(new_mark_attr);
+    assert_eq!(painter.mark_attr(), new_mark_attr);
+    assert_eq!(painter.text_attr(), new_text_attr, "changing the mark attribute leaves the text attribute");
+}
+
+#[test]
+fn check_text_button_painter_text_and_attribute() {
+    let attr = StateAttr::new(charattr!("white,blue"))
+        .with_hovered(charattr!("black,yellow"))
+        .with_pressed(charattr!("white,red"))
+        .with_inactive(charattr!("gray,black"));
+    let mut painter = TextButtonPainter::new("Press me", attr);
+
+    assert_eq!(painter.text(), "Press me");
+    assert_eq!(painter.attr(), attr);
+
+    let new_attr = StateAttr::new(charattr!("black,white")).with_inactive(charattr!("silver,black"));
+    painter.set_attr(new_attr);
+    assert_eq!(painter.attr(), new_attr);
+    assert_eq!(painter.text(), "Press me", "changing the attribute leaves the text");
+}
+
+#[test]
+fn check_text_edit_painter_attribute() {
+    let attr = StateAttr::new(charattr!("white,darkblue"))
+        .with_hovered(charattr!("yellow,darkblue"))
+        .with_inactive(charattr!("gray,black"));
+    let mut painter = TextEditPainter::new(attr);
+
+    assert_eq!(painter.attr(), attr);
+
+    let new_attr = StateAttr::new(charattr!("black,white")).with_pressed(charattr!("white,red"));
+    painter.set_attr(new_attr);
+    assert_eq!(painter.attr(), new_attr);
+}
+
+#[test]
+fn check_text_painter_text_and_attribute() {
+    let attr = charattr!("green,black");
+    let mut painter = TextPainter::new("0.0 s", attr);
+
+    assert_eq!(painter.text(), "0.0 s");
+    assert_eq!(painter.attr(), attr);
+
+    let new_attr = charattr!("white,blue");
+    painter.set_attr(new_attr);
+    assert_eq!(painter.attr(), new_attr);
+    assert_eq!(painter.text(), "0.0 s", "changing the attribute leaves the text");
+}
+
+#[test]
+fn check_display_derefs_to_its_painter() {
+    use std::ops::Deref;
+
+    let attr = charattr!("green,black");
+    let display = Display::new(Rect::with_size(2, 1, 20, 1), TextPainter::new("0.0 s", attr));
+    let painter: &TextPainter = display.deref();
+
+    assert_eq!(painter.text(), "0.0 s");
+    assert_eq!(painter.attr(), attr);
+    assert_eq!(display.text(), "0.0 s", "painter methods are reachable through the display");
+    assert_eq!(display.attr(), attr);
+}
