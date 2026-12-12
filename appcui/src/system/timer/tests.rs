@@ -99,3 +99,108 @@ fn check_update_control_handle_init_with_none() {
     // now the timer is ready (because it has a control handle)
     assert!(t.is_ready());
 }
+#[test]
+fn check_simulated_timer_events() {
+    use crate::prelude::*;
+    use std::sync::{Arc, Mutex};
+    use std::time::Duration;
+
+    // P = pause, R = resume, S = start again (the tick counter restarts from 0)
+    #[CustomControl(overwrite = OnPaint+OnKeyPressed, events = TimerEvents, internal = true)]
+    struct Ticker {
+        last: u64,
+        log: Arc<Mutex<Vec<String>>>,
+    }
+    impl Ticker {
+        fn new(log: Arc<Mutex<Vec<String>>>) -> Self {
+            let mut t = Self {
+                base: ControlBase::new(layout!("x:0,y:0,w:100%,h:100%"), true),
+                last: 0,
+                log,
+            };
+            if let Some(timer) = t.timer() {
+                timer.start(Duration::from_millis(100));
+            }
+            t
+        }
+        fn record(&self, text: String) -> EventProcessStatus {
+            self.log.lock().unwrap().push(text);
+            EventProcessStatus::Processed
+        }
+    }
+    impl OnPaint for Ticker {
+        fn on_paint(&self, surface: &mut Surface, _theme: &Theme) {
+            surface.clear(char!("' ',white,black"));
+            surface.write_string(0, 0, &format!("Ticks: {}", self.last), charattr!("white,black"), false);
+        }
+    }
+    impl OnKeyPressed for Ticker {
+        fn on_key_pressed(&mut self, key: Key, _character: char) -> EventProcessStatus {
+            if let Some(timer) = self.timer() {
+                match key.value() {
+                    key!("P") => timer.pause(),
+                    key!("R") => timer.resume(),
+                    key!("S") => timer.start(Duration::from_millis(100)),
+                    _ => return EventProcessStatus::Ignored,
+                }
+                return EventProcessStatus::Processed;
+            }
+            EventProcessStatus::Ignored
+        }
+    }
+    impl TimerEvents for Ticker {
+        fn on_start(&mut self) -> EventProcessStatus {
+            self.last = 0;
+            self.record("start".to_string())
+        }
+        fn on_resume(&mut self, ticks: u64) -> EventProcessStatus {
+            self.record(format!("resume {ticks}"))
+        }
+        fn on_pause(&mut self, ticks: u64) -> EventProcessStatus {
+            self.record(format!("pause {ticks}"))
+        }
+        fn on_update(&mut self, ticks: u64) -> EventProcessStatus {
+            self.last = ticks;
+            self.record(format!("update {ticks}"))
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Started: Ticks: 0')
+        Screen.Assert(0x818367350789458F)
+        Timer.Tick(3)
+        Screen.Paint('2. Ticks: 3')
+        Screen.Assert(0xF3113A67471411AC)
+        Keyboard.Press(P)
+        Timer.Tick(5)
+        Screen.Paint('3. Paused: still Ticks: 3')
+        Screen.Assert(0xF3113A67471411AC)
+        Keyboard.Press(R)
+        Timer.Tick(2)
+        Screen.Paint('4. Resumed: Ticks: 5')
+        Screen.Assert(0xD67B04D3AABC048E)
+        Keyboard.Press(S)
+        Timer.Tick(1)
+        Screen.Paint('5. Started again: Ticks: 1')
+        Screen.Assert(0x5690B6D90A2CF122)
+    ";
+    let log = Arc::new(Mutex::new(Vec::new()));
+    let ticker_log = log.clone();
+    App::new()
+        .size(Size::new(30, 10))
+        .debug_script(script)
+        .window(move || {
+            let mut w = window!("Timer,a:c,w:20,h:3");
+            w.add(Ticker::new(ticker_log.clone()));
+            w
+        })
+        .run()
+        .unwrap();
+    assert_eq!(
+        log.lock().unwrap().as_slice(),
+        [
+            "start", "update 1", "update 2", "update 3", "pause 3", "resume 3", "update 4", "update 5", "start", "update 1"
+        ]
+    );
+}

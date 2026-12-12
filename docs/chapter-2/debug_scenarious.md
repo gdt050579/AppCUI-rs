@@ -19,6 +19,7 @@ Currently, the following classes are supported:
 * `Cursor` - for cursor related commands (asserting the cursor position)
 * `Terminal` - for terminal related commands (resizing the terminal)
 * `Clipboard` - for clipboard related commands (setting the clipboard text)
+* `Timer` - for timer related commands (delivering timer ticks)
 
 Every command that has a format of `Class.Assert` evaluates the current state of the system and checks if it is as expected. If not, the script will panic (unless the `assert.policy` setting says otherwise - see the [Settings](#settings) section).
 
@@ -104,6 +105,28 @@ and the list of modifiers consists of `Shift`, `Ctrl`, and `Alt`.
 | `Clipboard.SetText(text)` | sets a new text into a simulated clipboard. That text will be available to all controls if they want to paste it                                                   |
 | `Clipboard.Clear()`       | clears the text from the simulated clipboard.                                                                                                                      |
 | `Clipboard.Assert(text)`  | checks whether the clipboard contains specific text. This method is used to validate whether the `Copy`/`Cut` to clipboard command from a control worked properly. |
+
+## Timer commands
+
+| Command         | Purpose                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Timer.Tick(n)` | delivers `n` ticks (between 1 and 100000) to every running timer. Each tick is processed as a separate event, exactly as in a real run. |
+
+In a debug script, timers do not run on their own threads, so time never passes on its own and the result of a test does not depend on how fast the machine is. A timer only advances when the script calls `Timer.Tick(n)`:
+* this applies to every timer: the timer of a `FrameApp` (one tick is one frame, so with `.fps(30)` the command `Timer.Tick(30)` simulates one second), the timer of a `SceneApp` and the timers used by controls;
+* tick values are the same as in a real run: they start from 1 after `start(...)`, keep their value across `pause()` / `resume()` and are reset by a new `start(...)`;
+* `on_start`, `on_pause` and `on_resume` are delivered as well, right after the call that triggered them;
+* a paused timer receives no ticks, and if a tick pauses or stops a timer, the remaining ticks are not delivered to it;
+* if there is no running timer, `Timer.Tick(n)` does nothing.
+
+For example, a `FrameApp` that counts frames could be checked like this:
+```
+Screen.Paint('Before any frame')
+Screen.Assert(0x83626CE73EF2D27)
+Timer.Tick(2)
+Screen.Paint('After two frames')
+Screen.Assert(0x96EC53DBCDE64B25)
+```
 
 ## Settings
 
@@ -243,4 +266,4 @@ and its execution should produce an output similar to the next one:
 ```no_compile
 running 1 test
 test check_if_window_can_be_moved ... ok
-```
+```

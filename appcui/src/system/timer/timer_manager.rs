@@ -1,4 +1,6 @@
-use crate::system::{Handle, RuntimeManager};
+use std::collections::VecDeque;
+
+use crate::system::{Handle, RuntimeManager, SystemEvent};
 use super::Timer;
 
 pub(crate) struct TimerManager {
@@ -44,15 +46,28 @@ impl TimerManager {
     pub(crate) fn update_threads(&mut self) {
 
         let rm = RuntimeManager::get();
+        let simulated = rm.is_single_threaded();
         for slot in self.slots.iter_mut() {
             if let Some(timer) = slot {
                 if timer.is_ready() {
                     // we need to start a new timer
-                    timer.start_thread(rm.get_system_event_sender());
+                    if simulated {
+                        timer.start_simulated();
+                    } else {
+                        timer.start_thread(rm.get_system_event_sender());
+                    }
                 } else if timer.is_closed() {
                     // timer is about to close (empty the slot)
                     *slot = None;
                 }
+            }
+        }
+    }
+    /// one tick round: every running (simulated) timer receives its next tick
+    pub(crate) fn simulate_tick(&mut self, events: &mut VecDeque<SystemEvent>) {
+        for timer in self.slots.iter_mut().flatten() {
+            if let Some(event) = timer.simulated_tick() {
+                events.push_back(event);
             }
         }
     }

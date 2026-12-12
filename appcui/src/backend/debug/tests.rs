@@ -658,3 +658,25 @@ fn check_settings_syntax_errors() {
     // doubled braces (a format! escape used in a plain string)
     assert!(settings_error("{{ screen.visible = false }}").contains("Expected a key name"));
 }
+
+#[test]
+fn check_timer_tick() {
+    use super::timer_commands::TimerTickCommand;
+    let cmd = TimerTickCommand::new(&CommandParser::new("Timer.Tick(1)").unwrap()).unwrap();
+    assert_eq!(cmd.get_count(), 1);
+    let cmd = TimerTickCommand::new(&CommandParser::new("Timer.Tick(30)").unwrap()).unwrap();
+    assert_eq!(cmd.get_count(), 30);
+    let cmd = TimerTickCommand::new(&CommandParser::new("Timer.Tick(100000)").unwrap()).unwrap();
+    assert_eq!(cmd.get_count(), 100000);
+}
+
+#[test]
+fn check_timer_tick_errors() {
+    use super::timer_commands::TimerTickCommand;
+    assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick()").unwrap()).is_err());
+    assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(1,2)").unwrap()).is_err());
+    assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(n)").unwrap()).is_err());
+    assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(0)").unwrap()).is_err());
+    assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(-1)").unwrap()).is_err());
+    assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(100001)").unwrap()).is_err());
+}

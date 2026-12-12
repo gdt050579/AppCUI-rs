@@ -29,6 +29,7 @@ pub(crate) struct DebugTerminal {
     keymodifier_state: KeyModifier,
     clipboard_text: String,
     settings: Settings,
+    pending_timer_ticks: u32,
 }
 impl DebugTerminal {
     fn build_commands(script: &str) -> VecDeque<Command> {
@@ -81,6 +82,7 @@ impl DebugTerminal {
             keymodifier_state: KeyModifier::None,
             clipboard_text: String::new(),
             settings,
+            pending_timer_ticks: 0,
         })
     }
 
@@ -398,6 +400,13 @@ impl Backend for DebugTerminal {
             }
             return Some(event);
         }
+        // if a Timer.Tick(n) command is still running --> deliver the next tick to every running timer
+        // (the runtime processes the resulting events before asking the backend for a new one)
+        if self.pending_timer_ticks > 0 {
+            self.pending_timer_ticks -= 1;
+            RuntimeManager::get().simulate_timer_tick();
+            return None;
+        }
         // if no events are in the event queue --> check if a command is present
         if let Some(cmd) = self.commands.pop_front() {
             cmd.generate_event(self.mouse_pos, self.keymodifier_state, &mut self.sys_events);
@@ -448,6 +457,10 @@ impl Backend for DebugTerminal {
                 }
                 Command::ClipboardClear(_) => {
                     self.set_clipboard_text("");
+                    return None;
+                }
+                Command::TimerTick(obj) => {
+                    self.pending_timer_ticks = obj.get_count();
                     return None;
                 }
                 Command::ClipboardAssert(obj) => {

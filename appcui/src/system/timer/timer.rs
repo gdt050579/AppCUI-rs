@@ -1,6 +1,6 @@
 use crate::system::runtime_manager_traits::TimerMethods;
 use crate::system::RuntimeManager;
-use crate::system::SystemEvent;
+use crate::system::{SystemEvent, TimerPausedEvent, TimerStartEvent, TimerTickUpdateEvent};
 
 use super::Command;
 use super::{super::Handle, thread_logic::ThreadLogic};
@@ -37,6 +37,10 @@ pub struct Timer {
     handle: Handle<Timer>,
     requested_command: Command,
     state: TimerState,
+    // simulated timers (single threaded backends, e.g. debug scripts) have no thread;
+    // their ticks are generated on request (see Timer.Tick command)
+    simulated: bool,
+    simulated_tick: u64,
 }
 impl Timer {
     pub(super) fn new(control_handle: Handle<()>, handle: Handle<Timer>) -> Self {
@@ -50,6 +54,8 @@ impl Timer {
             } else {
                 TimerState::Ready
             },
+            simulated: false,
+            simulated_tick: 0,
         }
     }
     #[inline(always)]
@@ -95,6 +101,46 @@ impl Timer {
             thread_logic.run(synk, sender);
         });
     }
+    pub(super) fn start_simulated(&mut self) {
+        self.simulated = true;
+        self.simulated_tick = 0;
+        self.state = match self.requested_command {
+            Command::Start(_) | Command::Resume => TimerState::Running,
+            _ => TimerState::Paused,
+        };
+        self.simulate_command(self.requested_command);
+    }
+    // mimics ThreadLogic::update_status (same events, same tick values) without a thread
+    fn simulate_command(&mut self, command: Command) {
+        let id = self.handle.index() as u8;
+        let event = match command {
+            Command::Start(_) => {
+                self.simulated_tick = 0;
+                SystemEvent::TimerStart(TimerStartEvent { id, tick: 0.into() })
+            }
+            Command::Resume => SystemEvent::TimerStart(TimerStartEvent {
+                id,
+                tick: self.simulated_tick.into(),
+            }),
+            Command::Pause => SystemEvent::TimerPaused(TimerPausedEvent {
+                id,
+                tick: self.simulated_tick.into(),
+            }),
+            Command::None | Command::Stop | Command::SetInterval(_) => return,
+        };
+        RuntimeManager::get().push_simulated_event(event);
+    }
+    pub(super) fn simulated_tick(&mut self) -> Option<SystemEvent> {
+        if self.simulated && self.state == TimerState::Running {
+            self.simulated_tick += 1;
+            Some(SystemEvent::TimerTickUpdate(TimerTickUpdateEvent {
+                id: self.handle.index() as u8,
+                tick: self.simulated_tick.into(),
+            }))
+        } else {
+            None
+        }
+    }
     fn send_command(&mut self, command: Command) {
         match self.state {
             TimerState::RequiresControlHandle => {
@@ -103,6 +149,9 @@ impl Timer {
             TimerState::Ready => {
                 self.requested_command = command;
                 RuntimeManager::get().request_timer_threads_update();
+            }
+            TimerState::Running | TimerState::Paused if self.simulated => {
+                self.simulate_command(command);
             }
             TimerState::Running | TimerState::Paused => {
                 let mut guard = self.synk.0.lock().unwrap();
