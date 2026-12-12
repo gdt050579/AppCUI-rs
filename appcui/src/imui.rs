@@ -3,6 +3,7 @@ mod button;
 mod display;
 mod toggle;
 mod radio;
+pub mod painters;
 
 pub use common::State;
 pub use common::StateAttr;
