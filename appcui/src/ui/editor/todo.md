@@ -56,6 +56,8 @@
 - [ ] `Ctrl+Z` → undo
 - [ ] `Ctrl+Y` → redo
 - [ ] `Ctrl+Shift+Z` → redo (alternative)
+- [ ] `Alt+Z` -> wold wrap
+
 
 ## Mouse
 - [x] `Click` → place cursor
@@ -87,6 +89,7 @@
 - [ ] `Ctrl+Shift+K` → delete line
 - [ ] `Ctrl+]` → indent line
 - [ ] `Ctrl+[` → outdent line
+- [ ] `Ctrl+/` -> comment
 
 ## Performance
 

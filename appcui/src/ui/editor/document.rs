@@ -1,4 +1,4 @@
-use super::{Folds, LineCharIndex};
+use super::{Fold, Folds, LineCharIndex};
 use ropey::iter::Chars;
 use ropey::{Rope, RopeSlice};
 
@@ -36,6 +36,46 @@ impl Document {
     pub(super) fn remove(&mut self, start: usize, end: usize) {
         if start < end {
             self.rope.remove(start..end);
+        }
+    }
+    pub(super) fn replace(&mut self, start: usize, end: usize, text: &str) {
+        if self.folds.is_empty() {
+            self.remove(start, end);
+            self.insert(start, text);
+            return;
+        }
+        let folds: Vec<(usize, usize, Fold)> = self
+            .folds
+            .folds()
+            .into_iter()
+            .map(|f| (self.line_to_char(f.start_line()), self.line_end_position(f.end_line()), f))
+            .collect();
+        self.remove(start, end);
+        self.insert(start, text);
+        let inserted = text.chars().count();
+        let moved = |pos: usize| pos - (end - start) + inserted;
+        self.folds.clear();
+        for (header, line_end, fold) in folds {
+            let first = if header >= end {
+                self.position_to_line(moved(header))
+            } else if header <= start {
+                fold.start_line()
+            } else {
+                continue;
+            };
+            let last = if line_end >= end {
+                self.position_to_line(moved(line_end))
+            } else if line_end < start {
+                fold.end_line()
+            } else {
+                self.position_to_line((start + inserted).saturating_sub(1))
+            };
+            if last <= first {
+                continue;
+            }
+            if let Some(f) = Fold::new(first, last - first + 1, fold.is_folded()) {
+                self.folds.add(f);
+            }
         }
     }
     pub(super) fn slice(&self, start: usize, end: usize) -> RopeSlice<'_> {
@@ -89,5 +129,8 @@ impl Document {
     #[inline(always)]
     pub(super) fn folds(&self) -> &Folds {
         &self.folds
+    }
+    pub(super) fn folds_mut(&mut self) -> &mut Folds {
+        &mut self.folds
     }
 }

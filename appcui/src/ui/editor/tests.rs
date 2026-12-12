@@ -889,6 +889,128 @@ mod visible_lines_tests {
     }
 }
 
+mod document_folds_tests {
+    use super::super::{Document, Fold};
+
+    fn document(folds: &[(u32, u32)]) -> Document {
+        let text: Vec<String> = (0..10).map(|i| i.to_string()).collect();
+        let mut doc = Document::new(&text.join("\n"));
+        for &(start, end) in folds {
+            assert!(doc.folds_mut().add(Fold::new(start, end - start + 1, true).unwrap()));
+        }
+        doc
+    }
+
+    fn folds(doc: &Document) -> Vec<(u32, u32)> {
+        doc.folds().folds().iter().map(|f| (f.start_line(), f.end_line())).collect()
+    }
+
+    #[test]
+    fn line_inserted_before_moves_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        doc.replace(0, 0, "\n");
+        assert_eq!(folds(&doc), vec![(3, 5)]);
+    }
+
+    #[test]
+    fn line_inserted_at_header_start_moves_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let pos = doc.line_to_char(2);
+        doc.replace(pos, pos, "x\n");
+        assert_eq!(folds(&doc), vec![(3, 5)]);
+    }
+
+    #[test]
+    fn lines_inserted_after_keep_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let pos = doc.line_to_char(5);
+        doc.replace(pos, pos, "x\ny\n");
+        assert_eq!(folds(&doc), vec![(2, 4)]);
+    }
+
+    #[test]
+    fn line_inserted_inside_grows_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let pos = doc.line_end_position(3);
+        doc.replace(pos, pos, "\n");
+        assert_eq!(folds(&doc), vec![(2, 5)]);
+    }
+
+    #[test]
+    fn line_removed_inside_shrinks_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let (start, end) = (doc.line_to_char(3), doc.line_to_char(4));
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![(2, 3)]);
+    }
+
+    #[test]
+    fn lines_removed_before_move_the_fold_up() {
+        let mut doc = document(&[(4, 6)]);
+        let (start, end) = (doc.line_to_char(0), doc.line_to_char(2));
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![(2, 4)]);
+    }
+
+    #[test]
+    fn header_joined_with_the_line_above_keeps_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let (start, end) = (doc.line_end_position(1), doc.line_to_char(2));
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![(1, 3)]);
+    }
+
+    #[test]
+    fn deleted_header_removes_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let (start, end) = (doc.line_to_char(1), doc.line_to_char(3));
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![]);
+    }
+
+    #[test]
+    fn deleted_body_removes_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let (start, end) = (doc.line_to_char(3), doc.line_to_char(5));
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![]);
+    }
+
+    #[test]
+    fn deleted_end_cuts_the_fold() {
+        let mut doc = document(&[(2, 4)]);
+        let (start, end) = (doc.line_to_char(3) + 1, doc.line_to_char(6) + 1);
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![(2, 3)]);
+    }
+
+    #[test]
+    fn nested_folds_move_together() {
+        let mut doc = document(&[(1, 6), (2, 3)]);
+        let pos = doc.line_to_char(2);
+        doc.replace(pos, pos, "\n");
+        assert_eq!(folds(&doc), vec![(1, 7), (3, 4)]);
+    }
+
+    #[test]
+    fn edit_inside_one_line_keeps_the_folds() {
+        let mut doc = document(&[(2, 4)]);
+        let pos = doc.line_to_char(3);
+        doc.replace(pos, pos + 1, "abc");
+        assert_eq!(folds(&doc), vec![(2, 4)]);
+    }
+
+    #[test]
+    fn crlf_line_removed_inside_shrinks_the_fold() {
+        let text: Vec<String> = (0..10).map(|i| i.to_string()).collect();
+        let mut doc = Document::new(&text.join("\r\n"));
+        assert!(doc.folds_mut().add(Fold::new(2, 3, true).unwrap()));
+        let (start, end) = (doc.line_to_char(3), doc.line_to_char(4));
+        doc.replace(start, end, "");
+        assert_eq!(folds(&doc), vec![(2, 3)]);
+    }
+}
+
 #[test]
 fn check_write_text() {
     let script = "
@@ -1279,6 +1401,162 @@ fn check_blank_line_guides_with_word_wrap() {
     x = u",
                 layout!("x:0,y:0,w:100%,h:100%"),
                 Flags::ShowSpaces | Flags::ShowTabs,
+            ));
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+fn fold_app_with(script: &str, flags: Flags) {
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(move || {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            w.add(Editor::new(
+                "fn a() {
+    x
+    y
+}
+z",
+                layout!("x:0,y:0,w:100%,h:100%"),
+                flags,
+            ));
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+fn fold_app(script: &str) {
+    fold_app_with(script, Flags::None);
+}
+
+#[test]
+fn check_fold_by_indentation() {
+    let script = "
+        Paint.Enable(false)
+        //Error.Disable(true)
+        Key.Pressed(Alt+F)
+        Paint('the block is folded')
+        CheckHash(0xAF49D879C81DE621)
+        CheckCursor(2,2)
+        Key.Pressed(Down)
+        Paint('down skips the hidden lines')
+        CheckCursor(2,3)
+        Key.Pressed(Up)
+        Key.Pressed(Alt+F)
+        Paint('the block is unfolded')
+        CheckHash(0x510166230BC86469)
+        CheckCursor(2,2)
+    ";
+    fold_app(script);
+}
+
+#[test]
+fn check_fold_from_inside_block() {
+    let script = "
+        Paint.Enable(false)
+        //Error.Disable(true)
+        Key.Pressed(Down,2)
+        Key.Pressed(Alt+F)
+        Paint('folded from a body line, the caret moves to the header')
+        CheckHash(0xAF49D879C81DE621)
+        CheckCursor(10,2)
+        Key.Pressed(Right)
+        Paint('right jumps over the hidden lines')
+        CheckCursor(2,3)
+        Key.Pressed(Left)
+        CheckCursor(10,2)
+    ";
+    fold_app(script);
+}
+
+#[test]
+fn check_fold_opens_on_enter() {
+    let script = "
+        Paint.Enable(false)
+        //Error.Disable(true)
+        Key.Pressed(Alt+F)
+        Key.Pressed(End)
+        Key.Pressed(Enter)
+        Paint('enter on a folded header opens the fold')
+        CheckHash(0xAECC6B9930F15AF9)
+        CheckCursor(2,3)
+    ";
+    fold_app(script);
+}
+
+#[test]
+fn check_fold_markers() {
+    let script = "
+        Paint.Enable(false)
+        //Error.Disable(true)
+        Paint('markers next to the line numbers')
+        CheckHash(0xFC4C902BDF91A0CB)
+        CheckCursor(6,2)
+        Mouse.Click(4,2,left)
+        Paint('click on the marker folds the block')
+        CheckHash(0xB2E764F800662A60)
+        CheckCursor(6,2)
+        Mouse.Click(4,2,left)
+        Paint('click again unfolds it')
+        CheckHash(0xFC4C902BDF91A0CB)
+        Mouse.DoubleClick(4,2,left)
+        Paint('a double click on the marker folds it too')
+        CheckHash(0xB2E764F800662A60)
+    ";
+    fold_app_with(script, Flags::ShowLineNumbers | Flags::ShowFoldMarkers);
+}
+
+#[test]
+fn check_fold_markers_without_line_numbers() {
+    let script = "
+        Paint.Enable(false)
+        //Error.Disable(true)
+        Key.Pressed(Alt+F)
+        Paint('only the marker column')
+        CheckHash(0x455FF2F7CB90112B)
+        CheckCursor(4,2)
+    ";
+    fold_app_with(script, Flags::ShowFoldMarkers);
+}
+
+#[test]
+fn check_fold_outer_block_over_folded_inner_block() {
+    let script = "
+        Paint.Enable(false)
+        //Error.Disable(true)
+        Key.Pressed(Down)
+        Key.Pressed(Alt+F)
+        Key.Pressed(Down)
+        Key.Pressed(Alt+F)
+        Paint('both inner blocks are folded')
+        CheckHash(0xEBF39EC912FB9EF7)
+        Key.Pressed(Up,2)
+        Key.Pressed(Alt+F)
+        Paint('the outer block is folded too')
+        CheckHash(0xCB7A035E52A7D6D)
+        CheckCursor(2,2)
+        Key.Pressed(Alt+F)
+        Paint('the outer block is open, the first inner block stays folded')
+        CheckHash(0x44AC3275A2FE5F88)
+    ";
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(|| {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            w.add(Editor::new(
+                "def f():
+    if x:
+        y
+    if w:
+        v
+z",
+                layout!("x:0,y:0,w:100%,h:100%"),
+                Flags::None,
             ));
             w
         })

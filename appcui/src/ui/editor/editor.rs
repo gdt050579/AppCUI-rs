@@ -1,5 +1,5 @@
 use super::events::*;
-use super::{CharClass, Document, Flags, Line, LineCharIndex, Selection, ViewPort};
+use super::{CharClass, Document, Flags, Fold, Line, LineCharIndex, Selection, ViewPort};
 use crate::prelude::*;
 use crate::system::Clipboard;
 use std::time::{Duration, Instant};
@@ -12,6 +12,7 @@ const GUIDE_SEARCH_LINES: u32 = 64;
 struct MarginSize {
     line_number_width: u8,
     line_number_x: u8,
+    fold_marker_x: Option<u8>,
     width: u8,
     visible: bool,
 }
@@ -192,14 +193,16 @@ impl Editor {
             self.margin.line_number_width = 0;
         }
         let width = self.margin.line_number_width;
-        if width > 0 {
-            self.margin.line_number_x = 1;
-            self.margin.width = width + 2;
+        let numbers = if width > 0 { width + 1 } else { 0 };
+        if self.flags.contains(Flags::ShowFoldMarkers) {
+            self.margin.fold_marker_x = Some(numbers);
+            self.margin.width = numbers + 2;
         } else {
-            self.margin.line_number_x = 0;
-            self.margin.width = if self.flags.contains(Flags::ShowFoldMarkers) { 1 } else { 0 };
+            self.margin.fold_marker_x = None;
+            self.margin.width = if width > 0 { width + 2 } else { 0 };
         }
-        self.margin.visible = width > 0;
+        self.margin.line_number_x = if width > 0 { 1 } else { 0 };
+        self.margin.visible = self.margin.width > 0;
     }
 
     fn ensure_line_is_cached(&mut self, line_index: u32) {
@@ -208,7 +211,7 @@ impl Editor {
                 self.start_line = line_index;
             } else if line_index > self.view.last_line() {
                 let h = self.view.size().height.saturating_sub(1);
-                self.start_line = line_index.saturating_sub(h);
+                self.start_line = self.document.folds().previous_visible_nth_line(line_index, h);
             }
             self.view.set_start_visual_row(0);
             self.update_view();
@@ -247,7 +250,11 @@ impl Editor {
             // Then walk upward through logical lines.
             let mut ln = self.start_line;
             while deficit > 0 && ln > 0 {
-                ln -= 1;
+                let prev = self.document.folds().previous_visible_nth_line(ln, 1);
+                if prev == ln {
+                    break;
+                }
+                ln = prev;
                 let rows = self.line_visual_row_count(ln);
                 if rows >= deficit {
                     svr = rows - deficit;
@@ -264,16 +271,7 @@ impl Editor {
             // Target is below the bottom: scroll down by one visual row at a time
             // until target_screen_y < height. Cheap because we usually need few steps.
             let mut overflow = (screen_y as u32) - height + 1;
-            while overflow > 0 {
-                let top_rows = self.line_visual_row_count(self.start_line);
-                let svr = self.view.start_visual_row();
-                if svr + 1 < top_rows {
-                    self.view.set_start_visual_row(svr + 1);
-                } else {
-                    self.start_line += 1;
-                    self.view.set_start_visual_row(0);
-                    self.update_view();
-                }
+            while overflow > 0 && self.viewport_row_down() {
                 overflow -= 1;
             }
         }
@@ -292,13 +290,13 @@ impl Editor {
             // Return a negative sentinel based on a rough estimate.
             return Some(-((self.start_line - line_number) as i32));
         }
-        let mut y: i32 = -(self.view.start_visual_row() as i32);
-        let mut ln = self.start_line;
-        while ln < line_number {
-            y += self.line_visual_row_count(ln) as i32;
-            ln += 1;
-        }
-        Some(y + row_in_line as i32)
+        Some(self.rows_above(line_number)? + row_in_line as i32)
+    }
+
+    fn rows_above(&self, line_number: u32) -> Option<i32> {
+        let idx = self.view.line_number_to_index(line_number)?;
+        let rows: u32 = (0..idx).map(|i| self.view.line_at(i).visual_row_count()).sum();
+        Some(rows as i32 - self.view.start_visual_row() as i32)
     }
 
     fn goto_position(&mut self, position: usize, select: bool) {
@@ -314,6 +312,7 @@ impl Editor {
     }
 
     fn follow_primary(&mut self) {
+        self.reveal_carets();
         let pos_info = self.document.char_to_pos_info(self.primary_cursor().pos);
         self.ensure_line_is_cached(pos_info.line_index);
 
@@ -431,11 +430,11 @@ impl Editor {
 
     fn motion_target(&mut self, pos: usize, sticky: u32, motion: Motion) -> (usize, Option<u32>) {
         match motion {
-            Motion::Left => (self.previous_char_pos(pos), None),
-            Motion::Right => (self.next_char_pos(pos), None),
+            Motion::Left => (self.skip_hidden(self.previous_char_pos(pos), false), None),
+            Motion::Right => (self.skip_hidden(self.next_char_pos(pos), true), None),
             Motion::Rows(delta) => (self.pos_after_rows(pos, sticky, delta), Some(sticky)),
-            Motion::WordLeft => (self.previous_word_pos(pos), None),
-            Motion::WordRight => (self.next_word_pos(pos), None),
+            Motion::WordLeft => (self.skip_hidden(self.previous_word_pos(pos), false), None),
+            Motion::WordRight => (self.skip_hidden(self.next_word_pos(pos), true), None),
             Motion::RowStart => (self.row_edge_pos(pos, false), None),
             Motion::RowEnd => (self.row_edge_pos(pos, true), None),
             Motion::DocStart => (0, None),
@@ -812,13 +811,13 @@ impl Editor {
             }
             match c {
                 ' ' if show_spaces => mark(surface, col, '·'),
-                '\t' if show_tabs && i >= indent_len => mark(surface, col, '→'),
+                '\t' if show_tabs && i >= indent_len => mark(surface, col, SpecialChar::ArrowRight.into()),
                 _ => {}
             }
         }
 
         for col in (0..indent_cols).step_by(tab as usize) {
-            mark(surface, col, '│');
+            mark(surface, col, SpecialChar::BoxVerticalSingleLine.into());
         }
     }
 
@@ -843,6 +842,116 @@ impl Editor {
         let up = (line.saturating_sub(GUIDE_SEARCH_LINES)..line).rev().find_map(|l| self.indent_columns(l));
         let down = (line + 1..(line + 1 + GUIDE_SEARCH_LINES).min(lines_count)).find_map(|l| self.indent_columns(l));
         up.unwrap_or(0).min(down.unwrap_or(0))
+    }
+
+    fn fold_range(&self, line: u32) -> Option<(u32, u32)> {
+        let indent = self.indent_columns(line)?;
+        let lines_count = self.document.lines_count() as u32;
+        let mut end = line;
+        for l in line + 1..lines_count {
+            match self.indent_columns(l) {
+                None => {}
+                Some(i) if i > indent => end = l,
+                Some(_) => break,
+            }
+        }
+        (end > line).then_some((line, end))
+    }
+
+    fn is_fold_header(&self, line: u32) -> bool {
+        let Some(indent) = self.indent_columns(line) else {
+            return false;
+        };
+        let lines_count = self.document.lines_count() as u32;
+        (line + 1..(line + 1 + GUIDE_SEARCH_LINES).min(lines_count))
+            .find_map(|l| self.indent_columns(l))
+            .is_some_and(|next| next > indent)
+    }
+
+    fn enclosing_fold_range(&self, line: u32) -> Option<(u32, u32)> {
+        if let Some(range) = self.fold_range(line) {
+            return Some(range);
+        }
+        let indent = self.indent_columns(line).unwrap_or_else(|| self.blank_line_indent(line));
+        let header = (0..line).rev().find(|&l| self.indent_columns(l).is_some_and(|i| i < indent))?;
+        self.fold_range(header).filter(|&(_, end)| end >= line)
+    }
+
+    fn toggle_fold(&mut self) {
+        let mut lines: Vec<u32> = self.cursors.iter().map(|c| self.document.position_to_line(c.pos)).collect();
+        lines.dedup();
+        self.toggle_folds(lines);
+    }
+
+    fn toggle_folds(&mut self, lines: Vec<u32>) {
+        let mut changed = false;
+        for line in lines {
+            let folds = self.document.folds();
+            if folds.hiding_fold(line).is_some() {
+                continue;
+            }
+            if folds.is_folded_header(line) {
+                changed |= self.document.folds_mut().remove_where(|f| f.start_line() == line);
+            } else if let Some((start, end)) = self.enclosing_fold_range(line) {
+                if let Some(fold) = Fold::new(start, end - start + 1, true) {
+                    let folds = self.document.folds_mut();
+                    changed |= folds.remove_where(|f| f.start_line() > start && f.end_line() == end);
+                    changed |= folds.add(fold);
+                }
+            }
+        }
+        if !changed {
+            return;
+        }
+        for i in 0..self.cursors.len() {
+            let line = self.document.position_to_line(self.cursors[i].pos);
+            if let Some(fold) = self.document.folds().hiding_fold(line) {
+                let pos = self.document.line_end_position(fold.start_line());
+                let cursor = &mut self.cursors[i];
+                cursor.pos = pos;
+                cursor.selection.clear();
+            }
+        }
+        self.normalize_carets();
+        self.update_view();
+        self.follow_primary();
+        self.refresh_sticky_cols();
+    }
+
+    fn reveal_carets(&mut self) {
+        if self.document.folds().is_empty() {
+            return;
+        }
+        let folds = self.document.folds();
+        let hidden: Vec<u32> = self
+            .cursors
+            .iter()
+            .map(|c| self.document.position_to_line(c.pos))
+            .filter(|&line| folds.hiding_fold(line).is_some())
+            .collect();
+        if hidden.is_empty() {
+            return;
+        }
+        self.document
+            .folds_mut()
+            .remove_where(|f| hidden.iter().any(|&line| f.start_line() < line && line <= f.end_line()));
+        self.update_view();
+    }
+
+    fn skip_hidden(&self, pos: usize, forward: bool) -> usize {
+        let line = self.document.position_to_line(pos);
+        let Some(fold) = self.document.folds().hiding_fold(line) else {
+            return pos;
+        };
+        if !forward {
+            return self.document.line_end_position(fold.start_line());
+        }
+        let next = fold.end_line() + 1;
+        if (next as usize) < self.document.lines_count() {
+            self.document.line_to_char(next)
+        } else {
+            self.document.chars_count()
+        }
     }
 
     /// A non-primary caret is painted as an inverted cell (the terminal has a single cursor).
@@ -958,6 +1067,9 @@ impl Editor {
         let Some(pos) = self.screen_to_position(data.x, data.y) else {
             return;
         };
+        if self.click_fold_marker(data.x, pos) {
+            return;
+        }
         if data.modifier.contains(KeyModifier::Alt) {
             self.toggle_caret(pos);
             return;
@@ -973,11 +1085,26 @@ impl Editor {
         }
     }
 
+    fn click_fold_marker(&mut self, x: i32, pos: usize) -> bool {
+        if !self.margin.visible || !self.margin.fold_marker_x.is_some_and(|mx| mx as i32 == x) {
+            return false;
+        }
+        let line = self.document.position_to_line(pos);
+        if !self.document.folds().is_folded_header(line) && !self.is_fold_header(line) {
+            return false;
+        }
+        self.toggle_folds(vec![line]);
+        true
+    }
+
     fn on_mouse_double_click(&mut self, data: &MouseEventData) {
         self.mouse_drag = MouseDrag::None;
         let Some(pos) = self.screen_to_position(data.x, data.y) else {
             return;
         };
+        if self.click_fold_marker(data.x, pos) {
+            return;
+        }
         if data.modifier.contains(KeyModifier::Alt) {
             // second Alt+Click in the same place (the terminal reports it as a double-click)
             self.toggle_caret(pos);
@@ -1084,8 +1211,7 @@ impl Editor {
             lines_changed |= start_line != self.document.position_to_line(end) || text.contains(['\n', '\r']);
             first_line = first_line.min(start_line);
             last_line = last_line.max(start_line);
-            self.document.remove(start, end);
-            self.document.insert(start, text);
+            self.document.replace(start, end, text);
             let inserted = text.chars().count();
             offset += inserted as isize - (end - start) as isize;
             let cursor = &mut self.cursors[i];
@@ -1190,7 +1316,7 @@ impl Editor {
                 if removed == 0 {
                     continue;
                 }
-                self.document.remove(start, start + removed);
+                self.document.replace(start, start + removed, "");
                 let map = |p: usize| if p >= start + removed { p - removed } else { p.min(start) };
                 for c in self.cursors.iter_mut() {
                     c.pos = map(c.pos);
@@ -1199,7 +1325,7 @@ impl Editor {
             } else {
                 // spaces, not a tab (like Tab in the text)
                 let added = (self.tab_align as usize).max(1);
-                self.document.insert(start, &" ".repeat(added));
+                self.document.replace(start, start, &" ".repeat(added));
                 for c in self.cursors.iter_mut() {
                     // a caret at the line start moves after the spaces, a selection starting there grows
                     if c.pos > start || (c.pos == start && c.selection.is_empty()) {
@@ -1314,7 +1440,7 @@ impl Editor {
             self.margin.visible = false;
             self.view.resize(size);
         } else {
-            self.margin.visible = self.flags.contains(Flags::ShowLineNumbers);
+            self.margin.visible = self.margin.width > 0;
             self.view
                 .resize(Size::new(size.width.saturating_sub(self.margin.width as u32), size.height));
         }
@@ -1358,9 +1484,21 @@ impl OnPaint for Editor {
                 break;
             }
             let line_number = row.line.line_number();
-            if self.margin.visible {
-                if row.is_first_row {
+            if self.margin.visible && row.is_first_row {
+                if self.margin.line_number_width > 0 {
                     self.paint_line_number(surface, 0, y, line_number + 1, theme.editor.inactive);
+                }
+                if let Some(mx) = self.margin.fold_marker_x {
+                    let marker = if self.document.folds().is_folded_header(line_number) {
+                        Some(SpecialChar::TriangleRight)
+                    } else if self.is_fold_header(line_number) {
+                        Some(SpecialChar::TriangleDown)
+                    } else {
+                        None
+                    };
+                    if let Some(code) = marker {
+                        surface.write_char(mx as i32, y, Character::with_attributes(code, theme.editor.inactive));
+                    }
                 }
             }
 
@@ -1376,6 +1514,19 @@ impl OnPaint for Editor {
             }
             if show_whitespace {
                 self.paint_whitespace(surface, row.line, row.row_in_line, x, y, theme.editor.normal.background);
+            }
+            if self.document.folds().is_folded_header(line_number) {
+                let end = LineCharIndex::new(row.line.logical_len());
+                let col = if wrap_enabled {
+                    let vp = row.line.line_char_index_to_visual(end);
+                    (vp.row == row.row_in_line && vp.col_in_row + 1 < w).then_some(vp.col_in_row + 1)
+                } else {
+                    let c = row.line.line_char_index_to_unwrapped_col(end) + 1;
+                    (c >= self.horizontal_scroll && c < self.horizontal_scroll + w).then(|| c - self.horizontal_scroll)
+                };
+                if let Some(col) = col {
+                    surface.write_char(x + col as i32, y, Character::with_attributes(SpecialChar::ThreePointsHorizontal, theme.editor.inactive));
+                }
             }
 
             if has_selection {
@@ -1430,17 +1581,10 @@ impl OnPaint for Editor {
 
 impl Editor {
     fn cursor_screen_y(&self) -> i32 {
-        if !self.view.is_word_wrap_enabled() {
-            return self.cursor_view.line.saturating_sub(self.start_line) as i32;
+        match self.rows_above(self.cursor_view.line) {
+            Some(y) => y + self.cursor_view.row_in_line as i32,
+            None => -1,
         }
-        // Walk cached logical lines from start_line, summing visual rows.
-        let mut y: i32 = -(self.view.start_visual_row() as i32);
-        let mut ln = self.start_line;
-        while ln < self.cursor_view.line {
-            y += self.view.cached_visual_row_count(ln).unwrap_or(1) as i32;
-            ln += 1;
-        }
-        y + self.cursor_view.row_in_line as i32
     }
 }
 
@@ -1477,6 +1621,11 @@ impl OnKeyPressed for Editor {
                 let end = self.document.chars_count();
                 self.goto_position(end, false);
                 self.primary_cursor_mut().selection.set(0, end);
+                return EventProcessStatus::Processed;
+            }
+
+            key!("Alt+F") => {
+                self.toggle_fold();
                 return EventProcessStatus::Processed;
             }
 

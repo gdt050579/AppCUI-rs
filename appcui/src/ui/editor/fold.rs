@@ -293,7 +293,37 @@ impl Folds {
         self.root.clear();
     }
 
-    #[cfg(test)]
+    #[inline(always)]
+    pub(super) fn is_empty(&self) -> bool {
+        self.root.is_empty()
+    }
+
+    pub(super) fn is_folded_header(&self, line: u32) -> bool {
+        self.arena.iter().any(|n| n.fold.is_folded() && n.fold.start_line() == line)
+    }
+
+    pub(super) fn hiding_fold(&self, line: u32) -> Option<Fold> {
+        self.arena
+            .iter()
+            .map(|n| n.fold)
+            .filter(|f| f.is_folded() && f.start_line() < line && line <= f.end_line())
+            .min_by_key(|f| f.start_line())
+    }
+
+    pub(super) fn remove_where(&mut self, remove: impl Fn(&Fold) -> bool) -> bool {
+        let folds = self.folds();
+        if !folds.iter().any(&remove) {
+            return false;
+        }
+        self.clear();
+        for f in folds {
+            if !remove(&f) {
+                self.add(f);
+            }
+        }
+        true
+    }
+
     pub(super) fn folds(&self) -> Vec<Fold> {
         let mut out = Vec::with_capacity(self.arena.len());
         for &id in self.root.as_slice() {
@@ -301,7 +331,6 @@ impl Folds {
         }
         out
     }
-    #[cfg(test)]
     fn collect_subtree(&self, id: ArenaIndex, out: &mut Vec<Fold>) {
         let node = &self.arena[id.index()];
         out.push(node.fold);
