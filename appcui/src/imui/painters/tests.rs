@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
-use crate::imui::painters::{CheckBoxPainter, FrameButtonPainter, OnOffPainter, TextButtonPainter, TextPainter};
-use crate::imui::{Button, Display, StateAttr, Toggle};
+use crate::imui::painters::{CheckBoxPainter, FrameButtonPainter, OnOffPainter, RadioBoxPainter, TextButtonPainter, TextPainter};
+use crate::imui::{Button, Display, Radio, StateAttr, Toggle};
 use crate::prelude::*;
 
 #[test]
@@ -408,4 +408,100 @@ fn check_check_box_painter() {
         .run()
         .unwrap();
     assert_eq!(changes.lock().unwrap().as_slice(), [true, false]);
+}
+
+#[test]
+fn check_radio_box_painter() {
+    #[derive(SharedData)]
+    struct Data {
+        selections: Arc<Mutex<Vec<usize>>>,
+    }
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        levels: [Radio<RadioBoxPainter>; 3],
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            let mut selected = None;
+            for (index, radio) in self.levels.iter_mut().enumerate() {
+                if radio.process(*ev).selected() {
+                    selected = Some(index);
+                }
+            }
+            if let Some(index) = selected {
+                for (other, radio) in self.levels.iter_mut().enumerate() {
+                    if other != index {
+                        radio.set_selected(false);
+                    }
+                }
+                ctx.data().selections.lock().unwrap().push(index);
+            }
+        }
+        fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
+            for radio in &self.levels {
+                radio.paint(surface);
+            }
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial: Normal selected')
+        Screen.Assert(0x869DE9E160776940)
+        Mouse.Move(3,2)
+        Screen.Paint('2. Easy hovered: ( ) black on aqua, text yellow')
+        Screen.Assert(0x50DAB3A651816723)
+        Mouse.Press(3,2,left)
+        Screen.Paint('3. Easy pressed: ( ) black on white')
+        Screen.Assert(0x1EE478A3BEAC388F)
+        Mouse.Release(3,2,left)
+        Screen.Paint('4. Released on Easy -> Easy selected, Normal cleared')
+        Screen.Assert(0x1D3607CA46CCCC5B)
+        Mouse.Click(3,2,left)
+        Screen.Paint('5. Easy clicked again -> stays selected')
+        Screen.Assert(0x1D3607CA46CCCC5B)
+        Mouse.Click(10,4,left)
+        Screen.Paint('6. Click on the Hard text -> Hard selected, Easy cleared')
+        Screen.Assert(0x37DDAB492D399FFB)
+        Mouse.Drag(3,3,30,7)
+        Screen.Paint('7. Pressed on Normal, released outside -> Hard still selected')
+        Screen.Assert(0x50BE87E5200F1A40)
+        Mouse.Press(30,7,left)
+        Mouse.Release(3,3,left)
+        Screen.Paint('8. Pressed outside, released on Normal -> Hard still selected, Normal hovered')
+        Screen.Assert(0x15A337F4BA8C6887)
+    ";
+    let text_attr = StateAttr::new(charattr!("white,black"))
+        .with_hovered(charattr!("yellow,black"))
+        .with_pressed(charattr!("yellow,black"))
+        .with_inactive(charattr!("gray,black"));
+    let mark_attr = StateAttr::new(charattr!("aqua,black"))
+        .with_hovered(charattr!("black,aqua"))
+        .with_pressed(charattr!("black,white"))
+        .with_inactive(charattr!("gray,black"));
+    let selections = Arc::new(Mutex::new(Vec::new()));
+    App::scene_app(Data {
+        selections: selections.clone(),
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .clear_char(Some(char!("' ',white,black")))
+    .scene(
+        Screens::Main,
+        Main {
+            levels: [
+                Radio::new(Rect::with_size(2, 2, 20, 1), RadioBoxPainter::new("Easy", text_attr, mark_attr), false),
+                Radio::new(Rect::with_size(2, 3, 20, 1), RadioBoxPainter::new("Normal", text_attr, mark_attr), true),
+                Radio::new(Rect::with_size(2, 4, 20, 1), RadioBoxPainter::new("Hard", text_attr, mark_attr), false),
+            ],
+        },
+    )
+    .start_scene(Screens::Main)
+    .run()
+    .unwrap();
+    assert_eq!(selections.lock().unwrap().as_slice(), [0, 2]);
 }
