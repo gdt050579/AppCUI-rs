@@ -23,7 +23,7 @@ impl ButtonProcessResult {
         self.repaint
     }
 }
-pub struct Button<P: Painter> {
+pub struct Button<P> {
     base: WidgetBase,
     painter: P,
 }
@@ -49,13 +49,13 @@ impl<P: Painter> Button<P> {
 
     impl_widget_methods!(base);
 }
-impl<P: Painter> Deref for Button<P> {
+impl<P> Deref for Button<P> {
     type Target = P;
     fn deref(&self) -> &Self::Target {
         &self.painter
     }
 }
-impl<P: Painter> DerefMut for Button<P> {
+impl<P> DerefMut for Button<P> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.painter
     }

@@ -39,7 +39,7 @@ fn accept_any(ch: char) -> bool {
     !ch.is_control()
 }
 
-pub struct Edit<P: Painter> {
+pub struct Edit<P> {
     base: WidgetBase,
     painter: P,
     text: String,
@@ -137,13 +137,13 @@ impl<P: Painter> Edit<P> {
         }
     }
 }
-impl<P: Painter> Deref for Edit<P> {
+impl<P> Deref for Edit<P> {
     type Target = P;
     fn deref(&self) -> &Self::Target {
         &self.painter
     }
 }
-impl<P: Painter> DerefMut for Edit<P> {
+impl<P> DerefMut for Edit<P> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.painter
     }

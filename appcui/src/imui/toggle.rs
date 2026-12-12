@@ -28,7 +28,7 @@ impl ToggleProcessResult {
         self.repaint
     }
 }
-pub struct Toggle<P: Painter> {
+pub struct Toggle<P> {
     base: WidgetBase,
     painter: P,
 }
@@ -79,13 +79,13 @@ impl<P: Painter> Toggle<P> {
     }
     impl_widget_methods!(base);
 }
-impl<P: Painter> Deref for Toggle<P> {
+impl<P> Deref for Toggle<P> {
     type Target = P;
     fn deref(&self) -> &Self::Target {
         &self.painter
     }
 }
-impl<P: Painter> DerefMut for Toggle<P> {
+impl<P> DerefMut for Toggle<P> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.painter
     }

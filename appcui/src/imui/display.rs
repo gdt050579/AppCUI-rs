@@ -3,7 +3,7 @@ use std::ops::{Deref, DerefMut};
 use super::common::{impl_widget_methods, *};
 use crate::graphics::{Rect, Surface};
 
-pub struct Display<P: Painter> {
+pub struct Display<P> {
     base: WidgetBase,
     painter: P,
 }
@@ -20,13 +20,13 @@ impl<P: Painter> Display<P> {
     }
     impl_widget_methods!(base);
 }
-impl<P: Painter> Deref for Display<P> {
+impl<P> Deref for Display<P> {
     type Target = P;
     fn deref(&self) -> &Self::Target {
         &self.painter
     }
 }
-impl<P: Painter> DerefMut for Display<P> {
+impl<P> DerefMut for Display<P> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.painter
     }

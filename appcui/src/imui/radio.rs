@@ -23,7 +23,7 @@ impl RadioProcessResult {
         self.repaint
     }
 }
-pub struct Radio<P: Painter> {
+pub struct Radio<P> {
     base: WidgetBase,
     painter: P,
 }
@@ -66,13 +66,13 @@ impl<P: Painter> Radio<P> {
     }
     impl_widget_methods!(base);
 }
-impl<P: Painter> Deref for Radio<P> {
+impl<P> Deref for Radio<P> {
     type Target = P;
     fn deref(&self) -> &Self::Target {
         &self.painter
     }
 }
-impl<P: Painter> DerefMut for Radio<P> {
+impl<P> DerefMut for Radio<P> {
     fn deref_mut(&mut self) -> &mut Self::Target {
         &mut self.painter
     }
