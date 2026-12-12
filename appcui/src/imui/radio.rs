@@ -6,11 +6,21 @@ use crate::graphics::{Rect, Surface};
 #[derive(Copy, Clone, Debug)]
 pub struct RadioProcessResult {
     selected: bool,
+    hovered: bool,
+    repaint: bool,
 }
 impl RadioProcessResult {
     #[inline(always)]
     pub fn selected(&self) -> bool {
         self.selected
+    }
+    #[inline(always)]
+    pub fn hovered(&self) -> bool {
+        self.hovered
+    }
+    #[inline(always)]
+    pub fn should_repaint(&self) -> bool {
+        self.repaint
     }
 }
 pub struct Radio<P: Painter> {
@@ -39,10 +49,13 @@ impl<P: Painter> Radio<P> {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> RadioProcessResult {
+        let old_state = self.base.state;
         let clicked = self.base.process_click(input.into());
+        let hovered = self.base.state.contains(WidgetState::Hovered);
+        let repaint = old_state != self.base.state;
         let selected = clicked && !self.is_selected();
         if selected { self.set_selected(true); }
-        RadioProcessResult { selected }
+        RadioProcessResult { selected, hovered, repaint }
     }
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {

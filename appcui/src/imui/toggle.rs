@@ -7,6 +7,8 @@ use crate::graphics::{Rect, Surface};
 pub struct ToggleProcessResult {
     changed: bool,
     checked: bool,
+    hovered: bool,
+    repaint: bool,
 }
 impl ToggleProcessResult {
     #[inline(always)]
@@ -16,6 +18,14 @@ impl ToggleProcessResult {
     #[inline(always)]
     pub fn changed(&self) -> bool {
         self.changed
+    }
+    #[inline(always)]
+    pub fn hovered(&self) -> bool {
+        self.hovered
+    }
+    #[inline(always)]
+    pub fn should_repaint(&self) -> bool {
+        self.repaint
     }
 }
 pub struct Toggle<P: Painter> {
@@ -44,13 +54,16 @@ impl<P: Painter> Toggle<P> {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> ToggleProcessResult {
+        let old_state = self.base.state;
         let clicked = self.base.process_click(input.into());
         let checked = self.is_checked();
+        let hovered = self.base.state.contains(WidgetState::Hovered);
+        let repaint = old_state != self.base.state;
         if clicked {
             self.set_checked(!checked);
-            ToggleProcessResult { changed: true, checked: !checked }
+            ToggleProcessResult { changed: true, checked: !checked, hovered, repaint }
         } else {
-            ToggleProcessResult { changed: false, checked }
+            ToggleProcessResult { changed: false, checked, hovered, repaint }
         }
     }
     #[inline(always)]
