@@ -38,41 +38,14 @@ impl<P: Painter> Toggle<P> {
         self.base.state.contains(WidgetState::Checked)
     }
     pub fn process(&mut self, input: impl Into<Input>) -> ToggleProcessResult {
-        if !self.base.state.contains(WidgetState::Visible | WidgetState::Enabled) {
-            return ToggleProcessResult { changed: false, checked: self.checked() };
+        let clicked = self.base.process_click(input.into());
+        let checked = self.checked();
+        if clicked {
+            self.set_checked(!checked);
+            ToggleProcessResult { changed: true, checked: !checked }
+        } else {
+            ToggleProcessResult { changed: false, checked }
         }
-        let mut changed = false;
-        if let Input::Mouse(event) = input.into() {
-            let r = self.base.rect;
-            match event {
-                MouseEvent::Over(p) => self.set_hovered(r.contains(p)),
-                MouseEvent::Pressed(md) | MouseEvent::DoubleClick(md) => {
-                    let inside = r.contains(Point::new(md.x, md.y));
-                    self.set_pressed(inside);
-                    self.set_hovered(inside);
-                }
-                MouseEvent::Drag(md) => {
-                    if self.base.state.contains(WidgetState::Pressed) {
-                        self.set_hovered(r.contains(Point::new(md.x, md.y)));
-                    }
-                }
-                MouseEvent::Released(md) => {
-                    let inside = r.contains(Point::new(md.x, md.y));
-                    if self.base.state.contains(WidgetState::Pressed) && inside {
-                        if self.checked() {
-                            self.set_checked(false);
-                        } else {
-                            self.set_checked(true);
-                        }
-                        changed = true;
-                    }
-                    self.set_pressed(false);
-                    self.set_hovered(inside);
-                }
-                _ => {}
-            }
-        }
-        ToggleProcessResult { changed, checked: self.checked() }
     }
     #[inline(always)]
     pub fn paint(&self, surface: &mut Surface) {

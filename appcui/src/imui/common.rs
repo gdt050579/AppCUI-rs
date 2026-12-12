@@ -77,21 +77,6 @@ macro_rules! impl_widget_methods {
                 self.$($prefix)*state.remove(WidgetState::Enabled);
             }
         }
-        // non public
-        pub(super) fn set_hovered(&mut self, v: bool) {
-            if v {
-                self.$($prefix)*state.set(WidgetState::Hovered);
-            } else {
-                self.$($prefix)*state.remove(WidgetState::Hovered);
-            }
-        }
-        pub(super) fn set_pressed(&mut self, v: bool) {
-            if v {
-                self.$($prefix)*state.set(WidgetState::Pressed);
-            } else {
-                self.$($prefix)*state.remove(WidgetState::Pressed);
-            }
-        }
     };
 }
 pub(super) use impl_widget_methods;
@@ -101,6 +86,50 @@ pub struct WidgetBase {
     pub(super) state: WidgetState,
 }
 impl WidgetBase {
+    pub(super) fn set_hovered(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Hovered);
+        } else {
+            self.state.remove(WidgetState::Hovered);
+        }
+    }
+    pub(super) fn set_pressed(&mut self, v: bool) {
+        if v {
+            self.state.set(WidgetState::Pressed);
+        } else {
+            self.state.remove(WidgetState::Pressed);
+        }
+    }
+    pub(super) fn process_click(&mut self, input: Input) -> bool {
+        if !self.state.contains(WidgetState::Visible | WidgetState::Enabled) {
+            return false;
+        }
+        let mut clicked = false;
+        if let Input::Mouse(event) = input.into() {
+            let r = self.rect;
+            match event {
+                MouseEvent::Over(p) => self.set_hovered(r.contains(p)),
+                MouseEvent::Pressed(md) | MouseEvent::DoubleClick(md) => {
+                    let inside = r.contains(Point::new(md.x, md.y));
+                    self.set_pressed(inside);
+                    self.set_hovered(inside);
+                }
+                MouseEvent::Drag(md) => {
+                    if self.state.contains(WidgetState::Pressed) {
+                        self.set_hovered(r.contains(Point::new(md.x, md.y)));
+                    }
+                }
+                MouseEvent::Released(md) => {
+                    let inside = r.contains(Point::new(md.x, md.y));
+                    clicked = self.state.contains(WidgetState::Pressed) && inside;
+                    self.set_pressed(false);
+                    self.set_hovered(inside);
+                }
+                _ => {}
+            }
+        }
+        clicked
+    }
     pub fn paint<P: Painter>(&self, surface: &mut Surface, painter: &P) {
         if !self.state.contains(WidgetState::Visible) {
             return;
@@ -112,6 +141,7 @@ impl WidgetBase {
         surface.reset_origin();
     }
 }
+#[derive(Copy, Clone, Debug)]
 pub enum Input {
     Key(Key),
     KeyAndChar((Key, char)),
