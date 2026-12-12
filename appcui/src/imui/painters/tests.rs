@@ -735,3 +735,111 @@ fn check_hidden_widgets() {
     assert_eq!(*clicks.lock().unwrap(), 1);
     assert_eq!(changes.lock().unwrap().as_slice(), [] as [bool; 0]);
 }
+
+fn mouse_data(x: i32, y: i32) -> crate::input::MouseEventData {
+    crate::input::MouseEventData {
+        x,
+        y,
+        button: crate::input::MouseButton::Left,
+        modifier: crate::input::KeyModifier::None,
+    }
+}
+fn over(x: i32, y: i32) -> MouseEvent {
+    MouseEvent::Over(Point::new(x, y))
+}
+fn pressed(x: i32, y: i32) -> MouseEvent {
+    MouseEvent::Pressed(mouse_data(x, y))
+}
+fn released(x: i32, y: i32) -> MouseEvent {
+    MouseEvent::Released(mouse_data(x, y))
+}
+fn drag(x: i32, y: i32) -> MouseEvent {
+    MouseEvent::Drag(mouse_data(x, y))
+}
+
+#[test]
+fn check_button_should_repaint_and_hovered() {
+    // Button occupies columns 5..=14 on row 2. Each step: (name, event, clicked, hovered, should_repaint).
+    let mut b = Button::new(Rect::with_size(5, 2, 10, 1), TextButtonPainter::new("Play", StateAttr::new(charattr!("white,blue"))));
+    let steps = [
+        ("enter the button", over(6, 2), false, true, true),
+        ("move inside the button", over(7, 2), false, true, false),
+        ("leave the button", over(30, 7), false, false, true),
+        ("move outside", over(31, 7), false, false, false),
+        ("press inside", pressed(6, 2), false, true, true),
+        ("drag outside while pressed", drag(30, 7), false, false, true),
+        ("drag back inside", drag(6, 2), false, true, true),
+        ("release inside -> click", released(6, 2), true, true, true),
+        ("press outside -> loses hover", pressed(30, 7), false, false, true),
+        ("release outside", released(30, 7), false, false, false),
+    ];
+    for (step, ev, clicked, hovered, repaint) in steps {
+        let r = b.process(ev);
+        assert_eq!((r.clicked(), r.hovered(), r.should_repaint()), (clicked, hovered, repaint), "button: {step}");
+    }
+    let r = b.process(Key::new(KeyCode::Enter, KeyModifier::None));
+    assert_eq!((r.clicked(), r.hovered(), r.should_repaint()), (false, false, false), "button: key press is ignored");
+
+    // Disabled: input is ignored and reports nothing; enabling again starts without hover.
+    b.process(over(6, 2));
+    b.set_enabled(false);
+    let r = b.process(over(7, 2));
+    assert_eq!((r.clicked(), r.hovered(), r.should_repaint()), (false, false, false), "button: disabled ignores the mouse");
+    b.set_enabled(true);
+    let r = b.process(over(7, 2));
+    assert_eq!((r.clicked(), r.hovered(), r.should_repaint()), (false, true, true), "button: enabled again -> hover comes back");
+
+    // Hidden: same as disabled.
+    b.set_visible(false);
+    let r = b.process(pressed(7, 2));
+    assert_eq!((r.clicked(), r.hovered(), r.should_repaint()), (false, false, false), "button: hidden ignores the mouse");
+    b.set_visible(true);
+    let r = b.process(over(7, 2));
+    assert_eq!((r.clicked(), r.hovered(), r.should_repaint()), (false, true, true), "button: visible again -> hover comes back");
+}
+
+#[test]
+fn check_toggle_should_repaint_and_hovered() {
+    // Toggle occupies columns 5..=14 on row 4. Each step: (name, event, changed, checked, hovered, should_repaint).
+    let attr = StateAttr::new(charattr!("white,black"));
+    let mut t = Toggle::new(Rect::with_size(5, 4, 10, 1), CheckBoxPainter::new("Sound", attr, attr), false);
+    let steps = [
+        ("enter the toggle", over(6, 4), false, false, true, true),
+        ("press inside", pressed(6, 4), false, false, true, true),
+        ("release inside -> checked", released(6, 4), true, true, true, true),
+        ("move inside the toggle", over(7, 4), false, true, true, false),
+        ("press inside again", pressed(7, 4), false, true, true, true),
+        ("release inside -> unchecked", released(7, 4), true, false, true, true),
+        ("leave the toggle", over(30, 7), false, false, false, true),
+        ("move outside", over(31, 7), false, false, false, false),
+    ];
+    for (step, ev, changed, checked, hovered, repaint) in steps {
+        let r = t.process(ev);
+        assert_eq!(
+            (r.changed(), r.checked(), r.hovered(), r.should_repaint()),
+            (changed, checked, hovered, repaint),
+            "toggle: {step}"
+        );
+    }
+}
+
+#[test]
+fn check_radio_should_repaint_and_hovered() {
+    // Radio occupies columns 5..=14 on row 6. Each step: (name, event, selected, hovered, should_repaint).
+    let attr = StateAttr::new(charattr!("white,black"));
+    let mut rd = Radio::new(Rect::with_size(5, 6, 10, 1), RadioBoxPainter::new("Easy", attr, attr), false);
+    let steps = [
+        ("enter the radio", over(6, 6), false, true, true),
+        ("press inside", pressed(6, 6), false, true, true),
+        ("release inside -> selected", released(6, 6), true, true, true),
+        ("move inside the radio", over(7, 6), false, true, false),
+        ("press on the selected radio", pressed(7, 6), false, true, true),
+        ("release on the selected radio -> stays selected", released(7, 6), false, true, true),
+        ("leave the radio", over(30, 7), false, false, true),
+    ];
+    for (step, ev, selected, hovered, repaint) in steps {
+        let r = rd.process(ev);
+        assert_eq!((r.selected(), r.hovered(), r.should_repaint()), (selected, hovered, repaint), "radio: {step}");
+    }
+    assert!(rd.is_selected(), "radio: still selected at the end");
+}
