@@ -265,6 +265,10 @@ name = "calculator"
 path = "calculator/main.rs"
 
 [[example]]
+name = "scene_calculator"
+path = "scene_calculator/main.rs"
+
+[[example]]
 name = "theme_switcher"
 path = "theme_switcher/main.rs"
 
