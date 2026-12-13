@@ -119,12 +119,15 @@ Every `Scene` callback receives `Context<D, S>`. `D` is the shared data. `S` is 
 | `scene_size(&self) -> Size`       | Current scene rectangle, in character cells.               |
 | `goto_scene(&mut self, scene: S)` | Enters `scene` after the current callback returns.         |
 | `close(&mut self)`                | Closes the application after the current callback returns. |
+| `repaint(&mut self)`              | Requests a paint before the next frame.                    |
 
 `goto_scene` runs `on_exit` on the scene that is leaving, then `on_init` on the target the first time it is entered, then `on_enter` on every visit. Switching to the scene that is already current does nothing.
 
 `goto_scene` during `on_init`, `on_enter`, `on_exit`, or `on_close` is rejected. A debug build panics. A release build drops the request. Call it from `on_update`, `on_key_pressed`, `on_mouse_event`, or `on_resize`.
 
 `close` runs `on_exit` on the current scene, then `on_close` on every scene that has been entered, in index order.
+
+`repaint` requests a paint on the next loop turn, before the frame timer. A key, and any mouse event other than `MouseEvent::Over`, already requests that paint. `Over` waits for the next frame. Call `repaint` from `on_mouse_event` when a mouse move should update the screen sooner, for example to show a tooltip. With a low frame rate such as `.fps(1)`, the wait until the next frame is long enough to notice. At the default of 30 frames per second the next frame arrives soon enough.
 
 ## Trait `Scene`
 
@@ -192,7 +195,7 @@ A second application in the same process also returns `InitializationFailure`.
 3. The start scene receives `on_init`, then `on_enter`.
 4. The frame timer starts, unless `close()` was requested during that enter.
 5. Each tick calls `on_update`, then paints (optional clear, then `on_paint`).
-6. Keys and mouse events call `on_key_pressed` or `on_mouse_event`. A key, and any mouse event other than `Over`, also requests a paint. `Over` waits for the next frame.
+6. Keys and mouse events call `on_key_pressed` or `on_mouse_event`. A key, and any mouse event other than `Over`, also requests a paint. `Over` waits for the next frame. Call [`Context::repaint`](#struct-context) from that callback when the screen should update sooner.
 7. `goto_scene` requested from those callbacks runs `on_exit` on the old scene, `on_init` on the new scene if it has never been entered, then `on_enter`.
 8. On close (`Escape` when auto-close is on, `Context::close()`, or the terminal closing): `on_exit` on the current scene, then `on_close` on every scene that was entered, in index order.
 

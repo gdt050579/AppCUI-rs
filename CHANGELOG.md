@@ -36,6 +36,9 @@ screenshots and the full notes.
   timer's tick gets no further ticks in the same round.
 - new examples: `scene_calculator`, a calculator scene built from immediate widgets and two custom
   painters, and `frameapp_timer`, a clock and stopwatch `FrameApp`.
+- documentation: `Context::repaint` in the Scene App chapter and in rustdoc. It requests a paint
+  before the next frame when a mouse move (`MouseEvent::Over`) should update the screen without
+  waiting for the frame timer (useful at a low `.fps(...)`, for example a tooltip).
 
 ### Changed
 - In debug scripts, timers no longer run on their own threads: time only passes through

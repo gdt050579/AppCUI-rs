@@ -1,5 +1,5 @@
-use crate::graphics::Size;
-
+use crate::{graphics::Size, system::RuntimeManager};
+use crate::system::PaintMethods;
 use super::{SceneType, SharedData};
 
 /// Access to shared data and scene changes for the scene that is running.
@@ -9,7 +9,8 @@ use super::{SceneType, SharedData};
 /// [`SceneType`](super::SceneType) enum that names the scenes.
 ///
 /// [`goto_scene`](Self::goto_scene) and [`close`](Self::close) take effect after
-/// the current callback returns.
+/// the current callback returns. [`repaint`](Self::repaint) requests a paint
+/// before the next frame.
 pub struct Context<D, S>
 where
     D: SharedData,
@@ -71,5 +72,21 @@ where
     /// in index order.
     pub fn close(&mut self) {
         self.should_close = true;
+    }
+
+    /// Requests a paint before the next frame.
+    ///
+    /// A key, and any mouse event other than
+    /// [`MouseEvent::Over`](crate::input::MouseEvent::Over), already requests a
+    /// paint. `Over` waits for the next frame. Call this from
+    /// [`Scene::on_mouse_event`](super::Scene::on_mouse_event) when a mouse move
+    /// should update the screen sooner, for example to show a tooltip.
+    ///
+    /// This matters when the frame rate set with
+    /// [`SceneAppBuilder::fps`](crate::system::SceneAppBuilder::fps) is low
+    /// (such as `1`). At the default of 30 frames per second the next frame
+    /// arrives soon enough.
+    pub fn repaint(&mut self) {
+        RuntimeManager::get().request_repaint();
     }
 }
