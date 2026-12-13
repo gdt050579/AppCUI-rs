@@ -106,6 +106,7 @@ pub use self::builders::MultiWindowAppBuilder;
 pub use self::builders::MainWindowAppBuilder;
 pub use self::builders::FrameAppBuilder;
 pub use self::builders::FrameApp;
+pub use self::builders::FrameAppRepaint;
 pub use self::builders::InputAppBuilder;
 pub use self::builders::InputApp;
 pub use self::builders::SceneAppBuilder;

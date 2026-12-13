@@ -303,3 +303,12 @@ impl<T: FrameApp + 'static> FrameAppBuilder<T> {
 
     impl_terminal_builder_methods!();
 }
+
+pub trait FrameAppRepaint {
+    fn repaint(&self);
+}
+impl<T: FrameApp> FrameAppRepaint for T {
+    fn repaint(&self) {
+        RuntimeManager::get().request_repaint();
+    }
+}
