@@ -1706,3 +1706,160 @@ fn check_display_derefs_to_its_painter() {
     assert_eq!(display.text(), "0.0 s", "painter methods are reachable through the display");
     assert_eq!(display.attr(), attr);
 }
+
+// Mouse moves over a Button in a scene: the scene asks for a paint (Context::repaint) only when
+// the button says so (should_repaint). Returns the log of mouse events and paints.
+fn scene_hover_log(use_repaint: bool) -> Vec<String> {
+    #[derive(SharedData)]
+    struct Data {
+        log: Arc<Mutex<Vec<String>>>,
+        use_repaint: bool,
+    }
+    #[derive(SceneType, Copy, Clone)]
+    enum Screens {
+        Main,
+    }
+    struct Main {
+        button: Button<TextButtonPainter>,
+    }
+    impl Scene<Data, Screens> for Main {
+        fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) {
+            let repaint = self.button.process(*ev).should_repaint();
+            if let MouseEvent::Over(p) = ev {
+                ctx.data().log.lock().unwrap().push(format!("over {},{}", p.x, p.y));
+            }
+            if repaint && ctx.data().use_repaint {
+                ctx.repaint();
+            }
+        }
+        fn on_paint(&self, ctx: &Context<Data, Screens>, surface: &mut Surface) {
+            ctx.data().log.lock().unwrap().push("paint".to_string());
+            self.button.paint(surface);
+        }
+    }
+    // only mouse moves: in a scene, MouseEvent::Over does not paint by itself
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(30,7)
+        Mouse.Move(10,3)
+        Mouse.Move(12,3)
+        Mouse.Move(30,7)
+    ";
+    let attr = StateAttr::new(charattr!("white,blue")).with_hovered(charattr!("black,yellow"));
+    let log = Arc::new(Mutex::new(Vec::new()));
+    App::scene_app(Data {
+        log: log.clone(),
+        use_repaint,
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .scene(
+        Screens::Main,
+        Main {
+            button: Button::new(Rect::with_size(5, 2, 20, 3), TextButtonPainter::new("Play", attr)),
+        },
+    )
+    .start_scene(Screens::Main)
+    .run()
+    .unwrap();
+    let log = log.lock().unwrap();
+    // drop the paints made before the first event (start-up)
+    let first = log.iter().position(|e| e != "paint").unwrap();
+    log[first..].to_vec()
+}
+
+#[test]
+fn check_scene_hover_without_repaint() {
+    // nothing calls Context::repaint: mouse moves never paint (the hover shows at the next frame).
+    // The one paint comes from MouseEvent::Enter, sent when the pointer first reaches the app:
+    // a scene paints after every mouse event except Over.
+    assert_eq!(
+        scene_hover_log(false),
+        ["over 30,7", "paint", "over 10,3", "over 12,3", "over 30,7"]
+    );
+}
+
+#[test]
+fn check_scene_hover_with_repaint() {
+    // Context::repaint when should_repaint() is true: one paint when the mouse enters the button,
+    // none while it moves inside, one when it leaves (the first paint comes from MouseEvent::Enter)
+    assert_eq!(
+        scene_hover_log(true),
+        ["over 30,7", "paint", "over 10,3", "paint", "over 12,3", "over 30,7", "paint"]
+    );
+}
+
+// The same for a FrameApp, with keys as well: FrameAppRepaint::repaint is called only when a widget
+// says so. No Timer.Tick, so no frame paints anything.
+fn frame_app_input_log(use_repaint: bool) -> Vec<String> {
+    struct Demo {
+        name: Edit<TextEditPainter>,
+        log: Arc<Mutex<Vec<String>>>,
+        use_repaint: bool,
+    }
+    impl FrameApp for Demo {
+        fn on_mouse_event(&mut self, ev: &MouseEvent) {
+            let repaint = self.name.process(*ev).should_repaint();
+            if let MouseEvent::Over(p) = ev {
+                self.log.lock().unwrap().push(format!("over {},{}", p.x, p.y));
+            }
+            if repaint && self.use_repaint {
+                self.repaint();
+            }
+        }
+        fn on_key_event(&mut self, key: Key, ch: char) {
+            let repaint = self.name.process((key, ch)).should_repaint();
+            self.log.lock().unwrap().push(format!("key {ch}"));
+            if repaint && self.use_repaint {
+                self.repaint();
+            }
+        }
+        fn on_paint(&self, surface: &mut Surface) {
+            self.log.lock().unwrap().push(format!("paint '{}'", self.name.text()));
+            self.name.paint(surface);
+        }
+    }
+    // F1 is ignored by the Edit (no repaint); typed characters change it
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(30,7)
+        Mouse.Move(5,1)
+        Keyboard.TypeText('a')
+        Keyboard.Press(F1)
+        Keyboard.TypeText('b')
+    ";
+    let attr = StateAttr::new(charattr!("white,darkblue")).with_hovered(charattr!("yellow,darkblue"));
+    let mut name = Edit::new(Rect::with_size(2, 1, 20, 1), TextEditPainter::new(attr), "");
+    name.set_focused(true);
+    let log = Arc::new(Mutex::new(Vec::new()));
+    App::frame_app(Demo {
+        name,
+        log: log.clone(),
+        use_repaint,
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .run()
+    .unwrap();
+    let log = log.lock().unwrap();
+    let first = log.iter().position(|e| !e.starts_with("paint")).unwrap();
+    log[first..].to_vec()
+}
+
+#[test]
+fn check_frame_app_input_without_repaint() {
+    // a FrameApp does not paint on input: without repaint() nothing is painted between frames
+    assert_eq!(frame_app_input_log(false), ["over 30,7", "over 5,1", "key a", "key \0", "key b"]);
+}
+
+#[test]
+fn check_frame_app_input_with_repaint() {
+    // repaint() when should_repaint() is true: the hover and each typed character are painted at once,
+    // F1 (ignored by the Edit) paints nothing
+    assert_eq!(
+        frame_app_input_log(true),
+        ["over 30,7", "over 5,1", "paint ''", "key a", "paint 'a'", "key \0", "key b", "paint 'ab'"]
+    );
+}
