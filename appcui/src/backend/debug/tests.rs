@@ -680,3 +680,78 @@ fn check_timer_tick_errors() {
     assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(-1)").unwrap()).is_err());
     assert!(TimerTickCommand::new(&CommandParser::new("Timer.Tick(100001)").unwrap()).is_err());
 }
+
+#[test]
+fn check_timer_assert_parsing() {
+    use super::timer_commands::TimerAssertCommand;
+    for ok in [
+        "Timer.Assert(running, 0)",
+        "Timer.Assert(paused, 5)",
+        "Timer.Assert(stopped, 255)",
+        "Timer.Assert(running, all)",
+        "Timer.Assert(Paused, ALL)",
+    ] {
+        assert!(TimerAssertCommand::new(&CommandParser::new(ok).unwrap()).is_ok(), "{ok}");
+    }
+    for err in [
+        "Timer.Assert()",
+        "Timer.Assert(running)",
+        "Timer.Assert(running, 0, 1)",
+        "Timer.Assert(ready, 0)",
+        "Timer.Assert(run, 0)",
+        "Timer.Assert(running, -1)",
+        "Timer.Assert(running, 256)",
+        "Timer.Assert(running, any)",
+    ] {
+        assert!(TimerAssertCommand::new(&CommandParser::new(err).unwrap()).is_err(), "{err}");
+    }
+}
+
+#[test]
+fn check_timer_assert_rules() {
+    use super::timer_commands::TimerAssertCommand;
+    use crate::system::{TimerSlotStatus, TimerStatus};
+    let check = |cmd: &str, timers: &[TimerSlotStatus]| TimerAssertCommand::new(&CommandParser::new(cmd).unwrap()).unwrap().check(timers);
+    let timer = |slot, status, tick| TimerSlotStatus {
+        slot,
+        status,
+        tick,
+        control: Some(3),
+    };
+    let two = [timer(0, TimerStatus::Running, 12), timer(2, TimerStatus::Paused, 4)];
+
+    // one slot
+    assert!(check("Timer.Assert(running, 0)", &two).is_ok());
+    assert!(check("Timer.Assert(paused, 2)", &two).is_ok());
+    assert!(check("Timer.Assert(stopped, 1)", &two).is_ok(), "an empty slot counts as stopped");
+    assert_eq!(
+        check("Timer.Assert(paused, 0)", &two).unwrap_err(),
+        "Timer.Assert(paused, 0) failed: slot 0 is running. Timers: slot 0 = running, tick 12, control 3; slot 2 = paused, tick 4, control 3"
+    );
+    assert!(check("Timer.Assert(running, 1)", &two).unwrap_err().starts_with("Timer.Assert(running, 1) failed: slot 1 is empty."));
+    assert!(check("Timer.Assert(stopped, 0)", &two).is_err());
+
+    // all
+    assert!(check("Timer.Assert(running, all)", &[timer(0, TimerStatus::Running, 1), timer(1, TimerStatus::Running, 1)]).is_ok());
+    assert!(check("Timer.Assert(running, all)", &two)
+        .unwrap_err()
+        .starts_with("Timer.Assert(running, all) failed: slot 2 is paused."));
+    assert!(check("Timer.Assert(paused, all)", &[timer(0, TimerStatus::Ready, 0)])
+        .unwrap_err()
+        .starts_with("Timer.Assert(paused, all) failed: slot 0 is ready."), "a timer that was never started counts");
+    assert_eq!(
+        check("Timer.Assert(paused, all)", &[]).unwrap_err(),
+        "Timer.Assert(paused, all) failed: there is no timer. Timers: none"
+    );
+    assert!(check("Timer.Assert(stopped, all)", &[]).is_ok(), "no timer at all means every timer is stopped");
+    assert!(check("Timer.Assert(stopped, all)", &[timer(4, TimerStatus::Stopped, 9)]).is_ok());
+
+    // a timer whose control is not registered yet
+    let pending = [TimerSlotStatus {
+        slot: 1,
+        status: TimerStatus::Ready,
+        tick: 0,
+        control: None,
+    }];
+    assert!(check("Timer.Assert(running, 1)", &pending).unwrap_err().ends_with("slot 1 = ready, tick 0, no control yet"));
+}

@@ -10,6 +10,7 @@ use super::{
     screen_commands::ScreenAssertCommand, 
     screen_commands::ScreenPaintCommand,
     screen_commands::ScreenRepaintCommand,
+    timer_commands::TimerAssertCommand,
     timer_commands::TimerTickCommand,
     clipboard_commands::ClipboardClearCommand, 
     clipboard_commands::ClipboardSetTextCommand, 
@@ -48,6 +49,7 @@ pub(super) enum Command {
     ClipboardClear(ClipboardClearCommand),
     ClipboardAssert(ClipboardAssertCommand),
     TimerTick(TimerTickCommand),
+    TimerAssert(TimerAssertCommand),
 }
 impl Command {
     pub(super) fn new(text: &str) -> Result<Command, ParserError> {
@@ -129,6 +131,10 @@ impl Command {
                 let variant = TimerTickCommand::new(&cp)?;
                 Ok(Command::TimerTick(variant))
             }
+            "Timer.Assert" => {
+                let variant = TimerAssertCommand::new(&cp)?;
+                Ok(Command::TimerAssert(variant))
+            }
             _ => {
                 let mut s = String::from("Invalid/Unknwon command: ");
                 s += cp.get_command();
@@ -157,6 +163,7 @@ impl Command {
             Command::ClipboardSetText(_) => {},
             Command::ClipboardClear(_) => {},
             Command::TimerTick(_) => {},
+            Command::TimerAssert(_) => {},
             
         }
     }

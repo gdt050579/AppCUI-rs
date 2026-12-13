@@ -14,7 +14,7 @@ use crate::prelude::CharFlags;
 use crate::system::Error;
 use crate::system::ErrorKind;
 use crate::system::SystemEvent;
-use crate::system::{PaintMethods, RuntimeManager};
+use crate::system::{PaintMethods, RuntimeManager, TimerMethods};
 
 pub(crate) struct DebugTerminal {
     size: Size,
@@ -469,6 +469,13 @@ impl Backend for DebugTerminal {
                 }
                 Command::TimerTick(obj) => {
                     self.pending_timer_ticks = obj.get_count();
+                    return None;
+                }
+                Command::TimerAssert(obj) => {
+                    let timers = RuntimeManager::get().get_timer_manager().status_list();
+                    if let Err(message) = obj.check(&timers) {
+                        self.raise_assert_error(&message);
+                    }
                     return None;
                 }
                 Command::ClipboardAssert(obj) => {

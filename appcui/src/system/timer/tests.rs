@@ -105,7 +105,7 @@ fn check_simulated_timer_events() {
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
-    // P = pause, R = resume, S = start again (the tick counter restarts from 0)
+    // P = pause, R = resume, S = start again (the tick counter restarts from 0), X = stop
     #[CustomControl(overwrite = OnPaint+OnKeyPressed, events = TimerEvents, internal = true)]
     struct Ticker {
         last: u64,
@@ -141,6 +141,7 @@ fn check_simulated_timer_events() {
                     key!("P") => timer.pause(),
                     key!("R") => timer.resume(),
                     key!("S") => timer.start(Duration::from_millis(100)),
+                    key!("X") => timer.stop(),
                     _ => return EventProcessStatus::Ignored,
                 }
                 return EventProcessStatus::Processed;
@@ -169,14 +170,20 @@ fn check_simulated_timer_events() {
         { screen.visible = false }
         Screen.Paint('1. Started: Ticks: 0')
         Screen.Assert(0x818367350789458F)
+        Timer.Assert(running, 0)
+        Timer.Assert(running, all)
+        Timer.Assert(stopped, 1)
         Timer.Tick(3)
         Screen.Paint('2. Ticks: 3')
         Screen.Assert(0xF3113A67471411AC)
         Keyboard.Press(P)
+        Timer.Assert(paused, 0)
+        Timer.Assert(paused, all)
         Timer.Tick(5)
         Screen.Paint('3. Paused: still Ticks: 3')
         Screen.Assert(0xF3113A67471411AC)
         Keyboard.Press(R)
+        Timer.Assert(running, 0)
         Timer.Tick(2)
         Screen.Paint('4. Resumed: Ticks: 5')
         Screen.Assert(0xD67B04D3AABC048E)
@@ -184,6 +191,10 @@ fn check_simulated_timer_events() {
         Timer.Tick(1)
         Screen.Paint('5. Started again: Ticks: 1')
         Screen.Assert(0x5690B6D90A2CF122)
+        Keyboard.Press(X)
+        Timer.Assert(stopped, 0)
+        Timer.Assert(stopped, all)
+        Timer.Tick(4)
     ";
     let log = Arc::new(Mutex::new(Vec::new()));
     let ticker_log = log.clone();

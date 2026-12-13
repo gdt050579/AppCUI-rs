@@ -3,6 +3,37 @@ use std::collections::VecDeque;
 use crate::system::{Handle, RuntimeManager, SystemEvent};
 use super::Timer;
 
+/// What the Timer.Assert debug command can check about a timer
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub(crate) enum TimerStatus {
+    /// created, but not started yet
+    Ready,
+    Running,
+    Paused,
+    /// stopped (its slot is freed at the end of the current step)
+    Stopped,
+}
+impl TimerStatus {
+    pub(crate) fn name(&self) -> &'static str {
+        match self {
+            TimerStatus::Ready => "ready",
+            TimerStatus::Running => "running",
+            TimerStatus::Paused => "paused",
+            TimerStatus::Stopped => "stopped",
+        }
+    }
+}
+
+/// One used timer slot, as reported to the Timer.Assert debug command
+#[derive(Copy, Clone, Debug)]
+pub(crate) struct TimerSlotStatus {
+    pub(crate) slot: usize,
+    pub(crate) status: TimerStatus,
+    pub(crate) tick: u64,
+    /// index of the control that owns the timer (None while the control is not registered yet)
+    pub(crate) control: Option<usize>,
+}
+
 pub(crate) struct TimerManager {
     slots: Vec<Option<Timer>>,
     last_id: u32,
@@ -75,6 +106,25 @@ impl TimerManager {
             }
         }
         None
+    }
+    /// every used slot, in slot order (used by the Timer.Assert debug command)
+    pub(crate) fn status_list(&self) -> Vec<TimerSlotStatus> {
+        self.slots
+            .iter()
+            .enumerate()
+            .filter_map(|(slot, timer)| {
+                timer.as_ref().map(|timer| {
+                    let (status, tick) = timer.status();
+                    let control = timer.control_handle();
+                    TimerSlotStatus {
+                        slot,
+                        status,
+                        tick,
+                        control: if control.is_none() { None } else { Some(control.index()) },
+                    }
+                })
+            })
+            .collect()
     }
     pub(crate) fn control_handle(&self, index: u8) -> Handle<()> {
         if (index as usize) < self.slots.len() {

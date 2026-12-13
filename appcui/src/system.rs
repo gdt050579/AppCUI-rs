@@ -118,6 +118,7 @@ pub(crate) use self::runtime_manager_traits::LayoutMethods;
 pub(crate) use self::runtime_manager_traits::PaintMethods;
 pub(crate) use self::runtime_manager_traits::TimerMethods;
 pub use self::timer::Timer;
+pub(crate) use self::timer::{TimerSlotStatus, TimerStatus};
 pub(crate) use self::tooltip::ToolTip;
 
 pub(crate) use self::system_event::KeyPressedEvent;

@@ -1219,6 +1219,7 @@ fn check_frame_app_timer_tick() {
         { screen.visible = false }
         Screen.Paint('1. No ticks yet: Frames: 0 (running)')
         Screen.Assert(0x83626CE73EF2D27)
+        Timer.Assert(running, all)
         Timer.Tick(2)
         Screen.Paint('2. After 2 ticks: Frames: 2 (running)')
         Screen.Assert(0x96EC53DBCDE64B25)
@@ -1266,6 +1267,40 @@ fn check_timer_tick_without_timers() {
     App::input_app(Demo)
         .size(Size::new(20, 10))
         .debug_script(script)
+        .run()
+        .unwrap();
+}
+
+#[test]
+#[should_panic(expected = "Timer.Assert(paused, 0) failed: slot 0 is running. Timers: slot 0 = running, tick 3, control")]
+fn check_timer_assert_failure_lists_the_timers() {
+    // a failed Timer.Assert names the problem and lists every timer, so the slot numbers can be found
+    struct Demo;
+    impl FrameApp for Demo {
+        fn on_paint(&self, _surface: &mut Surface) {}
+    }
+    let script = "
+        Timer.Tick(3)
+        Timer.Assert(paused, 0)
+    ";
+    App::frame_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .run()
+        .unwrap();
+}
+
+#[test]
+#[should_panic(expected = "Timer.Assert(running, all) failed: there is no timer. Timers: none")]
+fn check_timer_assert_all_needs_a_timer() {
+    // an InputApp has no timer: 'running, all' fails instead of passing on an empty list
+    struct Demo;
+    impl InputApp for Demo {
+        fn on_paint(&self, _surface: &mut Surface) {}
+    }
+    App::input_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script("Timer.Assert(running, all)")
         .run()
         .unwrap();
 }

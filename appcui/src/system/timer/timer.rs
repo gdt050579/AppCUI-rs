@@ -2,6 +2,8 @@ use crate::system::runtime_manager_traits::TimerMethods;
 use crate::system::RuntimeManager;
 use crate::system::{SystemEvent, TimerPausedEvent, TimerStartEvent, TimerTickUpdateEvent};
 
+use super::timer_manager::TimerStatus;
+
 use super::Command;
 use super::{super::Handle, thread_logic::ThreadLogic};
 use std::sync::mpsc::Sender;
@@ -129,6 +131,16 @@ impl Timer {
             Command::None | Command::Stop | Command::SetInterval(_) => return,
         };
         RuntimeManager::get().push_simulated_event(event);
+    }
+    /// state and current tick (simulated timers only), for the Timer.Assert debug command
+    pub(super) fn status(&self) -> (TimerStatus, u64) {
+        let status = match self.state {
+            TimerState::RequiresControlHandle | TimerState::Ready => TimerStatus::Ready,
+            TimerState::Running => TimerStatus::Running,
+            TimerState::Paused => TimerStatus::Paused,
+            TimerState::Terminate => TimerStatus::Stopped,
+        };
+        (status, self.simulated_tick)
     }
     pub(super) fn simulated_tick(&mut self) -> Option<SystemEvent> {
         if self.simulated && self.state == TimerState::Running {

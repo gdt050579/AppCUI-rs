@@ -34,6 +34,10 @@ screenshots and the full notes.
   match a real run (they restart from 1 after `start`, keep their count across `pause` /
   `resume`), `on_start`, `on_pause` and `on_resume` are delivered, and a timer paused by another
   timer's tick gets no further ticks in the same round.
+- `Timer.Assert(state, slot)` and `Timer.Assert(state, all)` debug script commands: check that the
+  timer in a slot, or every timer, is `running`, `paused` or `stopped`. An empty slot counts as
+  `stopped`, and `running` / `paused` with `all` fail when there is no timer. A failed check lists
+  every timer (slot, state, tick and owner control), which is how to find a timer's slot.
 - new examples: `scene_calculator`, a calculator scene built from immediate widgets and two custom
   painters, and `frameapp_timer`, a clock and stopwatch `FrameApp`.
 - `Context::repaint()` for scenes: requests a paint before the next frame, for example when a
