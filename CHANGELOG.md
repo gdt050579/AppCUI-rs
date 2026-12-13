@@ -5,6 +5,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Unreleased]
+
+### Added
+- **Immediate-mode widgets**: a new `appcui::immediate` module with lightweight building blocks
+  for applications that paint the whole surface themselves (`SceneApp`, `FrameApp` and
+  `InputApp`). They are not controls: the application keeps them as ordinary fields, places each
+  one at a fixed rectangle (in scene / screen coordinates), passes input to `process(...)` and
+  draws it with `paint(surface)`. Anything that involves several widgets (focus, radio groups)
+  stays with the application.
+  - behaviours: `Button`, `Toggle`, `Radio`, `Display` and `Edit` (single-line text input with
+    focus, `with_filter(fn(char) -> bool)` and `with_max_len(n)`). Each is generic over its
+    painter and dereferences to it, so painter settings (text, colours) are reachable through the
+    widget;
+  - `process(...)` takes a `Key`, a `(Key, char)` pair or a `MouseEvent` and returns a result:
+    `clicked()`, `changed()` / `checked()`, `selected()`, `submitted()` / `focus_requested()`,
+    plus `hovered()` and `should_repaint()` for every widget, so an `InputApp` can repaint only
+    when something changed. `MouseEvent::Leave` (for example when a dialog opens on top) clears
+    the hover and drops a press in progress;
+  - the `Painter` trait (a closure `Fn(&mut Surface, Size, State)` is a painter too), `State` (the
+    widget's flags and, for `Edit`, its text) and `StateAttr` (colours for the normal, hovered,
+    pressed and inactive states). There is no default style: every widget is created with a
+    painter;
+  - ready-made painters in `immediate::painters`: `TextButtonPainter`, `FrameButtonPainter`,
+    `OnOffPainter`, `CheckBoxPainter`, `RadioBoxPainter`, `TextPainter` and `TextEditPainter`.
+- `Timer.Tick(n)` debug script command: delivers `n` ticks (1..=100000) to every running timer, so
+  `FrameApp`, `SceneApp` and controls that use timers can be tested frame by frame. Tick values
+  match a real run (they restart from 1 after `start`, keep their count across `pause` /
+  `resume`), `on_start`, `on_pause` and `on_resume` are delivered, and a timer paused by another
+  timer's tick gets no further ticks in the same round.
+- new examples: `scene_calculator`, a calculator scene built from immediate widgets and two custom
+  painters, and `frameapp_timer`, a clock and stopwatch `FrameApp`.
+
+### Changed
+- In debug scripts, timers no longer run on their own threads: time only passes through
+  `Timer.Tick(n)`, which makes scripts independent of the speed of the machine. Before this,
+  timer events were never delivered to applications running a debug script.
+
 ## [0.5.13] - 2026-12-07
 
 ### Added
