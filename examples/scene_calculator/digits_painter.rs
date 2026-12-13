@@ -1,4 +1,4 @@
-use appcui::imui::{Painter, State, StateAttr};
+use appcui::immediate::{Painter, State, StateAttr};
 use appcui::prelude::*;
 
 const DIGITS: [[&str; 5]; 10] = [

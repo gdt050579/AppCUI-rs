@@ -1,6 +1,6 @@
 use crate::{
     graphics::{Character, LineType, Point, Rect, Size, Surface, TextAlignment, TextFormatBuilder},
-    imui::*,
+    immediate::*,
 };
 
 pub struct FrameButtonPainter {

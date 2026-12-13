@@ -1,9 +1,9 @@
 use std::sync::{Arc, Mutex};
 
-use crate::imui::painters::{
+use crate::immediate::painters::{
     CheckBoxPainter, FrameButtonPainter, OnOffPainter, RadioBoxPainter, TextButtonPainter, TextEditPainter, TextPainter,
 };
-use crate::imui::{Button, Display, Edit, Painter, Radio, State, StateAttr, Toggle};
+use crate::immediate::{Button, Display, Edit, Painter, Radio, State, StateAttr, Toggle};
 use crate::prelude::*;
 
 #[test]

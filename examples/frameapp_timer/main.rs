@@ -4,8 +4,8 @@ mod digits;
 mod clock_painter;
 mod stopwatch;
 
-use appcui::imui::painters::FrameButtonPainter;
-use appcui::imui::{Button, Display, StateAttr};
+use appcui::immediate::painters::FrameButtonPainter;
+use appcui::immediate::{Button, Display, StateAttr};
 use appcui::prelude::*;
 use clock_painter::ClockPainter;
 use stopwatch::Stopwatch;

@@ -1,5 +1,5 @@
 use crate::digits;
-use appcui::imui::{Painter, State};
+use appcui::immediate::{Painter, State};
 use appcui::prelude::*;
 
 pub struct ClockPainter {

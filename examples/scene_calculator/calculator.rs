@@ -1,8 +1,8 @@
 use crate::digits_painter::{DigitsPainter, DIGIT_HEIGHT, DIGIT_SPACING, DIGIT_WIDTH};
 use crate::engine::{Action, Engine, Operation, Prepared, MAX_CHARS};
 use crate::operation_painter::*;
-use appcui::imui::painters::{FrameButtonPainter, OnOffPainter, TextPainter};
-use appcui::imui::{Button, Display, Edit, StateAttr, Toggle};
+use appcui::immediate::painters::{FrameButtonPainter, OnOffPainter, TextPainter};
+use appcui::immediate::{Button, Display, Edit, StateAttr, Toggle};
 use appcui::prelude::*;
 
 const MARGIN: u32 = 1;

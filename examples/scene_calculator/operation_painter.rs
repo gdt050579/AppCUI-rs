@@ -1,5 +1,5 @@
 use appcui::graphics::{BitTile, BitTileRenderMethod};
-use appcui::imui::{Painter, State, StateAttr};
+use appcui::immediate::{Painter, State, StateAttr};
 use appcui::prelude::*;
 use std::str::FromStr;
 

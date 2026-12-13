@@ -1,5 +1,5 @@
 use crate::{
-    graphics::{Character, Point, Rect, Size, Surface, TextAlignment, TextFormatBuilder}, imui::*,
+    graphics::{Character, Point, Rect, Size, Surface, TextAlignment, TextFormatBuilder}, immediate::*,
 };
 
 pub struct TextButtonPainter {
