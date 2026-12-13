@@ -39,6 +39,9 @@ screenshots and the full notes.
 - documentation: `Context::repaint` in the Scene App chapter and in rustdoc. It requests a paint
   before the next frame when a mouse move (`MouseEvent::Over`) should update the screen without
   waiting for the frame timer (useful at a low `.fps(...)`, for example a tooltip).
+- documentation: `FrameApp::repaint` (the `FrameAppRepaint` trait) in the Frame App chapter and in
+  rustdoc. A frame app does not paint from `on_key_event` or `on_mouse_event`; `repaint()` requests
+  that paint before the next frame (useful at a low `.fps(...)`).
 
 ### Changed
 - In debug scripts, timers no longer run on their own threads: time only passes through
