@@ -1,3 +1,5 @@
+use super::document::{EditKind, History};
+use super::shortcuts::{Command, Shortcuts};
 use super::events::*;
 use super::{CharClass, Document, Flags, Fold, Line, LineCharIndex, Selection, ViewPort};
 use crate::prelude::*;
@@ -17,7 +19,7 @@ struct MarginSize {
     visible: bool,
 }
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, PartialEq)]
 struct Cursor {
     /// Absolute char index in document.
     pos: usize,
@@ -95,6 +97,10 @@ pub struct Editor {
     drag_pos: (i32, i32),
     last_double_click: Option<(Instant, i32, i32)>,
     overwrite: bool,
+    shortcuts: Shortcuts,
+    line_comment: String,
+    block_comment: (String, String),
+    history: History<(Vec<Cursor>, usize)>,
 }
 
 impl Editor {
@@ -127,6 +133,10 @@ impl Editor {
             drag_pos: (0, 0),
             last_double_click: None,
             overwrite: false,
+            shortcuts: Shortcuts::new(),
+            line_comment: String::from("//"),
+            block_comment: (String::from("/*"), String::from("*/")),
+            history: History::new(1000),
         };
         editor.set_text(text);
         editor
@@ -134,6 +144,7 @@ impl Editor {
 
     pub fn set_text(&mut self, text: &str) {
         self.document = Document::new(text);
+        self.history.clear();
         self.keep_only_primary();
         self.update_margin();
         self.view.reset();
@@ -154,6 +165,77 @@ impl Editor {
             self.goto_position(pos, false);
             self.refresh_sticky_cols();
         }
+    }
+
+    pub fn set_shortcut(&mut self, command: Command, keys: &str) -> bool {
+        self.shortcuts.set(command, keys)
+    }
+
+    pub fn shortcut(&self, command: Command) -> String {
+        self.shortcuts.get(command)
+    }
+
+    pub fn reset_shortcuts(&mut self) {
+        self.shortcuts.reset();
+    }
+
+    pub fn shortcut_commands() -> impl Iterator<Item = Command> {
+        Shortcuts::commands()
+    }
+
+    pub fn set_line_comment(&mut self, prefix: &str) {
+        self.line_comment = prefix.to_string();
+    }
+
+    pub fn set_undo_limit(&mut self, limit: usize) {
+        self.history.set_limit(limit);
+    }
+
+    pub fn undo(&mut self) {
+        if self.flags.contains(Flags::ReadOnly) {
+            return;
+        }
+        let Some(step) = self.history.take_undo() else {
+            return;
+        };
+        let pos = self.document.undo(&step.changes);
+        (self.cursors, self.primary) = step.before.clone();
+        self.history.push_redo(step);
+        self.after_history(pos);
+    }
+
+    pub fn redo(&mut self) {
+        if self.flags.contains(Flags::ReadOnly) {
+            return;
+        }
+        let Some(step) = self.history.take_redo() else {
+            return;
+        };
+        let pos = self.document.redo(&step.changes);
+        (self.cursors, self.primary) = step.after.clone();
+        self.history.push_undo(step);
+        self.after_history(pos);
+    }
+
+    fn after_history(&mut self, pos: usize) {
+        let max = self.document.chars_count();
+        self.map_carets(|p| p.min(max));
+        let line = self.document.position_to_line(pos);
+        self.after_edit(line, u32::MAX);
+    }
+
+    fn carets_state(&self) -> (Vec<Cursor>, usize) {
+        (self.cursors.clone(), self.primary)
+    }
+
+    fn record_history(&mut self, before: (Vec<Cursor>, usize), kind: EditKind) {
+        let changes = self.document.take_changes();
+        let after = self.carets_state();
+        self.history.record(changes, before, after, kind);
+    }
+
+    pub fn set_block_comment(&mut self, open: &str, close: &str) {
+        self.block_comment = (open.to_string(), close.to_string());
     }
 
     /// Returns the current caret position
@@ -1302,6 +1384,431 @@ impl Editor {
         lines
     }
 
+    fn line_blocks(&self) -> Vec<(u32, u32)> {
+        let mut blocks: Vec<(u32, u32)> = Vec::new();
+        for line in self.caret_lines() {
+            match blocks.last_mut() {
+                Some((_, end)) if *end + 1 == line => *end = line,
+                _ => blocks.push((line, line)),
+            }
+        }
+        blocks
+    }
+
+    fn line_text(&self, start: usize, end: usize) -> String {
+        self.document.slice(start, end).to_string()
+    }
+
+    fn line_after(&self, line: u32) -> usize {
+        if (line as usize) + 1 < self.document.lines_count() {
+            self.document.line_to_char(line + 1)
+        } else {
+            self.document.chars_count()
+        }
+    }
+
+    fn map_carets(&mut self, map: impl Fn(usize) -> usize) {
+        let max = self.document.chars_count();
+        let map = |p: usize| map(p).min(max);
+        for c in self.cursors.iter_mut() {
+            c.pos = map(c.pos);
+            c.selection.map(map);
+        }
+    }
+
+    fn move_lines(&mut self, down: bool) {
+        if self.flags.contains(Flags::ReadOnly) {
+            return;
+        }
+        let blocks = self.line_blocks();
+        let last_line = self.document.lines_count().saturating_sub(1) as u32;
+        let (Some(&(first, _)), Some(&(_, last))) = (blocks.first(), blocks.last()) else {
+            return;
+        };
+        if (down && last >= last_line) || (!down && first == 0) {
+            return;
+        }
+        let (top, bottom) = if down { (first, last + 1) } else { (first - 1, last) };
+        let owners: Vec<usize> = self
+            .cursors
+            .iter()
+            .map(|c| {
+                let line = self.document.position_to_line(if c.selection.is_empty() { c.pos } else { c.selection.start() });
+                blocks.partition_point(|&(_, e)| e < line)
+            })
+            .collect();
+        self.document
+            .folds_mut()
+            .remove_where(|f| f.start_line() <= bottom && f.end_line() >= top);
+        for (index, &(s, e)) in blocks.iter().enumerate() {
+            let (a, b, upper_last) = if down { (s, e + 1, e) } else { (s - 1, e, s - 1) };
+            let range_start = self.document.line_to_char(a);
+            let range_end = self.document.line_end_position(b);
+            let upper_end = self.document.line_end_position(upper_last);
+            let lower_start = self.document.line_to_char(upper_last + 1);
+            let upper = self.line_text(range_start, upper_end);
+            let sep = self.line_text(upper_end, lower_start);
+            let lower = self.line_text(lower_start, range_end);
+            let neighbour_len = if down { range_end - lower_start } else { upper_end - range_start } + sep.chars().count();
+            self.document.replace(range_start, range_end, &format!("{lower}{sep}{upper}"));
+            let max = self.document.chars_count();
+            let shift = |p: usize| if down { (p + neighbour_len).min(max) } else { p.saturating_sub(neighbour_len) };
+            for (c, _) in self.cursors.iter_mut().zip(&owners).filter(|(_, &o)| o == index) {
+                c.pos = shift(c.pos);
+                c.selection.map(shift);
+            }
+        }
+        self.after_edit(top, bottom);
+    }
+
+    fn duplicate_lines(&mut self, down: bool) {
+        if self.flags.contains(Flags::ReadOnly) {
+            return;
+        }
+        let blocks = self.line_blocks();
+        if blocks.is_empty() {
+            return;
+        }
+        let line_break = self.document.line_break();
+        for &(s, e) in blocks.iter().rev() {
+            let block_start = self.document.line_to_char(s);
+            let block_end = self.document.line_end_position(e);
+            let block_after = self.line_after(e);
+            let text = format!("{line_break}{}", self.line_text(block_start, block_end));
+            let inserted = text.chars().count();
+            self.document.replace(block_end, block_end, &text);
+            self.map_carets(|p| {
+                if p > block_after || (down && p >= block_start) {
+                    p + inserted
+                } else {
+                    p
+                }
+            });
+        }
+        self.after_edit(blocks[0].0, u32::MAX);
+    }
+
+    fn delete_lines(&mut self) {
+        if self.flags.contains(Flags::ReadOnly) {
+            return;
+        }
+        let blocks = self.line_blocks();
+        if blocks.is_empty() {
+            return;
+        }
+        let columns: Vec<usize> = self
+            .cursors
+            .iter()
+            .map(|c| c.pos - self.document.line_to_char(self.document.position_to_line(c.pos)))
+            .collect();
+        for &(s, e) in blocks.iter().rev() {
+            let end = self.line_after(e);
+            let start = if (e as usize) + 1 >= self.document.lines_count() && s > 0 {
+                self.document.line_end_position(s - 1)
+            } else {
+                self.document.line_to_char(s)
+            };
+            if start == end {
+                continue;
+            }
+            self.document.replace(start, end, "");
+            let removed = end - start;
+            for c in self.cursors.iter_mut() {
+                c.selection.clear();
+                c.pos = if c.pos >= end { c.pos - removed } else { c.pos.min(start) };
+            }
+        }
+        for (i, col) in columns.into_iter().enumerate() {
+            let line = self.document.position_to_line(self.cursors[i].pos);
+            let line_start = self.document.line_to_char(line);
+            let line_len = self.document.line_end_position(line) - line_start;
+            self.cursors[i].pos = line_start + col.min(line_len);
+        }
+        self.after_edit(blocks[0].0, u32::MAX);
+    }
+
+    fn select_lines(&mut self) {
+        for i in 0..self.cursors.len() {
+            let c = self.cursors[i];
+            let (from, to) = if c.selection.is_empty() { (c.pos, c.pos) } else { (c.selection.start(), c.selection.end()) };
+            let start = self.document.line_to_char(self.document.position_to_line(from));
+            let end = self.line_range(to).1;
+            let cursor = &mut self.cursors[i];
+            cursor.selection.clear();
+            cursor.selection.set(start, end);
+            cursor.pos = end;
+        }
+        self.normalize_carets();
+        self.follow_primary();
+    }
+
+    fn select_next_occurrence(&mut self) {
+        let primary = *self.primary_cursor();
+        if primary.selection.is_empty() {
+            let (start, end) = self.word_bounds(primary.pos);
+            if start < end {
+                let cursor = self.primary_cursor_mut();
+                cursor.selection.set(start, end);
+                cursor.pos = end;
+                self.follow_primary();
+            }
+            return;
+        }
+        let (start, end) = (primary.selection.start(), primary.selection.end());
+        let needle = self.line_text(start, end);
+        let len = end - start;
+        let mut from = end;
+        for _ in 0..=self.cursors.len() {
+            let Some(found) = self.document.find(&needle, from) else {
+                return;
+            };
+            if found == start {
+                return;
+            }
+            if self.cursors.iter().any(|c| !c.selection.is_empty() && c.selection.start() == found) {
+                from = found + len;
+                continue;
+            }
+            let mut cursor = Cursor::new(found + len);
+            cursor.selection.set(found, found + len);
+            let index = self.cursors.partition_point(|c| c.pos < cursor.pos);
+            self.cursors.insert(index, cursor);
+            self.primary = index;
+            self.follow_primary();
+            self.refresh_sticky_cols();
+            return;
+        }
+    }
+
+    fn cursor_range(&self, index: usize) -> (usize, usize) {
+        let c = &self.cursors[index];
+        if c.selection.is_empty() { (c.pos, c.pos) } else { (c.selection.start(), c.selection.end()) }
+    }
+
+    fn text_at(&self, pos: usize, text: &str) -> bool {
+        let len = text.chars().count();
+        pos + len <= self.document.chars_count() && self.document.chars_iter(pos).take(len).eq(text.chars())
+    }
+
+    fn splice(&mut self, start: usize, end: usize, text: &str, skip: Option<usize>) {
+        self.document.replace(start, end, text);
+        let added = text.chars().count();
+        let map = |p: usize| {
+            if p >= end {
+                p - (end - start) + added
+            } else if p > start {
+                start
+            } else {
+                p
+            }
+        };
+        for (i, c) in self.cursors.iter_mut().enumerate() {
+            if Some(i) != skip {
+                c.pos = map(c.pos);
+                c.selection.map(map);
+            }
+        }
+    }
+
+    fn find_block_comment(&self, start: usize, end: usize, open: &str, close: &str) -> Option<(usize, usize, usize, usize)> {
+        let (open_len, close_len) = (open.chars().count(), close.chars().count());
+        let blank = |c: char| c.is_whitespace();
+        let a = start + self.document.chars_iter(start).take(end - start).take_while(|&c| blank(c)).count();
+        let mut d = end;
+        while d > a && self.document.char(d - 1).is_some_and(blank) {
+            d -= 1;
+        }
+        if d - a >= open_len + close_len && self.text_at(a, open) && self.text_at(d - close_len, close) {
+            let mut b = a + open_len;
+            let mut c = d - close_len;
+            if b < c && self.document.char(b) == Some(' ') {
+                b += 1;
+            }
+            if c > b && self.document.char(c - 1) == Some(' ') {
+                c -= 1;
+            }
+            return Some((a, b, c, d));
+        }
+        let a = if start > open_len && self.document.char(start - 1) == Some(' ') && self.text_at(start - 1 - open_len, open) {
+            start - 1 - open_len
+        } else if start >= open_len && self.text_at(start - open_len, open) {
+            start - open_len
+        } else {
+            return None;
+        };
+        let d = if self.document.char(end) == Some(' ') && self.text_at(end + 1, close) {
+            end + 1 + close_len
+        } else if self.text_at(end, close) {
+            end + close_len
+        } else {
+            return None;
+        };
+        Some((a, start, end, d))
+    }
+
+    fn toggle_block_comment(&mut self) {
+        let (open, close) = self.block_comment.clone();
+        if self.flags.contains(Flags::ReadOnly) || open.is_empty() || close.is_empty() {
+            return;
+        }
+        let mut order: Vec<usize> = (0..self.cursors.len()).collect();
+        order.sort_by_key(|&i| std::cmp::Reverse(self.cursor_range(i).0));
+        let (mut first, mut last) = (u32::MAX, 0u32);
+        for i in order {
+            let (start, end) = self.cursor_range(i);
+            first = first.min(self.document.position_to_line(start));
+            last = last.max(self.document.position_to_line(end));
+            if let Some((a, b, c, d)) = self.find_block_comment(start, end, &open, &close) {
+                self.splice(c, d, "", None);
+                self.splice(a, b, "", None);
+                continue;
+            }
+            let head = format!("{open} ");
+            let added = head.chars().count();
+            self.splice(end, end, &format!(" {close}"), Some(i));
+            self.splice(start, start, &head, Some(i));
+            let cursor = &mut self.cursors[i];
+            cursor.pos = end + added;
+            cursor.selection.clear();
+            cursor.selection.set(start + added, end + added);
+        }
+        self.after_edit(first, last);
+    }
+
+    fn toggle_comment(&mut self) {
+        if self.flags.contains(Flags::ReadOnly) || self.line_comment.is_empty() {
+            return;
+        }
+        let lines: Vec<u32> = self.caret_lines().into_iter().filter(|&l| self.indent_columns(l).is_some()).collect();
+        if lines.is_empty() {
+            return;
+        }
+        let prefix = self.line_comment.clone();
+        let prefix_len = prefix.chars().count();
+        let indent_of = |ed: &Self, line: u32| {
+            let start = ed.document.line_to_char(line);
+            ed.document.chars_iter(start).take_while(|&c| c == ' ' || c == '\t').count()
+        };
+        let commented = |ed: &Self, line: u32| {
+            let start = ed.document.line_to_char(line) + indent_of(ed, line);
+            ed.document.chars_iter(start).take(prefix_len).eq(prefix.chars())
+        };
+        let remove = lines.iter().all(|&l| commented(self, l));
+        let column = lines.iter().map(|&l| indent_of(self, l)).min().unwrap_or(0);
+        for &line in lines.iter().rev() {
+            let line_start = self.document.line_to_char(line);
+            if remove {
+                let start = line_start + indent_of(self, line);
+                let mut end = start + prefix_len;
+                if self.document.char(end) == Some(' ') {
+                    end += 1;
+                }
+                self.document.replace(start, end, "");
+                let removed = end - start;
+                self.map_carets(|p| if p >= end { p - removed } else { p.min(start) });
+            } else {
+                let at = line_start + column;
+                let text = format!("{prefix} ");
+                let added = text.chars().count();
+                self.document.replace(at, at, &text);
+                self.map_carets(|p| if p >= at { p + added } else { p });
+            }
+        }
+        self.after_edit(lines[0], lines[lines.len() - 1]);
+    }
+
+    fn run_command(&mut self, command: Command) -> EventProcessStatus {
+        let page = self.view.size().height as i32;
+        let (motion, select) = match command {
+            Command::Left => (Motion::Left, false),
+            Command::SelectLeft => (Motion::Left, true),
+            Command::Right => (Motion::Right, false),
+            Command::SelectRight => (Motion::Right, true),
+            Command::Up => (Motion::Rows(-1), false),
+            Command::SelectUp => (Motion::Rows(-1), true),
+            Command::Down => (Motion::Rows(1), false),
+            Command::SelectDown => (Motion::Rows(1), true),
+            Command::PageUp => (Motion::Rows(-page), false),
+            Command::SelectPageUp => (Motion::Rows(-page), true),
+            Command::PageDown => (Motion::Rows(page), false),
+            Command::SelectPageDown => (Motion::Rows(page), true),
+            Command::WordLeft => (Motion::WordLeft, false),
+            Command::SelectWordLeft => (Motion::WordLeft, true),
+            Command::WordRight => (Motion::WordRight, false),
+            Command::SelectWordRight => (Motion::WordRight, true),
+            Command::LineStart => (Motion::RowStart, false),
+            Command::SelectLineStart => (Motion::RowStart, true),
+            Command::LineEnd => (Motion::RowEnd, false),
+            Command::SelectLineEnd => (Motion::RowEnd, true),
+            Command::DocumentStart => (Motion::DocStart, false),
+            Command::SelectDocumentStart => (Motion::DocStart, true),
+            Command::DocumentEnd => (Motion::DocEnd, false),
+            Command::SelectDocumentEnd => (Motion::DocEnd, true),
+            _ => {
+                return self.run_edit_command(command);
+            }
+        };
+        self.move_carets(motion, select);
+        EventProcessStatus::Processed
+    }
+
+    fn run_edit_command(&mut self, command: Command) -> EventProcessStatus {
+        match command {
+            Command::ScrollUp => self.scroll_viewport(-1),
+            Command::ScrollDown => self.scroll_viewport(1),
+            Command::SelectAll => {
+                self.keep_only_primary();
+                let end = self.document.chars_count();
+                self.goto_position(end, false);
+                self.primary_cursor_mut().selection.set(0, end);
+            }
+            Command::KeepPrimaryCaret => {
+                if self.cursors.len() == 1 {
+                    return EventProcessStatus::Ignored;
+                }
+                self.keep_only_primary();
+            }
+            Command::NewLine => {
+                let line_break = self.document.line_break();
+                self.edit_carets(&[line_break], |_, pos| (pos, pos));
+            }
+            Command::Tab => {
+                if self.selection_spans_lines() {
+                    self.indent_lines(false);
+                } else {
+                    self.insert_soft_tab();
+                }
+            }
+            Command::IndentLines => self.indent_lines(false),
+            Command::OutdentLines => self.indent_lines(true),
+            Command::DeleteLeft => self.edit_carets(&[""], |ed, pos| (ed.previous_char_pos(pos), pos)),
+            Command::DeleteRight => self.edit_carets(&[""], |ed, pos| (pos, ed.next_char_pos(pos))),
+            Command::DeleteWordLeft => self.edit_carets(&[""], |ed, pos| (ed.previous_word_pos(pos), pos)),
+            Command::DeleteWordRight => self.edit_carets(&[""], |ed, pos| (pos, ed.next_word_pos(pos))),
+            Command::ToggleOverwrite => self.overwrite = !self.overwrite,
+            Command::Copy => {
+                self.copy_to_clipboard();
+            }
+            Command::Cut => self.cut(),
+            Command::Paste => self.paste(),
+            Command::MoveLinesUp => self.move_lines(false),
+            Command::MoveLinesDown => self.move_lines(true),
+            Command::DuplicateLinesUp => self.duplicate_lines(false),
+            Command::DuplicateLinesDown => self.duplicate_lines(true),
+            Command::DeleteLines => self.delete_lines(),
+            Command::SelectLines => self.select_lines(),
+            Command::SelectNextOccurrence => self.select_next_occurrence(),
+            Command::ToggleComment => self.toggle_comment(),
+            Command::ToggleBlockComment => self.toggle_block_comment(),
+            Command::ToggleFold => self.toggle_fold(),
+            Command::ToggleWordWrap => self.set_word_wrap(!self.view.is_word_wrap_enabled()),
+            Command::Undo => self.undo(),
+            Command::Redo => self.redo(),
+            _ => return EventProcessStatus::Ignored,
+        }
+        EventProcessStatus::Processed
+    }
+
     fn indent_lines(&mut self, outdent: bool) {
         if self.flags.contains(Flags::ReadOnly) {
             return;
@@ -1590,134 +2097,34 @@ impl Editor {
 
 impl OnKeyPressed for Editor {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
-        let select = key.modifier.contains(KeyModifier::Shift);
-        let page = self.view.size().height as i32;
-        let motion = match key.value() {
-            key!("Left") | key!("Shift+Left") => Motion::Left,
-            key!("Right") | key!("Shift+Right") => Motion::Right,
-            key!("Up") | key!("Shift+Up") => Motion::Rows(-1),
-            key!("Down") | key!("Shift+Down") => Motion::Rows(1),
-            key!("PageUp") | key!("Shift+PageUp") => Motion::Rows(-page),
-            key!("PageDown") | key!("Shift+PageDown") => Motion::Rows(page),
-            key!("Ctrl+Left") | key!("Ctrl+Shift+Left") => Motion::WordLeft,
-            key!("Ctrl+Right") | key!("Ctrl+Shift+Right") => Motion::WordRight,
-            key!("Home") | key!("Shift+Home") => Motion::RowStart,
-            key!("End") | key!("Shift+End") => Motion::RowEnd,
-            key!("Ctrl+Home") | key!("Ctrl+Shift+Home") => Motion::DocStart,
-            key!("Ctrl+End") | key!("Ctrl+Shift+End") => Motion::DocEnd,
-
-            // viewport scroll (cursor stays put)
-            key!("Ctrl+Up") => {
-                self.scroll_viewport(-1);
-                return EventProcessStatus::Processed;
+        if let Some(command) = self.shortcuts.command(key) {
+            let before = self.carets_state();
+            let status = self.run_command(command);
+            let kind = match command {
+                Command::DeleteLeft | Command::DeleteRight => EditKind::Deleting,
+                _ => EditKind::Other,
+            };
+            self.record_history(before, kind);
+            return status;
+        }
+        let ctrl_only = key.modifier.contains(KeyModifier::Ctrl) && !key.modifier.contains(KeyModifier::Alt);
+        if character as u32 >= 32 && !ctrl_only {
+            let before = self.carets_state();
+            self.type_char(character);
+            self.record_history(before, EditKind::Typing);
+            return EventProcessStatus::Processed;
+        }
+        if key.code == KeyCode::Tab && key.modifier.contains(KeyModifier::Ctrl) {
+            return EventProcessStatus::Ignored;
+        }
+        for m in [KeyModifier::Alt, KeyModifier::Shift, KeyModifier::Ctrl] {
+            if key.modifier.contains(m) {
+                let mut modifier = key.modifier;
+                modifier.remove(m);
+                return self.on_key_pressed(Key::new(key.code, modifier), ' ');
             }
-            key!("Ctrl+Down") => {
-                self.scroll_viewport(1);
-                return EventProcessStatus::Processed;
-            }
-
-            key!("Ctrl+A") => {
-                self.keep_only_primary();
-                let end = self.document.chars_count();
-                self.goto_position(end, false);
-                self.primary_cursor_mut().selection.set(0, end);
-                return EventProcessStatus::Processed;
-            }
-
-            key!("Alt+F") => {
-                self.toggle_fold();
-                return EventProcessStatus::Processed;
-            }
-
-            key!("Alt+Z") => {
-                self.set_word_wrap(!self.view.is_word_wrap_enabled());
-                return EventProcessStatus::Processed;
-            }
-
-            key!("Escape") => {
-                if self.cursors.len() == 1 {
-                    return EventProcessStatus::Ignored;
-                }
-                self.keep_only_primary();
-                return EventProcessStatus::Processed;
-            }
-
-            key!("Enter") => {
-                let line_break = self.document.line_break();
-                self.edit_carets(&[line_break], |_, pos| (pos, pos));
-                return EventProcessStatus::Processed;
-            }
-            key!("Tab") => {
-                if self.selection_spans_lines() {
-                    self.indent_lines(false);
-                } else {
-                    self.insert_soft_tab();
-                }
-                return EventProcessStatus::Processed;
-            }
-            key!("Shift+Tab") => {
-                self.indent_lines(true);
-                return EventProcessStatus::Processed;
-            }
-            key!("Backspace") => {
-                self.edit_carets(&[""], |ed, pos| (ed.previous_char_pos(pos), pos));
-                return EventProcessStatus::Processed;
-            }
-            key!("Delete") => {
-                self.edit_carets(&[""], |ed, pos| (pos, ed.next_char_pos(pos)));
-                return EventProcessStatus::Processed;
-            }
-            key!("Ctrl+Backspace") => {
-                self.edit_carets(&[""], |ed, pos| (ed.previous_word_pos(pos), pos));
-                return EventProcessStatus::Processed;
-            }
-            key!("Ctrl+Delete") => {
-                self.edit_carets(&[""], |ed, pos| (pos, ed.next_word_pos(pos)));
-                return EventProcessStatus::Processed;
-            }
-            key!("Insert") => {
-                self.overwrite = !self.overwrite;
-                return EventProcessStatus::Processed;
-            }
-
-            // Ctrl+Insert / Shift+Delete / Shift+Insert: the same keys as the other AppCUI text controls
-            key!("Ctrl+C") | key!("Ctrl+Insert") => {
-                self.copy_to_clipboard();
-                return EventProcessStatus::Processed;
-            }
-            key!("Ctrl+X") | key!("Shift+Delete") => {
-                self.cut();
-                return EventProcessStatus::Processed;
-            }
-
-            key!("Ctrl+V") | key!("Ctrl+Shift+V") | key!("Shift+Insert") => {
-                self.paste();
-                return EventProcessStatus::Processed;
-            }
-
-            _ => {
-                let ctrl_only = key.modifier.contains(KeyModifier::Ctrl) && !key.modifier.contains(KeyModifier::Alt);
-                if character as u32 >= 32 && !ctrl_only {
-                    self.type_char(character);
-                    return EventProcessStatus::Processed;
-                }
-
-                if key.code == KeyCode::Tab && key.modifier.contains(KeyModifier::Ctrl) {
-                    return EventProcessStatus::Ignored;
-                }
-
-                for m in [KeyModifier::Alt, KeyModifier::Shift, KeyModifier::Ctrl] {
-                    if key.modifier.contains(m) {
-                        let mut modifier = key.modifier;
-                        modifier.remove(m);
-                        return self.on_key_pressed(Key::new(key.code, modifier), '\0');
-                    }
-                }
-                return EventProcessStatus::Ignored;
-            }
-        };
-        self.move_carets(motion, select);
-        EventProcessStatus::Processed
+        }
+        EventProcessStatus::Ignored
     }
 }
 

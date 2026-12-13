@@ -53,10 +53,10 @@
 - [x] `Ctrl+Shift+V` paste text only
 
 ## Undo/Redo
-- [ ] `Ctrl+Z` → undo
-- [ ] `Ctrl+Y` → redo
-- [ ] `Ctrl+Shift+Z` → redo (alternative)
-- [ ] `Alt+Z` -> wold wrap
+- [x] `Ctrl+Z` → undo
+- [x] `Ctrl+Y` → redo
+- [x] `Ctrl+Shift+Z` → redo (alternative)
+- [x] `Alt+Z` -> wold wrap (overlay-ul NVIDIA poate prinde tasta)
 
 
 ## Mouse
@@ -80,16 +80,17 @@
 - [ ] `Ctrl+/` → toggle line comment-->
 
 ## Line Manipulation
-- [ ] `Alt+Up` → move line up
-- [ ] `Alt+Down` → move line down
-- [ ] `Shift+Alt+Up` → duplicate line up
-- [ ] `Shift+Alt+Down` → duplicate line down
-- [ ] `Ctrl+D` → select next occurrence of word
-- [ ] `Ctrl+L` → select current line
-- [ ] `Ctrl+Shift+K` → delete line
-- [ ] `Ctrl+]` → indent line
-- [ ] `Ctrl+[` → outdent line
-- [ ] `Ctrl+/` -> comment
+- [x] `Alt+Up` → move line up
+- [x] `Alt+Down` → move line down
+- [x] `Shift+Alt+Up` → duplicate line up
+- [x] `Shift+Alt+Down` → duplicate line down
+- [x] `Ctrl+D` → select next occurrence of word
+- [x] `Ctrl+L` → select current line
+- [x] `Ctrl+Shift+K` → delete line
+- [x] `Alt+Right` → indent line (`Ctrl+]` nu ajunge la editor)
+- [x] `Alt+Left` → outdent line (`Ctrl+[` nu ajunge la editor)
+- [x] `Ctrl+K` → comment
+- [x] `Alt+Shift+A` → comentariu de bloc pe selectii
 
 ## Performance
 

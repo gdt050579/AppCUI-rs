@@ -10,6 +10,7 @@ mod document;
 mod char_class;
 mod selection;
 mod fold;
+mod shortcuts;
 mod initialization_flags;
 pub mod events;
 #[cfg(test)]
@@ -27,5 +28,6 @@ pub(self) use self::view_port::VisualRowRef;
 pub(self) use self::fold::Folds;
 pub(self) use self::fold::Fold;
 pub use self::editor::Editor;
+pub use self::shortcuts::Command;
 pub use self::editor::Caret;
 pub use self::initialization_flags::Flags;

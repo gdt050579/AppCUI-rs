@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use crate::ui::editor::{Editor, Flags};
+use crate::ui::editor::{Command, Editor, Flags};
 
 mod folds_tests {
     use super::super::{Fold, Folds};
@@ -1558,6 +1558,423 @@ z",
                 layout!("x:0,y:0,w:100%,h:100%"),
                 Flags::None,
             ));
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+fn lines_app(script: &str, text: &'static str) {
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(move || {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            w.add(Editor::new(text, layout!("x:0,y:0,w:100%,h:100%"), Flags::None));
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_move_lines() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Down)
+        Keyboard.Press(Right)
+        Keyboard.Press(Alt+Down)
+        Screen.Paint('b2 moved down')
+        Screen.Assert(0xDC41412D67B6C2D0)
+        Cursor.Assert(3,4)
+        Keyboard.Press(Alt+Up,2)
+        Screen.Paint('b2 moved up to the top')
+        Screen.Assert(0x3B4667F6F0B6C2D0)
+        Cursor.Assert(3,2)
+        Keyboard.Press(Alt+Up)
+        Screen.Paint('nothing above the first line')
+        Screen.Assert(0x3B4667F6F0B6C2D0)
+        Cursor.Assert(3,2)
+    ";
+    lines_app(script, "a1
+b2
+c3
+d4");
+}
+
+#[test]
+fn check_move_lines_with_two_carets() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Down)
+        Mouse.Click(2,5,left)
+        Keyboard.SetModifiers(Alt)
+        Mouse.Click(2,3,left)
+        Keyboard.SetModifiers(None)
+        Keyboard.Press(Alt+Up)
+        Screen.Paint('b2 and d4 moved up')
+        Screen.Assert(0x4AFD023B502DD96)
+        Cursor.Assert(2,2)
+    ";
+    lines_app(script, "a1
+b2
+c3
+d4
+e5");
+}
+
+#[test]
+fn check_duplicate_lines() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Right)
+        Keyboard.Press(Alt+Shift+Down)
+        Screen.Paint('a1 duplicated down, the caret is on the copy')
+        Screen.Assert(0x28803C9F6E86BFE0)
+        Cursor.Assert(3,3)
+        Keyboard.Press(Alt+Shift+Up)
+        Screen.Paint('a1 duplicated up, the caret stays')
+        Screen.Assert(0xC894AB224B9715D0)
+        Cursor.Assert(3,3)
+    ";
+    lines_app(script, "a1
+b2");
+}
+
+#[test]
+fn check_delete_lines() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Down)
+        Keyboard.Press(End)
+        Keyboard.Press(Ctrl+Shift+K)
+        Screen.Paint('b2 deleted')
+        Screen.Assert(0xE9B1E622AD2683E0)
+        Cursor.Assert(4,3)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.Press(Ctrl+Shift+K)
+        Screen.Paint('the last line deleted')
+        Screen.Assert(0xCB8A4BCA410F7F90)
+        Cursor.Assert(4,3)
+    ";
+    lines_app(script, "a1
+bb2
+c3
+d4");
+}
+
+#[test]
+fn check_select_lines() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+L)
+        Keyboard.Press(Ctrl+L)
+        Keyboard.Press(Ctrl+X)
+        Screen.Paint('two lines selected and cut')
+        Screen.Assert(0xAEDB65EDDC4D4A90)
+        Cursor.Assert(2,2)
+    ";
+    lines_app(script, "a1
+b2
+c3
+d4");
+}
+
+#[test]
+fn check_select_next_occurrence() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.TypeText('x')
+        Screen.Paint('every foo replaced')
+        Screen.Assert(0xC18A9D33724B31A1)
+        Cursor.Assert(3,3)
+    ";
+    lines_app(script, "foo bar foo
+foo");
+}
+
+#[test]
+fn check_indent_and_outdent_lines_keys() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Right)
+        Screen.Paint('the line is indented')
+        Screen.Assert(0x4497BDF6143F9210)
+        Cursor.Assert(6,2)
+        Keyboard.Press(Alt+Left)
+        Screen.Paint('the line is outdented')
+        Screen.Assert(0xB202C1DE08ED0E90)
+        Cursor.Assert(2,2)
+    ";
+    lines_app(script, "a1
+b2");
+}
+
+#[test]
+fn check_toggle_comment() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Down)
+        Keyboard.Press(Shift+Down,3)
+        Keyboard.Press(Ctrl+K)
+        Screen.Paint('the body is commented, the blank line is skipped')
+        Screen.Assert(0x13F9E8203F001CD8)
+        Cursor.Assert(2,6)
+        Keyboard.Press(Ctrl+K)
+        Screen.Paint('the comments are removed')
+        Screen.Assert(0x1A9EF3815DE74CD8)
+        Cursor.Assert(2,6)
+        Keyboard.Press(Ctrl+Home)
+        Keyboard.Press(Ctrl+K)
+        Screen.Paint('the first line is commented')
+        Screen.Assert(0x9E88CE441949CD17)
+        Cursor.Assert(5,2)
+    ";
+    lines_app(script, "fn a() {
+    x
+
+    y
+}");
+}
+
+#[test]
+fn check_custom_shortcuts() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.TypeText('x')
+        Screen.Paint('Ctrl+D is no longer bound')
+        Screen.Assert(0x84B8548C97FC2C58)
+        Cursor.Assert(3,2)
+        Keyboard.Press(Backspace)
+        Keyboard.Press(Ctrl+J)
+        Keyboard.Press(Ctrl+J)
+        Keyboard.TypeText('y')
+        Screen.Paint('Ctrl+J selected both words')
+        Screen.Assert(0xD657A1A85C5F4D12)
+        Cursor.Assert(5,2)
+        Keyboard.Press(Ctrl+K)
+        Screen.Paint('the comment prefix is #')
+        Screen.Assert(0xAE55A894F5FC9CF5)
+        Cursor.Assert(7,2)
+    ";
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(|| {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            let mut e = Editor::new("ab ab", layout!("x:0,y:0,w:100%,h:100%"), Flags::None);
+            assert!(e.set_shortcut(Command::SelectNextOccurrence, "Ctrl+J"));
+            assert!(!e.set_shortcut(Command::Copy, "Ctrl+NoSuchKey"));
+            assert!(!e.set_shortcut(Command::Copy, "Ctrl+A+B"));
+            assert_eq!(e.shortcut(Command::SelectNextOccurrence), "Ctrl+J");
+            assert_eq!(e.shortcut(Command::Paste), "Ctrl+V | Shift+Insert | Ctrl+Shift+V");
+            assert!(Editor::shortcut_commands().any(|c| c == Command::ToggleComment));
+            e.set_line_comment("#");
+            w.add(e);
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_block_comment_on_lines() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Shift+Down)
+        Keyboard.Press(Shift+End)
+        Keyboard.Press(Alt+Shift+A)
+        Screen.Paint('two lines in one block comment')
+        Screen.Assert(0x37BDB14C5D45D3FB)
+        Cursor.Assert(4,3)
+        Keyboard.Press(Alt+Shift+A)
+        Screen.Paint('the block comment is removed')
+        Screen.Assert(0xB500E63E686AD6D7)
+        Cursor.Assert(4,3)
+    ";
+    lines_app(script, "a1
+b2
+c3");
+}
+
+#[test]
+fn check_block_comment_with_carets() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Alt+Shift+A)
+        Screen.Paint('each selection has its own comment')
+        Screen.Assert(0x3D5E400ADC88F59B)
+        Cursor.Assert(7,3)
+        Keyboard.Press(Alt+Shift+A)
+        Screen.Paint('all comments are removed')
+        Screen.Assert(0xA442198065A2AA3)
+        Cursor.Assert(4,3)
+        Keyboard.Press(Escape)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.Press(Alt+Shift+A)
+        Keyboard.TypeText('x')
+        Screen.Paint('empty comment, the caret is inside')
+        Screen.Assert(0x7088A3FCEBFD1A4B)
+        Cursor.Assert(8,3)
+    ";
+    lines_app(script, "ab ab
+ab");
+}
+
+#[test]
+fn check_custom_block_comment() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Shift+End)
+        Keyboard.Press(Ctrl+J)
+        Screen.Paint('html comment')
+        Screen.Assert(0xB5DEBF41051E98C2)
+        Cursor.Assert(18,2)
+        Keyboard.Press(Ctrl+J)
+        Screen.Paint('html comment removed')
+        Screen.Assert(0x84F1EDDD39F7C6DD)
+        Cursor.Assert(13,2)
+    ";
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(|| {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            let mut e = Editor::new("<b>text</b>", layout!("x:0,y:0,w:100%,h:100%"), Flags::None);
+            e.set_block_comment("<!--", "-->");
+            assert!(e.set_shortcut(Command::ToggleBlockComment, "Ctrl+J"));
+            w.add(e);
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_undo_redo_typing() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.TypeText('abc def')
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('the last word is undone')
+        Screen.Assert(0xA20CB3179B6961B0)
+        Cursor.Assert(5,2)
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('the first word is undone')
+        Screen.Assert(0x87E151555690DAF0)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Ctrl+Y)
+        Screen.Paint('the first word is back')
+        Screen.Assert(0xA20CB3179B6961B0)
+        Cursor.Assert(5,2)
+        Keyboard.Press(Ctrl+Shift+Z)
+        Screen.Paint('the last word is back')
+        Screen.Assert(0x3DF1836C70840E3F)
+        Cursor.Assert(9,2)
+        Keyboard.Press(Backspace,3)
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('the deletes are undone together')
+        Screen.Assert(0x3DF1836C70840E3F)
+        Cursor.Assert(9,2)
+    ";
+    lines_app(script, "");
+}
+
+#[test]
+fn check_undo_line_commands() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Down)
+        Keyboard.Press(Ctrl+Shift+K)
+        Keyboard.Press(Ctrl+K)
+        Screen.Paint('moved, deleted and commented')
+        Screen.Assert(0x3F3D131E01B248B0)
+        Cursor.Assert(5,3)
+        Keyboard.Press(Ctrl+Z)
+        Keyboard.Press(Ctrl+Z)
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('the original text and caret')
+        Screen.Assert(0x891911610DD6A1E0)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Ctrl+Y,3)
+        Screen.Paint('all three are redone')
+        Screen.Assert(0x3F3D131E01B248B0)
+        Cursor.Assert(5,3)
+    ";
+    lines_app(script, "a1
+b2
+c3");
+}
+
+#[test]
+fn check_undo_with_carets() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.Press(Ctrl+D)
+        Keyboard.TypeText('xyz')
+        Screen.Paint('both words are replaced')
+        Screen.Assert(0x8BA9CF1C29636796)
+        Cursor.Assert(9,2)
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('both words and selections are back')
+        Screen.Assert(0x990FBEC7413369BA)
+        Cursor.Assert(7,2)
+        Keyboard.TypeText('q')
+        Keyboard.Press(Ctrl+Y)
+        Screen.Paint('a new edit clears redo')
+        Screen.Assert(0x1DC4B0933EF70F12)
+        Cursor.Assert(5,2)
+    ";
+    lines_app(script, "ab ab");
+}
+
+#[test]
+fn check_undo_limit() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+Shift+K)
+        Keyboard.Press(Ctrl+Shift+K)
+        Keyboard.Press(Ctrl+Z)
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('only the last delete is undone')
+        Screen.Assert(0x168D3B96D326F090)
+        Cursor.Assert(2,2)
+    ";
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(|| {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            let mut e = Editor::new("a1
+b2
+c3", layout!("x:0,y:0,w:100%,h:100%"), Flags::None);
+            e.set_undo_limit(1);
+            w.add(e);
             w
         })
         .run()
