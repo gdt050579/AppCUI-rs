@@ -43,7 +43,7 @@ FrameButtonPainter::new("OK", text_attr, frame_attr, LineType::SingleRound)
 
 ## OnOffPainter Painter
 
-Draws a switch and a caption for a [`Toggle`](behaviours.md#struct-toggle). On the centered row the columns are:
+Draws a switch and a caption for a [`Toggle`](behaviours.md#toggle-behaviour). On the centered row the columns are:
 
 ```text
 0 1 2 3 4 5 6 7 8 9 ...
@@ -88,7 +88,7 @@ TextPainter::new("Title", charattr!("gray,black"))
 
 ## TextEditPainter Painter
 
-Draws the characters of an [`Edit`](behaviours.md#struct-edit). It reads them from `State::text`, not from a caption of its own. On the centered row it keeps one blank column on the left and one on the right (`width - 2` columns of content).
+Draws the characters of an [`Edit`](behaviours.md#edit-behaviour). It reads them from `State::text`, not from a caption of its own. On the centered row it keeps one blank column on the left and one on the right (`width - 2` columns of content).
 
 When the edit is focused and enabled and the width is at least 3, the caret takes the last of those columns and the visible text is the trailing part that fits before it. The caret is the terminal cursor, placed after that text. While the edit is not focused, the caret is hidden and one more character fits.
 

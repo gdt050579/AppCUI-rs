@@ -1,6 +1,6 @@
 # Painters and StateAttr
 
-A painter draws one widget. The widget clips the surface to its rectangle, moves the origin to the top-left of that rectangle, calls `paint`, then restores both. Coordinates inside `paint` are local: `(0, 0)` is the widget's top-left cell, and `size` is the rectangle's size in character cells.
+A painter draws one widget. The widget clips the surface to its rectangle, moves the origin to the top-left of that rectangle, calls `paint`, then resets both to the surface's base values. Coordinates inside `paint` are local: `(0, 0)` is the widget's top-left cell, and `size` is the rectangle's size in character cells.
 
 The trait, `State`, and `StateAttr` live in `appcui::immediate`. The ready-made painters live in [`appcui::immediate::painters`](stock_painters.md).
 
@@ -12,12 +12,12 @@ pub trait Painter {
 }
 ```
 
-`state` carries the flags, and for an [`Edit`](behaviours.md#struct-edit) the current text. A hidden widget never calls `paint`, so `state.visible()` is `true` on this path.
+`state` carries the flags, and for an [`Edit`](behaviours.md#edit-behaviour) the current text. A hidden widget never calls `paint`, so `state.visible()` is `true` on this path.
 
-Any function or closure with that signature implements `Painter`. The `Painter` trait has to be in scope at the call to `new`, or the closure is not accepted. The closure is stored by value inside the widget and may capture its environment.
+Any function or closure with that signature implements `Painter`. The closure is stored by value inside the widget and may capture its environment.
 
 ```rs
-use appcui::immediate::{Button, Painter, State};
+use appcui::immediate::{Button, State};
 use appcui::prelude::*;
 
 let button = Button::new(
@@ -42,7 +42,7 @@ A painter that needs its own caption or colors is a struct. See [Writing a paint
 | `hovered()` | The pointer is inside the rectangle.                                                                                                                                             |
 | `pressed()` | A press that started inside the widget is still held. This stays `true` when the pointer drags outside. Hover follows the pointer, so a drag outside is pressed and not hovered. |
 | `focused()` | The application called `Edit::set_focused(true)`. Other widgets leave this clear.                                                                                                |
-| `checked()` | A [`Toggle`](behaviours.md#struct-toggle) is checked, or a [`Radio`](behaviours.md#struct-radio) is selected. Both store that flag here.                                         |
+| `checked()` | A [`Toggle`](behaviours.md#toggle-behaviour) is checked, or a [`Radio`](behaviours.md#radio-behaviour) is selected. Both store that flag here.                                         |
 | `text()`    | `Some(text)` for an edit, including `Some("")` when the field is empty. `None` for every other widget.                                                                           |
 
 Focus and the checked flag do not choose a color. A check mark, a radio mark, or an ON/OFF switch reads `checked()` and uses a second `StateAttr` for that part. A text field reads `focused()` to decide whether to show a caret.
@@ -69,4 +69,4 @@ let attr = StateAttr::new(charattr!("white,blue"))
 
 `charattr!("white,blue")` is white text on a blue background. The same strings are used throughout the stock painters.
 
-A label that should not react to the mouse can store a single `CharAttribute` instead. [`TextPainter`](stock_painters.md#struct-textpainter) does that and ignores `State`. To fade it when something else is disabled, call `set_attr` yourself.
+A label that should not react to the mouse can store a single `CharAttribute` instead. [`TextPainter`](stock_painters.md#textpainter-painter) does that and ignores `State`. To fade it when something else is disabled, call `set_attr` yourself.

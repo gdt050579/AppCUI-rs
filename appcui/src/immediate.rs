@@ -32,7 +32,9 @@
 //! `paint` returns at once while the widget is hidden. Otherwise it clips the
 //! surface to the rectangle, moves the origin to the rectangle's top-left, and
 //! calls the painter with the widget's [`Size`](crate::graphics::Size). The painter
-//! draws in those local coordinates. Origin and clip are restored before `paint` returns.
+//! draws in those local coordinates. Origin and clip are then reset to the surface's
+//! base values (the scene, or the whole screen), not to an origin or clip set before
+//! the call.
 //!
 //! A widget dereferences to its painter, so caption and color methods are called
 //! on the widget (`button.set_text("Save")`).

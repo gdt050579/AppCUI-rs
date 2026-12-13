@@ -299,7 +299,7 @@ impl<P: Painter> Edit<P> {
     /// [`State::text`](super::State::text) is `Some` and borrows [`text`](Self::text),
     /// including `Some("")` when the field is empty.
     /// [`State::focused`](super::State::focused) follows [`is_focused`](Self::is_focused).
-    /// Origin and clip are restored before this returns.
+    /// Origin and clip are then reset to the surface's base values, not to an origin or clip set before the call.
     ///
     /// # Parameters
     /// * `surface` - The surface to draw on.

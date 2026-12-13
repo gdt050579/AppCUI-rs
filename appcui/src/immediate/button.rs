@@ -143,7 +143,7 @@ impl<P: Painter> Button<P> {
     /// Draws the button when it is visible.
     ///
     /// The painter uses local coordinates: `(0, 0)` is the top-left of [`rect`](Self::rect).
-    /// Origin and clip are restored before this returns. A hidden button draws nothing.
+    /// Origin and clip are then reset to the surface's base values, not to an origin or clip set before the call. A hidden button draws nothing.
     ///
     /// # Parameters
     /// * `surface` - The surface to draw on.

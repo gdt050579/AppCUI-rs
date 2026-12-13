@@ -38,9 +38,9 @@ fn on_mouse_event(&mut self, ctx: &mut Context<Data, Screens>, ev: &MouseEvent) 
 
 `should_repaint` is per widget. Combine them when you decide whether to paint: one hovered button is enough.
 
-A radio group is the same loop, then a second pass. When one radio returns `selected()`, call `set_selected(false)` on the others. See [Radio](behaviours.md#struct-radio).
+A radio group is the same loop, then a second pass. When one radio returns `selected()`, call `set_selected(false)` on the others. See [Radio](behaviours.md#radio-behaviour).
 
-An edit that returns `focus_requested()` gets `set_focused(true)`. Clear focus on the edit that had it. Keys go to every edit as `(key, ch)`; only the focused one inserts text. See [Edit](behaviours.md#struct-edit).
+An edit that returns `focus_requested()` gets `set_focused(true)`. Clear focus on the edit that had it. Keys go to every edit as `(key, ch)`; only the focused one inserts text. See [Edit](behaviours.md#edit-behaviour).
 
 ## SceneApp
 
@@ -67,17 +67,17 @@ fn on_paint(&self, _: &Context<Data, Screens>, surface: &mut Surface) {
 
 `ctx.repaint()` requests a paint on the next loop turn, before the frame timer. Calling it for a press or a release is harmless: those events already schedule a paint. Calling it for `Over` is what makes the hovered color show up at once. `repaint` is described with the rest of [`Context`](../chapter-2/scene_app.md#struct-context).
 
-`on_key_pressed` receives `key` and `ch`. A key already requests a paint. Call `ctx.repaint()` as well when the key should show before the next frame at a low frame rate, for example an edit that inserts a character while `.fps(1)`.
+`on_key_pressed` receives `key` and `ch`. A key already requests a paint, so a character typed into an edit shows at once, even at `.fps(1)`. No `ctx.repaint()` is needed:
 
 ```rs
-fn on_key_pressed(&mut self, ctx: &mut Context<Data, Screens>, key: Key, ch: char) {
-    if self.edit.process((key, ch)).should_repaint() {
-        ctx.repaint();
+fn on_key_pressed(&mut self, _: &mut Context<Data, Screens>, key: Key, ch: char) {
+    if self.edit.process((key, ch)).submitted() {
+        self.commit(self.edit.text());
     }
 }
 ```
 
-Enter on an edit sets `submitted()` and leaves `should_repaint()` false, because the text did not change. If that submit updates another widget, call `ctx.repaint()` yourself.
+Enter on an edit sets `submitted()` and leaves `should_repaint()` false, because the text did not change. The key still requests a paint, so another widget updated from that submit is drawn too.
 
 ## FrameApp
 

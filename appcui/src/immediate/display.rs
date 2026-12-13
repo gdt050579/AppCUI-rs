@@ -54,7 +54,7 @@ impl<P: Painter> Display<P> {
     /// Draws the display when it is visible.
     ///
     /// The painter uses local coordinates: `(0, 0)` is the top-left of [`rect`](Self::rect).
-    /// Origin and clip are restored before this returns. A hidden display draws nothing.
+    /// Origin and clip are then reset to the surface's base values, not to an origin or clip set before the call. A hidden display draws nothing.
     ///
     /// # Parameters
     /// * `surface` - The surface to draw on.

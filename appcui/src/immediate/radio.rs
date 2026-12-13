@@ -158,7 +158,7 @@ impl<P: Painter> Radio<P> {
     ///
     /// The painter uses local coordinates: `(0, 0)` is the top-left of [`rect`](Self::rect).
     /// [`State::checked`](super::State::checked) follows [`is_selected`](Self::is_selected).
-    /// Origin and clip are restored before this returns.
+    /// Origin and clip are then reset to the surface's base values, not to an origin or clip set before the call.
     ///
     /// # Parameters
     /// * `surface` - The surface to draw on.

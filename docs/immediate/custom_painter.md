@@ -1,6 +1,6 @@
 # Custom painters
 
-A painter is a struct that stores what it draws and implements [`Painter`](painters.md#trait-painter). `paint` receives a surface whose origin is the widget's top-left, the widget's `Size`, and a [`State`](painters.md#struct-state). Fill the background, then draw in those local coordinates. The widget restores the origin and the clip afterwards.
+A painter is a struct that stores what it draws and implements [`Painter`](painters.md#trait-painter). `paint` receives a surface whose origin is the widget's top-left, the widget's `Size`, and a [`State`](painters.md#struct-state). Fill the background, then draw in those local coordinates. Afterwards the widget resets the origin and the clip to the surface's base values.
 
 The calculator in `examples/scene_calculator` uses two painters that are not in `immediate::painters`. The operation buttons (`+`, `−`, `×`, `÷`, `%`, `=`) are a `Button<OperationPainter>`. Each one draws a [bit tile](../chapter-2/surface/bit_tile.md). The numeric display is an `Edit<DigitsPainter>` that reads `State::text` and draws large digits. This page walks through the bit-tile painter. The digit painter is the same idea with a different source of glyphs.
 

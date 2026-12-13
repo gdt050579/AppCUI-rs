@@ -19,7 +19,7 @@ Create one with `new`. Move it with `set_rect`. Show or hide it with `set_visibl
 
 `process` takes a `Key`, a `(Key, char)` pair, or a `MouseEvent`. Pass the mouse event by value: `widget.process(*ev)`.
 
-Keys, `MouseEvent::Enter`, and `MouseEvent::Wheel` leave a button, toggle, radio, or display unchanged. An edit uses keys only when it is focused; that is described [below](#struct-edit).
+Keys, `MouseEvent::Enter`, and `MouseEvent::Wheel` leave a button, toggle, radio, or display unchanged. An edit uses keys only when it is focused; that is described [below](#edit-behaviour).
 
 | Event                       | Effect                                                                                                                                              |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -82,7 +82,7 @@ A toggle flips between checked and clear on each click. `Toggle::new(rect, paint
 | `hovered()`        | The pointer is inside the toggle after this event. |
 | `should_repaint()` | Hover, press, or the checked state changed.        |
 
-[`CheckBoxPainter`](stock_painters.md#struct-checkboxpainter) and [`OnOffPainter`](stock_painters.md#struct-onoffpainter) read the flag from `State::checked`. The painter does not store it.
+[`CheckBoxPainter`](stock_painters.md#checkboxpainter-painter) and [`OnOffPainter`](stock_painters.md#onoffpainter-painter) read the flag from `State::checked`. The painter does not store it.
 
 ```rs
 let result = power.process(*ev);
@@ -103,7 +103,7 @@ A radio becomes selected when it is clicked. It does not clear its neighbours. `
 | `hovered()`        | The pointer is inside the radio after this event.                                                                           |
 | `should_repaint()` | Hover, press, or the selected state changed.                                                                                |
 
-When `selected()` is `true`, call `set_selected(false)` on the others. The painter reads `State::checked`, which follows `is_selected()`. [`RadioBoxPainter`](stock_painters.md#struct-radioboxpainter) draws `(•)` or `( )` from that flag.
+When `selected()` is `true`, call `set_selected(false)` on the others. The painter reads `State::checked`, which follows `is_selected()`. [`RadioBoxPainter`](stock_painters.md#radioboxpainter-painter) draws `(•)` or `( )` from that flag.
 
 ```rs
 let mut choice = None;
@@ -130,7 +130,7 @@ A single-line text field. The characters live on the edit, not on the painter. `
 | `with_max_len(n)` | Keeps at most `n` Unicode scalar values. The current text is cut to that prefix immediately. Later `set_text` is cut the same way. Further keystrokes are refused once the field is full. `0` leaves it empty.                                          |
 | `with_filter(f)`  | `f` is `fn(char) -> bool`. A closure that captures nothing is accepted; a closure that captures a variable is not. Only keystrokes are filtered. `set_text` and text already stored are kept as given. The default accepts every non-control character. |
 
-There is no caret movement. Characters are inserted and deleted at the end. [`TextEditPainter`](stock_painters.md#struct-texteditpainter) draws the tail that fits and shows a caret while the edit is focused.
+There is no caret movement. Characters are inserted and deleted at the end. [`TextEditPainter`](stock_painters.md#texteditpainter-painter) draws the tail that fits and shows a caret while the edit is focused.
 
 You own focus. `process` does not call `set_focused`.
 
@@ -177,7 +177,7 @@ fn on_mouse_event(&mut self, _: &mut Context<Data, Screens>, ev: &MouseEvent) {
 
 A display paints a value and has no `process` method. Use it for a title or a read-only number. Update it through the painter (`display.set_text("12")`) or hide it with `set_visible(false)`.
 
-`set_enabled(false)` still sets the inactive state, so a painter that reads `StateAttr` can draw a dim color. [`TextPainter`](stock_painters.md#struct-textpainter) ignores that flag; call `set_attr` when that label should fade.
+`set_enabled(false)` still sets the inactive state, so a painter that reads `StateAttr` can draw a dim color. [`TextPainter`](stock_painters.md#textpainter-painter) ignores that flag; call `set_attr` when that label should fade.
 
 ```rs
 let title = Display::new(

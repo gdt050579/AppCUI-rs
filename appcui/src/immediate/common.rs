@@ -428,7 +428,8 @@ impl From<(Key, char)> for Input {
 /// [`Button`](crate::immediate::Button), [`Toggle`](crate::immediate::Toggle),
 /// [`Radio`](crate::immediate::Radio), [`Display`](crate::immediate::Display), and
 /// [`Edit`](crate::immediate::Edit) are generic over this trait. The widget clips
-/// the surface, moves the origin, calls [`paint`](Self::paint), then restores both.
+/// the surface, moves the origin, calls [`paint`](Self::paint), then resets both to
+/// the surface's base values.
 ///
 /// A function or closure with the same signature implements this trait and can
 /// be passed to `new` in place of a painter struct.
@@ -464,7 +465,8 @@ pub trait Painter {
     ///
     /// The widget has already clipped `surface` to its rectangle and moved the
     /// origin to that rectangle's top-left, so `(0, 0)` is the top-left cell.
-    /// The widget restores the origin and the clip after this returns.
+    /// After this returns, the widget resets the origin and the clip to the surface's
+    /// base values.
     ///
     /// # Parameters
     /// * `surface` - Drawing target, in local coordinates.
