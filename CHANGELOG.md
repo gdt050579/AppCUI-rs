@@ -31,8 +31,7 @@ screenshots and the full notes.
     `OnOffPainter`, `CheckBoxPainter`, `RadioBoxPainter`, `TextPainter` and `TextEditPainter`.
   - a book section, Immediate widgets: what they are, painters and `StateAttr`, the five
     behaviours, the ready-made painters, writing a painter (the calculator's bit-tile
-    buttons), using them in `SceneApp`, `FrameApp` and `InputApp`, and testing them with
-    debug scripts.
+    buttons), and using them in `SceneApp`, `FrameApp` and `InputApp`.
 - `Timer.Tick(n)` debug script command: delivers `n` ticks (1..=100000) to every running timer, so
   `FrameApp`, `SceneApp` and controls that use timers can be tested frame by frame. Tick values
   match a real run (they restart from 1 after `start`, keep their count across `pause` /

@@ -58,4 +58,3 @@ Nothing in this module emits a control event, joins a desktop, or reads a theme.
 | `immediate::painters`                          | Captions, frames, switches, check boxes, radios, labels, text fields | [Ready-made painters](stock_painters.md) |
 | Your own `Painter`                             | A glyph, a digit face, or any other drawing                          | [Writing a painter](custom_painter.md)   |
 | `Scene` / `FrameApp` / `InputApp`              | Where `process` and `paint` are called                               | [Using them in an app](apps.md)          |
-| `.debug_script(...)`                           | Click, type, and check the screen from a unit test                   | [Testing](testing.md)                    |
