@@ -1,6 +1,6 @@
 use crate::{
     graphics::{CharAttribute, Character, Point, Rect, Size, Surface},
-    imui::*,
+    immediate::*,
 };
 
 pub struct TextPainter {

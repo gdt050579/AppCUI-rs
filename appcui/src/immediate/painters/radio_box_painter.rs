@@ -1,6 +1,6 @@
 use crate::{
     graphics::{Character, Point, Rect, Size, Surface},
-    imui::*,
+    immediate::*,
 };
 
 pub struct RadioBoxPainter {
