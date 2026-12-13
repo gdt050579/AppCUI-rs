@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Unreleased]
+## [0.5.14] - 2026-12-13
 
 ### Added
 - **Immediate-mode widgets**: a new `appcui::immediate` module with lightweight building blocks
@@ -526,6 +526,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.14]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.14
 [0.5.13]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.13
 [0.5.12]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.12
 [0.5.11]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.11
