@@ -205,6 +205,7 @@ A scene keeps its own fields across visits. `on_init` runs once, so one-time set
 
 * `on_paint` takes `&self` and `&Context`. Mutate the scene in `on_update`, `on_enter`, or the input callbacks. Mutate the shared data with `data_mut()` from those same callbacks.
 * `on_key_pressed` and `on_mouse_event` do not return `EventProcessStatus`. The next timer tick paints anyway.
+* Buttons, checks, and text fields are [immediate widgets](../immediate/immediate.md). `MouseEvent::Over` does not request a paint; call `ctx.repaint()` when a hover should show before the next frame. See [Using them in an app](../immediate/apps.md).
 * There can be only one application per process.
 
 ## Example

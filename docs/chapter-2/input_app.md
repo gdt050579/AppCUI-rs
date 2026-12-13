@@ -79,6 +79,7 @@ If you need a timed animation (for example cards that flip back after a delay), 
 * An input app has no window chrome. You are responsible for drawing every character you want on the screen.
 * `on_paint` takes `&self`. Keep mutable state on the struct and update it in `on_key_event` or `on_mouse_event`.
 * Return `EventProcessStatus::Processed` only when something visible changed. Returning `Ignored` leaves the current surface on screen and avoids extra paints.
+* Buttons, checks, and text fields are [immediate widgets](../immediate/immediate.md). Return `Processed` when `process` reports `should_repaint`. See [Using them in an app](../immediate/apps.md).
 * There can be only one application per process. A second `App::input_app(...).run()` while another instance is running returns an error.
 
 ## Example

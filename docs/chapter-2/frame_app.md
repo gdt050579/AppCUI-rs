@@ -80,6 +80,7 @@ fn on_key_event(&mut self, key: Key, _ch: char) {
 * A frame app has no window chrome. You are responsible for drawing every character you want on the screen.
 * `on_paint` takes `&self`. Keep mutable state on the struct and update it in `on_update`, `on_key_event`, or `on_mouse_event`.
 * `on_key_event` and `on_mouse_event` do **not** return `EventProcessStatus`. The surface is painted on the next timer tick. Call `self.repaint()` when the screen should update before that tick. See [Requesting a paint](#requesting-a-paint).
+* Buttons, checks, and text fields are [immediate widgets](../immediate/immediate.md). Call `self.repaint()` when `process` reports `should_repaint`. See [Using them in an app](../immediate/apps.md).
 * There can be only one application per process. A second `App::frame_app(...).run()` while another instance is running returns an error.
 
 ## Example
