@@ -13,6 +13,8 @@ To create an application, one of the following constructors can be used:
 
 5. `App::scene_app(data)`. This creates a builder for several scenes that share `data` and paint every frame. `data` implements `SharedData`, and a `SceneType` enum names the scenes. See [Scene App Mode](scene_app.md).
 
+Scene, frame, and input apps paint the terminal themselves. Buttons, checks, and text fields on those screens are [immediate widgets](../immediate/immediate.md). They are ordinary fields of the app, not controls in a window.
+
 The result of each constructor is a builder that can further be used to configure how the terminal looks. After configuration, call `.run()` to start the event loop.
 
 To pick a specific backend instead of the default one, chain `.backend(backend_type)` on the builder. You can read more about backend availability and types in the [Backends](backends.md) section.

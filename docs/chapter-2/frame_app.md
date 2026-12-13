@@ -19,7 +19,7 @@ fn main() -> Result<(), appcui::system::Error> {
 
 Only `on_paint` is required. The other trait methods have empty defaults. You draw directly on the [surface](surface.md); clip and origin are already reset before each paint.
 
-The loop is: `on_start` once, then at the configured frame rate `on_update(ticks)` followed by `on_paint`. Keyboard and mouse events are delivered in between ticks. Pressing `Escape` closes the application by default.
+The loop is: `on_start` once, then at the configured frame rate `on_update(ticks)` followed by `on_paint`. Keyboard and mouse events are delivered between ticks. They do not paint until the next tick, unless you call `self.repaint()`. Pressing `Escape` closes the application by default.
 
 ## Additional constructor methods
 
@@ -58,11 +58,29 @@ pub trait FrameApp {
 | `on_paint`              | After `on_update` (and after the optional clear from `.clear_char(...)`). This method is `&self`; mutate state in `on_update` or in the input handlers.              |
 | `on_close`              | When the application is about to close. Return `ActionRequest::Allow` to close, or `ActionRequest::Deny` to keep running.                                            |
 
+## Requesting a paint
+
+A key or a mouse event does not paint by itself. The surface is painted on the next timer tick, after `on_update`. Call `self.repaint()` from `on_key_event` or `on_mouse_event` when that input should update the screen sooner.
+
+`repaint` requests a paint on the next loop turn, before the frame timer. With a low frame rate such as `.fps(1)`, a key or a mouse move would otherwise wait until the next frame, long enough to notice (for example a cursor that should move at once, or a tooltip that should follow the mouse). At the default of 30 frames per second the next frame arrives soon enough.
+
+`repaint` comes from `FrameAppRepaint`, which is implemented for every `FrameApp` and is in the prelude. It is not one of the trait methods above.
+
+```rs
+fn on_key_event(&mut self, key: Key, _ch: char) {
+    if key.value() == key!("Right") {
+        self.x += 1;
+        self.repaint();
+    }
+}
+```
+
 ## Remarks
 
 * A frame app has no window chrome. You are responsible for drawing every character you want on the screen.
 * `on_paint` takes `&self`. Keep mutable state on the struct and update it in `on_update`, `on_key_event`, or `on_mouse_event`.
-* `on_key_event` and `on_mouse_event` do **not** return `EventProcessStatus`. The surface is painted on the next timer tick regardless of whether you handled the event.
+* `on_key_event` and `on_mouse_event` do **not** return `EventProcessStatus`. The surface is painted on the next timer tick. Call `self.repaint()` when the screen should update before that tick. See [Requesting a paint](#requesting-a-paint).
+* Buttons, checks, and text fields are [immediate widgets](../immediate/immediate.md). Call `self.repaint()` when `process` reports `should_repaint`. See [Using them in an app](../immediate/apps.md).
 * There can be only one application per process. A second `App::frame_app(...).run()` while another instance is running returns an error.
 
 ## Example

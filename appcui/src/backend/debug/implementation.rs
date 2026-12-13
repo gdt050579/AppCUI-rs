@@ -14,7 +14,7 @@ use crate::prelude::CharFlags;
 use crate::system::Error;
 use crate::system::ErrorKind;
 use crate::system::SystemEvent;
-use crate::system::{PaintMethods, RuntimeManager};
+use crate::system::{PaintMethods, RuntimeManager, TimerMethods};
 
 pub(crate) struct DebugTerminal {
     size: Size,
@@ -29,6 +29,8 @@ pub(crate) struct DebugTerminal {
     keymodifier_state: KeyModifier,
     clipboard_text: String,
     settings: Settings,
+    pending_timer_ticks: u32,
+    timer_slot: usize,
 }
 impl DebugTerminal {
     fn build_commands(script: &str) -> VecDeque<Command> {
@@ -81,6 +83,8 @@ impl DebugTerminal {
             keymodifier_state: KeyModifier::None,
             clipboard_text: String::new(),
             settings,
+            pending_timer_ticks: 0,
+            timer_slot: 0,
         })
     }
 
@@ -398,6 +402,19 @@ impl Backend for DebugTerminal {
             }
             return Some(event);
         }
+        // if a Timer.Tick(n) command is still running --> deliver the next tick of the current round
+        // (one timer at a time: the runtime processes the resulting events before asking the backend again)
+        if self.pending_timer_ticks > 0 {
+            match RuntimeManager::get().simulate_timer_tick(self.timer_slot) {
+                Some(next_slot) => self.timer_slot = next_slot,
+                None => {
+                    // round finished --> the next one starts from the first slot
+                    self.timer_slot = 0;
+                    self.pending_timer_ticks -= 1;
+                }
+            }
+            return None;
+        }
         // if no events are in the event queue --> check if a command is present
         if let Some(cmd) = self.commands.pop_front() {
             cmd.generate_event(self.mouse_pos, self.keymodifier_state, &mut self.sys_events);
@@ -448,6 +465,17 @@ impl Backend for DebugTerminal {
                 }
                 Command::ClipboardClear(_) => {
                     self.set_clipboard_text("");
+                    return None;
+                }
+                Command::TimerTick(obj) => {
+                    self.pending_timer_ticks = obj.get_count();
+                    return None;
+                }
+                Command::TimerAssert(obj) => {
+                    let timers = RuntimeManager::get().get_timer_manager().status_list();
+                    if let Err(message) = obj.check(&timers) {
+                        self.raise_assert_error(&message);
+                    }
                     return None;
                 }
                 Command::ClipboardAssert(obj) => {

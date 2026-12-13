@@ -265,12 +265,20 @@ name = "calculator"
 path = "calculator/main.rs"
 
 [[example]]
+name = "scene_calculator"
+path = "scene_calculator/main.rs"
+
+[[example]]
 name = "theme_switcher"
 path = "theme_switcher/main.rs"
 
 [[example]]
 name = "timer"
 path = "timer/main.rs"
+
+[[example]]
+name = "frameapp_timer"
+path = "frameapp_timer/main.rs"
 
 [[example]]
 name = "treeview"

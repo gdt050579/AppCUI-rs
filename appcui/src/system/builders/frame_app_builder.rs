@@ -15,6 +15,11 @@ use super::InternalBuilder;
 /// Only [`on_paint`](Self::on_paint) is required. The other methods have
 /// empty default implementations.
 ///
+/// [`on_key_event`](Self::on_key_event) and [`on_mouse_event`](Self::on_mouse_event)
+/// do not paint. The next frame does, after [`on_update`](Self::on_update).
+/// Call [`repaint`](FrameAppRepaint::repaint) from those handlers when the
+/// screen should update before that frame.
+///
 /// # Examples
 ///
 /// ```rust, no_run
@@ -58,12 +63,20 @@ pub trait FrameApp {
     /// If [`FrameAppBuilder::auto_close`] is enabled (the default), `Escape`
     /// closes the application before this method is invoked.
     ///
+    /// The next frame paints any change made here. Call
+    /// [`repaint`](FrameAppRepaint::repaint) when the key should update the
+    /// screen before that frame.
+    ///
     /// # Parameters
     /// * `key` - The pressed key, including modifiers.
     /// * `ch` - The character produced by the key, if any (otherwise `'\0'`).
     fn on_key_event(&mut self, _key: Key, _ch: char) {}
 
     /// Called when a mouse event occurs (move, press, release, drag, or wheel).
+    ///
+    /// The next frame paints any change made here. Call
+    /// [`repaint`](FrameAppRepaint::repaint) when the event should update the
+    /// screen before that frame, for example a mouse move that shows a tooltip.
     ///
     /// # Parameters
     /// * `ev` - The mouse event to handle.
@@ -302,4 +315,55 @@ impl<T: FrameApp + 'static> FrameAppBuilder<T> {
     }
 
     impl_terminal_builder_methods!();
+}
+
+/// Provides [`repaint`](Self::repaint) for every [`FrameApp`].
+///
+/// This trait is already implemented for every type that implements [`FrameApp`].
+/// It is exported from the [prelude](crate::prelude), so `self.repaint()` can be
+/// called from the [`FrameApp`] methods.
+pub trait FrameAppRepaint {
+    /// Requests a paint before the next frame.
+    ///
+    /// A frame app paints after each timer tick:
+    /// [`on_update`](FrameApp::on_update), then [`on_paint`](FrameApp::on_paint).
+    /// [`on_key_event`](FrameApp::on_key_event) and
+    /// [`on_mouse_event`](FrameApp::on_mouse_event) do not request that paint.
+    /// Call this after a key or a mouse event changes something the user should
+    /// see immediately, such as a cursor or a tooltip.
+    ///
+    /// This matters when the frame rate set with [`FrameAppBuilder::fps`] is low
+    /// (such as `1`). At the default of 30 frames per second the next frame
+    /// arrives soon enough.
+    ///
+    /// # Examples
+    ///
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// struct Marker {
+    ///     x: i32,
+    /// }
+    /// impl FrameApp for Marker {
+    ///     fn on_key_event(&mut self, key: Key, _ch: char) {
+    ///         if key.value() == key!("Right") {
+    ///             self.x += 1;
+    ///             self.repaint();
+    ///         }
+    ///     }
+    ///     fn on_paint(&self, surface: &mut Surface) {
+    ///         surface.write_string(self.x, 0, "X", charattr!("white"), false);
+    ///     }
+    /// }
+    ///
+    /// fn main() -> Result<(), appcui::system::Error> {
+    ///     App::frame_app(Marker { x: 0 }).fps(1).run()
+    /// }
+    /// ```
+    fn repaint(&self);
+}
+impl<T: FrameApp> FrameAppRepaint for T {
+    fn repaint(&self) {
+        RuntimeManager::get().request_repaint();
+    }
 }

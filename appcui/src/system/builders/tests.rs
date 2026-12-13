@@ -1185,3 +1185,122 @@ fn check_scene_app_rejects_invalid_setup() {
     assert_eq!(err.kind, ErrorKind::InvalidParameter);
     assert!(err.to_string().contains("Aspect ratio is not valid"));
 }
+
+#[test]
+fn check_frame_app_timer_tick() {
+    // Timer.Tick(n) drives on_update: every tick is delivered (with its value) and followed by a frame
+    struct Demo {
+        frames: u64,
+        running: bool,
+        log: Arc<Mutex<Vec<String>>>,
+    }
+    impl FrameApp for Demo {
+        fn on_start(&mut self) {
+            record(&self.log, "start");
+        }
+        fn on_update(&mut self, ticks: u64) {
+            record(&self.log, format!("update {ticks}"));
+            if self.running {
+                self.frames += 1;
+            }
+        }
+        fn on_key_event(&mut self, key: Key, _ch: char) {
+            if key.value() == key!("Space") {
+                self.running = !self.running;
+            }
+        }
+        fn on_paint(&self, surface: &mut Surface) {
+            let text = format!("Frames: {} ({})", self.frames, if self.running { "running" } else { "stopped" });
+            surface.write_string(1, 1, &text, charattr!("white,black"), false);
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. No ticks yet: Frames: 0 (running)')
+        Screen.Assert(0x83626CE73EF2D27)
+        Timer.Assert(running, all)
+        Timer.Tick(2)
+        Screen.Paint('2. After 2 ticks: Frames: 2 (running)')
+        Screen.Assert(0x96EC53DBCDE64B25)
+        Keyboard.Press(Space)
+        Timer.Tick(3)
+        Screen.Paint('3. Stopped, 3 more ticks: Frames: 2 (stopped)')
+        Screen.Assert(0x88050078B107D50B)
+        Keyboard.Press(Space)
+        Timer.Tick(1)
+        Screen.Paint('4. Running again, 1 tick: Frames: 3 (running)')
+        Screen.Assert(0x4999696844A6FC24)
+    ";
+    let log = Arc::new(Mutex::new(Vec::new()));
+    App::frame_app(Demo {
+        frames: 0,
+        running: true,
+        log: log.clone(),
+    })
+    .size(Size::new(40, 10))
+    .debug_script(script)
+    .auto_close(false)
+    .run()
+    .unwrap();
+    assert_eq!(
+        log.lock().unwrap().as_slice(),
+        ["start", "update 1", "update 2", "update 3", "update 4", "update 5", "update 6"]
+    );
+}
+
+#[test]
+fn check_timer_tick_without_timers() {
+    // an InputApp has no timer: Timer.Tick(n) has nothing to deliver to
+    struct Demo;
+    impl InputApp for Demo {
+        fn on_paint(&self, surface: &mut Surface) {
+            surface.write_string(1, 1, "No timer", charattr!("white,black"), false);
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Timer.Tick(10)
+        Screen.Paint('1. Nothing changed')
+        Screen.Assert(0x431C26F93B722683)
+    ";
+    App::input_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .run()
+        .unwrap();
+}
+
+#[test]
+#[should_panic(expected = "Timer.Assert(paused, 0) failed: slot 0 is running. Timers: slot 0 = running, tick 3, control")]
+fn check_timer_assert_failure_lists_the_timers() {
+    // a failed Timer.Assert names the problem and lists every timer, so the slot numbers can be found
+    struct Demo;
+    impl FrameApp for Demo {
+        fn on_paint(&self, _surface: &mut Surface) {}
+    }
+    let script = "
+        Timer.Tick(3)
+        Timer.Assert(paused, 0)
+    ";
+    App::frame_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script(script)
+        .run()
+        .unwrap();
+}
+
+#[test]
+#[should_panic(expected = "Timer.Assert(running, all) failed: there is no timer. Timers: none")]
+fn check_timer_assert_all_needs_a_timer() {
+    // an InputApp has no timer: 'running, all' fails instead of passing on an empty list
+    struct Demo;
+    impl InputApp for Demo {
+        fn on_paint(&self, _surface: &mut Surface) {}
+    }
+    App::input_app(Demo)
+        .size(Size::new(20, 10))
+        .debug_script("Timer.Assert(running, all)")
+        .run()
+        .unwrap();
+}

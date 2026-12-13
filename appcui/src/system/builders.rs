@@ -34,6 +34,7 @@ pub use multi_window_app_builder::MultiWindowAppBuilder;
 pub use main_window_app_builder::MainWindowAppBuilder;
 pub use frame_app_builder::FrameAppBuilder;
 pub use frame_app_builder::FrameApp;
+pub use frame_app_builder::FrameAppRepaint;
 pub use input_app_builder::InputAppBuilder;
 pub use input_app_builder::InputApp;
 pub use scene_app_builder::SceneAppBuilder;
