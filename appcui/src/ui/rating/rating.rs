@@ -186,7 +186,7 @@ impl OnPaint for Rating {
                 None if glyph <= self.value => attr_filled,
                 None => attr_empty,
             };
-            let ch = if self.hovered.map_or(false, |hovered| glyph <= hovered) || glyph <= self.value {
+            let ch = if self.hovered.is_some_and(|hovered| glyph <= hovered) || glyph <= self.value {
                 self.rating_type.filled()
             } else {
                 self.rating_type.empty()
