@@ -96,6 +96,7 @@ impl ToolBarEvents for MainWindow {}
 impl WindowEvents for MainWindow {}
 impl GenericCommandBarEvents for MainWindow {}
 impl CheckBoxEvents for MainWindow {}
+impl RatingEvents for MainWindow {}
 impl RadioBoxEvents for MainWindow {}
 impl PasswordEvents for MainWindow {}
 impl KeySelectorEvents for MainWindow {}

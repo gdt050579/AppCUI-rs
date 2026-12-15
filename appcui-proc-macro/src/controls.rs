@@ -6,6 +6,7 @@ pub(crate) mod button;
 pub(crate) mod canvas;
 pub(crate) mod charpicker;
 pub(crate) mod checkbox;
+pub(crate) mod rating;
 pub(crate) mod colorpicker;
 pub(crate) mod combobox;
 pub(crate) mod datepicker;

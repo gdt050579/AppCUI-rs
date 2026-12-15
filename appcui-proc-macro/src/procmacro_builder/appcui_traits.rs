@@ -71,6 +71,7 @@ pub(crate) enum AppCUITrait {
     GenericHeatMapEvents = 62,
     GenericVStackedBarChartEvents = 63,
     GenericHStackedBarChartEvents = 64,
+    RatingEvents = 65,
 }
 
 #[repr(u8)]
@@ -108,6 +109,7 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => "ButtonEvents",
             AppCUITrait::CheckBoxEvents => "CheckBoxEvents",
+            AppCUITrait::RatingEvents => "RatingEvents",
             AppCUITrait::WindowEvents => "WindowEvents",
             AppCUITrait::CommandBarEvents => "CommandBarEvents",
             AppCUITrait::MenuEvents => "MenuEvents",
@@ -180,6 +182,7 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => TraitType::ControlEvent,
             AppCUITrait::CheckBoxEvents => TraitType::ControlEvent,
+            AppCUITrait::RatingEvents => TraitType::ControlEvent,
             AppCUITrait::WindowEvents => TraitType::ControlEvent,
             AppCUITrait::CommandBarEvents => TraitType::ControlEvent,
             AppCUITrait::MenuEvents => TraitType::ControlEvent,
@@ -252,6 +255,7 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => "",
             AppCUITrait::CheckBoxEvents => "",
+            AppCUITrait::RatingEvents => "",
             AppCUITrait::WindowEvents => "",
             AppCUITrait::CommandBarEvents => "",
             AppCUITrait::MenuEvents => "",
@@ -324,6 +328,7 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => "impl$(TEMPLATE_TYPE) ButtonEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::CheckBoxEvents => "impl$(TEMPLATE_TYPE) CheckBoxEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
+            AppCUITrait::RatingEvents => "impl$(TEMPLATE_TYPE) RatingEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::WindowEvents => "impl$(TEMPLATE_TYPE) WindowEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::CommandBarEvents => "impl$(TEMPLATE_TYPE) GenericCommandBarEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::MenuEvents => "impl$(TEMPLATE_TYPE) GenericMenuEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
@@ -405,6 +410,7 @@ impl AppCUITrait {
             // control events
             "ButtonEvents" | "Button" => Some(AppCUITrait::ButtonEvents),
             "CheckBoxEvents" | "CheckBox" => Some(AppCUITrait::CheckBoxEvents),
+            "RatingEvents" | "Rating" => Some(AppCUITrait::RatingEvents),
             "RadioBoxEvents" | "RadioBox" => Some(AppCUITrait::RadioBoxEvents),
             "PasswordEvents" | "Password" => Some(AppCUITrait::PasswordEvents),
             "WindowEvents" | "Window" => Some(AppCUITrait::WindowEvents),
@@ -478,6 +484,7 @@ impl AppCUITrait {
             // control events
             19 => Some(AppCUITrait::ButtonEvents),
             20 => Some(AppCUITrait::CheckBoxEvents),
+            65 => Some(AppCUITrait::RatingEvents),
             21 => Some(AppCUITrait::WindowEvents),
             22 => Some(AppCUITrait::CommandBarEvents),
             23 => Some(AppCUITrait::MenuEvents),
