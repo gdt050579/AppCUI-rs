@@ -5,7 +5,82 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Untracked]
+## [0.5.14] - 2026-12-13
+
+### Added
+- **Immediate-mode widgets**: a new `appcui::immediate` module with lightweight building blocks
+  for applications that paint the whole surface themselves (`SceneApp`, `FrameApp` and
+  `InputApp`). They are not controls: the application keeps them as ordinary fields, places each
+  one at a fixed rectangle (in scene / screen coordinates), passes input to `process(...)` and
+  draws it with `paint(surface)`. Anything that involves several widgets (focus, radio groups)
+  stays with the application.
+  - behaviours: `Button`, `Toggle`, `Radio`, `Display` and `Edit` (single-line text input with
+    focus, `with_filter(fn(char) -> bool)` and `with_max_len(n)`). Each is generic over its
+    painter and dereferences to it, so painter settings (text, colours) are reachable through the
+    widget;
+  - `process(...)` takes a `Key`, a `(Key, char)` pair or a `MouseEvent` and returns a result:
+    `clicked()`, `changed()` / `checked()`, `selected()`, `submitted()` / `focus_requested()`,
+    plus `hovered()` and `should_repaint()` for every widget, so an `InputApp` can repaint only
+    when something changed. `MouseEvent::Leave` (for example when a dialog opens on top) clears
+    the hover and drops a press in progress;
+  - the `Painter` trait (a closure `Fn(&mut Surface, Size, State)` is a painter too), `State` (the
+    widget's flags and, for `Edit`, its text) and `StateAttr` (colours for the normal, hovered,
+    pressed and inactive states). There is no default style: every widget is created with a
+    painter;
+  - ready-made painters in `immediate::painters`: `TextButtonPainter`, `FrameButtonPainter`,
+    `OnOffPainter`, `CheckBoxPainter`, `RadioBoxPainter`, `TextPainter` and `TextEditPainter`.
+  - a book section, Immediate widgets: what they are, painters and `StateAttr`, the five
+    behaviours, the ready-made painters, writing a painter (the calculator's bit-tile
+    buttons), and using them in `SceneApp`, `FrameApp` and `InputApp`.
+- `Timer.Tick(n)` debug script command: delivers `n` ticks (1..=100000) to every running timer, so
+  `FrameApp`, `SceneApp` and controls that use timers can be tested frame by frame. Tick values
+  match a real run (they restart from 1 after `start`, keep their count across `pause` /
+  `resume`), `on_start`, `on_pause` and `on_resume` are delivered, and a timer paused by another
+  timer's tick gets no further ticks in the same round.
+- `Timer.Assert(state, slot)` and `Timer.Assert(state, all)` debug script commands: check that the
+  timer in a slot, or every timer, is `running`, `paused` or `stopped`. An empty slot counts as
+  `stopped`, and `running` / `paused` with `all` fail when there is no timer. A failed check lists
+  every timer (slot, state, tick and owner control), which is how to find a timer's slot.
+- new examples: `scene_calculator`, a calculator scene built from immediate widgets and two custom
+  painters, and `frameapp_timer`, a clock and stopwatch `FrameApp`.
+- `Context::repaint()` for scenes: requests a paint before the next frame, for example when a
+  mouse move (`MouseEvent::Over`) changes a widget at a low `.fps(...)`. Documented in the Scene
+  App chapter and in rustdoc.
+- `FrameAppRepaint` trait (in the prelude), implemented for every `FrameApp`: `self.repaint()`
+  requests a paint before the next frame. A frame app does not paint from `on_key_event` or
+  `on_mouse_event`, so this is how input shows up at once at a low `.fps(...)`. Documented in the
+  Frame App chapter and in rustdoc.
+
+### Changed
+- In debug scripts, timers no longer run on their own threads: time only passes through
+  `Timer.Tick(n)`, which makes scripts independent of the speed of the machine. Before this,
+  timer events were never delivered to applications running a debug script.
+
+## [0.5.13] - 2026-12-07
+
+### Added
+- **SceneApp**: a new application mode, `App::scene_app(shared_data)`, for games, menus, kiosks and
+  visualisations. The application is a set of scenes; exactly one is visible and active at a time
+  and receives all callbacks, and it paints the terminal itself. Everything lives in the new
+  `appcui::scene` module (re-exported by the prelude):
+  - `Scene<D, S>` trait with `on_init`, `on_enter`, `on_exit`, `on_close`, `on_update`,
+    `on_key_pressed`, `on_mouse_event`, `on_resize` and a required `on_paint`;
+  - `Context<D, S>`: `data()` / `data_mut()` for the shared data, `goto_scene(...)`,
+    `scene_size()` and `close()`. `goto_scene` and `close` take effect after the current callback
+    returns;
+  - `SharedData` and `SceneType` traits, with the `#[derive(SharedData)]` and
+    `#[derive(SceneType)]` proc-macros (`appcui_proc_macro`);
+  - `SceneSize`: `Terminal`, `Fixed(Size)`, `Fit(Size)` (largest whole multiple of a base size) and
+    `AspectRatio(w, h)`. The scene is centered, drawing is clipped to it, and mouse positions are
+    scene-local;
+  - builder options: `scene`, `start_scene`, `fps` (1..=120, default 30), `scene_size`,
+    `clear_char`, `auto_close` (`Escape` closes the app, on by default) and the usual terminal
+    options. `run()` returns `ErrorKind::InvalidParameter` / `InitializationFailure` for an
+    incomplete or invalid setup (missing start scene, missing or duplicate scene, zero size);
+  - closing (`ctx.close()`, `Escape`, desktop close) calls `on_exit` on the active scene, then
+    `on_close` on every scene that was entered.
+- new example: `tap_the_numbers`, a small three-scene game that uses `SceneSize::AspectRatio`.
+- documentation: rustdoc for the `scene` module and every `SceneAppBuilder` method.
 
 - Added the `Rating` stock control: a one-line, focusable row of glyphs (stars, circles, asterisks or hearts) that lets the user pick a whole-number score from 0 to `max` (at most 10), with `rating!`, `RatingEvents` and a docs page.
 
@@ -453,6 +528,8 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.14]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.14
+[0.5.13]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.13
 [0.5.12]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.12
 [0.5.11]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.11
 [0.5.10]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.10

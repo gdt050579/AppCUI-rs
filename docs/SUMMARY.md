@@ -12,6 +12,7 @@
         - [Main Window Mode](chapter-2/main_window.md)
         - [Frame App Mode](chapter-2/frame_app.md)
         - [Input App Mode](chapter-2/input_app.md)
+        - [Scene App Mode](chapter-2/scene_app.md)
         - [Debug scenarios](chapter-2/debug_scenarious.md)
         - [Recording events](chapter-2/event_recording.md)
         - [Logging](chapter-2/logging.md)
@@ -40,6 +41,13 @@
         - [Termios](chapter-2/backends/termios.md)
         - [Web Terminal](chapter-2/backends/web_terminal.md)
         - [CrossTerm](chapter-2/backends/crossterm.md)
+
+- [Immediate widgets](immediate/immediate.md)
+    - [Painters and StateAttr](immediate/painters.md)
+    - [Behaviours](immediate/behaviours.md)
+    - [Stock painters](immediate/stock_painters.md)
+    - [Custom painters](immediate/custom_painter.md)
+    - [Using them in an app](immediate/apps.md)
 
 - [Controls](chapter-3/controls.md)
     - [Layout](chapter-3/layout.md)

@@ -265,12 +265,20 @@ name = "calculator"
 path = "calculator/main.rs"
 
 [[example]]
+name = "scene_calculator"
+path = "scene_calculator/main.rs"
+
+[[example]]
 name = "theme_switcher"
 path = "theme_switcher/main.rs"
 
 [[example]]
 name = "timer"
 path = "timer/main.rs"
+
+[[example]]
+name = "frameapp_timer"
+path = "frameapp_timer/main.rs"
 
 [[example]]
 name = "treeview"
@@ -344,6 +352,10 @@ path = "window_toolbar_single_choice/main.rs"
 [[example]]
 name = "threestatebox_types"
 path = "threestatebox_types/main.rs"
+
+[[example]]
+name = "togglebutton"
+path = "togglebutton/main.rs"
 
 [[example]]
 name = "ramit"
@@ -458,6 +470,10 @@ name = "hbarchart"
 path = "hbarchart/main.rs"
 
 [[example]]
+name = "vbarchart"
+path = "vbarchart/main.rs"
+
+[[example]]
 name = "vstackedbarchart"
 path = "vstackedbarchart/main.rs"
 
@@ -518,12 +534,24 @@ name = "booking_form"
 path = "booking_form/main.rs"
 
 [[example]]
+name = "survey_form"
+path = "survey_form/main.rs"
+
+[[example]]
 name = "progressbar"
 path = "progressbar/main.rs"
 
 [[example]]
+name = "tap_the_numbers"
+path = "tap_the_numbers/main.rs"
+
+[[example]]
 name = "login"
 path = "login/main.rs"
+
+[[example]]
+name = "todo_list"
+path = "todo_list/main.rs"
 
 [lints]
 workspace = true

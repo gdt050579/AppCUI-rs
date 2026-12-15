@@ -1,6 +1,6 @@
 # Controls
 
-All controls from AppCUI follow a tree-like organization: a control has a parent control and may have multiple child controls.
+All controls from AppCUI follow a tree-like organization: a control has a parent control and may have multiple child controls. Scene, frame, and input apps that paint the terminal themselves use [immediate widgets](../immediate/immediate.md) instead of this tree.
 
 <img src="img/controls_architecture.png" />
 

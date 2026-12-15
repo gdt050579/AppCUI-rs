@@ -106,8 +106,10 @@ pub use self::builders::MultiWindowAppBuilder;
 pub use self::builders::MainWindowAppBuilder;
 pub use self::builders::FrameAppBuilder;
 pub use self::builders::FrameApp;
+pub use self::builders::FrameAppRepaint;
 pub use self::builders::InputAppBuilder;
 pub use self::builders::InputApp;
+pub use self::builders::SceneAppBuilder;
 pub use self::clipboard::Clipboard;
 pub use self::error::Error;
 pub use self::error::ErrorKind;
@@ -116,6 +118,7 @@ pub(crate) use self::runtime_manager_traits::LayoutMethods;
 pub(crate) use self::runtime_manager_traits::PaintMethods;
 pub(crate) use self::runtime_manager_traits::TimerMethods;
 pub use self::timer::Timer;
+pub(crate) use self::timer::{TimerSlotStatus, TimerStatus};
 pub(crate) use self::tooltip::ToolTip;
 
 pub(crate) use self::system_event::KeyPressedEvent;
