@@ -51,6 +51,22 @@ fn check_rating_clamping() {
 }
 
 #[test]
+fn check_rating_ten_stars_all_selected() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('ten stars, all selected')
+        Screen.Assert(0x12701208301B2768)
+    ";
+    App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
+        let mut w = Window::new("Title", layout!("a:c,w:50,h:9"), window::Flags::None);
+        let rating = Rating::new(10, 10, layout!("x:1,y:1,w:12"));
+        assert_eq!((rating.value(), rating.max()), (10, 10));
+        w.add(rating);
+        w
+    }).run().unwrap();
+}
+
+#[test]
 fn check_rating_keyboard() {
     #[Window(events = RatingEvents, internal = true)]
     struct MyWin {
@@ -83,7 +99,7 @@ fn check_rating_keyboard() {
     }
 
     let script = "
-{ screen.visible = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x788CA4C1695FEB59)
         Keyboard.Press(Right)
@@ -153,7 +169,7 @@ fn check_rating_mouse() {
     // The rating sits at window column 2 (layout x:2 inside a centered 40x10 window
     // on a 60-wide screen => screen x is 10 + 2 = 12), row 2 => screen y is 4.
     let script = "
-{ screen.visible = false }
+        { screen.visible = false }
         Screen.Paint('initial state')
         Screen.Assert(0x30B1E0AD0E142690)
         Mouse.Move(14,4)
@@ -180,12 +196,27 @@ fn check_rating_mouse() {
 
 #[test]
 fn check_rating_spaced_hit_testing() {
+    // The row starts at screen column 13: glyphs at 13, 15, 17, 19 and 21, gaps on the even columns.
     let script = "
-{ screen.visible = false }
+        { screen.visible = false }
         Screen.Paint('spaced rating')
         Screen.Assert(0x1E71EDF81C5FF805)
         Mouse.Move(13,4)
+        // glyph 1 is a single mark, so no gap is inside the preview
+        Screen.Paint('hover glyph 1')
         Screen.Assert(0x1281E4CC291DFD26)
+        Mouse.Move(14,4)
+        // a gap is not a hit, so the preview clears
+        Screen.Paint('gap is not a hit')
+        Screen.Assert(0x1E71EDF81C5FF805)
+        Mouse.Move(17,4)
+        // glyph 3 colors the two gaps between the previewed marks
+        Screen.Paint('hover glyph 3')
+        Screen.Assert(0x9258E64FE80C48FE)
+        Mouse.Move(21,4)
+        // glyph 5 colors every gap between the marks
+        Screen.Paint('hover glyph 5')
+        Screen.Assert(0x19DD1F60C154B9AA)
     ";
     App::new().size(Size::new(60, 12)).debug_script(script).window(|| {
         let mut w = Window::new("Title", layout!("a:c,w:40,h:10"), window::Flags::None);
@@ -195,9 +226,230 @@ fn check_rating_spaced_hit_testing() {
 }
 
 #[test]
+fn check_rating_mouse_drag() {
+    #[Window(events = RatingEvents, internal = true)]
+    struct MyWin {
+        r: Handle<Rating>,
+        lb: Handle<Label>,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut win = MyWin {
+                base: window!("Rating,a:c,w:40,h:10"),
+                r: Handle::None,
+                lb: Handle::None,
+            };
+            win.r = win.add(rating!("value:2,max:5,x:2,y:2,w:10"));
+            win.lb = win.add(Label::new("", layout!("x:2,y:0,w:35")));
+            win
+        }
+        fn set_label_text(&mut self, txt: &str) {
+            let h = self.lb;
+            if let Some(label) = self.control_mut(h) {
+                label.set_caption(txt);
+            }
+        }
+    }
+    impl RatingEvents for MyWin {
+        fn on_value_changed(&mut self, _: Handle<Rating>, value: u8) -> EventProcessStatus {
+            self.set_label_text(format!("Value: {value}").as_str());
+            EventProcessStatus::Processed
+        }
+    }
+
+    // Glyphs are screen columns 13..=17. A drag presses the start cell, then
+    // drags to the end cell. Pressing the current value clears it; the drag
+    // then sets the value when it lands on a glyph and leaves it when it misses.
+    let script = "
+        { screen.visible = false }
+        Mouse.Drag(13,4,17,4)
+        // press glyph 1 (value becomes 1), drag to glyph 5 -> Value: 5
+        Screen.Paint('drag onto glyph 5')
+        Screen.Assert(0xDE595006ABB2324D)
+        Mouse.Drag(17,4,15,4)
+        // press glyph 5 clears it, drag to glyph 3 -> Value: 3
+        Screen.Paint('drag onto glyph 3')
+        Screen.Assert(0xBCC4A33DE2D9C2C7)
+        Mouse.Drag(16,4,30,4)
+        // press glyph 4 (value becomes 4), drag misses the marks -> Value: 4
+        Screen.Paint('drag misses the marks')
+        Screen.Assert(0x3A8484D6993EF4CD)
+        Mouse.Drag(16,4,30,4)
+        // press glyph 4 clears it, drag misses -> Value: 0
+        Screen.Paint('drag miss keeps the cleared value')
+        Screen.Assert(0x3FE6951A9B081089)
+    ";
+    App::new().size(Size::new(60, 12)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
+fn check_rating_mouse_drag_spaced_gap() {
+    #[Window(events = RatingEvents, internal = true)]
+    struct MyWin {
+        r: Handle<Rating>,
+        lb: Handle<Label>,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut win = MyWin {
+                base: window!("Rating,a:c,w:40,h:10"),
+                r: Handle::None,
+                lb: Handle::None,
+            };
+            win.r = win.add(rating!("value:3,max:5,flags:Spaced,x:2,y:2,w:12"));
+            win.lb = win.add(Label::new("", layout!("x:2,y:0,w:35")));
+            win
+        }
+        fn set_label_text(&mut self, txt: &str) {
+            let h = self.lb;
+            if let Some(label) = self.control_mut(h) {
+                label.set_caption(txt);
+            }
+        }
+    }
+    impl RatingEvents for MyWin {
+        fn on_value_changed(&mut self, _: Handle<Rating>, value: u8) -> EventProcessStatus {
+            self.set_label_text(format!("Value: {value}").as_str());
+            EventProcessStatus::Processed
+        }
+    }
+
+    // Spaced glyphs are columns 13, 15, 17, 19 and 21. The even columns are gaps,
+    // and a drag that ends on a gap does not change the value.
+    let script = "
+        { screen.visible = false }
+        Mouse.Drag(13,4,14,4)
+        // press glyph 1 (value becomes 1), drag onto the following gap -> Value: 1
+        Screen.Paint('drag onto a gap')
+        Screen.Assert(0x7D5502AA5EBCC5E9)
+        Mouse.Drag(15,4,21,4)
+        // press glyph 2 (value becomes 2), drag to glyph 5 -> Value: 5
+        Screen.Paint('drag onto glyph 5')
+        Screen.Assert(0x5BE6CBE3109ADC4D)
+        Mouse.Drag(21,4,16,4)
+        // press glyph 5 clears it, drag onto a gap -> Value: 0
+        Screen.Paint('drag from current onto a gap')
+        Screen.Assert(0xE3827A89BD2EF681)
+    ";
+    App::new().size(Size::new(60, 12)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
+fn check_rating_mouse_wheel() {
+    #[Window(events = RatingEvents, internal = true)]
+    struct MyWin {
+        r: Handle<Rating>,
+        lb: Handle<Label>,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut win = MyWin {
+                base: window!("Rating,a:c,w:40,h:10"),
+                r: Handle::None,
+                lb: Handle::None,
+            };
+            win.r = win.add(rating!("value:2,max:5,x:2,y:2,w:10"));
+            win.lb = win.add(Label::new("", layout!("x:2,y:0,w:35")));
+            win
+        }
+        fn set_label_text(&mut self, txt: &str) {
+            let h = self.lb;
+            if let Some(label) = self.control_mut(h) {
+                label.set_caption(txt);
+            }
+        }
+    }
+    impl RatingEvents for MyWin {
+        fn on_value_changed(&mut self, _: Handle<Rating>, value: u8) -> EventProcessStatus {
+            self.set_label_text(format!("Value: {value}").as_str());
+            EventProcessStatus::Processed
+        }
+    }
+
+    // The pointer rests on the marks. Each notch changes the value by one,
+    // and further notches at either end leave it there.
+    let script = "
+        { screen.visible = false }
+        Mouse.Scroll(15,4,up,1)
+        // Value: 3
+        Screen.Paint('wheel up')
+        Screen.Assert(0xE8E84C886CFFD134)
+        Mouse.Scroll(15,4,up,10)
+        // Value: 5
+        Screen.Paint('wheel up clamps at max')
+        Screen.Assert(0xB89E513B265FECEE)
+        Mouse.Scroll(15,4,up,1)
+        // still Value: 5
+        Screen.Paint('wheel up at max')
+        Screen.Assert(0xB89E513B265FECEE)
+        Mouse.Scroll(15,4,down,1)
+        // Value: 4
+        Screen.Paint('wheel down')
+        Screen.Assert(0x621AF8103ABAFDC8)
+        Mouse.Scroll(15,4,down,20)
+        // Value: 0
+        Screen.Paint('wheel down clamps at zero')
+        Screen.Assert(0x559787F827CE1677)
+        Mouse.Scroll(15,4,down,1)
+        // still Value: 0
+        Screen.Paint('wheel down at zero')
+        Screen.Assert(0x559787F827CE1677)
+    ";
+    App::new().size(Size::new(60, 12)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
+fn check_rating_mouse_leave() {
+    #[Window(events = RatingEvents, internal = true)]
+    struct MyWin {
+        r: Handle<Rating>,
+        lb: Handle<Label>,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut win = MyWin {
+                base: window!("Rating,a:c,w:40,h:10"),
+                r: Handle::None,
+                lb: Handle::None,
+            };
+            win.r = win.add(rating!("value:2,max:5,x:2,y:2,w:10"));
+            win.lb = win.add(Label::new("", layout!("x:2,y:0,w:35")));
+            win
+        }
+        fn set_label_text(&mut self, txt: &str) {
+            let h = self.lb;
+            if let Some(label) = self.control_mut(h) {
+                label.set_caption(txt);
+            }
+        }
+    }
+    impl RatingEvents for MyWin {
+        fn on_value_changed(&mut self, _: Handle<Rating>, value: u8) -> EventProcessStatus {
+            self.set_label_text(format!("Value: {value}").as_str());
+            EventProcessStatus::Processed
+        }
+    }
+
+    // Hover paints the preview. Leaving the control clears it, so the screen
+    // matches the frame from before the pointer arrived.
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial state')
+        Screen.Assert(0x30B1E0AD0E142690)
+        Mouse.Move(15,4)
+        Screen.Paint('hover glyph 3')
+        Screen.Assert(0xDAB4672EBB8E759E)
+        Mouse.Move(0,0)
+        Screen.Paint('pointer left the control')
+        Screen.Assert(0x30B1E0AD0E142690)
+    ";
+    App::new().size(Size::new(60, 12)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
 fn check_rating_readonly() {
     let script = "
-{ screen.visible = false }
+        { screen.visible = false }
         Screen.Paint('read only rating')
         Screen.Assert(0xD7FB9AA4D754E431)
         Keyboard.Press(Right)
@@ -215,7 +467,7 @@ fn check_rating_readonly() {
 #[test]
 fn check_rating_narrow_control_drops_value_text() {
     let script = "
-{ screen.visible = false }
+        { screen.visible = false }
         Screen.Paint('narrow rating')
         Screen.Assert(0xD7FB9AA4D754E431)
     ";

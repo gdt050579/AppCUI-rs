@@ -168,6 +168,14 @@ impl OnPaint for Rating {
                 self.rating_type.empty()
             };
             surface.write_char(x, 0, Character::new(ch, attr.foreground, attr.background, CharFlags::None));
+            // Spaced rows leave a cell between glyphs. Fill a gap when the glyphs on
+            // both sides are part of the hover preview, so the highlight is continuous.
+            if step == 2 && self.hovered.is_some_and(|hovered| glyph < hovered) {
+                let gap_x = x + 1;
+                if gap_x < width {
+                    surface.write_char(gap_x, 0, Character::new(' ', attr.foreground, attr.background, CharFlags::None));
+                }
+            }
         }
         if self.flags.contains(Flags::ShowValue) {
             let mut text = [0u8; 6];
