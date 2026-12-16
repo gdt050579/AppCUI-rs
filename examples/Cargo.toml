@@ -422,6 +422,10 @@ name = "select_folder"
 path = "select_folder/main.rs"
 
 [[example]]
+name = "opensave_dialogs"
+path = "opensave_dialogs/main.rs"
+
+[[example]]
 name = "basic_controls"
 path = "basic_controls/main.rs"
 
