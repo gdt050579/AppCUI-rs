@@ -89,6 +89,10 @@ name = "radioboxes_types"
 path = "radioboxes_types/main.rs"
 
 [[example]]
+name = "rating"
+path = "rating/main.rs"
+
+[[example]]
 name = "colorpicker"
 path = "colorpicker/main.rs"
 

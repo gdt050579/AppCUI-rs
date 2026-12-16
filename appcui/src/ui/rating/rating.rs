@@ -2,8 +2,6 @@ use super::{Flags, Type};
 use crate::prelude::*;
 use crate::ui::rating::events::EventData;
 
-/// The largest `max` a [`Rating`](super::Rating) accepts. It matches the `MAX_RATING_STARS`
-/// cap that `ListView`'s rating format already uses.
 const MAX_RATING: u8 = 10;
 
 #[CustomControl(overwrite = OnPaint + OnKeyPressed + OnMouseEvent, internal = true)]
@@ -51,7 +49,7 @@ impl Rating {
     pub fn with_type(value: u8, max: u8, layout: Layout, rating_type: Type, flags: Flags) -> Self {
         let max = max.clamp(1, MAX_RATING);
         let value = value.min(max);
-        let mut r = Rating {
+        Rating {
             base: ControlBase::with_status_flags(
                 layout,
                 if flags.contains(Flags::ReadOnly) {
@@ -65,9 +63,7 @@ impl Rating {
             rating_type,
             flags,
             hovered: None,
-        };
-        r.update_size_bounds();
-        r
+        }
     }
 
     /// The current value, between 0 and [`max`](Self::max).
@@ -89,12 +85,11 @@ impl Rating {
         self.max
     }
 
-    /// Sets the largest value the control accepts. The value is clamped to 1..=10, the current
-    /// value is re-clamped to it, and the size bounds follow the new glyph row. Raises no event.
+    /// Sets the largest value the control accepts. The value is clamped to 1..=10 and the current
+    /// value is re-clamped to it. Raises no event.
     pub fn set_max(&mut self, max: u8) {
         self.max = max.clamp(1, MAX_RATING);
         self.value = self.value.min(self.max);
-        self.update_size_bounds();
     }
 
     /// Same as [`set_value`](Self::set_value)(0).
@@ -102,8 +97,6 @@ impl Rating {
     pub fn clear(&mut self) {
         self.value = 0;
     }
-
-    /// The width of the glyph row: `max` glyphs, plus `max - 1` spaces with `Flags::Spaced`.
     fn row_width(&self) -> u16 {
         if self.flags.contains(Flags::Spaced) {
             (self.max as u16) * 2 - 1
@@ -111,17 +104,8 @@ impl Rating {
             self.max as u16
         }
     }
-
-    fn update_size_bounds(&mut self) {
-        let row_width = self.row_width();
-        self.set_size_bounds(row_width, 1, u16::MAX, u16::MAX);
-    }
-
-    /// The glyph under column `x` (control-relative), 1-based: `x + 1` without spacing; with
-    /// `Flags::Spaced`, `x / 2 + 1` for an even `x` and no glyph for an odd one. Columns past the
-    /// glyph row (the value text counts as no glyph) hold no glyph either.
-    fn glyph_at(&self, x: i32) -> Option<u8> {
-        if x < 0 {
+    fn mouse_to_pos(&self, x: i32, y: i32) -> Option<u8> {
+        if (y != 0) || (x < 0) {
             return None;
         }
         let glyph = if self.flags.contains(Flags::Spaced) {
@@ -134,24 +118,18 @@ impl Rating {
         };
         u8::try_from(glyph).ok().filter(|g| (1..=self.max).contains(g))
     }
-
-    /// Sets a new value and raises `on_value_changed` once, or leaves everything as it was.
-    fn change_value(&mut self, new_value: Option<u8>) -> EventProcessStatus {
-        if let Some(value) = new_value {
-            if value != self.value {
-                self.value = value;
-                let emitter = self.handle;
-                let receiver = self.event_processor;
-                self.raise_event(ControlEvent {
-                    emitter,
-                    receiver,
-                    data: ControlEventData::Rating(EventData { value: self.value }),
-                });
-            }
-            EventProcessStatus::Processed
-        } else {
-            EventProcessStatus::Processed
+    fn change_value(&mut self, value: u8) -> EventProcessStatus {
+        if value != self.value {
+            self.value = value;
+            let emitter = self.handle;
+            let receiver = self.event_processor;
+            self.raise_event(ControlEvent {
+                emitter,
+                receiver,
+                data: ControlEventData::Rating(EventData { value: self.value }),
+            });
         }
+        EventProcessStatus::Processed
     }
 }
 
@@ -170,7 +148,7 @@ impl OnPaint for Rating {
             };
             (theme.symbol.checked, theme.symbol.unchecked, attr_text)
         };
-        let step: i32 = if self.flags.contains(Flags::Spaced) { 2 } else { 1 };
+        let step = if self.flags.contains(Flags::Spaced) { 2 } else { 1 };
         let width = self.size().width as i32;
 
         for glyph in 1..=self.max {
@@ -178,8 +156,6 @@ impl OnPaint for Rating {
             if x >= width {
                 break;
             }
-            // A hover previews the value under the pointer: the glyphs up to it draw in the
-            // hovered symbol color, the rest stay empty-looking.
             let attr = match self.hovered {
                 Some(hovered) if glyph <= hovered => theme.symbol.hovered,
                 Some(_) => theme.symbol.unchecked,
@@ -193,23 +169,29 @@ impl OnPaint for Rating {
             };
             surface.write_char(x, 0, Character::new(ch, attr.foreground, attr.background, CharFlags::None));
         }
-
-        // The value text follows the row and is dropped (not the glyphs) when it does not fit.
         if self.flags.contains(Flags::ShowValue) {
-            let text = format!(" {}/{}", self.value, self.max);
+            let mut text = [0u8; 6];
+            let mut len = 1;
+            text[0] = b' ';
+            if self.value >= 10 {
+                text[len] = b'1';
+                len += 1;
+            }
+            text[len] = b'0' + (self.value % 10);
+            len += 1;
+            text[len] = b'/';
+            len += 1;
+            if self.max >= 10 {
+                text[len] = b'1';
+                len += 1;
+            }
+            text[len] = b'0' + (self.max % 10);
+            len += 1;
             let start = self.row_width() as i32;
-            if width >= start + text.chars().count() as i32 {
-                let format = TextFormatBuilder::new()
-                    .position(start, 0)
-                    .attribute(attr_text)
-                    .align(TextAlignment::Left)
-                    .build();
-                surface.write_text(&text, &format);
+            if width >= start + len as i32 {
+                surface.write_ascii(start, 0, &text[..len], attr_text, false);
             }
         }
-
-        // The cursor sits on the glyph for the current value, or on the first glyph when the
-        // value is 0.
         if self.has_focus() {
             let cursor_value = if self.value == 0 { 1 } else { self.value };
             surface.set_cursor((cursor_value as i32 - 1) * step, 0);
@@ -225,24 +207,16 @@ impl OnKeyPressed for Rating {
         if key.modifier != KeyModifier::None {
             return EventProcessStatus::Ignored;
         }
-        // A key that leaves the value as it was (Right at max, a digit above max) still
-        // counts as processed: nothing is raised, but the parent does not get it either.
         let new_value = match key.code {
-            KeyCode::Right | KeyCode::Up => Some(self.value.saturating_add(1).min(self.max)),
-            KeyCode::Left | KeyCode::Down => Some(self.value.saturating_sub(1)),
-            KeyCode::Home | KeyCode::Backspace | KeyCode::Delete => Some(0),
-            KeyCode::End => Some(self.max),
-            _ => {
-                let digit = match character.to_digit(10) {
-                    Some(d) => d as u8,
-                    None => return EventProcessStatus::Ignored,
-                };
-                if digit > self.max {
-                    Some(self.value)
-                } else {
-                    Some(digit)
-                }
-            }
+            KeyCode::Right | KeyCode::Up => self.value.saturating_add(1).min(self.max),
+            KeyCode::Left | KeyCode::Down => self.value.saturating_sub(1),
+            KeyCode::Home | KeyCode::Backspace | KeyCode::Delete => 0,
+            KeyCode::End => self.max,
+            _ => match character.to_digit(10) {
+                Some(digit) if digit as u8 <= self.max => digit as u8,
+                Some(_) => self.value,
+                None => return EventProcessStatus::Ignored,
+            },
         };
         self.change_value(new_value)
     }
@@ -255,39 +229,25 @@ impl OnMouseEvent for Rating {
         }
         match event {
             MouseEvent::Over(point) => {
-                if point.y == 0 {
-                    self.hovered = self.glyph_at(point.x);
-                }
+                self.hovered = self.mouse_to_pos(point.x, point.y);
                 EventProcessStatus::Processed
             }
             MouseEvent::Leave => {
-                if self.hovered.is_some() {
-                    self.hovered = None;
-                }
+                self.hovered = None;
                 EventProcessStatus::Processed
             }
             MouseEvent::Enter => EventProcessStatus::Processed,
-            // A press on the current value's glyph clears the value: click again to reset.
-            MouseEvent::Pressed(data) => {
-                let new_value = match self.glyph_at(data.x) {
-                    Some(glyph) if glyph == self.value && data.y == 0 => Some(0),
-                    other if data.y == 0 => other,
-                    _ => None,
-                };
-                self.change_value(new_value)
-            }
-            // A drag follows the glyph under the pointer, like a slider, without the
-            // clear-on-same-glyph rule.
-            MouseEvent::Drag(data) => {
-                let new_value = if data.y == 0 { self.glyph_at(data.x) } else { None };
-                self.change_value(new_value)
-            }
-            MouseEvent::Wheel(MouseWheelDirection::Up) => {
-                self.change_value(Some(self.value.saturating_add(1).min(self.max)))
-            }
-            MouseEvent::Wheel(MouseWheelDirection::Down) => {
-                self.change_value(Some(self.value.saturating_sub(1)))
-            }
+            MouseEvent::Pressed(data) => match self.mouse_to_pos(data.x, data.y) {
+                Some(glyph) if glyph == self.value => self.change_value(0),
+                Some(glyph) => self.change_value(glyph),
+                None => EventProcessStatus::Processed,
+            },
+            MouseEvent::Drag(data) => match self.mouse_to_pos(data.x, data.y) {
+                Some(glyph) => self.change_value(glyph),
+                None => EventProcessStatus::Processed,
+            },
+            MouseEvent::Wheel(MouseWheelDirection::Up) => self.change_value(self.value.saturating_add(1).min(self.max)),
+            MouseEvent::Wheel(MouseWheelDirection::Down) => self.change_value(self.value.saturating_sub(1)),
             _ => EventProcessStatus::Ignored,
         }
     }
