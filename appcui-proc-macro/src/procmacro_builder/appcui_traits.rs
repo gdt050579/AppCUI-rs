@@ -109,7 +109,6 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => "ButtonEvents",
             AppCUITrait::CheckBoxEvents => "CheckBoxEvents",
-            AppCUITrait::RatingEvents => "RatingEvents",
             AppCUITrait::WindowEvents => "WindowEvents",
             AppCUITrait::CommandBarEvents => "CommandBarEvents",
             AppCUITrait::MenuEvents => "MenuEvents",
@@ -154,6 +153,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => "HeatMapEvents",
             AppCUITrait::GenericVStackedBarChartEvents => "VStackedBarChartEvents",
             AppCUITrait::GenericHStackedBarChartEvents => "HStackedBarChartEvents",
+            AppCUITrait::RatingEvents => "RatingEvents",
         }
     }
     pub(crate) fn trait_type(&self) -> TraitType {
@@ -182,7 +182,6 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => TraitType::ControlEvent,
             AppCUITrait::CheckBoxEvents => TraitType::ControlEvent,
-            AppCUITrait::RatingEvents => TraitType::ControlEvent,
             AppCUITrait::WindowEvents => TraitType::ControlEvent,
             AppCUITrait::CommandBarEvents => TraitType::ControlEvent,
             AppCUITrait::MenuEvents => TraitType::ControlEvent,
@@ -227,6 +226,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => TraitType::ControlEvent,
             AppCUITrait::GenericVStackedBarChartEvents => TraitType::ControlEvent,
             AppCUITrait::GenericHStackedBarChartEvents => TraitType::ControlEvent,
+            AppCUITrait::RatingEvents => TraitType::ControlEvent,
         }
     }
     pub(crate) fn basefallback_implementation(&self) -> &'static str {
@@ -255,7 +255,6 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => "",
             AppCUITrait::CheckBoxEvents => "",
-            AppCUITrait::RatingEvents => "",
             AppCUITrait::WindowEvents => "",
             AppCUITrait::CommandBarEvents => "",
             AppCUITrait::MenuEvents => "",
@@ -300,6 +299,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => "",
             AppCUITrait::GenericVStackedBarChartEvents => "",
             AppCUITrait::GenericHStackedBarChartEvents => "",
+            AppCUITrait::RatingEvents => "",
         }
     }
     pub(crate) fn default_implementation(&self) -> &'static str {
@@ -328,7 +328,6 @@ impl AppCUITrait {
             // control events
             AppCUITrait::ButtonEvents => "impl$(TEMPLATE_TYPE) ButtonEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::CheckBoxEvents => "impl$(TEMPLATE_TYPE) CheckBoxEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
-            AppCUITrait::RatingEvents => "impl$(TEMPLATE_TYPE) RatingEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::WindowEvents => "impl$(TEMPLATE_TYPE) WindowEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::CommandBarEvents => "impl$(TEMPLATE_TYPE) GenericCommandBarEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::MenuEvents => "impl$(TEMPLATE_TYPE) GenericMenuEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
@@ -373,6 +372,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => "impl$(TEMPLATE_TYPE) GenericHeatMapEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericVStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericVStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericHStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericHStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
+            AppCUITrait::RatingEvents => "impl$(TEMPLATE_TYPE) RatingEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
         }
     }
     pub(crate) fn is_generic(&self) -> bool {
@@ -410,7 +410,6 @@ impl AppCUITrait {
             // control events
             "ButtonEvents" | "Button" => Some(AppCUITrait::ButtonEvents),
             "CheckBoxEvents" | "CheckBox" => Some(AppCUITrait::CheckBoxEvents),
-            "RatingEvents" | "Rating" => Some(AppCUITrait::RatingEvents),
             "RadioBoxEvents" | "RadioBox" => Some(AppCUITrait::RadioBoxEvents),
             "PasswordEvents" | "Password" => Some(AppCUITrait::PasswordEvents),
             "WindowEvents" | "Window" => Some(AppCUITrait::WindowEvents),
@@ -455,6 +454,7 @@ impl AppCUITrait {
             "HeatMapEvents" | "HeatMap" => Some(AppCUITrait::GenericHeatMapEvents),
             "VStackedBarChartEvents" | "VStackedBarChart" => Some(AppCUITrait::GenericVStackedBarChartEvents),
             "HStackedBarChartEvents" | "HStackedBarChart" => Some(AppCUITrait::GenericHStackedBarChartEvents),
+            "RatingEvents" | "Rating" => Some(AppCUITrait::RatingEvents),
             _ => None,
         }
     }
@@ -484,7 +484,6 @@ impl AppCUITrait {
             // control events
             19 => Some(AppCUITrait::ButtonEvents),
             20 => Some(AppCUITrait::CheckBoxEvents),
-            65 => Some(AppCUITrait::RatingEvents),
             21 => Some(AppCUITrait::WindowEvents),
             22 => Some(AppCUITrait::CommandBarEvents),
             23 => Some(AppCUITrait::MenuEvents),
@@ -529,6 +528,7 @@ impl AppCUITrait {
             62 => Some(AppCUITrait::GenericHeatMapEvents),
             63 => Some(AppCUITrait::GenericVStackedBarChartEvents),
             64 => Some(AppCUITrait::GenericHStackedBarChartEvents),
+            65 => Some(AppCUITrait::RatingEvents),
             _ => None,
         };
         result?;
