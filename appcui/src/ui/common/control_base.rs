@@ -15,7 +15,7 @@ use crate::system::TimerMethods;
 use crate::system::{Handle, LayoutMethods, RuntimeManager};
 use crate::ui::AppBar;
 use crate::ui::{
-    button::events::ButtonEvents, checkbox::events::CheckBoxEvents, command_bar::events::GenericCommandBarEvents, common::traits::*, common::*,
+    button::events::ButtonEvents, checkbox::events::CheckBoxEvents, rating::events::RatingEvents, command_bar::events::GenericCommandBarEvents, common::traits::*, common::*,
     desktop::events::DesktopEvents, layout::*, menu::events::GenericMenuEvents, menu::Menu, menu::MenuItem, window::events::ToolBarEvents,
     window::events::WindowEvents,
 };
@@ -699,6 +699,7 @@ impl GenericHeatMapEvents for ControlBase {}
 impl GenericVStackedBarChartEvents for ControlBase {}
 impl GenericHStackedBarChartEvents for ControlBase {}
 impl CheckBoxEvents for ControlBase {}
+impl RatingEvents for ControlBase {}
 impl WindowEvents for ControlBase {}
 impl ToolBarEvents for ControlBase {}
 impl DesktopEvents for ControlBase {}

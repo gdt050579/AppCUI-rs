@@ -104,6 +104,7 @@
         - [PieChart](chapter-3/stock-controls/piechart.md)
         - [ProgressBar](chapter-3/stock-controls/progressbar.md)
         - [RadioBox](chapter-3/stock-controls/radiobox.md)
+        - [Rating](chapter-3/stock-controls/rating.md)
         - [RichTextField](chapter-3/stock-controls/richtextfield.md)
         - [Selector](chapter-3/stock-controls/selector.md)
         - [Tab](chapter-3/stock-controls/tab.md)

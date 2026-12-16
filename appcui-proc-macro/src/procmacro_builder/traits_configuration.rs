@@ -30,7 +30,7 @@ pub(crate) struct TraitConfigIterator<'a> {
     index: u8,
 }
 impl TraitsConfig {
-    const MAX_ITEMS: usize = 65;
+    const MAX_ITEMS: usize = 66;
     pub(crate) fn new(name: &'static str) -> Self {
         Self {
             list: [TraitImplementation::None; TraitsConfig::MAX_ITEMS],

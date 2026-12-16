@@ -82,6 +82,8 @@ screenshots and the full notes.
 - new example: `tap_the_numbers`, a small three-scene game that uses `SceneSize::AspectRatio`.
 - documentation: rustdoc for the `scene` module and every `SceneAppBuilder` method.
 
+- Added the `Rating` stock control: a one-line, focusable row of glyphs (stars, circles, asterisks or hearts) that lets the user pick a whole-number score from 0 to `max` (at most 10), with `rating!`, `RatingEvents` and a docs page.
+
 ### Fixed
 - Mouse wheel events are no longer dropped while a mouse button is held down on a control. The
   control that has the mouse locked (the one that received `MouseEvent::Pressed`) now receives

@@ -99,6 +99,7 @@ macro_rules! impl_app_desktop_methods {
             GenericHeatMapEvents,
             GenericVStackedBarChartEvents,
             GenericHStackedBarChartEvents,
+            RatingEvents,
         );
     };
     (@empty $wrapper:ident < $($param:ident),+ > where { $($bounds:tt)* }; $($trait_name:path),* $(,)?) => {
@@ -114,4 +115,4 @@ macro_rules! impl_app_desktop_methods {
     };
 }
 
-pub(crate) use impl_app_desktop_methods;
+pub(crate) use impl_app_desktop_methods;

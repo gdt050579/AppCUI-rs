@@ -71,6 +71,7 @@ pub(crate) enum AppCUITrait {
     GenericHeatMapEvents = 62,
     GenericVStackedBarChartEvents = 63,
     GenericHStackedBarChartEvents = 64,
+    RatingEvents = 65,
 }
 
 #[repr(u8)]
@@ -152,6 +153,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => "HeatMapEvents",
             AppCUITrait::GenericVStackedBarChartEvents => "VStackedBarChartEvents",
             AppCUITrait::GenericHStackedBarChartEvents => "HStackedBarChartEvents",
+            AppCUITrait::RatingEvents => "RatingEvents",
         }
     }
     pub(crate) fn trait_type(&self) -> TraitType {
@@ -224,6 +226,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => TraitType::ControlEvent,
             AppCUITrait::GenericVStackedBarChartEvents => TraitType::ControlEvent,
             AppCUITrait::GenericHStackedBarChartEvents => TraitType::ControlEvent,
+            AppCUITrait::RatingEvents => TraitType::ControlEvent,
         }
     }
     pub(crate) fn basefallback_implementation(&self) -> &'static str {
@@ -296,6 +299,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => "",
             AppCUITrait::GenericVStackedBarChartEvents => "",
             AppCUITrait::GenericHStackedBarChartEvents => "",
+            AppCUITrait::RatingEvents => "",
         }
     }
     pub(crate) fn default_implementation(&self) -> &'static str {
@@ -368,6 +372,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHeatMapEvents => "impl$(TEMPLATE_TYPE) GenericHeatMapEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericVStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericVStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericHStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericHStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
+            AppCUITrait::RatingEvents => "impl$(TEMPLATE_TYPE) RatingEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
         }
     }
     pub(crate) fn is_generic(&self) -> bool {
@@ -449,6 +454,7 @@ impl AppCUITrait {
             "HeatMapEvents" | "HeatMap" => Some(AppCUITrait::GenericHeatMapEvents),
             "VStackedBarChartEvents" | "VStackedBarChart" => Some(AppCUITrait::GenericVStackedBarChartEvents),
             "HStackedBarChartEvents" | "HStackedBarChart" => Some(AppCUITrait::GenericHStackedBarChartEvents),
+            "RatingEvents" | "Rating" => Some(AppCUITrait::RatingEvents),
             _ => None,
         }
     }
@@ -522,6 +528,7 @@ impl AppCUITrait {
             62 => Some(AppCUITrait::GenericHeatMapEvents),
             63 => Some(AppCUITrait::GenericVStackedBarChartEvents),
             64 => Some(AppCUITrait::GenericHStackedBarChartEvents),
+            65 => Some(AppCUITrait::RatingEvents),
             _ => None,
         };
         result?;

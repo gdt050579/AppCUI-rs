@@ -16,7 +16,7 @@ use crate::ui::{
     dropdownlist::events::GenericDropDownListEvents, graphview, graphview::events::GenericGraphViewEvents, listbox::events::ListBoxEvents,
     bufferview::events::GenericBufferViewEvents, listview::events::GenericListViewEvents, markdown, markdown::events::MarkdownEvents,
     numericselector::events::GenericNumericSelectorEvents,
-    password, password::events::PasswordEvents, radiobox, radiobox::events::RadioBoxEvents, tab, tab::events::TabEvents,
+    password, password::events::PasswordEvents, radiobox, radiobox::events::RadioBoxEvents, rating, rating::events::RatingEvents, tab, tab::events::TabEvents,
     richtextfield::events::RichTextFieldEvents, textfield::events::TextFieldEvents, treeview::events::GenericTreeViewEvents,
     timepicker, timepicker::events::TimePickerEvents, hyperlink, hyperlink::events::HyperLinkEvents,
     vbarchart, 
@@ -49,6 +49,7 @@ pub(crate) enum ControlEventData {
     Button(button::events::EventData),
     CheckBox(checkbox::events::EventData),
     RadioBox(radiobox::events::EventData),
+    Rating(rating::events::EventData),
     ToggleButton(togglebutton::events::EventData),
     ThreeStateBox(threestatebox::events::EventData),
     ColorPicker(colorpicker::events::EventData),
@@ -97,6 +98,7 @@ impl ControlEvent {
             ControlEventData::Button(_) => ButtonEvents::on_pressed(receiver, self.emitter.cast()),
             ControlEventData::CheckBox(data) => CheckBoxEvents::on_status_changed(receiver, self.emitter.cast(), data.checked),
             ControlEventData::RadioBox(_) => RadioBoxEvents::on_selected(receiver, self.emitter.cast()),
+            ControlEventData::Rating(data) => RatingEvents::on_value_changed(receiver, self.emitter.cast(), data.value),
             ControlEventData::ToggleButton(data) => {
                 togglebutton::events::ToggleButtonEvents::on_selection_changed(receiver, self.emitter.cast(), data.status)
             }
