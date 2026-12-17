@@ -3680,6 +3680,45 @@ pub fn linechart(input: TokenStream) -> TokenStream {
     crate::controls::linechart::create(input)
 }
 
+/// Creates a new sparkline: a compact chart that shows the most recent values of a numeric series.
+/// The format is `sparkline!("attributes")` where the attributes are pairs of key-value, separated by comma.
+///
+/// # Parameters
+/// * `type` or `class` (required, first positional parameter) - Numeric type of the values (for example `i32` or `f64`)
+/// * `values` or `data` - Initial values (optional), written as literals of `type`: `[10, 20, 15]` for `i32`, `[1.0, 2.5]` for `f64`
+/// * `scale` - How values map onto the 8 levels of a column (optional). Can be:
+///   - **FitData** or **fit** - Stretches the smallest and largest visible values over those levels (default)
+///   - **FromZero** or **zero** - The range also includes zero
+///   - **Fixed(min, max)** or **fix(min, max)** - Fixed range
+///   - **FromZeroMinRange(min, max)**, **zero-min-range(min, max)**, or **fromzero-min-range(min, max)** - From zero, covering at least `min` and `max`
+/// * `capacity` - Maximum number of stored values, at least 1 (optional, defaults to 1024). The oldest values are dropped first
+/// * `numeric-format` or `nf` - Format of the value text (optional), using the same syntax as [`numericformat!`]
+/// * `value-width` or `vw` - Minimum number of cells reserved for the value text, from 0 to 255 (optional, defaults to 6)
+/// * `attr` or `color` - Color of the bars (optional), using the same syntax as [`charattr!`]
+/// * `flags` - Control flags (optional). Can be:
+///   - **ShowValue** - Draws the newest value to the right of the bars
+/// * Position and size:
+///   - `x`, `y` - Position coordinates
+///   - `width`/`w`, `height`/`h` - Control dimensions. The height is always one row; a larger `h` is clamped
+/// * Layout:
+///   - `align`/`a` - Alignment: Left, Right, Top, Bottom, Center, etc.
+///   - `dock`/`d` - Docking: Left, Right, Top, Bottom, Center, etc.
+/// * Margins: `left`/`l`, `right`/`r`, `top`/`t`, `bottom`/`b`
+/// * State: `enabled`, `visible`
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// let a = sparkline!("i32,x:1,y:1,w:20");
+/// let b = sparkline!("type:f32,values:[1.5,2.0,1.0],flags:ShowValue,x:1,y:2,w:20");
+/// let c = sparkline!("u32,scale:Fixed(0,100),nf:{dec,suffix:'%'},flags:ShowValue,x:1,y:3,w:20");
+/// ```
+#[proc_macro]
+pub fn sparkline(input: TokenStream) -> TokenStream {
+    crate::controls::sparkline::create(input)
+}
+
 /// Creates a new pie chart.
 /// The format is `piechart!("attributes")` where the attributes are pairs of key-value, separated by comma.
 ///
