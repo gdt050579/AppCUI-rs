@@ -100,6 +100,7 @@ pub use super::ui::piechart::events::PieChartEvents;
 pub use super::ui::piechart;
 pub use super::ui::linechart;
 pub use super::ui::linechart::events::GenericLineChartEvents;
+pub use super::ui::sparkline;
 pub use super::ui::usagechart;
 pub use super::ui::usagechart::events::UsageChartEvents;
 pub use super::ui::heatmap;
