@@ -53,7 +53,7 @@ impl Monitor {
         w.add(label!("CPU,x:1,y:1,w:8"));
         w.cpu = w.add(sparkline!("u32,scale:Fixed(0,100),nf:{dec,suffix:'%'},flags:ShowValue,l:10,r:1,t:1"));
         w.add(label!("Memory,x:1,y:3,w:8"));
-        w.memory = w.add(sparkline!("u32,scale:Fixed(0,100),nf:{dec,suffix:'%'},color:green,flags:ShowValue,l:10,r:1,t:3"));
+        w.memory = w.add(sparkline!("u32,displayed-value:VisibleAverage,scale:Fixed(0,100),nf:{dec,suffix:'%'},color:green,flags:ShowValue,l:10,r:1,t:3"));
         w.add(label!("Sensor,x:1,y:5,w:8"));
         w.sensor = w.add(sparkline!("f32,style:HeatMap,color:yellow,flags:ShowValue,l:10,r:1,t:5"));
         w.add(label!("Network,x:1,y:7,w:8"));
