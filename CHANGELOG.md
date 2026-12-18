@@ -18,8 +18,10 @@ screenshots and the full notes.
   - the scales of the other charts (`FitData`, `FromZero`, `FromZeroMinRange`, `Fixed`), computed
     from the visible values only. The default is `FitData`, while the other charts start with
     `FromZero`;
-  - number formatting and a minimum width for the value text (`ShowValue` flag), and a custom bar
-    color;
+  - number formatting and a minimum width for the value text (`ShowValue` flag). The text is
+    the newest value by default, or the mean of the visible bars (`DisplayedValue::VisibleAverage`) or
+    of every stored value (`DisplayedValue::Average`);
+  - a custom bar color;
   - gaps: NaN and infinite values are drawn as empty columns.
   Created with `Sparkline::new` or `sparkline!`.
 - `sparkline!` proc-macro, `examples/sparkline` and a docs page.

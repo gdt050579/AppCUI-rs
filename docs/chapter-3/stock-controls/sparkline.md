@@ -32,6 +32,7 @@ A Sparkline supports all common parameters (as they are described in [Instantiat
 | `values` or `data`       | List    | **No**               | Initial values, written as literals of the numeric type (`[10, 20]` for `i32`, `[1.0, 2.5]` for `f64`)       |
 | `scale`                  | String  | **No**               | How values map onto the levels of a column. See [Scale](#scale)                                               |
 | `style`                  | String  | **No**               | Characters used for the bars: `Block` (default), `Braille`, or `HeatMap`. See [Glyphs](#glyphs)               |
+| `displayed-value`        | String  | **No**               | Number written by `ShowValue`: `Last` (default), `VisibleAverage`, or `Average`. See [Value text](#value-text) |
 | `capacity`               | Integer | **No**               | Maximum number of stored values (at least 1)                                                                |
 | `numeric-format` or `nf` | Dict    | **No**               | Format of the value text                                                                                    |
 | `value-width` or `vw`    | Integer | **No**               | Minimum width reserved for the value text (0 to 255)                                                        |
@@ -40,7 +41,7 @@ A Sparkline supports all common parameters (as they are described in [Instantiat
 
 ## Flags
 
-* `sparkline::Flags::ShowValue` or `ShowValue` (for macro initialization) — draws the newest value to the right of the bars.
+* `sparkline::Flags::ShowValue` or `ShowValue` (for macro initialization) — draws the displayed value to the right of the bars.
 
 ## How values are drawn
 
@@ -89,13 +90,19 @@ Negative values are supported. A bar grows from the bottom of the cell, not from
 
 ## Value text
 
-With `ShowValue`, the newest value is written on the same row, aligned to the right, with at least one empty cell between it and the bars. The space reserved for it is the larger of the value width (6 cells by default) and the length of the text. Choose a value width that fits every expected value, so that the bars do not shift when the length of the text changes.
+With `ShowValue`, the displayed value is written on the same row, aligned to the right, with at least one empty cell between it and the bars. `displayed-value` chooses which number, and the same values are available from `set_displayed_value` as `sparkline::DisplayedValue`.
+
+* `Last` or `last` — the newest value. This is the default.
+* `VisibleAverage` or `visible-average` — the mean of the finite values drawn as bars.
+* `Average` or `average` — the mean of every finite stored value, including values that have scrolled off the left. The bars still show only the visible window.
+
+The space reserved for the text is the larger of the value width (6 cells by default) and the length of the text. Choose a value width that fits every expected value, so that the bars do not shift when the length of the text changes. For `VisibleAverage`, a text longer than the value width narrows the set of bars being averaged; a shorter text does not widen it again.
 
 * If there is no room for the text and at least one bar, the text is not drawn and the bars use the full width. The number is never truncated.
 * If there are no values, the space stays empty.
-* If the newest value is a gap, the text is `-`.
+* If the displayed value is a gap, or every value in the mean is a gap, the text is `-`. Gaps are left out of both means.
 
-Values are converted to `f64` before they are formatted, so integers above 2<sup>53</sup> lose some precision.
+Values are converted to `f64` before they are formatted, so integers above 2<sup>53</sup> lose some precision. An integer sparkline has no decimals by default, so the average of 10 and 11 is written as `10` until the format asks for decimals.
 
 ## Events
 
@@ -118,6 +125,7 @@ Besides the [Common methods for all Controls](../common_methods.md), a sparkline
 | `set_capacity(...)`      | Sets the maximum number of stored values (0 is treated as 1). Drops the oldest values if needed           |
 | `set_scale(...)`         | Sets how values map to heights                                                                            |
 | `set_type(...)`          | Sets the characters used for the bars (`Type::Block`, `Type::Braille`, or `Type::HeatMap`)               |
+| `set_displayed_value(...)` | Sets the number written by `ShowValue` (`DisplayedValue::Last`, `DisplayedValue::VisibleAverage`, or `DisplayedValue::Average`) |
 | `set_number_format(...)` | Sets the format of the value text                                                                         |
 | `set_value_width(...)`   | Sets the minimum width reserved for the value text                                                        |
 | `set_attr(...)`          | Sets the color of the bars. `None` uses the theme color. A disabled sparkline uses the inactive color     |
