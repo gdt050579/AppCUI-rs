@@ -133,7 +133,7 @@ AppCUI-rs ships with a rich set of controls and widgets for building terminal us
 - **HBarChart** — horizontal bar chart for a numeric series (scale, axes, and per-bar appearance)
 - **PieChart** — pie chart for a numeric series (scale, axes, and per-slice appearance)
 - **LineChart** — line chart for a numeric series (scale, axes, and per-point appearance)
-- **Sparkline** — one-row trend of the most recent values, for labels and status panels
+- **Sparkline** — one-row trend of the most recent values (block or Braille glyphs), for labels and status panels
 - **UsageChart** — horizontal bar split into segments that share one total (per-segment fill and a hover tooltip)
 - **HeatMap** — grid of cells with values, labels, and colors
 - **VStackedBarChart** — stacked vertical bar chart for a numeric series (scale, axes, and per-bar appearance)

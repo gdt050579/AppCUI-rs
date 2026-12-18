@@ -11,7 +11,8 @@ screenshots and the full notes.
 - **Sparkline** control: draws the most recent values of a numeric series as a compact row of
   block characters, optionally followed by the newest value. Generic over any numeric type and
   display only: it is never focused and raises no events. Supports:
-  - one column per value, drawn with 8 levels in a single row;
+  - one column per value in a single row, with two glyph sets: `Type::Block` (8 levels,
+    the default) and `Type::Braille` (4 levels, `⣀⣤⣶⣿`);
   - cheap live updates: `add_value` drops the oldest value when the capacity (1024 by default) is
     exceeded;
   - the scales of the other charts (`FitData`, `FromZero`, `FromZeroMinRange`, `Fixed`), computed

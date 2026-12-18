@@ -1,10 +1,10 @@
 # Sparkline
 
-A `Sparkline` draws the most recent values of a numeric series as a compact row of block characters, optionally followed by the newest value. It shows the trend of a series where a [LineChart](linechart.md) does not fit: next to a label, in a status panel, or in a dashboard tile. The value type `T` is any numeric type that implements `Number`: `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`, `u32`, `u64`, `u128`, `usize`, `isize`, `f32`, or `f64`.
+A `Sparkline` draws the most recent values of a numeric series as a compact row of characters, optionally followed by the newest value. It shows the trend of a series where a [LineChart](linechart.md) does not fit: next to a label, in a status panel, or in a dashboard tile. The value type `T` is any numeric type that implements `Number`: `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`, `u32`, `u64`, `u128`, `usize`, `isize`, `f32`, or `f64`.
 
 ```text
 CPU     ▂▃▂▅▇█▆▃    42%
-Memory  ▄▄▄▅▅▅▆▆    61%
+Memory  ⣀⣤⣤⣶⣿⣿    61%
 ```
 
 Create one with `Sparkline::new` (a layout and initialization flags) or with the `sparkline!` macro. With `Sparkline::new`, name the numeric type on the variable or with a turbofish:
@@ -30,7 +30,8 @@ A Sparkline supports all common parameters (as they are described in [Instantiat
 | ------------------------ | ------- | -------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `type` or `class`        | String  | **Yes** (first)      | Numeric type of the values (`i32`, `f64`, ...). Mandatory                                                   |
 | `values` or `data`       | List    | **No**               | Initial values, written as literals of the numeric type (`[10, 20]` for `i32`, `[1.0, 2.5]` for `f64`)       |
-| `scale`                  | String  | **No**               | How values map onto the 8 levels of a column. See [Scale](#scale)                                            |
+| `scale`                  | String  | **No**               | How values map onto the levels of a column. See [Scale](#scale)                                               |
+| `style`                  | String  | **No**               | Characters used for the bars: `Block` (default) or `Braille`. See [Glyphs](#glyphs)                           |
 | `capacity`               | Integer | **No**               | Maximum number of stored values (at least 1)                                                                |
 | `numeric-format` or `nf` | Dict    | **No**               | Format of the value text                                                                                    |
 | `value-width` or `vw`    | Integer | **No**               | Minimum width reserved for the value text (0 to 255)                                                        |
@@ -45,13 +46,23 @@ A Sparkline supports all common parameters (as they are described in [Instantiat
 
 Every value takes one column, and the newest value is in the rightmost one. If there are more values than columns, only the newest ones are drawn; the others are kept (up to the capacity) and show up when the control gets wider. If there are fewer values than columns, the empty columns are on the left.
 
-The control is always one row tall. A larger height in the layout is clamped to one row. Each column has 8 levels, from a thin bar to a full block:
+The control is always one row tall. A larger height in the layout is clamped to one row.
+
+## Glyphs
+
+`style` chooses the characters. The same values are available from `set_type` as `sparkline::Type`.
+
+* `Block` or `block` — 8 block characters, from a thin bar to a full cell: `▁▂▃▄▅▆▇█`. This is the default.
+* `Braille` or `braille` — 4 Braille characters, filling the cell from the bottom (2, 4, 6, then all 8 dots): `⣀⣤⣶⣿`.
+
+The same values with the two styles:
 
 ```text
 ▁▂▁▄▆█▇▃
+⣀⣀⣀⣤⣶⣿⣶⣤
 ```
 
-The lowest value is drawn as a thin bar, not as an empty column: an empty column always means that there is no data.
+The lowest value is drawn as the smallest character, not as an empty column: an empty column always means that there is no data.
 
 **Missing data.** For `f32` and `f64`, NaN and infinite values are gaps. They take one column, are drawn empty, and are ignored by the scale. Integer types have no gap value.
 
@@ -104,6 +115,7 @@ Besides the [Common methods for all Controls](../common_methods.md), a sparkline
 | `capacity()`             | Returns the maximum number of stored values                                                               |
 | `set_capacity(...)`      | Sets the maximum number of stored values (0 is treated as 1). Drops the oldest values if needed           |
 | `set_scale(...)`         | Sets how values map to heights                                                                            |
+| `set_type(...)`          | Sets the characters used for the bars (`Type::Block` or `Type::Braille`)                                 |
 | `set_number_format(...)` | Sets the format of the value text                                                                         |
 | `set_value_width(...)`   | Sets the minimum width reserved for the value text                                                        |
 | `set_attr(...)`          | Sets the color of the bars. `None` uses the theme color. A disabled sparkline uses the inactive color     |
