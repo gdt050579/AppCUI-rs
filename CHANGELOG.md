@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Unreleased]
+## [0.5.15] - 2026-12-18
 
 ### Added
 - **Sparkline** control: draws the most recent values of a numeric series as a compact row of
@@ -23,8 +23,30 @@ screenshots and the full notes.
     of every stored value (`DisplayedValue::Average`);
   - a custom bar color;
   - gaps: NaN and infinite values are drawn as empty columns.
-  Created with `Sparkline::new` or `sparkline!`.
-- `sparkline!` proc-macro, `examples/sparkline` and a docs page.
+  Created with `Sparkline::new` or `sparkline!` (#342).
+- **Rating** control: a one-line, focusable row of glyphs that lets the user pick a whole-number
+  score from 0 to `max` (at most 10), by @mir-ashiq in #328 (closes #326). Supports:
+  - four styles: `Type::Stars` (`★★★☆☆`, the default), `Type::Circles` (`●●●○○`), `Type::Hearts`
+    (`♥♥♥♡♡`) and `Type::Asterix` (`***--`, plain ASCII);
+  - the `ShowValue` (writes ` 3/5` after the glyphs), `Spaced` (one space between glyphs) and
+    `ReadOnly` (display only: not focusable, ignores keys and mouse) flags;
+  - keyboard input: the arrow keys change the score by one, `Home` / `Backspace` / `Delete` clear
+    it, `End` sets the maximum, and a digit sets the score directly;
+  - mouse input: click or drag to set the score, click the current score to clear it, use the wheel
+    to change it by one, and hover to preview it;
+  - the `on_value_changed` event (`RatingEvents`), raised only when the user changes the score.
+    `set_value`, `set_max` and `clear` raise no event.
+  Created with `Rating::new`, `Rating::with_type` or `rating!`.
+- `sparkline!` and `rating!` proc-macros (`appcui_proc_macro` 0.3.15), together with the
+  `RatingEvents` event trait wiring for windows, modal windows and the main window.
+- new examples: `sparkline`, `rating`, `survey_form` (a form with radio boxes, check boxes, a slider
+  and a text area, by @tlq5l in #337) and `opensave_dialogs` (the open and save file dialogs, by
+  @tlq5l in #338).
+- documentation: `Sparkline` and `Rating` chapters, and both controls in the stock controls list and
+  in the README.
+
+### Changed
+- `appcui_proc_macro` bumped to 0.3.15.
 
 ## [0.5.14] - 2026-12-13
 
@@ -102,8 +124,6 @@ screenshots and the full notes.
     `on_close` on every scene that was entered.
 - new example: `tap_the_numbers`, a small three-scene game that uses `SceneSize::AspectRatio`.
 - documentation: rustdoc for the `scene` module and every `SceneAppBuilder` method.
-
-- Added the `Rating` stock control: a one-line, focusable row of glyphs (stars, circles, asterisks or hearts) that lets the user pick a whole-number score from 0 to `max` (at most 10), with `rating!`, `RatingEvents` and a docs page.
 
 ### Fixed
 - Mouse wheel events are no longer dropped while a mouse button is held down on a control. The
@@ -549,6 +569,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.15]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.15
 [0.5.14]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.14
 [0.5.13]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.13
 [0.5.12]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.12
