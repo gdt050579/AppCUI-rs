@@ -1,16 +1,21 @@
-use super::sparkline::{compute_range, glyph, plot_width_with_text, value_to_level};
-use super::BarScale;
+use super::sparkline::{compute_range, plot_width_with_text, value_to_level};
+use super::{BarScale, Type};
 use crate::prelude::*;
 
 const SAMPLE: [i32; 8] = [10, 14, 9, 22, 30, 41, 35, 18];
 
-/// Draws the values as one row of block characters, using only the functions that do not need a surface
+/// Draws the values as one row of characters, using only the functions that do not need a surface
 fn render<T: Number + 'static>(values: &[T], scale: BarScale<T>) -> String {
+    render_with(values, scale, Type::Block)
+}
+
+fn render_with<T: Number + 'static>(values: &[T], scale: BarScale<T>, glyph_type: Type) -> String {
     let range = compute_range(&scale, values.iter().map(|v| v.to_f64()));
+    let levels = glyph_type.levels();
     values
         .iter()
         .map(|v| match range {
-            Some((low, high)) if v.to_f64().is_finite() => glyph(value_to_level(v.to_f64(), low, high)),
+            Some((low, high)) if v.to_f64().is_finite() => glyph_type.glyph(value_to_level(v.to_f64(), low, high, levels)),
             _ => ' ',
         })
         .collect()
@@ -35,6 +40,23 @@ fn check_level_reference_scales() {
     assert_eq!(render(&SAMPLE, BarScale::FitData), "▁▂▁▄▆█▇▃");
     assert_eq!(render(&SAMPLE, BarScale::FromZero), "▃▃▃▅▆█▇▄");
     assert_eq!(render(&SAMPLE, BarScale::Fixed { min: 0, max: 100 }), "▂▂▂▃▃▄▃▂");
+}
+
+#[test]
+fn check_level_braille() {
+    // the same samples as the block tests, with four levels: ⣀ ⣤ ⣶ ⣿
+    assert_eq!(render_with(&SAMPLE, BarScale::FitData, Type::Braille), "⣀⣀⣀⣤⣶⣿⣶⣤");
+    assert_eq!(render_with(&SAMPLE, BarScale::FromZero, Type::Braille), "⣤⣤⣤⣶⣶⣿⣿⣤");
+    assert_eq!(render_with(&SAMPLE, BarScale::Fixed { min: 0, max: 100 }, Type::Braille), "⣀⣀⣀⣤⣤⣤⣤⣤");
+    assert_eq!(render_with(&[0, 1, 2, 3, 4, 5, 6, 7], BarScale::FitData, Type::Braille), "⣀⣀⣤⣤⣶⣶⣿⣿");
+    assert_eq!(render_with(&[-4, -2, 0, 2, 4], BarScale::FitData, Type::Braille), "⣀⣤⣶⣶⣿");
+    // an empty range is drawn at half height: the second Braille character
+    assert_eq!(render_with(&[5, 5, 5, 5], BarScale::FitData, Type::Braille), "⣤⣤⣤⣤");
+    assert_eq!(render_with(&[7], BarScale::FitData, Type::Braille), "⣤");
+    assert_eq!(render_with(&[1, 50, 99], BarScale::Fixed { min: 10, max: 10 }, Type::Braille), "⣤⣤⣤");
+    let gaps = [0.0, f64::NAN, 7.0, f64::INFINITY, 3.0, f64::NEG_INFINITY];
+    assert_eq!(render_with(&gaps, BarScale::FitData, Type::Braille), "⣀ ⣿ ⣤ ");
+    assert_eq!(render_with(&[f64::MIN, 0.0, f64::MAX], BarScale::FitData, Type::Braille), "⣀⣶⣿");
 }
 
 #[test]
@@ -409,6 +431,22 @@ fn check_tab_skips_control() {
         w.add(sparkline!("i32,values:[1,2,3,4,5,6,7,8],x:1,y:2,w:10"));
         w.add(button!("Second,x:1,y:4,w:10,type:Flat"));
         w.request_focus_for_control(first);
+        w
+    });
+}
+
+#[test]
+fn check_paint_braille() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('block, Braille, and the lower-case alias of Braille')
+        Screen.Assert(0x334C61057C996259)
+    ";
+    run(40, 8, script, || {
+        let mut w = window!("Test,d:f");
+        w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],x:1,y:0,w:8"));
+        w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:Braille,x:1,y:2,w:8"));
+        w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:braille,x:11,y:2,w:8"));
         w
     });
 }
