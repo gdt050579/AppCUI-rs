@@ -57,7 +57,7 @@ impl Monitor {
         w.add(label!("Sensor,x:1,y:5,w:8"));
         w.sensor = w.add(sparkline!("f32,color:yellow,flags:ShowValue,l:10,r:1,t:5"));
         w.add(label!("Network,x:1,y:7,w:8"));
-        w.network = w.add(sparkline!("u32,scale:FromZero,nf:{dec,group:3,suffix:' KB/s'},vw:11,flags:ShowValue,l:10,r:1,t:7"));
+        w.network = w.add(sparkline!("u32,style:Braille,scale:FromZero,nf:{dec,group:3,suffix:' KB/s'},vw:11,flags:ShowValue,l:10,r:1,t:7"));
         for _ in 0..200 {
             w.read_values();
         }
