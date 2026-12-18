@@ -2,10 +2,7 @@
 
 A `Sparkline` draws the most recent values of a numeric series as a compact row of characters, optionally followed by the newest value. It shows the trend of a series where a [LineChart](linechart.md) does not fit: next to a label, in a status panel, or in a dashboard tile. The value type `T` is any numeric type that implements `Number`: `i8`, `i16`, `i32`, `i64`, `i128`, `u8`, `u16`, `u32`, `u64`, `u128`, `usize`, `isize`, `f32`, or `f64`.
 
-```text
-CPU     ▂▃▂▅▇█▆▃    42%
-Memory  ⣀⣤⣤⣶⣿⣿    61%
-```
+<img src="img/sparkline.png" alt="Sparkline" />
 
 Create one with `Sparkline::new` (a layout and initialization flags) or with the `sparkline!` macro. With `Sparkline::new`, name the numeric type on the variable or with a turbofish:
 
