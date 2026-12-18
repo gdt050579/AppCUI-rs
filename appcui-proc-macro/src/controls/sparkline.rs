@@ -76,7 +76,8 @@ pub(super) fn parse_style(text: &str) -> String {
     match name.to_ascii_lowercase().as_str() {
         "block" => "sparkline::Type::Block".to_string(),
         "braille" => "sparkline::Type::Braille".to_string(),
-        _ => panic!("Invalid style: {name}. Available styles are: Block, Braille"),
+        "heatmap" | "heat-map" => "sparkline::Type::HeatMap".to_string(),
+        _ => panic!("Invalid style: {name}. Available styles are: Block, Braille, HeatMap"),
     }
 }
 
@@ -136,6 +137,8 @@ mod tests {
         assert_eq!(parse_style("Block"), "sparkline::Type::Block");
         assert_eq!(parse_style("block"), "sparkline::Type::Block");
         assert_eq!(parse_style(" Braille "), "sparkline::Type::Braille");
+        assert_eq!(parse_style("HeatMap"), "sparkline::Type::HeatMap");
+        assert_eq!(parse_style("heat-map"), "sparkline::Type::HeatMap");
     }
 
     #[test]
