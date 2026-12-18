@@ -107,6 +107,7 @@
         - [Rating](chapter-3/stock-controls/rating.md)
         - [RichTextField](chapter-3/stock-controls/richtextfield.md)
         - [Selector](chapter-3/stock-controls/selector.md)
+        - [Sparkline](chapter-3/stock-controls/sparkline.md)
         - [Tab](chapter-3/stock-controls/tab.md)
         - [TextArea](chapter-3/stock-controls/textarea.md)
         - [TextField](chapter-3/stock-controls/textfield.md)
