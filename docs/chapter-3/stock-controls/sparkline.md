@@ -31,7 +31,7 @@ A Sparkline supports all common parameters (as they are described in [Instantiat
 | `type` or `class`        | String  | **Yes** (first)      | Numeric type of the values (`i32`, `f64`, ...). Mandatory                                                   |
 | `values` or `data`       | List    | **No**               | Initial values, written as literals of the numeric type (`[10, 20]` for `i32`, `[1.0, 2.5]` for `f64`)       |
 | `scale`                  | String  | **No**               | How values map onto the levels of a column. See [Scale](#scale)                                               |
-| `style`                  | String  | **No**               | Characters used for the bars: `Block` (default) or `Braille`. See [Glyphs](#glyphs)                           |
+| `style`                  | String  | **No**               | Characters used for the bars: `Block` (default), `Braille`, or `HeatMap`. See [Glyphs](#glyphs)               |
 | `capacity`               | Integer | **No**               | Maximum number of stored values (at least 1)                                                                |
 | `numeric-format` or `nf` | Dict    | **No**               | Format of the value text                                                                                    |
 | `value-width` or `vw`    | Integer | **No**               | Minimum width reserved for the value text (0 to 255)                                                        |
@@ -54,12 +54,14 @@ The control is always one row tall. A larger height in the layout is clamped to 
 
 * `Block` or `block` — 8 block characters, from a thin bar to a full cell: `▁▂▃▄▅▆▇█`. This is the default.
 * `Braille` or `braille` — 4 Braille characters, filling the cell from the bottom (2, 4, 6, then all 8 dots): `⣀⣤⣶⣿`.
+* `HeatMap` or `heat-map` — 4 shades, from light to solid: `░▒▓█`.
 
-The same values with the two styles:
+The same values with the three styles:
 
 ```text
 ▁▂▁▄▆█▇▃
 ⣀⣀⣀⣤⣶⣿⣶⣤
+░░░▒▓█▓▒
 ```
 
 The lowest value is drawn as the smallest character, not as an empty column: an empty column always means that there is no data.
@@ -115,7 +117,7 @@ Besides the [Common methods for all Controls](../common_methods.md), a sparkline
 | `capacity()`             | Returns the maximum number of stored values                                                               |
 | `set_capacity(...)`      | Sets the maximum number of stored values (0 is treated as 1). Drops the oldest values if needed           |
 | `set_scale(...)`         | Sets how values map to heights                                                                            |
-| `set_type(...)`          | Sets the characters used for the bars (`Type::Block` or `Type::Braille`)                                 |
+| `set_type(...)`          | Sets the characters used for the bars (`Type::Block`, `Type::Braille`, or `Type::HeatMap`)               |
 | `set_number_format(...)` | Sets the format of the value text                                                                         |
 | `set_value_width(...)`   | Sets the minimum width reserved for the value text                                                        |
 | `set_attr(...)`          | Sets the color of the bars. `None` uses the theme color. A disabled sparkline uses the inactive color     |
