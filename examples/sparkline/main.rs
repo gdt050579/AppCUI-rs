@@ -3,7 +3,6 @@ use std::time::Duration;
 
 const TICK: Duration = Duration::from_millis(250);
 
-/// A value that moves up and down at random between two limits (replace it with a real reading).
 struct Simulated {
     value: f64,
     min: f64,
@@ -17,7 +16,6 @@ impl Simulated {
         Self { value, min, max, step, seed }
     }
     fn next(&mut self) -> f64 {
-        // xorshift: good enough for a demo, and it needs no dependencies
         self.seed ^= self.seed << 13;
         self.seed ^= self.seed >> 17;
         self.seed ^= self.seed << 5;
@@ -52,18 +50,14 @@ impl Monitor {
             sensor_source: Simulated::new(21.5, 18.0, 25.0, 0.3, 3333),
             network_source: Simulated::new(900.0, 0.0, 12000.0, 1500.0, 44444),
         };
-        // percentages: a fixed scale, so that the height of a bar always means the same thing
         w.add(label!("CPU,x:1,y:1,w:8"));
         w.cpu = w.add(sparkline!("u32,scale:Fixed(0,100),nf:{dec,suffix:'%'},flags:ShowValue,l:10,r:1,t:1"));
         w.add(label!("Memory,x:1,y:3,w:8"));
         w.memory = w.add(sparkline!("u32,scale:Fixed(0,100),nf:{dec,suffix:'%'},color:green,flags:ShowValue,l:10,r:1,t:3"));
-        // small changes: the default scale (FitData) makes them visible
         w.add(label!("Sensor,x:1,y:5,w:8"));
         w.sensor = w.add(sparkline!("f32,color:yellow,flags:ShowValue,l:10,r:1,t:5"));
-        // traffic can drop to zero, so the scale includes zero
         w.add(label!("Network,x:1,y:7,w:8"));
         w.network = w.add(sparkline!("u32,scale:FromZero,nf:{dec,group:3,suffix:' KB/s'},vw:11,flags:ShowValue,l:10,r:1,t:7"));
-        // some history, so that the charts are not empty at the start
         for _ in 0..200 {
             w.read_values();
         }
@@ -97,7 +91,7 @@ impl Monitor {
 impl TimerEvents for Monitor {
     fn on_update(&mut self, _ticks: u64) -> EventProcessStatus {
         self.read_values();
-        EventProcessStatus::Processed // repaints the window
+        EventProcessStatus::Processed
     }
 }
 
