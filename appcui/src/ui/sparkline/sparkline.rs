@@ -5,14 +5,7 @@ use crate::prelude::*;
 
 const DEFAULT_CAPACITY: usize = 1024;
 const DEFAULT_VALUE_WIDTH: u8 = 6;
-/// Large enough for the longest number `FormatNumber` can write (including the fill characters)
-const VALUE_BUFFER_SIZE: usize = 512;
-/// Text drawn instead of the value when the newest value is a gap (NaN or infinite)
-const GAP_TEXT: &str = "-";
 
-/// Computes the values drawn at the lowest and at the highest level.
-///
-/// NaN and infinite values are ignored. Returns `None` when nothing is left to draw.
 pub(super) fn compute_range<T>(scale: &BarScale<T>, values: impl Iterator<Item = f64>) -> Option<(f64, f64)>
 where
     T: Number + 'static,
@@ -29,15 +22,10 @@ where
     })
 }
 
-/// Converts a finite value into a level between 1 and `levels`.
-///
-/// An empty range (`low` is not smaller than `high`) gives half of the levels.
 pub(super) fn value_to_level(value: f64, low: f64, high: f64, levels: u32) -> u32 {
-    // a NaN limit can not be compared with anything, so it also means an empty range
     if low.partial_cmp(&high) != Some(std::cmp::Ordering::Less) {
         return levels / 2;
     }
-    // `high - low` overflows for a range wider than f64::MAX; half of every term keeps the same ratio
     let (value, low, high) = if (high - low).is_finite() {
         (value, low, high)
     } else {
@@ -47,10 +35,6 @@ pub(super) fn value_to_level(value: f64, low: f64, high: f64, levels: u32) -> u3
     1 + (ratio * (levels - 1) as f64).round() as u32
 }
 
-/// Number of columns left for the bars when the value text is shown (the text needs
-/// `value_width` cells or more, and an empty cell before it).
-///
-/// Returns `None` if there is no room for the text and at least one bar.
 pub(super) fn plot_width_with_text(width: u32, value_width: u8, text_width: usize) -> Option<u32> {
     let reserved = text_width.max(value_width as usize) + 1;
     let plot_width = (width as usize).checked_sub(reserved)?;
@@ -61,9 +45,6 @@ pub(super) fn plot_width_with_text(width: u32, value_width: u8, text_width: usiz
     }
 }
 
-/// Mean of the finite values.
-///
-/// `None` when `values` is empty. A non-finite result means every value was a gap.
 pub(super) fn mean(values: impl Iterator<Item = f64>) -> Option<f64> {
     let mut sum = 0.0;
     let mut count = 0u32;
@@ -84,11 +65,6 @@ pub(super) fn mean(values: impl Iterator<Item = f64>) -> Option<f64> {
     }
 }
 
-/// Columns left for the bars when the text is the mean of those columns.
-///
-/// The search starts from `value_width`. `text_len` is the width of the text for the mean of
-/// that many columns. A longer text narrows the window and is measured again. A shorter text
-/// does not widen the window. Returns `None` when the text and one bar do not fit.
 pub(super) fn visible_plot_width(width: u32, value_width: u8, mut text_len: impl FnMut(u32) -> usize) -> Option<u32> {
     let mut guess = value_width as usize;
     let mut columns = plot_width_with_text(width, value_width, guess)?;
@@ -104,7 +80,7 @@ pub(super) fn visible_plot_width(width: u32, value_width: u8, mut text_len: impl
     if len <= guess { Some(columns) } else { plot_width_with_text(width, value_width, len) }
 }
 
-#[CustomControl(overwrite = OnPaint, internal = true)]
+#[CustomControl(overwrite = OnPaint + OnResize, internal = true)]
 /// A compact, display-only chart that shows the most recent values of a numeric series.
 ///
 /// Every value takes one column, with the newest value in the rightmost one. When there are more
@@ -152,6 +128,8 @@ where
     number_format: FormatNumber,
     value_width: u8,
     attr: Option<CharAttribute>,
+    displayed_text: String,
+    visible_columns: Option<u32>,
 }
 
 impl<T> Sparkline<T>
@@ -191,8 +169,11 @@ where
             },
             value_width: DEFAULT_VALUE_WIDTH,
             attr: None,
+            displayed_text: String::new(),
+            visible_columns: None,
         };
         me.set_size_bounds(1, 1, u16::MAX, 1);
+        me.update_displayed_text();
         me
     }
 
@@ -208,17 +189,23 @@ where
     /// s.add_value(2.5);
     /// ```
     pub fn add_value(&mut self, value: T) {
-        while self.values.len() >= self.capacity {
-            self.values.pop_front();
-        }
-        self.values.push_back(value);
+        self.push_value(value);
+        self.update_displayed_text();
     }
 
     /// Appends several values, in order. The oldest values are dropped if the capacity is exceeded.
     pub fn add_values(&mut self, values: impl IntoIterator<Item = T>) {
         for value in values {
-            self.add_value(value);
+            self.push_value(value);
         }
+        self.update_displayed_text();
+    }
+
+    fn push_value(&mut self, value: T) {
+        while self.values.len() >= self.capacity {
+            self.values.pop_front();
+        }
+        self.values.push_back(value);
     }
 
     /// Replaces all values. If there are more values than the capacity, only the last ones are kept.
@@ -231,6 +218,7 @@ where
     #[inline(always)]
     pub fn clear(&mut self) {
         self.values.clear();
+        self.update_displayed_text();
     }
 
     /// Iterates over the stored values, from the oldest to the newest.
@@ -263,7 +251,10 @@ where
     pub fn set_capacity(&mut self, capacity: usize) {
         self.capacity = capacity.max(1);
         let extra = self.values.len().saturating_sub(self.capacity);
-        self.values.drain(..extra);
+        if extra > 0 {
+            self.values.drain(..extra);
+            self.update_displayed_text();
+        }
     }
 
     /// Sets how values map to heights. The range is computed from the visible values.
@@ -328,12 +319,14 @@ where
     #[inline(always)]
     pub fn set_displayed_value(&mut self, displayed_value: DisplayedValue) {
         self.displayed_value = displayed_value;
+        self.update_displayed_text();
     }
 
     /// Sets the format of the value text, drawn with [`Flags::ShowValue`].
     #[inline(always)]
     pub fn set_number_format(&mut self, format: FormatNumber) {
         self.number_format = format;
+        self.update_displayed_text();
     }
 
     /// Sets the minimum number of cells reserved for the value text, drawn with
@@ -344,6 +337,10 @@ where
     #[inline(always)]
     pub fn set_value_width(&mut self, width: u8) {
         self.value_width = width;
+        // the reserved width changes which bars a visible average includes
+        if self.displayed_value == DisplayedValue::VisibleAverage {
+            self.update_displayed_text();
+        }
     }
 
     /// Overrides the color of the bars. `None` uses the first bar color of the theme.
@@ -354,26 +351,36 @@ where
         self.attr = attr;
     }
 
-    /// The number written next to the bars, and the columns left for the bars.
-    ///
-    /// `None` when the text and one bar do not fit.
-    fn value_layout<'a>(&self, width: u32, buffer: &'a mut [u8]) -> Option<(&'a str, u32)> {
-        if self.displayed_value == DisplayedValue::VisibleAverage {
-            let columns = visible_plot_width(width, self.value_width, |columns| self.formatted_len(self.visible_number(columns), buffer))?;
-            let text = self.format_displayed(self.visible_number(columns), buffer)?;
-            return Some((text, columns));
+    fn update_displayed_text(&mut self) {
+        if !self.flags.contains(Flags::ShowValue) {
+            return;
         }
-        let number = if self.displayed_value == DisplayedValue::Last {
-            self.values.back().map(|v| v.to_f64())
-        } else {
-            mean(self.values.iter().map(|v| v.to_f64()))
+        let mut buffer = [0u8; 256];
+        let number = match self.displayed_value {
+            DisplayedValue::Last => {
+                self.visible_columns = None;
+                self.values.back().map(|v| v.to_f64())
+            }
+            DisplayedValue::Average => {
+                self.visible_columns = None;
+                mean(self.values.iter().map(|v| v.to_f64()))
+            }
+            DisplayedValue::VisibleAverage => {
+                let width = self.size().width;
+                let columns = visible_plot_width(width, self.value_width, |columns| {
+                    self.formatted_len(self.visible_number(columns), &mut buffer)
+                });
+                self.visible_columns = columns;
+                columns.and_then(|columns| self.visible_number(columns))
+            }
         };
-        let text = self.format_displayed(number, buffer)?;
-        let columns = plot_width_with_text(width, self.value_width, text.chars().count())?;
-        Some((text, columns))
+        let text = self.format_displayed(number, &mut buffer);
+        self.displayed_text.clear();
+        if let Some(text) = text {
+            self.displayed_text.push_str(text);
+        }
     }
 
-    /// Mean of the newest `columns` values. `None` when nothing is stored.
     fn visible_number(&self, columns: u32) -> Option<f64> {
         let start = self.values.len().saturating_sub(columns as usize);
         mean(self.values.range(start..).map(|v| v.to_f64()))
@@ -382,13 +389,11 @@ where
     fn formatted_len(&self, value: Option<f64>, buffer: &mut [u8]) -> usize {
         self.format_displayed(value, buffer).map(|text| text.chars().count()).unwrap_or(0)
     }
-
-    /// Empty without values, `-` when the displayed value is a gap, `None` if it can not be written.
     fn format_displayed<'a>(&self, value: Option<f64>, buffer: &'a mut [u8]) -> Option<&'a str> {
         match value {
             None => Some(""),
             Some(value) if value.is_finite() => self.number_format.write_float(value, buffer),
-            Some(_) => Some(GAP_TEXT),
+            Some(_) => Some("-"),
         }
     }
 }
@@ -407,11 +412,16 @@ where
         };
 
         let mut plot_width = size.width;
-        if self.flags.contains(Flags::ShowValue) {
-            let mut buffer = [0u8; VALUE_BUFFER_SIZE];
-            if let Some((text, columns)) = self.value_layout(size.width, &mut buffer) {
+        if !self.displayed_text.is_empty() {
+            let text = &self.displayed_text;
+            let text_width = text.chars().count();
+            let columns = if self.displayed_value == DisplayedValue::VisibleAverage {
+                self.visible_columns
+            } else {
+                plot_width_with_text(size.width, self.value_width, text_width)
+            };
+            if let Some(columns) = columns {
                 plot_width = columns;
-                let text_width = text.chars().count();
                 surface.write_string(size.width as i32 - text_width as i32, 0, text, text_attr, false);
             }
         }
@@ -428,6 +438,17 @@ where
             }
             let level = value_to_level(value, low, high, self.glyph_type.levels());
             surface.write_char(x, 0, Character::with_attributes(self.glyph_type.glyph(level), bar_attr));
+        }
+    }
+}
+
+impl<T> OnResize for Sparkline<T>
+where
+    T: Number + 'static,
+{
+    fn on_resize(&mut self, _old_size: Size, _new_size: Size) {
+        if self.displayed_value == DisplayedValue::VisibleAverage {
+            self.update_displayed_text();
         }
     }
 }
