@@ -3686,7 +3686,10 @@ pub fn linechart(input: TokenStream) -> TokenStream {
 /// # Parameters
 /// * `type` or `class` (required, first positional parameter) - Numeric type of the values (for example `i32` or `f64`)
 /// * `values` or `data` - Initial values (optional), written as literals of `type`: `[10, 20, 15]` for `i32`, `[1.0, 2.5]` for `f64`
-/// * `scale` - How values map onto the 8 levels of a column (optional). Can be:
+/// * `style` - Characters used for the bars (optional, `Block` by default):
+///   - **Block** - 8 block characters, from a thin bar to a full cell (`▁▂▃▄▅▆▇█`)
+///   - **Braille** - 4 Braille characters, filled from the bottom of the cell (`⣀⣤⣶⣿`)
+/// * `scale` - How values map onto the levels of a column (optional). Can be:
 ///   - **FitData** or **fit** - Stretches the smallest and largest visible values over those levels (default)
 ///   - **FromZero** or **zero** - The range also includes zero
 ///   - **Fixed(min, max)** or **fix(min, max)** - Fixed range
