@@ -1,4 +1,4 @@
-use super::sparkline::{compute_range, plot_width_with_text, value_to_level};
+use super::sparkline::{compute_range, mean, plot_width_with_text, value_to_level, visible_plot_width};
 use super::{BarScale, Type};
 use crate::prelude::*;
 
@@ -137,6 +137,24 @@ fn check_plot_width_with_text() {
     assert_eq!(plot_width_with_text(7, 6, 3), None);
     assert_eq!(plot_width_with_text(1, 0, 0), None);
     assert_eq!(plot_width_with_text(1, 255, 300), None);
+}
+
+#[test]
+fn check_mean() {
+    assert_eq!(mean(std::iter::empty()), None);
+    assert!(mean([f64::NAN, f64::INFINITY].into_iter()).unwrap().is_nan());
+    assert_eq!(mean([1.0, f64::NAN, 3.0].into_iter()), Some(2.0));
+    assert_eq!(mean([10.0, 0.0, 0.0, 4.0].into_iter()), Some(3.5));
+}
+
+#[test]
+fn check_visible_plot_width() {
+    // the text is shorter than value_width, so the reservation stays at value_width
+    assert_eq!(visible_plot_width(9, 6, |_| 4), Some(2));
+    // a longer text narrows the window; the shorter text of that window does not widen it
+    assert_eq!(visible_plot_width(20, 6, |columns| if columns > 10 { 10 } else { 3 }), Some(9));
+    // the text and one bar do not fit
+    assert_eq!(visible_plot_width(10, 0, |_| 20), None);
 }
 
 // ---------------------------------------------------------------- data
@@ -463,6 +481,23 @@ fn check_paint_braille() {
         w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],x:1,y:0,w:8"));
         w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:Braille,x:1,y:2,w:8"));
         w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:braille,x:11,y:2,w:8"));
+        w
+    });
+}
+
+#[test]
+fn check_paint_displayed_value() {
+    // width 9 and value width 6 leave 2 columns: the visible mean is the last two values
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('last 4.00, visible mean 2.00, stored mean 3.50')
+        Screen.Assert(0xFE70C124B8E3FFE)
+    ";
+    run(30, 8, script, || {
+        let mut w = window!("Test,d:f");
+        w.add(sparkline!("f64,values:[10.0,0.0,0.0,4.0],displayed-value:Last,flags:ShowValue,x:1,y:0,w:9"));
+        w.add(sparkline!("f64,values:[10.0,0.0,0.0,4.0],displayed-value:VisibleAverage,flags:ShowValue,x:1,y:2,w:9"));
+        w.add(sparkline!("f64,values:[10.0,0.0,0.0,4.0],displayedvalue:average,flags:ShowValue,x:1,y:4,w:9"));
         w
     });
 }
