@@ -1,20 +1,14 @@
 use std::collections::VecDeque;
 
-use super::{BarScale, Flags};
+use super::{BarScale, Flags, Type};
 use crate::prelude::*;
 
 const DEFAULT_CAPACITY: usize = 1024;
 const DEFAULT_VALUE_WIDTH: u8 = 6;
-/// Number of levels a terminal row can show
-const LEVELS_PER_ROW: u32 = 8;
 /// Large enough for the longest number `FormatNumber` can write (including the fill characters)
 const VALUE_BUFFER_SIZE: usize = 512;
 /// Text drawn instead of the value when the newest value is a gap (NaN or infinite)
 const GAP_TEXT: &str = "-";
-/// Glyph for each level of a cell, from empty (0) to full (8)
-const GLYPHS: [char; LEVELS_PER_ROW as usize + 1] = [
-    ' ', '\u{2581}', '\u{2582}', '\u{2583}', '\u{2584}', '\u{2585}', '\u{2586}', '\u{2587}', '\u{2588}',
-];
 
 /// Computes the values drawn at the lowest and at the highest level.
 ///
@@ -35,13 +29,13 @@ where
     })
 }
 
-/// Converts a finite value into a level between 1 and 8.
+/// Converts a finite value into a level between 1 and `levels`.
 ///
-/// An empty range (`low` is not smaller than `high`) gives level 4.
-pub(super) fn value_to_level(value: f64, low: f64, high: f64) -> u32 {
+/// An empty range (`low` is not smaller than `high`) gives half of the levels.
+pub(super) fn value_to_level(value: f64, low: f64, high: f64, levels: u32) -> u32 {
     // a NaN limit can not be compared with anything, so it also means an empty range
     if low.partial_cmp(&high) != Some(std::cmp::Ordering::Less) {
-        return LEVELS_PER_ROW / 2;
+        return levels / 2;
     }
     // `high - low` overflows for a range wider than f64::MAX; half of every term keeps the same ratio
     let (value, low, high) = if (high - low).is_finite() {
@@ -50,12 +44,7 @@ pub(super) fn value_to_level(value: f64, low: f64, high: f64) -> u32 {
         (value / 2.0, low / 2.0, high / 2.0)
     };
     let ratio = (value.clamp(low, high) - low) / (high - low);
-    1 + (ratio * (LEVELS_PER_ROW - 1) as f64).round() as u32
-}
-
-/// Block character of a bar. `level` is between 1 (the lowest bar) and 8 (a full cell).
-pub(super) fn glyph(level: u32) -> char {
-    GLYPHS[level.clamp(1, LEVELS_PER_ROW) as usize]
+    1 + (ratio * (levels - 1) as f64).round() as u32
 }
 
 /// Number of columns left for the bars when the value text is shown (the text needs
@@ -77,7 +66,8 @@ pub(super) fn plot_width_with_text(width: u32, value_width: u8, text_width: usiz
 ///
 /// Every value takes one column, with the newest value in the rightmost one. When there are more
 /// values than columns only the newest ones are drawn; when there are fewer, the empty columns are
-/// on the left. The control is always one row tall, and each column has 8 levels.
+/// on the left. The control is always one row tall. [`Type::Block`] draws 8 levels in a column
+/// and [`Type::Braille`] draws 4.
 ///
 /// The control stores up to [`capacity`](Self::capacity) values. Adding a value to a full
 /// sparkline drops the oldest one, which makes live updates cheap.
@@ -110,6 +100,7 @@ where
     T: Number + 'static,
 {
     flags: Flags,
+    glyph_type: Type,
     values: VecDeque<T>,
     capacity: usize,
     scale: BarScale<T>,
@@ -127,8 +118,8 @@ where
     /// `layout` places the control. The height is always one row: a taller layout is clamped.
     /// `flags` selects optional behavior; see [`Flags`].
     ///
-    /// A new sparkline stores up to 1024 values, uses [`BarScale::FitData`] and the first bar color
-    /// of the theme, and reserves 6 cells for the value text. The value is written with two
+    /// A new sparkline stores up to 1024 values, uses [`BarScale::FitData`], [`Type::Block`] and the
+    /// first bar color of the theme, and reserves 6 cells for the value text. The value is written with two
     /// decimals when `T` is a floating-point type or with thousands separators when `T` is an
     /// integer.
     ///
@@ -142,6 +133,7 @@ where
         let mut me = Self {
             base: ControlBase::with_status_flags(layout, StatusFlags::Visible | StatusFlags::Enabled),
             flags,
+            glyph_type: Type::Block,
             values: VecDeque::new(),
             capacity: DEFAULT_CAPACITY,
             scale: BarScale::FitData,
@@ -250,6 +242,23 @@ where
         self.scale = scale;
     }
 
+    /// Sets the characters used for the bars.
+    ///
+    /// * [`Type::Block`] uses 8 levels (`▁▂▃▄▅▆▇█`). This is the default.
+    /// * [`Type::Braille`] uses 4 levels, filling a Braille cell from the bottom (`⣀⣤⣶⣿`).
+    ///
+    /// # Example
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// let mut s = Sparkline::<u32>::new(layout!("x:1,y:1,w:20"), sparkline::Flags::None);
+    /// s.set_type(sparkline::Type::Braille);
+    /// ```
+    #[inline(always)]
+    pub fn set_type(&mut self, glyph_type: Type) {
+        self.glyph_type = glyph_type;
+    }
+
     /// Sets the format of the value text, drawn with [`Flags::ShowValue`].
     #[inline(always)]
     pub fn set_number_format(&mut self, format: FormatNumber) {
@@ -319,8 +328,8 @@ where
             if !value.is_finite() {
                 continue;
             }
-            let level = value_to_level(value, low, high);
-            surface.write_char(x, 0, Character::with_attributes(glyph(level), bar_attr));
+            let level = value_to_level(value, low, high, self.glyph_type.levels());
+            surface.write_char(x, 0, Character::with_attributes(self.glyph_type.glyph(level), bar_attr));
         }
     }
 }
