@@ -37,6 +37,7 @@ pub(crate) mod progressbar;
 pub(crate) mod radiobox;
 pub(crate) mod richtextfield;
 pub(crate) mod selector;
+pub(crate) mod sparkline;
 pub(crate) mod tab;
 pub(crate) mod textarea;
 pub(crate) mod textfield;

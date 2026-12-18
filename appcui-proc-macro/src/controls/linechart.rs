@@ -189,7 +189,7 @@ pub(crate) fn create(input: TokenStream) -> TokenStream {
     cb.into()
 }
 
-fn parse_scale(repr: &str) -> String {
+pub(super) fn parse_scale(repr: &str) -> String {
     let repr = repr.trim();
     let expected = || format!("Invalid scale: {} - expected one of: {}", repr, crate::utils::join_strings(SCALE_MODES));
     let Some(fncall) = crate::fncall::FnCall::new(repr) else {

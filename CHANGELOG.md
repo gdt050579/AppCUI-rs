@@ -5,6 +5,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Unreleased]
+
+### Added
+- **Sparkline** control: draws the most recent values of a numeric series as a compact row of
+  block characters, optionally followed by the newest value. Generic over any numeric type and
+  display only: it is never focused and raises no events. Supports:
+  - one column per value in a single row, with three glyph sets: `Type::Block` (8 levels,
+    the default), `Type::Braille` (4 levels, `⣀⣤⣶⣿`), and `Type::HeatMap` (4 shades, `░▒▓█`);
+  - cheap live updates: `add_value` drops the oldest value when the capacity (1024 by default) is
+    exceeded;
+  - the scales of the other charts (`FitData`, `FromZero`, `FromZeroMinRange`, `Fixed`), computed
+    from the visible values only. The default is `FitData`, while the other charts start with
+    `FromZero`;
+  - number formatting and a minimum width for the value text (`ShowValue` flag). The text is
+    the newest value by default, or the mean of the visible bars (`DisplayedValue::VisibleAverage`) or
+    of every stored value (`DisplayedValue::Average`);
+  - a custom bar color;
+  - gaps: NaN and infinite values are drawn as empty columns.
+  Created with `Sparkline::new` or `sparkline!`.
+- `sparkline!` proc-macro, `examples/sparkline` and a docs page.
+
 ## [0.5.14] - 2026-12-13
 
 ### Added

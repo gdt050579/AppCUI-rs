@@ -546,6 +546,10 @@ name = "survey_form"
 path = "survey_form/main.rs"
 
 [[example]]
+name = "sparkline"
+path = "sparkline/main.rs"
+
+[[example]]
 name = "progressbar"
 path = "progressbar/main.rs"
 
