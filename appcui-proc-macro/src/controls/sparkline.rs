@@ -17,6 +17,8 @@ static NAMED_PARAMETERS: &[NamedParameter] = &[
     // scale
     NamedParameter::new("scale", "scale", ParamType::String),
     NamedParameter::new("style", "style", ParamType::String),
+    NamedParameter::new("displayed-value", "displayed-value", ParamType::String),
+    NamedParameter::new("displayedvalue", "displayed-value", ParamType::String),
     // value text
     NamedParameter::new("numeric-format", "numeric-format", ParamType::String),
     NamedParameter::new("nf", "numeric-format", ParamType::String),
@@ -38,6 +40,7 @@ pub(crate) fn create(input: TokenStream) -> TokenStream {
     // same syntax (and the same BarScale type) as linechart!
     cb.call_method_with_string_parameter_parser("set_scale", "scale", parse_scale);
     cb.call_method_with_string_parameter_parser("set_type", "style", parse_style);
+    cb.call_method_with_string_parameter_parser("set_displayed_value", "displayed-value", parse_displayed_value);
     cb.call_method_with_integer_parameter_and_range("set_value_width", "value-width", 0, 255);
     if cb.has_parameter("numeric-format") {
         let str_repr = String::from(cb.get_string_representation());
@@ -81,6 +84,16 @@ pub(super) fn parse_style(text: &str) -> String {
     }
 }
 
+pub(super) fn parse_displayed_value(text: &str) -> String {
+    let name = text.trim();
+    match name.to_ascii_lowercase().as_str() {
+        "last" => "sparkline::DisplayedValue::Last".to_string(),
+        "visibleaverage" | "visible-average" => "sparkline::DisplayedValue::VisibleAverage".to_string(),
+        "average" => "sparkline::DisplayedValue::Average".to_string(),
+        _ => panic!("Invalid displayed value: {name}. Available displayed values are: Last, VisibleAverage, Average"),
+    }
+}
+
 fn parse_values(list: &mut [Value]) -> String {
     let values: Vec<String> = list
         .iter_mut()
@@ -96,7 +109,7 @@ fn parse_values(list: &mut [Value]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{parse_scale, parse_style};
+    use super::{parse_displayed_value, parse_scale, parse_style};
 
     #[test]
     fn check_scale() {
@@ -145,5 +158,18 @@ mod tests {
     #[should_panic(expected = "Invalid style: Dots")]
     fn check_style_unknown_name() {
         parse_style("Dots");
+    }
+
+    #[test]
+    fn check_displayed_value() {
+        assert_eq!(parse_displayed_value("Last"), "sparkline::DisplayedValue::Last");
+        assert_eq!(parse_displayed_value(" visible-average "), "sparkline::DisplayedValue::VisibleAverage");
+        assert_eq!(parse_displayed_value("Average"), "sparkline::DisplayedValue::Average");
+    }
+
+    #[test]
+    #[should_panic(expected = "Invalid displayed value: Median")]
+    fn check_displayed_value_unknown_name() {
+        parse_displayed_value("Median");
     }
 }

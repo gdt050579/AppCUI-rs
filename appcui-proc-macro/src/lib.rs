@@ -3700,7 +3700,11 @@ pub fn linechart(input: TokenStream) -> TokenStream {
 /// * `value-width` or `vw` - Minimum number of cells reserved for the value text, from 0 to 255 (optional, defaults to 6)
 /// * `attr` or `color` - Color of the bars (optional), using the same syntax as [`charattr!`]
 /// * `flags` - Control flags (optional). Can be:
-///   - **ShowValue** - Draws the newest value to the right of the bars
+///   - **ShowValue** - Draws the displayed value to the right of the bars
+/// * `displayed-value` or `displayedvalue` - Which number `ShowValue` writes (optional, `Last` by default):
+///   - **Last** - The newest value
+///   - **VisibleAverage** or **visible-average** - Mean of the finite values drawn as bars
+///   - **Average** - Mean of every finite stored value
 /// * Position and size:
 ///   - `x`, `y` - Position coordinates
 ///   - `width`/`w`, `height`/`h` - Control dimensions. The height is always one row; a larger `h` is clamped
