@@ -15,12 +15,15 @@ pub enum Flags {
 #[derive(Copy, Clone, PartialEq, Eq)]
 /// Characters used to draw the bars of a [`struct@super::Sparkline`].
 ///
-/// `Block` is the default. Both styles grow from the bottom of the cell.
+/// `Block` is the default. `Block` and `Braille` grow from the bottom of the cell.
+/// `HeatMap` uses a darker shade for a larger value.
 pub enum Type {
     /// Eight block characters, from a thin bar to a full cell: `▁▂▃▄▅▆▇█`.
     Block,
     /// Four Braille characters, filling the cell from the bottom: `⣀⣤⣶⣿`.
     Braille,
+    /// Four shades, from light to solid: `░▒▓█`.
+    HeatMap,
 }
 
 impl Type {
@@ -29,7 +32,7 @@ impl Type {
     pub(super) fn levels(self) -> u32 {
         match self {
             Type::Block => 8,
-            Type::Braille => 4,
+            Type::Braille | Type::HeatMap => 4,
         }
     }
 
@@ -40,9 +43,11 @@ impl Type {
         ];
         // two dots, four dots, six dots, then all eight, counting from the bottom of the cell
         const BRAILLE: [char; 4] = ['\u{28C0}', '\u{28E4}', '\u{28F6}', '\u{28FF}'];
+        const HEAT_MAP: [char; 4] = ['\u{2591}', '\u{2592}', '\u{2593}', '\u{2588}'];
         let glyphs: &[char] = match self {
             Type::Block => &BLOCK,
             Type::Braille => &BRAILLE,
+            Type::HeatMap => &HEAT_MAP,
         };
         glyphs[(level.clamp(1, glyphs.len() as u32) - 1) as usize]
     }

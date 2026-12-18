@@ -3689,6 +3689,7 @@ pub fn linechart(input: TokenStream) -> TokenStream {
 /// * `style` - Characters used for the bars (optional, `Block` by default):
 ///   - **Block** - 8 block characters, from a thin bar to a full cell (`▁▂▃▄▅▆▇█`)
 ///   - **Braille** - 4 Braille characters, filled from the bottom of the cell (`⣀⣤⣶⣿`)
+///   - **HeatMap** or **heat-map** - 4 shades, from light to solid (`░▒▓█`)
 /// * `scale` - How values map onto the levels of a column (optional). Can be:
 ///   - **FitData** or **fit** - Stretches the smallest and largest visible values over those levels (default)
 ///   - **FromZero** or **zero** - The range also includes zero

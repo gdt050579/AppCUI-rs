@@ -66,8 +66,8 @@ pub(super) fn plot_width_with_text(width: u32, value_width: u8, text_width: usiz
 ///
 /// Every value takes one column, with the newest value in the rightmost one. When there are more
 /// values than columns only the newest ones are drawn; when there are fewer, the empty columns are
-/// on the left. The control is always one row tall. [`Type::Block`] draws 8 levels in a column
-/// and [`Type::Braille`] draws 4.
+/// on the left. The control is always one row tall. [`Type::Block`] draws 8 levels in a column.
+/// [`Type::Braille`] and [`Type::HeatMap`] draw 4.
 ///
 /// The control stores up to [`capacity`](Self::capacity) values. Adding a value to a full
 /// sparkline drops the oldest one, which makes live updates cheap.
@@ -246,6 +246,7 @@ where
     ///
     /// * [`Type::Block`] uses 8 levels (`▁▂▃▄▅▆▇█`). This is the default.
     /// * [`Type::Braille`] uses 4 levels, filling a Braille cell from the bottom (`⣀⣤⣶⣿`).
+    /// * [`Type::HeatMap`] uses 4 shades, from light to solid (`░▒▓█`).
     ///
     /// # Example
     /// ```rust, no_run

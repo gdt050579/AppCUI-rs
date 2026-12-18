@@ -60,6 +60,22 @@ fn check_level_braille() {
 }
 
 #[test]
+fn check_level_heatmap() {
+    // the same samples as the Braille tests: four levels, ░ ▒ ▓ █
+    assert_eq!(render_with(&SAMPLE, BarScale::FitData, Type::HeatMap), "░░░▒▓█▓▒");
+    assert_eq!(render_with(&SAMPLE, BarScale::FromZero, Type::HeatMap), "▒▒▒▓▓██▒");
+    assert_eq!(render_with(&SAMPLE, BarScale::Fixed { min: 0, max: 100 }, Type::HeatMap), "░░░▒▒▒▒▒");
+    assert_eq!(render_with(&[0, 1, 2, 3, 4, 5, 6, 7], BarScale::FitData, Type::HeatMap), "░░▒▒▓▓██");
+    assert_eq!(render_with(&[-4, -2, 0, 2, 4], BarScale::FitData, Type::HeatMap), "░▒▓▓█");
+    assert_eq!(render_with(&[5, 5, 5, 5], BarScale::FitData, Type::HeatMap), "▒▒▒▒");
+    assert_eq!(render_with(&[7], BarScale::FitData, Type::HeatMap), "▒");
+    assert_eq!(render_with(&[1, 50, 99], BarScale::Fixed { min: 10, max: 10 }, Type::HeatMap), "▒▒▒");
+    let gaps = [0.0, f64::NAN, 7.0, f64::INFINITY, 3.0, f64::NEG_INFINITY];
+    assert_eq!(render_with(&gaps, BarScale::FitData, Type::HeatMap), "░ █ ▒ ");
+    assert_eq!(render_with(&[f64::MIN, 0.0, f64::MAX], BarScale::FitData, Type::HeatMap), "░▓█");
+}
+
+#[test]
 fn check_level_reference_other_cases() {
     assert_eq!(render(&[0, 1, 2, 3, 4, 5, 6, 7], BarScale::FitData), "▁▂▃▄▅▆▇█");
     assert_eq!(render(&[-4, -2, 0, 2, 4], BarScale::FitData), "▁▃▅▆█");
@@ -447,6 +463,21 @@ fn check_paint_braille() {
         w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],x:1,y:0,w:8"));
         w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:Braille,x:1,y:2,w:8"));
         w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:braille,x:11,y:2,w:8"));
+        w
+    });
+}
+
+#[test]
+fn check_paint_heatmap() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('HeatMap and its heat-map alias')
+        Screen.Assert(0x5920FB5778265311)
+    ";
+    run(40, 8, script, || {
+        let mut w = window!("Test,d:f");
+        w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:HeatMap,x:1,y:0,w:8"));
+        w.add(sparkline!("i32,values:[10,14,9,22,30,41,35,18],style:heat-map,x:1,y:2,w:8"));
         w
     });
 }
