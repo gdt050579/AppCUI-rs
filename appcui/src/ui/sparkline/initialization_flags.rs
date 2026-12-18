@@ -5,7 +5,7 @@ use EnumBitFlags::EnumBitFlags;
 ///
 /// `Flags::None` draws only the bars.
 pub enum Flags {
-    /// Draws the newest value to the right of the bars.
+    /// Draws the displayed value to the right of the bars. The default is the newest value.
     ///
     /// If the control is too narrow for the text and at least one bar, the text is not drawn
     /// and the bars use the full width.
@@ -51,4 +51,17 @@ impl Type {
         };
         glyphs[(level.clamp(1, glyphs.len() as u32) - 1) as usize]
     }
+}
+
+#[derive(Copy, Clone, PartialEq, Eq)]
+/// Which number [`struct@super::Sparkline`] writes next to the bars when [`Flags::ShowValue`] is set.
+///
+/// `Last` is the default. An average ignores gaps (NaN and infinite values).
+pub enum DisplayedValue {
+    /// The newest value. A gap is written as `-`.
+    Last,
+    /// The mean of the finite values drawn as bars.
+    VisibleAverage,
+    /// The mean of every finite stored value, including those that have scrolled off.
+    Average,
 }

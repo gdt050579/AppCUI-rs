@@ -15,6 +15,7 @@ mod sparkline;
 mod tests;
 
 pub use self::initialization_flags::Flags;
+pub use self::initialization_flags::DisplayedValue;
 pub use self::initialization_flags::Type;
 pub use self::sparkline::Sparkline;
 

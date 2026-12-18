@@ -1,6 +1,6 @@
 use std::collections::VecDeque;
 
-use super::{BarScale, Flags, Type};
+use super::{BarScale, DisplayedValue, Flags, Type};
 use crate::prelude::*;
 
 const DEFAULT_CAPACITY: usize = 1024;
@@ -61,6 +61,49 @@ pub(super) fn plot_width_with_text(width: u32, value_width: u8, text_width: usiz
     }
 }
 
+/// Mean of the finite values.
+///
+/// `None` when `values` is empty. A non-finite result means every value was a gap.
+pub(super) fn mean(values: impl Iterator<Item = f64>) -> Option<f64> {
+    let mut sum = 0.0;
+    let mut count = 0u32;
+    let mut seen = false;
+    for value in values {
+        seen = true;
+        if value.is_finite() {
+            sum += value;
+            count += 1;
+        }
+    }
+    if !seen {
+        None
+    } else if count == 0 {
+        Some(f64::NAN)
+    } else {
+        Some(sum / count as f64)
+    }
+}
+
+/// Columns left for the bars when the text is the mean of those columns.
+///
+/// The search starts from `value_width`. `text_len` is the width of the text for the mean of
+/// that many columns. A longer text narrows the window and is measured again. A shorter text
+/// does not widen the window. Returns `None` when the text and one bar do not fit.
+pub(super) fn visible_plot_width(width: u32, value_width: u8, mut text_len: impl FnMut(u32) -> usize) -> Option<u32> {
+    let mut guess = value_width as usize;
+    let mut columns = plot_width_with_text(width, value_width, guess)?;
+    for _ in 0..4 {
+        let len = text_len(columns);
+        if len <= guess {
+            return Some(columns);
+        }
+        guess = len;
+        columns = plot_width_with_text(width, value_width, guess)?;
+    }
+    let len = text_len(columns);
+    if len <= guess { Some(columns) } else { plot_width_with_text(width, value_width, len) }
+}
+
 #[CustomControl(overwrite = OnPaint, internal = true)]
 /// A compact, display-only chart that shows the most recent values of a numeric series.
 ///
@@ -81,7 +124,8 @@ pub(super) fn plot_width_with_text(width: u32, value_width: u8, text_width: usiz
 /// data. For floating-point types, NaN and infinite values are gaps: they take one column, are
 /// drawn empty, and are ignored by the scale.
 ///
-/// With [`Flags::ShowValue`], the newest value is written to the right of the bars.
+/// With [`Flags::ShowValue`], the displayed value is written to the right of the bars. The default
+/// is the newest value; [`set_displayed_value`](Self::set_displayed_value) can show an average instead.
 ///
 /// Methods that change the data or the settings do not repaint the screen by themselves. Return
 /// [`EventProcessStatus::Processed`] from the event handler that calls them.
@@ -101,6 +145,7 @@ where
 {
     flags: Flags,
     glyph_type: Type,
+    displayed_value: DisplayedValue,
     values: VecDeque<T>,
     capacity: usize,
     scale: BarScale<T>,
@@ -118,8 +163,9 @@ where
     /// `layout` places the control. The height is always one row: a taller layout is clamped.
     /// `flags` selects optional behavior; see [`Flags`].
     ///
-    /// A new sparkline stores up to 1024 values, uses [`BarScale::FitData`], [`Type::Block`] and the
-    /// first bar color of the theme, and reserves 6 cells for the value text. The value is written with two
+    /// A new sparkline stores up to 1024 values, uses [`BarScale::FitData`], [`Type::Block`],
+    /// [`DisplayedValue::Last`] and the first bar color of the theme, and reserves 6 cells for the value
+    /// text. The value is written with two
     /// decimals when `T` is a floating-point type or with thousands separators when `T` is an
     /// integer.
     ///
@@ -134,6 +180,7 @@ where
             base: ControlBase::with_status_flags(layout, StatusFlags::Visible | StatusFlags::Enabled),
             flags,
             glyph_type: Type::Block,
+            displayed_value: DisplayedValue::Last,
             values: VecDeque::new(),
             capacity: DEFAULT_CAPACITY,
             scale: BarScale::FitData,
@@ -260,6 +307,29 @@ where
         self.glyph_type = glyph_type;
     }
 
+    /// Sets which number is written with [`Flags::ShowValue`].
+    ///
+    /// * [`DisplayedValue::Last`] is the newest value. This is the default. A gap is written as `-`.
+    /// * [`DisplayedValue::VisibleAverage`] is the mean of the finite values drawn as bars.
+    /// * [`DisplayedValue::Average`] is the mean of every finite stored value, including values that have
+    ///   scrolled off the left. The bars still show only the visible window.
+    ///
+    /// Gaps are left out of both means. A mean of an `i32` (or any integer) sparkline is written
+    /// with the integer format, so the fraction appears only when [`set_number_format`](Self::set_number_format)
+    /// asks for decimals.
+    ///
+    /// # Example
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// let mut s = Sparkline::<f64>::new(layout!("x:1,y:1,w:20"), sparkline::Flags::ShowValue);
+    /// s.set_displayed_value(sparkline::DisplayedValue::VisibleAverage);
+    /// ```
+    #[inline(always)]
+    pub fn set_displayed_value(&mut self, displayed_value: DisplayedValue) {
+        self.displayed_value = displayed_value;
+    }
+
     /// Sets the format of the value text, drawn with [`Flags::ShowValue`].
     #[inline(always)]
     pub fn set_number_format(&mut self, format: FormatNumber) {
@@ -284,9 +354,38 @@ where
         self.attr = attr;
     }
 
-    /// Text of the newest value: empty without values, `None` if it can not be written.
-    fn value_text<'a>(&self, buffer: &'a mut [u8]) -> Option<&'a str> {
-        match self.values.back().map(|v| v.to_f64()) {
+    /// The number written next to the bars, and the columns left for the bars.
+    ///
+    /// `None` when the text and one bar do not fit.
+    fn value_layout<'a>(&self, width: u32, buffer: &'a mut [u8]) -> Option<(&'a str, u32)> {
+        if self.displayed_value == DisplayedValue::VisibleAverage {
+            let columns = visible_plot_width(width, self.value_width, |columns| self.formatted_len(self.visible_number(columns), buffer))?;
+            let text = self.format_displayed(self.visible_number(columns), buffer)?;
+            return Some((text, columns));
+        }
+        let number = if self.displayed_value == DisplayedValue::Last {
+            self.values.back().map(|v| v.to_f64())
+        } else {
+            mean(self.values.iter().map(|v| v.to_f64()))
+        };
+        let text = self.format_displayed(number, buffer)?;
+        let columns = plot_width_with_text(width, self.value_width, text.chars().count())?;
+        Some((text, columns))
+    }
+
+    /// Mean of the newest `columns` values. `None` when nothing is stored.
+    fn visible_number(&self, columns: u32) -> Option<f64> {
+        let start = self.values.len().saturating_sub(columns as usize);
+        mean(self.values.range(start..).map(|v| v.to_f64()))
+    }
+
+    fn formatted_len(&self, value: Option<f64>, buffer: &mut [u8]) -> usize {
+        self.format_displayed(value, buffer).map(|text| text.chars().count()).unwrap_or(0)
+    }
+
+    /// Empty without values, `-` when the displayed value is a gap, `None` if it can not be written.
+    fn format_displayed<'a>(&self, value: Option<f64>, buffer: &'a mut [u8]) -> Option<&'a str> {
+        match value {
             None => Some(""),
             Some(value) if value.is_finite() => self.number_format.write_float(value, buffer),
             Some(_) => Some(GAP_TEXT),
@@ -310,12 +409,10 @@ where
         let mut plot_width = size.width;
         if self.flags.contains(Flags::ShowValue) {
             let mut buffer = [0u8; VALUE_BUFFER_SIZE];
-            if let Some(text) = self.value_text(&mut buffer) {
+            if let Some((text, columns)) = self.value_layout(size.width, &mut buffer) {
+                plot_width = columns;
                 let text_width = text.chars().count();
-                if let Some(width) = plot_width_with_text(size.width, self.value_width, text_width) {
-                    plot_width = width;
-                    surface.write_string(size.width as i32 - text_width as i32, 0, text, text_attr, false);
-                }
+                surface.write_string(size.width as i32 - text_width as i32, 0, text, text_attr, false);
             }
         }
 
