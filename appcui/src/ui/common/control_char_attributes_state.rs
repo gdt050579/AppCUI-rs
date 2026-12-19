@@ -12,6 +12,7 @@ pub struct ControlCharAttributesState {
     pub pressed_or_selected: CharAttribute,
 }
 impl ControlCharAttributesState {
+    /// Get the character attribute for the control based on the control's state (if it is enabled, focused, hovered, or pressed/selected).
     #[inline(always)]
     pub fn attr_from_state(&self, enabled: bool, focused: bool, hovered: bool, pressed_or_selected: bool) -> CharAttribute {
         match () {
@@ -22,6 +23,7 @@ impl ControlCharAttributesState {
             _ => self.normal,
         }
     }
+    /// Get the character attribute for the control based on the control's state.
     #[inline(always)]
     pub fn attr(&self, control: &ControlBase, pressed_or_selected: bool) -> CharAttribute {
         self.attr_from_state(control.is_enabled(), control.has_focus(), control.is_mouse_over(), pressed_or_selected)
