@@ -201,11 +201,10 @@ impl Button {
         let enabled = self.is_enabled();
         let focus = self.has_focus();
         let col_text = self.state_to_attr(theme.button.framed.text, enabled, focus);
-        let col_margin = self.state_to_attr(theme.border, enabled, focus);
+        let col_margin = self.state_to_attr(theme.button.framed.border, enabled, focus);
         let w = self.size().width;
-        let x = (w / 2) as i32 + if self.pressed { 1 } else { 0 };
         let mut format = TextFormatBuilder::new()
-            .position(x, 1)
+            .position((w / 2) as i32, 1)
             .attribute(col_text)
             .align(TextAlignment::Center)
             .chars_count(self.caption.chars_count() as u16)
