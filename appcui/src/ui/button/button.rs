@@ -52,7 +52,7 @@ impl Button {
         let (min_w, min_h) = match self.button_type {
             Type::Normal => (4, 2),
             Type::Flat => (3, 1),
-            Type::Raised | Type::Border => (5, 3),
+            Type::Raised | Type::Border | Type::RoundBorder | Type::ThickBorder => (5, 3),
         };
         self.set_size_bounds(min_w, min_h, u16::MAX, min_h);
     }
@@ -222,6 +222,8 @@ impl OnPaint for Button {
             Type::Flat => self.paint_flat(surface, theme),
             Type::Raised => self.paint_raised(surface, theme),
             Type::Border => self.paint_margin(surface, theme, LineType::Single),
+            Type::RoundBorder => self.paint_margin(surface, theme, LineType::SingleRound),
+            Type::ThickBorder => self.paint_margin(surface, theme, LineType::SingleThick),
         }
     }
 }

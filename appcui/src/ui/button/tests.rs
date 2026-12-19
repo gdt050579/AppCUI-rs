@@ -414,3 +414,53 @@ fn check_border_button() {
         w
     }).run().unwrap();
 }
+
+#[test]
+fn check_round_border_button() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')   
+        Screen.Assert(0xD35E9857C6F6919C)
+        Mouse.Move(18,3)
+        Screen.Paint('2. Hovered state')
+        Screen.Assert(0x8DF9A4F938F429C7)
+        Mouse.Press(18,3,left)
+        Screen.Paint('3. Pressed state over Start Button')
+        Screen.Assert(0xB7325AF7EE702A20)
+        Mouse.Release(18,3,left)
+        Screen.Paint('4. After releasing the mouse button')
+        Screen.Assert(0x31965E5A7E9949C4)
+    ";
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = Window::new("Macro Test", layout!("a:c,w:40,h:10"), window::Flags::None);
+        w.add(button!("&Start,x:2,y:1,w:15,type:roundborder"));
+        w.add(button!("Disabled,x:20,y:1,w:15,enable:false,type:roundborder"));
+        w.add(button!("Se&cond,x:2,y:4,w:15,type:roundborder"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_thick_border_button() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')   
+        Screen.Assert(0x59EC230F18C61C8)
+        Mouse.Move(18,3)
+        Screen.Paint('2. Hovered state')
+        Screen.Assert(0x9CE38E9549A20A7B)
+        Mouse.Press(18,3,left)
+        Screen.Paint('3. Pressed state over Start Button')
+        Screen.Assert(0x165995049C11BD1C)
+        Mouse.Release(18,3,left)
+        Screen.Paint('4. After releasing the mouse button')
+        Screen.Assert(0xBC227784CFFDE608)
+    ";
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = Window::new("Macro Test", layout!("a:c,w:40,h:10"), window::Flags::None);
+        w.add(button!("&Start,x:2,y:1,w:15,type:thickborder"));
+        w.add(button!("Disabled,x:20,y:1,w:15,enable:false,type:thickborder"));
+        w.add(button!("Se&cond,x:2,y:4,w:15,type:thickborder"));
+        w
+    }).run().unwrap();
+}

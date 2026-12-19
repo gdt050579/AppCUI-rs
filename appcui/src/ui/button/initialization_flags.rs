@@ -13,5 +13,10 @@ pub enum Type {
     Flat,
     /// Button with a more pronounced raised border.
     Raised,
+    /// Button with a border.
     Border,
+    /// Button with a Round border
+    RoundBorder,
+    /// Button with a thick border.
+    ThickBorder,
 }
