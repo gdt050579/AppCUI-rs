@@ -74,6 +74,8 @@ Mouse cursor can be used to select the text. Additionally, a double click over t
 
 ## Example
 
+Run `cargo run --example pathfinder` from the repository root. Type a path or use `Up` and `Down` to choose a suggestion, then press `Enter` to show the selected path in the label.
+
 The following code creates multiple path finders with both unicode and regular text.
 
 ```rs
