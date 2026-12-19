@@ -52,7 +52,7 @@ impl Button {
         let (min_w, min_h) = match self.button_type {
             Type::Normal => (4, 2),
             Type::Flat => (3, 1),
-            Type::Raised => (5, 3),
+            Type::Raised | Type::Border => (5, 3),
         };
         self.set_size_bounds(min_w, min_h, u16::MAX, min_h);
     }
@@ -75,6 +75,15 @@ impl Button {
         self.caption.text()
     }
 
+    fn state_to_attr(&self, state_attr: ControlCharAttributesState, enabled: bool, focus: bool) -> CharAttribute {
+        match () {
+            _ if !enabled => state_attr.inactive,
+            _ if self.pressed => state_attr.pressed_or_selected,
+            _ if focus => state_attr.focused,
+            _ if self.is_mouse_over() => state_attr.hovered,
+            _ => state_attr.normal,
+        }
+    }
     fn paint_normal(&self, surface: &mut Surface, theme: &Theme) {
         let col_text = match () {
             _ if !self.is_enabled() => theme.button.regular.text.inactive,
@@ -157,13 +166,7 @@ impl Button {
     fn paint_raised(&self, surface: &mut Surface, theme: &Theme) {
         let enabled = self.is_enabled();
         let focus = self.has_focus();
-        let col_text = match () {
-            _ if !enabled => theme.button.bevel.text.inactive,
-            _ if self.pressed => theme.button.bevel.text.pressed_or_selected,
-            _ if focus => theme.button.bevel.text.focused,
-            _ if self.is_mouse_over() => theme.button.bevel.text.hovered,
-            _ => theme.button.bevel.text.normal,
-        };
+        let col_text = self.state_to_attr(theme.button.bevel.text, enabled, focus);
         let w = self.size().width;
         let x = (w / 2) as i32 + if self.pressed { 1 } else { 0 };
         let mut format = TextFormatBuilder::new()
@@ -176,13 +179,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                match () {
-                    _ if !enabled => theme.button.bevel.hotkey.inactive,
-                    _ if self.pressed => theme.button.bevel.hotkey.pressed_or_selected,
-                    _ if focus => theme.button.bevel.hotkey.focused,
-                    _ if self.is_mouse_over() => theme.button.bevel.hotkey.hovered,
-                    _ => theme.button.bevel.hotkey.normal,
-                },
+                self.state_to_attr(theme.button.bevel.hotkey, enabled, focus),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }
@@ -200,6 +197,32 @@ impl Button {
             surface.draw_rect(r, LineType::SingleRound, theme.button.bevel.text.inactive);
         }
     }
+    fn paint_margin (&self, surface: &mut Surface, theme: &Theme, line_type: LineType) {
+        let enabled = self.is_enabled();
+        let focus = self.has_focus();
+        let col_text = self.state_to_attr(theme.button.bevel.text, enabled, focus);
+        let col_margin = self.state_to_attr(theme.border, enabled, focus);
+        let w = self.size().width;
+        let x = (w / 2) as i32 + if self.pressed { 1 } else { 0 };
+        let mut format = TextFormatBuilder::new()
+            .position(x, 1)
+            .attribute(col_text)
+            .align(TextAlignment::Center)
+            .chars_count(self.caption.chars_count() as u16)
+            .wrap_type(WrapType::SingleLineWrap((w as u16).saturating_sub(2)))
+            .build();
+
+        if self.caption.has_hotkey() {
+            format.set_hotkey(
+                self.state_to_attr(theme.button.bevel.hotkey, enabled, focus),
+                self.caption.hotkey_pos().unwrap() as u32,
+            );
+        }
+        surface.write_text(self.caption.text(), &format);
+        let r = Rect::with_point_and_size(Point::ORIGIN, self.size());
+        surface.draw_rect(r, line_type, col_margin);
+        
+    }    
 }
 impl OnDefaultAction for Button {
     fn on_default_action(&mut self) {
@@ -228,6 +251,7 @@ impl OnPaint for Button {
             Type::Normal => self.paint_normal(surface, theme),
             Type::Flat => self.paint_flat(surface, theme),
             Type::Raised => self.paint_raised(surface, theme),
+            Type::Border => self.paint_margin(surface, theme, LineType::Single),
         }
     }
 }
