@@ -234,7 +234,7 @@ fn add_text(tab: &mut Tab, index: u32) {
     tab.add(index, label!("'Text field',x:1,y:1, w: 20"));
     tab.add(index, textfield!("'This is a text',x:20,y:1,w:45"));
     tab.add(index, label!("'Rich text field',x:1,y:3, w: 20"));
-    tab.add(index, richtextfield!("'SELECT * FROM db WHERE name=100',x:20,y:3,w:45, parser: rtf_parser"));
+    tab.add(index, richtextfield!("'SELECT * FROM db WHERE name=100',x:20,y:3,w:45, parser: rtf_parser, flags: KeepParserColors"));
     tab.add(index, label!("'Password field',x:1,y:5, w: 20"));
     tab.add(index, password!("pass:'1234',x:20,y:5,w:45"));
     tab.add(index, label!("'Key selector',x:1,y:7, w: 20"));
