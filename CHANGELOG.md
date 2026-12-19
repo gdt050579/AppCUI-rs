@@ -10,6 +10,7 @@ screenshots and the full notes.
 ### Added
 - update Basic controls example with new controls: HSlider, Rating and new type of buttons
 - Update the Button control with 3 new types: Border, RoundBorder and ThickBorder
+- **RichTextField**: `KeepParserColors` keeps parser colors when the field is not focused. Hover and disabled states still use the theme colors.
 
 ## [0.5.15] - 2026-12-18
 

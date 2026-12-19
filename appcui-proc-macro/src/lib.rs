@@ -1978,6 +1978,7 @@ pub fn markdown_composer(input: TokenStream) -> TokenStream {
 ///   - **ProcessEnter** - the richtextfield will process the Enter key
 ///   - **ReadOnly** - the richtextfield is read-only
 ///   - **DisableAutoSelectOnFocus** - the text will not be selected when the richtextfield receives focus
+///   - **KeepParserColors** - parser colors stay visible when the richtextfield is not focused
 /// * position attributes: `x` and `y`
 /// * size attributes: `width` or `w` (alias), `height` or `h` (alias)
 /// * margin attributes: `left` or `l` (alias), `right` or `r` (alias), `top` or `t` (alias), `bottom` or `b` (alias)

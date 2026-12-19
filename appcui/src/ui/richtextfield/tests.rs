@@ -669,6 +669,52 @@ fn check_parser_markdown_like_after_edit() {
         w
     }).run().unwrap();
 }
+
+#[test]
+fn check_keep_parser_colors() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Second field focused+selected; first unfocused without flag has no parser colors')
+        Screen.Assert(0xC588DD1F8F8432A8)
+        Cursor.Assert(39,5)
+        Keyboard.Press(Right)
+        Screen.Paint('2. Second focused: parser colors visible; first still uncolored')
+        Screen.Assert(0xC564D0600C0E72BC)
+        Cursor.Assert(39,5)
+        Keyboard.Press(Tab)
+        Screen.Paint('3. First focused+selected; second unfocused keeps parser colors')
+        Screen.Assert(0xF0E2651CFD1A97A8)
+        Cursor.Assert(39,3)
+        Keyboard.Press(Right)
+        Screen.Paint('4. First focused: parser colors visible; second still keeps parser colors')
+        Screen.Assert(0xFB740F865CC0EAFC)
+        Cursor.Assert(39,3)
+        Mouse.Move(30,5)
+        Screen.Paint('5. Hover unfocused KeepParserColors field: hover hides parser colors')
+        Screen.Assert(0x6D3819ADB0757FC4)
+        Mouse.Move(1,1)
+        Screen.Paint('6. Mouse leaves: unfocused KeepParserColors field shows parser colors again')
+        Screen.Assert(0xFB740F865CC0EAFC)
+        Keyboard.Press(Tab)
+        Screen.Paint('7. Second focused+selected; first unfocused loses parser colors')
+        Screen.Assert(0xC588DD1F8F8432A8)
+        Cursor.Assert(39,5)
+        Mouse.Move(30,3)
+        Screen.Paint('8. Hover first unfocused field: theme hover colors, no parser colors')
+        Screen.Assert(0x303B0E7777F93E88)
+    ";
+    App::new().size(Size::new(60, 11)).debug_script(script).window(|| {
+        let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
+        w.add(richtextfield!(
+            "'A `code` and **bold** demo',x:1,y:1,w:36,h:1,parser:markdown_like_colors_for_tests"
+        ));
+        w.add(richtextfield!(
+            "'A `code` and **bold** demo',x:1,y:3,w:36,h:1,parser:markdown_like_colors_for_tests,flags: KeepParserColors"
+        ));
+        w
+    }).run().unwrap();
+}
+
 #[test]
 fn check_write_multiline_text() {
     let script = "

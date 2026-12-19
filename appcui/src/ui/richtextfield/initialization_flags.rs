@@ -1,7 +1,7 @@
 use EnumBitFlags::EnumBitFlags;
 
 #[EnumBitFlags(bits=8)]
-/// Initialization flags for a [`struct@super::TextField`].
+/// Initialization flags for a [`struct@super::RichTextField`].
 ///
 /// Combine values with `|`. `Flags::None` is an editable field that selects all
 /// text on focus and lets Enter move to the next control.

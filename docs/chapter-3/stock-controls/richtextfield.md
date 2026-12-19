@@ -36,20 +36,22 @@ Or via macro:
 ```rs
 let rtx1 = richtextfield!("text='some text',x:10,y:5,w:20");
 let rtx2 = richtextfield!("'some text',x:10,y:5,w:20,parser:my_parser");
+let rtx3 = richtextfield!("'some text',x:10,y:7,w:20,parser:my_parser,flags: KeepParserColors");
 ```
 
 A `RichTextField` supports all common parameters (see [Instantiate via Macros](../instantiate_via_macros.md)). Besides them, the following named parameters are also accepted:
 
-| Parameter name      | Type     | Positional parameter                 | Purpose                                                                 |
-| ------------------- | -------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| `text` or `caption` | String   | **Yes** (first positional parameter) | Initial text content. If omitted, an empty text is used.                |
-| `flags`             | List     | **No**                               | Initialization flags controlling read-only mode and Enter processing.   |
-| `parser`            | Function | **No**                               | Parser callback (`fn(&mut AttributeText, &Theme)`) applied after edits. |
+| Parameter name      | Type     | Positional parameter                 | Purpose                                                                              |
+| ------------------- | -------- | ------------------------------------ | ------------------------------------------------------------------------------------ |
+| `text` or `caption` | String   | **Yes** (first positional parameter) | Initial text content. If omitted, an empty text is used.                             |
+| `flags`             | List     | **No**                               | Initialization flags controlling read-only mode, Enter processing and parser colors. |
+| `parser`            | Function | **No**                               | Parser callback (`fn(&mut AttributeText, &Theme)`) applied after edits.              |
 
 A rich text field supports the following initialization flags:
 - `richtextfield::Flags::Readonly` or `Readonly` (macro) - allows viewing/selecting/copying but prevents text edits.
 - `richtextfield::Flags::ProcessEnter` or `ProcessEnter` (macro) - captures `Enter` and triggers `RichTextFieldEvents::on_validate(...)`.
 - `richtextfield::Flags::DisableAutoSelectOnFocus` or `DisableAutoSelectOnFocus` (macro) - disables auto-select-all when focus is received.
+- `richtextfield::Flags::KeepParserColors` or `KeepParserColors` (macro) - keeps parser colors when the field is not focused. Hover and disabled states still use the theme colors.
 
 ## Events
 
