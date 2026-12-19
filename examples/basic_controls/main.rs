@@ -1,4 +1,4 @@
-use appcui::prelude::*;
+use appcui::{prelude::*, ui::richtextfield::AttributeText};
 
 struct MyObject {
     name: String,
@@ -203,12 +203,28 @@ fn add_selectors(tab: &mut Tab, index: u32) {
     tab.add(index, numericselector!("type:u32,value:5,min:1,max:100,x:25,y:15,w:30"));
 
     tab.add(index, label!("'Horizontal Slider',x:1,y:17, w: 20"));
-    tab.add(index, hslider!("class: i32, min:0,max:100,step: 10,x:25,y:17,w:30, type: Ruler, flags: ShowValue"));
+    tab.add(
+        index,
+        hslider!("class: i32, min:0,max:100,step: 10,x:25,y:17,w:30, type: Ruler, flags: ShowValue"),
+    );
 
     tab.add(index, label!("'Rating',x:1,y:19, w: 20"));
     tab.add(index, rating!("value:3,x:25,y:19,w:30, flags:Spaced, max: 5"));
 }
 
+
+fn rtf_parser(at: &mut AttributeText, _: &Theme) {
+    // SELECT * FROM db WHERE name=100
+    // 0123456789012345678901234567890
+    at.set_range_attr(0, 6, charattr!("W,black")); // SELECT
+    at.set_range_attr(7, 8, charattr!("gray,black")); // *
+    at.set_range_attr(9, 13, charattr!("W,black")); // FROM
+    at.set_range_attr(14, 16, charattr!("dg,black")); // DB
+    at.set_range_attr(17, 22, charattr!("W,black")); // WHERE
+    at.set_range_attr(23, 27, charattr!("aqua,black")); // NAME
+    at.set_range_attr(27, 28, charattr!("gray,black")); // =
+    at.set_range_attr(28, 31, charattr!("pink,black")); // 100
+}
 fn add_text(tab: &mut Tab, index: u32) {
     add_description(
         tab,
@@ -216,13 +232,15 @@ fn add_text(tab: &mut Tab, index: u32) {
         "These controls allow you to insert text in different formats (regular, passwords, numbers, etc)",
     );
     tab.add(index, label!("'Text field',x:1,y:1, w: 20"));
-    tab.add(index, textfield!("'This is a text',x:25,y:1,w:30"));
-    tab.add(index, label!("'Password field',x:1,y:3, w: 20"));
-    tab.add(index, password!("pass:'1234',x:25,y:3,w:30"));
-    tab.add(index, label!("'Key selector',x:1,y:5, w: 20"));
-    tab.add(index, keyselector!("Ctrl+Alt+Shift+F1,x:25,y:5,w:30"));
-    tab.add(index, label!("'Text Area\nEditor',x:1,y:7, w: 20, h:2"));
-    let mut ta = textarea!("x:25,y:7,w:30,h:7,flags: ShowLineNumber");
+    tab.add(index, textfield!("'This is a text',x:20,y:1,w:45"));
+    tab.add(index, label!("'Rich text field',x:1,y:3, w: 20"));
+    tab.add(index, richtextfield!("'SELECT * FROM db WHERE name=100',x:20,y:3,w:45, parser: rtf_parser"));
+    tab.add(index, label!("'Password field',x:1,y:5, w: 20"));
+    tab.add(index, password!("pass:'1234',x:20,y:5,w:45"));
+    tab.add(index, label!("'Key selector',x:1,y:7, w: 20"));
+    tab.add(index, keyselector!("Ctrl+Alt+Shift+F1,x:20,y:7,w:45"));
+    tab.add(index, label!("'Text Area\nEditor',x:1,y:9, w: 20, h:2"));
+    let mut ta = textarea!("x:20,y:9,w:45,h:7,flags: ShowLineNumber");
     ta.set_text(
         r#"Multi line support:
 
@@ -262,9 +280,11 @@ fn add_containers(tab: &mut Tab, index: u32) {
     tab.add(index, p);
 }
 
-fn main() -> Result<(), appcui::system::Error> {
-    App::main_window(|| {
-        let mut w = MainWindow::new();
+#[MainWindow()]
+struct MyWin {}
+impl MyWin {
+    fn new() -> Self {
+        let mut w = Self { base: MainWindow::new() };
         let mut t = tab!("d:f, tabs:[Buttons,CheckBoxes,RadioBoxes,Selectors,Text,Containers], type: OnLeft");
         add_buttons(&mut t, 0);
         add_checkboxes(&mut t, 1);
@@ -274,7 +294,9 @@ fn main() -> Result<(), appcui::system::Error> {
         add_containers(&mut t, 5);
         w.add(t);
         w
-    })
-    .size(Size::new(120, 30))
-    .run()
+    }
+}
+
+fn main() -> Result<(), appcui::system::Error> {
+    App::main_window(MyWin::new).size(Size::new(120, 30)).run()
 }
