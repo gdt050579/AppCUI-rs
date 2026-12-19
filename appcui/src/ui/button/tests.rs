@@ -393,18 +393,18 @@ fn check_raised_button() {
 #[test]
 fn check_border_button() {
     let script = "
-        { screen.visible = true, assert.policy = ignore }
+        { screen.visible = false }
         Screen.Paint('1. Initial state')   
-        Screen.Assert(0x522A7B233FE38A54)
+        Screen.Assert(0x849222782EB13500)
         Mouse.Move(18,3)
         Screen.Paint('2. Hovered state')
-        Screen.Assert(0xE2C043377D5CA9B3)
+        Screen.Assert(0x8FBFD3761C42AE9B)
         Mouse.Press(18,3,left)
         Screen.Paint('3. Pressed state over Start Button')
-        Screen.Assert(0x7059009FC50069BC)
+        Screen.Assert(0x321A60DAE4DDCB4)
         Mouse.Release(18,3,left)
         Screen.Paint('4. After releasing the mouse button')
-        Screen.Assert(0x5DE594D5A07A8BDC)
+        Screen.Assert(0x54E3C47A1903DA38)
     ";
     App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
         let mut w = Window::new("Macro Test", layout!("a:c,w:40,h:10"), window::Flags::None);
