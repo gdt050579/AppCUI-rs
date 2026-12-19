@@ -204,7 +204,7 @@ impl Panel {
         let r = Rect::with_point_and_size(Point::ORIGIN, sz);
         surface.clear(Character::with_char(' '));
         if enabled {
-            surface.draw_bevel_rect(r, line_type, theme.button.bevel.dark_margin, theme.button.bevel.light_margin, raised);
+            surface.draw_bevel_rect(r, line_type, theme.button.framed.dark_margin, theme.button.framed.light_margin, raised);
         } else {
             surface.draw_rect(r, line_type, attr);
         }

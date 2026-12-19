@@ -166,7 +166,7 @@ impl Button {
     fn paint_raised(&self, surface: &mut Surface, theme: &Theme) {
         let enabled = self.is_enabled();
         let focus = self.has_focus();
-        let col_text = self.state_to_attr(theme.button.bevel.text, enabled, focus);
+        let col_text = self.state_to_attr(theme.button.framed.text, enabled, focus);
         let w = self.size().width;
         let x = (w / 2) as i32 + if self.pressed { 1 } else { 0 };
         let mut format = TextFormatBuilder::new()
@@ -179,7 +179,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                self.state_to_attr(theme.button.bevel.hotkey, enabled, focus),
+                self.state_to_attr(theme.button.framed.hotkey, enabled, focus),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }
@@ -189,18 +189,18 @@ impl Button {
             surface.draw_bevel_rect(
                 r,
                 LineType::SingleRound,
-                theme.button.bevel.dark_margin,
-                theme.button.bevel.light_margin,
+                theme.button.framed.dark_margin,
+                theme.button.framed.light_margin,
                 !self.pressed,
             );
         } else {
-            surface.draw_rect(r, LineType::SingleRound, theme.button.bevel.text.inactive);
+            surface.draw_rect(r, LineType::SingleRound, theme.button.framed.text.inactive);
         }
     }
     fn paint_margin (&self, surface: &mut Surface, theme: &Theme, line_type: LineType) {
         let enabled = self.is_enabled();
         let focus = self.has_focus();
-        let col_text = self.state_to_attr(theme.button.bevel.text, enabled, focus);
+        let col_text = self.state_to_attr(theme.button.framed.text, enabled, focus);
         let col_margin = self.state_to_attr(theme.border, enabled, focus);
         let w = self.size().width;
         let x = (w / 2) as i32 + if self.pressed { 1 } else { 0 };
@@ -214,7 +214,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                self.state_to_attr(theme.button.bevel.hotkey, enabled, focus),
+                self.state_to_attr(theme.button.framed.hotkey, enabled, focus),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }

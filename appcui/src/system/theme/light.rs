@@ -76,11 +76,12 @@ pub(crate) fn new() -> Theme {
                 hotkey: controlattr!("magenta,silver", "dr,gray", "magenta,y", "gray,black", "dr,olive"),
                 shadow: charattr!("black"),
             },
-            bevel: BevelButtonTheme {
+            framed: FrameButtonTheme {
                 text: controlattr!("black,gray", "black,w", "black,y", "gray,black", "black,olive"),
                 hotkey: controlattr!("black,gray", "black,w", "black,y", "gray,black", "black,olive"),
                 dark_margin: charattr!("black"),
                 light_margin: charattr!("white"),
+                border: controlattr!("black,gray", "black,w", "black,y", "gray,black", "black,olive"),
             },
         },
         tab: TabTheme {
