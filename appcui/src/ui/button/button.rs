@@ -75,22 +75,8 @@ impl Button {
         self.caption.text()
     }
 
-    fn state_to_attr(&self, state_attr: ControlCharAttributesState, enabled: bool, focus: bool) -> CharAttribute {
-        match () {
-            _ if !enabled => state_attr.inactive,
-            _ if self.pressed => state_attr.pressed_or_selected,
-            _ if focus => state_attr.focused,
-            _ if self.is_mouse_over() => state_attr.hovered,
-            _ => state_attr.normal,
-        }
-    }
     fn paint_normal(&self, surface: &mut Surface, theme: &Theme) {
-        let col_text = match () {
-            _ if !self.is_enabled() => theme.button.regular.text.inactive,
-            _ if self.has_focus() => theme.button.regular.text.focused,
-            _ if self.is_mouse_over() => theme.button.regular.text.hovered,
-            _ => theme.button.regular.text.normal,
-        };
+        let col_text = theme.button.regular.text.attr(self, false);
         let w = self.size().width.saturating_sub(1);
         let x = (w / 2) as i32;
         let mut format = TextFormatBuilder::new()
@@ -103,12 +89,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                match () {
-                    _ if !self.is_enabled() => theme.button.regular.hotkey.inactive,
-                    _ if self.has_focus() => theme.button.regular.hotkey.focused,
-                    _ if self.is_mouse_over() => theme.button.regular.hotkey.hovered,
-                    _ => theme.button.regular.hotkey.normal,
-                },
+                theme.button.regular.hotkey.attr(self, false),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }
@@ -133,12 +114,7 @@ impl Button {
         }
     }
     fn paint_flat(&self, surface: &mut Surface, theme: &Theme) {
-        let col_text = match () {
-            _ if !self.is_enabled() => theme.button.regular.text.inactive,
-            _ if self.has_focus() => theme.button.regular.text.focused,
-            _ if self.is_mouse_over() => theme.button.regular.text.hovered,
-            _ => theme.button.regular.text.normal,
-        };
+        let col_text = theme.button.regular.text.attr(self, false);
         let w = self.size().width;
         let x = (w / 2) as i32;
         let mut format = TextFormatBuilder::new()
@@ -151,12 +127,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                match () {
-                    _ if !self.is_enabled() => theme.button.regular.hotkey.inactive,
-                    _ if self.has_focus() => theme.button.regular.hotkey.focused,
-                    _ if self.is_mouse_over() => theme.button.regular.hotkey.hovered,
-                    _ => theme.button.regular.hotkey.normal,
-                },
+                theme.button.regular.hotkey.attr(self, false),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }
@@ -166,7 +137,7 @@ impl Button {
     fn paint_raised(&self, surface: &mut Surface, theme: &Theme) {
         let enabled = self.is_enabled();
         let focus = self.has_focus();
-        let col_text = self.state_to_attr(theme.button.framed.text, enabled, focus);
+        let col_text = theme.button.framed.text.attr_from_state(enabled, focus, self.is_mouse_over(), self.pressed);
         let w = self.size().width;
         let x = (w / 2) as i32 + if self.pressed { 1 } else { 0 };
         let mut format = TextFormatBuilder::new()
@@ -179,7 +150,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                self.state_to_attr(theme.button.framed.hotkey, enabled, focus),
+                theme.button.framed.hotkey.attr_from_state(enabled, focus, self.is_mouse_over(), self.pressed),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }
@@ -200,8 +171,8 @@ impl Button {
     fn paint_margin (&self, surface: &mut Surface, theme: &Theme, line_type: LineType) {
         let enabled = self.is_enabled();
         let focus = self.has_focus();
-        let col_text = self.state_to_attr(theme.button.framed.text, enabled, focus);
-        let col_margin = self.state_to_attr(theme.button.framed.border, enabled, focus);
+        let col_text = theme.button.framed.text.attr_from_state(enabled, focus, self.is_mouse_over(), self.pressed);
+        let col_margin = theme.button.framed.border.attr_from_state(enabled, focus, self.is_mouse_over(), self.pressed);
         let w = self.size().width;
         let mut format = TextFormatBuilder::new()
             .position((w / 2) as i32, 1)
@@ -213,7 +184,7 @@ impl Button {
 
         if self.caption.has_hotkey() {
             format.set_hotkey(
-                self.state_to_attr(theme.button.framed.hotkey, enabled, focus),
+                theme.button.framed.hotkey.attr_from_state(enabled, focus, self.is_mouse_over(), self.pressed),
                 self.caption.hotkey_pos().unwrap() as u32,
             );
         }
