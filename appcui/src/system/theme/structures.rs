@@ -136,7 +136,7 @@ pub struct RegularButtonTheme {
 }
 /// Colors for a beveled button.
 #[derive(Default)]
-pub struct BevelButtonTheme {
+pub struct FrameButtonTheme {
     /// Button caption.
     pub text: ControlCharAttributesState,
     /// Hotkey character in the caption.
@@ -145,6 +145,8 @@ pub struct BevelButtonTheme {
     pub dark_margin: CharAttribute,
     /// Light edge of the bevel.
     pub light_margin: CharAttribute,
+    /// Border color.
+    pub border: ControlCharAttributesState,
 }
 
 /// Colors for all button styles.
@@ -152,8 +154,8 @@ pub struct BevelButtonTheme {
 pub struct ButtonTheme {
     /// Standard shadowed button.
     pub regular: RegularButtonTheme,
-    /// Beveled button.
-    pub bevel: BevelButtonTheme,
+    /// Beveled or bordered button.
+    pub framed: FrameButtonTheme,
 }
 /// Colors for tab headers.
 #[derive(Default)]

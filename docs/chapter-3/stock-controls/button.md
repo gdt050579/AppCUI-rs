@@ -25,13 +25,24 @@ A button supports all common parameters (as they are described in [Instantiate v
 | `type`                        | String | **No**                              | Button type                            |
 
 A button supports the following initialization types:
+* `button::Type::Normal` or `normal` (for macro initialization) - this is the default type. It draws the themed 3D button with a drop shadow. `Button::new` and `button!` without a `type` parameter use this style.
 * `button::Type::Flat` or `flat` (for macro initialization) - this will hide the shadow of the button making it flat.
+* `button::Type::Raised` or `raised` (for macro initialization) - this draws a 3-row button with a raised bevel and rounded corners. When the button is pressed, the caption shifts one character to the right.
+* `button::Type::Border` or `border` (for macro initialization) - this draws a 3-row button surrounded by a single-line rectangular border.
+* `button::Type::RoundBorder` or `roundborder` (for macro initialization) - this draws a 3-row button surrounded by a single-line border with rounded corners.
+* `button::Type::ThickBorder` or `thickborder` (for macro initialization) - this draws a 3-row button surrounded by a thick single-line border.
+
+`Raised`, `Border`, `RoundBorder` and `ThickBorder` buttons need a height of 3. `Normal` uses a height of 2, and `Flat` uses a height of 1.
 
 Some examples that uses these paramateres:
 ```rs
 let disabled_button = button!("caption=&Disabled,x:10,y:5,w:15,enable=false");
 let hidden_button = button!("text='&Hidden',x=9,y:1,align:center,w:9,visible=false");
 let flat_button = button!("&flat,x:1,y:1,w:10,type:flat");
+let raised_button = button!("&Raised,x:1,y:3,w:12,type:raised");
+let border_button = button!("&Border,x:1,y:7,w:12,type:border");
+let round_button = button!("&Round,x:14,y:7,w:12,type:roundborder");
+let thick_button = button!("&Thick,x:27,y:7,w:12,type:thickborder");
 ```
 
 ## Events

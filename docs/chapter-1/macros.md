@@ -106,12 +106,12 @@ error: proc macro panicked
   |
   = help: message:
           Error: Unknwon enum variant: Round !
-          Available variants are: Flat, Normal, Raised
+          Available variants are: Border, Flat, Normal, Raised, RoundBorder, ThickBorder
           Code : c, w:10, h:1, type: Round
                :                     ^^^^^
 ```
 
-`Round` is not a button type. The variants that are accepted are `Flat`, `Normal`, and `Raised`, and the carets sit on `Round`. Write `type: Flat` (or `Normal`, or `Raised`). The word `Unknwon` is the spelling the macro prints.
+`Round` is not a button type. The variants that are accepted are `Border`, `Flat`, `Normal`, `Raised`, `RoundBorder`, and `ThickBorder`, and the carets sit on `Round`. Write `type: Flat` (or `Normal`, `Raised`, `Border`, `RoundBorder`, or `ThickBorder`). The word `Unknwon` is the spelling the macro prints.
 
 The same shape shows up for a bad flag, an unknown parameter name, or a layout key. When `Error:` names the value and lists the legal ones, edit the string. The next two sections are for the other kind of failure: the message talks about a field or a trait the macro added, and the parameter string itself is fine.
 

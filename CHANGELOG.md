@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Untracked]
+
+### Added
+- update Basic controls example with new controls: HSlider, Rating and new type of buttons
+- Update the Button control with 3 new types: Border, RoundBorder and ThickBorder
+
 ## [0.5.15] - 2026-12-18
 
 ### Added

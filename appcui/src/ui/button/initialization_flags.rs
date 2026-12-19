@@ -12,5 +12,11 @@ pub enum Type {
     /// Caption-only button without a 3D border, for example `  OK  `.
     Flat,
     /// Button with a more pronounced raised border.
-    Raised
+    Raised,
+    /// Button with a border.
+    Border,
+    /// Button with a Round border
+    RoundBorder,
+    /// Button with a thick border.
+    ThickBorder,
 }
