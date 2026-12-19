@@ -1,10 +1,12 @@
 use super::attribute_text::AttributeText;
+use super::Flags;
 use super::undo::{LastAction, UndoEntry, UndoOp, MAX_UNDO_DEPTH};
 use crate::prelude::*;
 use crate::ui::common::{ControlEvent, ControlEventData};
 use crate::ui::textfield::selection::Selection;
 use crate::ui::textfield::events::{EventData, TextFieldEventsType};
-use crate::ui::textfield::{CharClass, Flags};
+use crate::ui::textfield::CharClass;
+
 
 struct Cursor {
     pos: usize,
