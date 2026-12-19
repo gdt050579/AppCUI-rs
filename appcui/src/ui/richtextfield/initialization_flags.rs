@@ -12,4 +12,6 @@ pub enum Flags {
     Readonly                 = 0x0002,
     /// Do not select the entire contents when the field receives focus.
     DisableAutoSelectOnFocus = 0x0004,
+    /// Keep the colors from the parser even if the control is not focused.
+    KeepParserColors         = 0x0008,
 }

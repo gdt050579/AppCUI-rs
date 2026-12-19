@@ -634,15 +634,13 @@ impl OnResize for RichTextField {
 
 impl OnPaint for RichTextField {
     fn on_paint(&self, surface: &mut Surface, theme: &Theme) {
-        let attr = match () {
-            _ if !self.is_enabled() => theme.editor.inactive,
-            _ if self.has_focus() => theme.editor.focused,
-            _ if self.is_mouse_over() => theme.editor.hovered,
-            _ => theme.editor.normal,
-        };
+        let has_focus = self.has_focus();
+        let is_enabled = self.is_enabled();
+        let is_mouse_over = self.is_mouse_over();
+        let attr = theme.editor.attr_from_state(is_enabled, has_focus, is_mouse_over, false);
         surface.clear(Character::with_attributes(' ', attr));
-        let show_cursor = self.has_focus();
-        let use_parser = self.parser.is_some() && show_cursor;
+        let keep_parser_colors = self.flags.contains(Flags::KeepParserColors) && is_enabled && !is_mouse_over;
+        let use_parser = self.parser.is_some() && (has_focus || keep_parser_colors);
         let sz = self.size();
         let w = (sz.width - 1) as i32;
         let mut x = 1i32;
@@ -651,7 +649,7 @@ impl OnPaint for RichTextField {
         let slice_start = self.cursor.start.min(slice_end);
         for (i, ch) in self.chars[slice_start..slice_end].iter().enumerate() {
             let actual_index = slice_start + i;
-            let char_to_paint = if show_cursor && self.selection.contains(actual_index) {
+            let char_to_paint = if has_focus && self.selection.contains(actual_index) {
                 Character::with_attributes(ch.code, theme.editor.pressed_or_selected)
             } else if use_parser {
                 *ch
@@ -659,7 +657,7 @@ impl OnPaint for RichTextField {
                 Character::with_attributes(ch.code, attr)
             };
             surface.write_char(x, y, char_to_paint);
-            if show_cursor && actual_index == self.cursor.pos {
+            if has_focus && actual_index == self.cursor.pos {
                 surface.set_cursor(x, y);
             }
             x += 1;
@@ -670,7 +668,7 @@ impl OnPaint for RichTextField {
         }
         // Cursor can be exactly at the right edge of the current viewport (`slice_end`),
         // not only at end-of-text. In that case it must still be visible.
-        if show_cursor && self.cursor.pos == slice_end {
+        if has_focus && self.cursor.pos == slice_end {
             if (y == sz.height as i32) && (x == 1) {
                 surface.set_cursor(sz.width as i32 - 1, sz.height as i32 - 1);
             } else {
