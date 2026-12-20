@@ -8,4 +8,5 @@ pub enum Flags {
     ShowFoldMarkers = 0x0008,
     ShowSpaces = 0x0010,
     ShowTabs = 0x0020,
+    WrapIndent = 0x0040,
 }

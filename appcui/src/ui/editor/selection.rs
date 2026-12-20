@@ -64,8 +64,4 @@ impl Selection {
             }
         }
     }
-    #[inline(always)]
-    pub(crate) fn contains(&self, pos: usize) -> bool {
-        (pos >= self.start) && (pos < self.end)
-    }
 }

@@ -13,8 +13,9 @@ impl From<char> for CharClass {
             'A'..='Z' | 'a'..='z' | '0'..='9' | '_' => CharClass::Word,
             ' ' | '\t' | '\n' | '\r' => CharClass::Space,
             '(' | ')' | '[' | ']' | '{' | '}' => CharClass::Bracket,
-            '+' | '-' | '*' | '.' | '/' | '\\' | '!' | '=' | '&' | '|' | ':' | '@' | '%' | '^' | '~' | '<' | '>' | '?'
-            | ',' | ';' | '#' | '$' => CharClass::Operator,
+            '+' | '-' | '*' | '.' | '/' | '\\' | '!' | '=' | '&' | '|' | ':' | '@' | '%' | '^' | '~' | '<' | '>' | '?' | ',' | ';' | '#' | '$' => {
+                CharClass::Operator
+            }
             '"' | '\'' | '`' => CharClass::String,
             '\u{0080}'..=char::MAX => CharClass::Word,
             _ => CharClass::Other,

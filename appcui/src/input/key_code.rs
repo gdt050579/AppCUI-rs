@@ -397,3 +397,27 @@ impl From<u8> for KeyCode {
         }
     }
 }
+
+impl TryFrom<&str> for KeyCode {
+    type Error = String;
+
+    fn try_from(name: &str) -> Result<Self, Self::Error> {
+        let name = name.trim();
+        if name.eq_ignore_ascii_case("None") {
+            return Ok(KeyCode::None);
+        }
+        if let Some(index) = KEY_NAME.iter().skip(1).position(|n| n.eq_ignore_ascii_case(name)) {
+            return Ok(KeyCode::from((index + 1) as u8));
+        }
+        match name.to_ascii_lowercase().as_str() {
+            "return" => Ok(KeyCode::Enter),
+            "esc" => Ok(KeyCode::Escape),
+            "ins" => Ok(KeyCode::Insert),
+            "del" => Ok(KeyCode::Delete),
+            "back" => Ok(KeyCode::Backspace),
+            "pgup" => Ok(KeyCode::PageUp),
+            "pgdown" => Ok(KeyCode::PageDown),
+            _ => Err(format!("Unknown key: '{name}'")),
+        }
+    }
+}

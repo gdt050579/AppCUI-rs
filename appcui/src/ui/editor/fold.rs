@@ -39,17 +39,12 @@ impl Fold {
         self.start_line + self.count() - 1
     }
 
-    /// Fold header (`start_line`) stays visible; hidden body is `start_line + 1 ..= end_line`.
-    #[inline]
-    fn hides_line(&self, line: u32) -> bool {
-        self.is_folded() && line > self.start_line && line <= self.end_line()
-    }
-
     #[inline(always)]
     pub(super) fn is_folded(&self) -> bool {
         self.packed_count & FOLDED_BIT != 0
     }
 
+    #[cfg(test)]
     #[inline(always)]
     pub(super) fn set_folded(&mut self, folded: bool) {
         if folded {
@@ -134,24 +129,10 @@ impl NodeVec {
         }
     }
     #[inline(always)]
-    fn children_count(&self) -> usize {
-        match self {
-            NodeVec::Stack { len, .. } => *len as usize,
-            NodeVec::Heap(items) => items.len(),
-        }
-    }
-    #[inline(always)]
     fn as_slice(&self) -> &[ArenaIndex] {
         match self {
             NodeVec::Stack { ids, len } => &ids[..*len as usize],
             NodeVec::Heap(items) => items.as_slice(),
-        }
-    }
-    #[inline(always)]
-    fn index_of(&self, id: ArenaIndex) -> Option<usize> {
-        match self {
-            NodeVec::Stack { ids, .. } => ids.iter().position(|&i| i == id),
-            NodeVec::Heap(items) => items.iter().position(|&i| i == id),
         }
     }
     #[inline(always)]
@@ -270,6 +251,7 @@ impl Folds {
         true
     }
 
+    #[cfg(test)]
     pub(super) fn line_to_fold(&self, line: u32) -> Option<Fold> {
         let mut kids = self.root.as_slice();
         let mut best: Option<Fold> = None;
@@ -341,7 +323,7 @@ impl Folds {
 
     /// Iterate visible line numbers >= start_line.
     pub(super) fn visible_lines_from(&self, start_line: u32) -> VisibleLines<'_> {
-        VisibleLines::new(&self, start_line)
+        VisibleLines::new(self, start_line)
     }
     fn line_to_arena_index(&self, line: u32) -> ArenaIndex {
         if self.root.is_empty() {

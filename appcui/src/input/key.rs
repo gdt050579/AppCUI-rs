@@ -289,3 +289,30 @@ impl Display for Key {
         write!(f, "{}{}", self.modifier.name(), self.code.name())
     }
 }
+
+impl TryFrom<&str> for Key {
+    type Error = String;
+
+    fn try_from(text: &str) -> Result<Self, Self::Error> {
+        let mut key = Key::default();
+        for part in text.split('+') {
+            if let Ok(modifier) = KeyModifier::try_from(part) {
+                if key.modifier.contains(modifier) {
+                    return Err(format!("You have already added `{}` as a modifier", part.trim()));
+                }
+                key.modifier |= modifier;
+                continue;
+            }
+            let code = KeyCode::try_from(part)?;
+            if key.code != KeyCode::None {
+                return Err(format!(
+                    "You can not set two keys at the same time: '{}' and '{}'",
+                    key.code.name(),
+                    code.name()
+                ));
+            }
+            key.code = code;
+        }
+        Ok(key)
+    }
+}

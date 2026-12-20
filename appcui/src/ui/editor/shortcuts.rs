@@ -153,7 +153,7 @@ impl Shortcuts {
     pub(super) fn get(&self, command: Command) -> String {
         let mut keys: Vec<u16> = self.keys.iter().filter(|(_, c)| **c == command).map(|(k, _)| *k).collect();
         keys.sort_unstable();
-        let names: Vec<String> = keys.into_iter().map(|k| key_from_value(k).to_string()).collect();
+        let names: Vec<String> = keys.into_iter().map(|k| Key::from(k).to_string()).collect();
         names.join(" | ")
     }
 
@@ -162,30 +162,9 @@ impl Shortcuts {
     }
 }
 
-fn key_from_value(value: u16) -> Key {
-    Key::new(KeyCode::from((value & 0xFF) as u8), KeyModifier::from((value >> 8) as u8))
-}
-
 fn parse_keys(text: &str) -> Option<Vec<Key>> {
-    text.split('|').map(str::trim).filter(|k| !k.is_empty()).map(parse_key).collect()
-}
-
-fn parse_key(text: &str) -> Option<Key> {
-    let mut modifier = KeyModifier::None;
-    let mut code = None;
-    for part in text.split('+').map(str::trim) {
-        if part.eq_ignore_ascii_case("Ctrl") {
-            modifier |= KeyModifier::Ctrl;
-        } else if part.eq_ignore_ascii_case("Alt") {
-            modifier |= KeyModifier::Alt;
-        } else if part.eq_ignore_ascii_case("Shift") {
-            modifier |= KeyModifier::Shift;
-        } else if code.is_none() {
-            code = (1..64u8).map(KeyCode::from).find(|c| c.name().eq_ignore_ascii_case(part));
-            code?;
-        } else {
-            return None;
-        }
-    }
-    Some(Key::new(code?, modifier))
+    text.split('|')
+        .filter(|k| !k.trim().is_empty())
+        .map(|k| Key::try_from(k).ok().filter(|key| key.code != KeyCode::None))
+        .collect()
 }

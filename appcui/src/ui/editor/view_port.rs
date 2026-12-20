@@ -6,6 +6,7 @@ pub(super) struct ViewPort {
     size: Size,
     count: u32,
     word_wrap: bool,
+    wrap_indent: bool,
     start_visual_row: u32,
     max_columns: u32,
 }
@@ -24,6 +25,7 @@ impl ViewPort {
             size: Size::new(0, 0),
             count: 0,
             word_wrap: false,
+            wrap_indent: false,
             start_visual_row: 0,
             max_columns: 0,
         }
@@ -39,7 +41,7 @@ impl ViewPort {
             // Re-wrap any cached lines whose wrap width depends on viewport width.
             if self.word_wrap {
                 for i in 0..self.count as usize {
-                    self.lines[i].update_wrap_points(self.size.width);
+                    self.lines[i].update_wrap_points(self.size.width, self.wrap_indent);
                 }
             }
         }
@@ -56,10 +58,24 @@ impl ViewPort {
     pub(super) fn set_wrap_enabled(&mut self, enabled: bool) {
         let w = if enabled { self.size.width } else { 0 };
         for i in 0..self.count as usize {
-            self.lines[i].update_wrap_points(w);
+            self.lines[i].update_wrap_points(w, self.wrap_indent);
         }
         self.start_visual_row = 0;
         self.word_wrap = enabled;
+    }
+
+    pub(super) fn set_wrap_indent(&mut self, enabled: bool) {
+        self.wrap_indent = enabled;
+        if self.word_wrap {
+            for i in 0..self.count as usize {
+                self.lines[i].update_wrap_points(self.size.width, enabled);
+            }
+        }
+    }
+
+    #[inline(always)]
+    pub(super) fn is_wrap_indent_enabled(&self) -> bool {
+        self.wrap_indent
     }
 
     #[inline(always)]
@@ -117,16 +133,7 @@ impl ViewPort {
         let cur_count = self.count as usize;
 
         // Pass 1: find target[0] (the first visible line) and locate it in the current cache.
-        let first_target = {
-            let mut it = folds.visible_lines_from(start_line);
-            loop {
-                match it.next() {
-                    Some(ln) if ln < total_lines => break Some(ln),
-                    Some(_) => break None,
-                    None => break None,
-                }
-            }
-        };
+        let first_target = folds.visible_lines_from(start_line).next().filter(|&ln| ln < total_lines);
         let Some(first_target) = first_target else {
             self.count = 0;
             return;
@@ -160,7 +167,7 @@ impl ViewPort {
             if !reuse.contains(&slot) || line.line_number() != ln || line.is_modified() {
                 line.update(ln, doc, attr, tab_align);
                 if wrap_width > 0 {
-                    line.update_wrap_points(wrap_width);
+                    line.update_wrap_points(wrap_width, self.wrap_indent);
                 }
             }
             i += 1;
@@ -235,23 +242,12 @@ impl ViewPort {
         Some(self.lines[idx as usize].line_char_index_to_unwrapped_col(char_index))
     }
 
-    pub(super) fn unwrapped_col_to_line_char_index(&self, line_number: u32, column: u32) -> Option<LineCharIndex> {
-        let idx = self.line_number_to_index(line_number)?;
-        Some(self.lines[idx as usize].unwrapped_col_to_line_char_index(column))
-    }
-
     // --- Visual queries (cursor paint, mouse, vertical movement) ---
 
     /// Visual position of a logical char within its line (row + col_in_row).
     pub(super) fn visual_pos(&self, line_number: u32, char_index: LineCharIndex) -> Option<VisualPos> {
         let idx = self.line_number_to_index(line_number)?;
         Some(self.lines[idx as usize].line_char_index_to_visual(char_index))
-    }
-
-    /// Map a visual position within a logical line to a logical char index.
-    pub(super) fn visual_to_line_char_index(&self, line_number: u32, row_in_line: u32, col_in_row: u32) -> Option<LineCharIndex> {
-        let idx = self.line_number_to_index(line_number)?;
-        Some(self.lines[idx as usize].visual_to_line_char_index(row_in_line, col_in_row))
     }
 
     /// Iterate paintable visual rows, top-to-bottom, clipped to viewport height.

@@ -1,7 +1,8 @@
 use super::document::{EditKind, History};
-use super::shortcuts::{Command, Shortcuts};
 use super::events::*;
-use super::{CharClass, Document, Flags, Fold, Line, LineCharIndex, Selection, ViewPort};
+use super::popup::{InfoBox, ListColors, Suggestions, LIST_ROWS};
+use super::shortcuts::{Command, Shortcuts};
+use super::{CharClass, Document, Flags, Fold, Line, LineCharIndex, Selection, ViewPort, VisualRowRef};
 use crate::prelude::*;
 use crate::system::Clipboard;
 use std::time::{Duration, Instant};
@@ -76,7 +77,7 @@ pub struct Caret {
     pub pos: usize,
 }
 
-#[CustomControl(overwrite=OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal=true)]
+#[CustomControl(overwrite=OnPaint+OnKeyPressed+OnMouseEvent+OnResize+OnFocus, internal=true)]
 pub struct Editor {
     document: Document,
     tab_align: i32,
@@ -101,6 +102,8 @@ pub struct Editor {
     line_comment: String,
     block_comment: (String, String),
     history: History<(Vec<Cursor>, usize)>,
+    info: Option<InfoBox>,
+    suggestions: Option<Suggestions>,
 }
 
 impl Editor {
@@ -137,7 +140,10 @@ impl Editor {
             line_comment: String::from("//"),
             block_comment: (String::from("/*"), String::from("*/")),
             history: History::new(1000),
+            info: None,
+            suggestions: None,
         };
+        editor.view.set_wrap_indent(flags.contains(Flags::WrapIndent));
         editor.set_text(text);
         editor
     }
@@ -145,6 +151,7 @@ impl Editor {
     pub fn set_text(&mut self, text: &str) {
         self.document = Document::new(text);
         self.history.clear();
+        self.close_popups();
         self.keep_only_primary();
         self.update_margin();
         self.view.reset();
@@ -161,6 +168,24 @@ impl Editor {
             }
             self.update_view();
             // Re-anchor cursor to keep it visible after the layout change.
+            let pos = self.primary_cursor().pos;
+            self.goto_position(pos, false);
+            self.refresh_sticky_cols();
+        }
+    }
+
+    pub fn set_wrap_indent(&mut self, enabled: bool) {
+        if self.view.is_wrap_indent_enabled() == enabled {
+            return;
+        }
+        if enabled {
+            self.flags.set(Flags::WrapIndent);
+        } else {
+            self.flags.remove(Flags::WrapIndent);
+        }
+        self.view.set_wrap_indent(enabled);
+        if self.view.is_word_wrap_enabled() {
+            self.update_view();
             let pos = self.primary_cursor().pos;
             self.goto_position(pos, false);
             self.refresh_sticky_cols();
@@ -232,6 +257,203 @@ impl Editor {
         let changes = self.document.take_changes();
         let after = self.carets_state();
         self.history.record(changes, before, after, kind);
+    }
+
+    pub fn show_info(&mut self, text: &str) {
+        self.suggestions = None;
+        self.info = InfoBox::new(text);
+    }
+
+    pub fn hide_info(&mut self) {
+        self.info = None;
+    }
+
+    pub fn is_info_visible(&self) -> bool {
+        self.info.is_some()
+    }
+
+    pub fn show_suggestions(&mut self, items: &[&str]) {
+        self.open_suggestions(items.iter().map(|item| (item.to_string(), item.to_string())).collect());
+    }
+
+    pub fn show_suggestions_with_values(&mut self, items: &[(&str, &str)]) {
+        self.open_suggestions(items.iter().map(|(item, value)| (item.to_string(), value.to_string())).collect());
+    }
+
+    pub fn hide_suggestions(&mut self) {
+        self.suggestions = None;
+    }
+
+    pub fn is_suggestions_visible(&self) -> bool {
+        self.suggestions.is_some()
+    }
+
+    fn close_popups(&mut self) {
+        self.info = None;
+        self.suggestions = None;
+    }
+
+    fn open_suggestions(&mut self, items: Vec<(String, String)>) {
+        self.suggestions = None;
+        self.info = None;
+        let caret = self.primary_cursor();
+        if items.is_empty() || self.flags.contains(Flags::ReadOnly) || self.cursors.len() != 1 || !caret.selection.is_empty() {
+            return;
+        }
+        let pos = caret.pos;
+        let mut start = pos;
+        let mut iter = self.document.chars_iter(pos);
+        while let Some(c) = iter.prev() {
+            if CharClass::from(c) != CharClass::Word {
+                break;
+            }
+            start -= 1;
+        }
+        self.suggestions = Some(Suggestions::new(items, start, pos));
+        self.refresh_suggestions();
+    }
+
+    fn refresh_suggestions(&mut self) {
+        let Some((start, origin)) = self.suggestions.as_ref().map(|s| (s.start(), s.origin())) else {
+            return;
+        };
+        let caret = self.primary_cursor();
+        let pos = caret.pos;
+        let valid = self.cursors.len() == 1
+            && caret.selection.is_empty()
+            && (pos > start || pos == origin)
+            && pos <= self.document.chars_count()
+            && self
+                .document
+                .chars_iter(start)
+                .take(pos - start)
+                .all(|c| CharClass::from(c) == CharClass::Word);
+        if !valid {
+            self.suggestions = None;
+            return;
+        }
+        let prefix = self.line_text(start, pos);
+        if !self.suggestions.as_mut().is_some_and(|s| s.filter(&prefix)) {
+            self.suggestions = None;
+        }
+    }
+
+    fn accept_suggestion(&mut self) {
+        let Some(suggestions) = self.suggestions.take() else {
+            return;
+        };
+        let Some(value) = suggestions.selected_value().map(str::to_string) else {
+            return;
+        };
+        let start = suggestions.start();
+        let end = self.primary_cursor().pos;
+        if self.flags.contains(Flags::ReadOnly) || end < start {
+            return;
+        }
+        let before = self.carets_state();
+        self.document.replace(start, end, &value);
+        let cursor = self.primary_cursor_mut();
+        cursor.pos = start + value.chars().count();
+        cursor.selection.clear();
+        let line = self.document.position_to_line(start);
+        self.after_edit(line, if value.contains(['\n', '\r']) { u32::MAX } else { line });
+        self.record_history(before, EditKind::Other);
+    }
+
+    fn popup_area(&self) -> Size {
+        Size::new(self.size().width, self.view.size().height)
+    }
+
+    fn caret_anchor(&self) -> Option<(i32, i32)> {
+        if !self.cursor_view.visible {
+            return None;
+        }
+        let y = self.cursor_screen_y();
+        if y < 0 || y >= self.view.size().height as i32 {
+            return None;
+        }
+        let x = if self.margin.visible { self.margin.width as i32 } else { 0 };
+        Some((x + self.cursor_view.column as i32, y))
+    }
+
+    fn info_rect(&self) -> Option<Rect> {
+        let (x, y) = self.caret_anchor()?;
+        self.info.as_ref()?.rect(x, y, self.popup_area())
+    }
+
+    fn suggestions_rect(&self) -> Option<Rect> {
+        let suggestions = self.suggestions.as_ref()?;
+        let (x, y) = self.caret_anchor()?;
+        let typed = self.primary_cursor().pos.saturating_sub(suggestions.start()) as i32;
+        suggestions.rect(x - typed - 2, y, self.popup_area())
+    }
+
+    fn move_suggestion(&mut self, delta: i32) {
+        let rect = self.suggestions_rect();
+        if let Some(suggestions) = self.suggestions.as_mut() {
+            suggestions.move_by(delta);
+            if let Some(rect) = rect {
+                suggestions.scroll_into_view(rect);
+            }
+        }
+    }
+
+    fn on_popup_key(&mut self, key: Key) -> Option<EventProcessStatus> {
+        let had_info = self.info.take().is_some();
+        if self.suggestions.is_some() {
+            match key.value() {
+                key!("Escape") => self.suggestions = None,
+                key!("Up") => self.move_suggestion(-1),
+                key!("Down") => self.move_suggestion(1),
+                key!("PageUp") => self.move_suggestion(-(LIST_ROWS as i32)),
+                key!("PageDown") => self.move_suggestion(LIST_ROWS as i32),
+                key!("Enter") | key!("Tab") => self.accept_suggestion(),
+                _ => return None,
+            }
+            return Some(EventProcessStatus::Processed);
+        }
+        (had_info && key.value() == key!("Escape")).then_some(EventProcessStatus::Processed)
+    }
+
+    fn on_popup_mouse(&mut self, event: &MouseEvent) -> Option<EventProcessStatus> {
+        match event {
+            MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) | MouseEvent::Wheel(_) => self.info = None,
+            _ => {}
+        }
+        let rect = self.suggestions_rect()?;
+        match event {
+            MouseEvent::Pressed(data) if rect.contains(Point::new(data.x, data.y)) => {
+                let index = self.suggestions.as_ref().and_then(|s| s.item_at(rect, data.x, data.y));
+                if let Some(index) = index {
+                    if let Some(suggestions) = self.suggestions.as_mut() {
+                        suggestions.select(index, rect);
+                    }
+                    self.accept_suggestion();
+                }
+                Some(EventProcessStatus::Processed)
+            }
+            MouseEvent::DoubleClick(data) | MouseEvent::Drag(data) if rect.contains(Point::new(data.x, data.y)) => {
+                Some(EventProcessStatus::Processed)
+            }
+            MouseEvent::Pressed(_) => {
+                self.suggestions = None;
+                None
+            }
+            MouseEvent::Over(point) => {
+                let suggestions = self.suggestions.as_mut()?;
+                let index = suggestions.item_at(rect, point.x, point.y)?;
+                suggestions.select(index, rect).then_some(EventProcessStatus::Processed)
+            }
+            MouseEvent::Wheel(MouseWheelDirection::Up) => {
+                self.move_suggestion(-1);
+                Some(EventProcessStatus::Processed)
+            }
+            MouseEvent::Wheel(MouseWheelDirection::Down) => {
+                self.move_suggestion(1);
+                Some(EventProcessStatus::Processed)
+            }
+            _ => None,
+        }
     }
 
     pub fn set_block_comment(&mut self, open: &str, close: &str) {
@@ -494,7 +716,8 @@ impl Editor {
         let attr = self.theme().editor.normal;
         self.scratch_line.update(line, &self.document, attr, self.tab_align as u32);
         if self.view.is_word_wrap_enabled() {
-            self.scratch_line.update_wrap_points(self.view.size().width);
+            self.scratch_line
+                .update_wrap_points(self.view.size().width, self.view.is_wrap_indent_enabled());
         }
         &self.scratch_line
     }
@@ -816,17 +1039,10 @@ impl Editor {
         surface.write_ascii(x, y, &buffer[12 - self.margin.line_number_width as usize..], attr, false);
     }
 
-    fn paint_selection(
-        &self,
-        surface: &mut Surface,
-        selection: &Selection,
-        line: &Line,
-        row_in_line: u32,
-        line_start: usize,
-        x: i32,
-        y: i32,
-        attr: CharAttribute,
-    ) {
+    fn paint_selection(&self, surface: &mut Surface, selection: &Selection, row: &VisualRowRef, line_start: usize, pos: Point, attr: CharAttribute) {
+        let (line, row_in_line, y) = (row.line, row.row_in_line, pos.y);
+        let offset = line.row_offset(row_in_line);
+        let x = pos.x + offset as i32;
         let len = line.logical_len() as usize;
         if selection.is_empty() || selection.start() > line_start + len || selection.end() <= line_start {
             return;
@@ -842,7 +1058,7 @@ impl Editor {
             let start = line.visual_to_unwrapped_col(row_in_line, 0).unwrap_or(0);
             let end = line.visual_to_unwrapped_col(row_in_line, u32::MAX).unwrap_or(start);
             let is_last = row_in_line + 1 == line.visual_row_count();
-            (start, if is_last { (end + 1).min(start + w) } else { end })
+            (start, if is_last { (end + 1).min(start + w.saturating_sub(offset)) } else { end })
         } else {
             (self.horizontal_scroll, self.horizontal_scroll + w)
         };
@@ -855,6 +1071,9 @@ impl Editor {
 
     // ShowSpaces / ShowTabs
     fn paint_whitespace(&self, surface: &mut Surface, line: &Line, row_in_line: u32, x: i32, y: i32, back: Color) {
+        let offset = line.row_offset(row_in_line);
+        let margin_x = x;
+        let x = x + offset as i32;
         let show_spaces = self.flags.contains(Flags::ShowSpaces);
         let show_tabs = self.flags.contains(Flags::ShowTabs);
         let width = self.view.size().width;
@@ -900,6 +1119,10 @@ impl Editor {
 
         for col in (0..indent_cols).step_by(tab as usize) {
             mark(surface, col, SpecialChar::BoxVerticalSingleLine.into());
+        }
+        for col in (0..indent_cols.min(offset)).step_by(tab as usize) {
+            let guide = Character::new(SpecialChar::BoxVerticalSingleLine, Color::Gray, back, CharFlags::None);
+            surface.write_char(margin_x + col as i32, y, guide);
         }
     }
 
@@ -1433,7 +1656,9 @@ impl Editor {
             .cursors
             .iter()
             .map(|c| {
-                let line = self.document.position_to_line(if c.selection.is_empty() { c.pos } else { c.selection.start() });
+                let line = self
+                    .document
+                    .position_to_line(if c.selection.is_empty() { c.pos } else { c.selection.start() });
                 blocks.partition_point(|&(_, e)| e < line)
             })
             .collect();
@@ -1452,7 +1677,13 @@ impl Editor {
             let neighbour_len = if down { range_end - lower_start } else { upper_end - range_start } + sep.chars().count();
             self.document.replace(range_start, range_end, &format!("{lower}{sep}{upper}"));
             let max = self.document.chars_count();
-            let shift = |p: usize| if down { (p + neighbour_len).min(max) } else { p.saturating_sub(neighbour_len) };
+            let shift = |p: usize| {
+                if down {
+                    (p + neighbour_len).min(max)
+                } else {
+                    p.saturating_sub(neighbour_len)
+                }
+            };
             for (c, _) in self.cursors.iter_mut().zip(&owners).filter(|(_, &o)| o == index) {
                 c.pos = shift(c.pos);
                 c.selection.map(shift);
@@ -1530,7 +1761,11 @@ impl Editor {
     fn select_lines(&mut self) {
         for i in 0..self.cursors.len() {
             let c = self.cursors[i];
-            let (from, to) = if c.selection.is_empty() { (c.pos, c.pos) } else { (c.selection.start(), c.selection.end()) };
+            let (from, to) = if c.selection.is_empty() {
+                (c.pos, c.pos)
+            } else {
+                (c.selection.start(), c.selection.end())
+            };
             let start = self.document.line_to_char(self.document.position_to_line(from));
             let end = self.line_range(to).1;
             let cursor = &mut self.cursors[i];
@@ -1582,7 +1817,11 @@ impl Editor {
 
     fn cursor_range(&self, index: usize) -> (usize, usize) {
         let c = &self.cursors[index];
-        if c.selection.is_empty() { (c.pos, c.pos) } else { (c.selection.start(), c.selection.end()) }
+        if c.selection.is_empty() {
+            (c.pos, c.pos)
+        } else {
+            (c.selection.start(), c.selection.end())
+        }
     }
 
     fn text_at(&self, pos: usize, text: &str) -> bool {
@@ -1985,8 +2224,8 @@ impl OnPaint for Editor {
         let mut next_caret = 0usize;
         let mut pending: Option<(u32, LineCharIndex)> = None;
 
-        let mut y = 0i32;
-        for row in self.view.visual_rows() {
+        for (y, row) in self.view.visual_rows().enumerate() {
+            let y = y as i32;
             if y >= h {
                 break;
             }
@@ -2014,10 +2253,10 @@ impl OnPaint for Editor {
             } else {
                 row.line.unwrapped_chars(self.horizontal_scroll, self.horizontal_scroll + w)
             };
-            // Surface::write_chars paints nothing for a single cell
+            let text_x = x + row.line.row_offset(row.row_in_line) as i32;
             match chars {
-                [c] => surface.write_char(x, y, *c),
-                _ => surface.write_chars(x, y, chars),
+                [c] => surface.write_char(text_x, y, *c),
+                _ => surface.write_chars(text_x, y, chars),
             }
             if show_whitespace {
                 self.paint_whitespace(surface, row.line, row.row_in_line, x, y, theme.editor.normal.background);
@@ -2032,14 +2271,18 @@ impl OnPaint for Editor {
                     (c >= self.horizontal_scroll && c < self.horizontal_scroll + w).then(|| c - self.horizontal_scroll)
                 };
                 if let Some(col) = col {
-                    surface.write_char(x + col as i32, y, Character::with_attributes(SpecialChar::ThreePointsHorizontal, theme.editor.inactive));
+                    surface.write_char(
+                        x + col as i32,
+                        y,
+                        Character::with_attributes(SpecialChar::ThreePointsHorizontal, theme.editor.inactive),
+                    );
                 }
             }
 
             if has_selection {
                 let line_start = self.document.line_to_char(line_number);
                 for cursor in &self.cursors {
-                    self.paint_selection(surface, &cursor.selection, row.line, row.row_in_line, line_start, x, y, attr_selection);
+                    self.paint_selection(surface, &cursor.selection, &row, line_start, Point::new(x, y), attr_selection);
                 }
             }
 
@@ -2075,7 +2318,20 @@ impl OnPaint for Editor {
                     pending = self.caret_location(next_caret);
                 }
             }
-            y += 1;
+        }
+
+        let area = self.popup_area();
+        if let (Some(info), Some(rect)) = (self.info.as_ref(), self.info_rect()) {
+            info.paint(surface, rect, theme.tooltip.text, area);
+        }
+        if let (Some(suggestions), Some(rect)) = (self.suggestions.as_ref(), self.suggestions_rect()) {
+            let colors = ListColors {
+                normal: theme.menu.text.normal,
+                selected: theme.menu.text.pressed_or_selected,
+                detail: theme.menu.shortcut.normal,
+                selected_detail: theme.menu.shortcut.pressed_or_selected,
+            };
+            suggestions.paint(surface, rect, colors);
         }
 
         if self.has_focus() && self.cursor_view.visible {
@@ -2097,6 +2353,17 @@ impl Editor {
 
 impl OnKeyPressed for Editor {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
+        if let Some(status) = self.on_popup_key(key) {
+            return status;
+        }
+        let status = self.handle_key(key, character);
+        self.refresh_suggestions();
+        status
+    }
+}
+
+impl Editor {
+    fn handle_key(&mut self, key: Key, character: char) -> EventProcessStatus {
         if let Some(command) = self.shortcuts.command(key) {
             let before = self.carets_state();
             let status = self.run_command(command);
@@ -2121,7 +2388,7 @@ impl OnKeyPressed for Editor {
             if key.modifier.contains(m) {
                 let mut modifier = key.modifier;
                 modifier.remove(m);
-                return self.on_key_pressed(Key::new(key.code, modifier), ' ');
+                return self.handle_key(Key::new(key.code, modifier), '\0');
             }
         }
         EventProcessStatus::Ignored
@@ -2130,6 +2397,9 @@ impl OnKeyPressed for Editor {
 
 impl OnMouseEvent for Editor {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
+        if let Some(status) = self.on_popup_mouse(event) {
+            return status;
+        }
         if self.scrollbars.process_mouse_event(event) {
             self.scroll_from_scrollbars();
             return EventProcessStatus::Processed;
@@ -2177,5 +2447,11 @@ impl OnResize for Editor {
         let pos = self.primary_cursor().pos;
         self.goto_position(pos, false);
         self.refresh_sticky_cols();
+    }
+}
+
+impl OnFocus for Editor {
+    fn on_lose_focus(&mut self) {
+        self.close_popups();
     }
 }

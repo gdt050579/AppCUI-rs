@@ -66,7 +66,11 @@ impl<T: PartialEq> History<T> {
         let now = Instant::now();
         if let Some(last) = self.undo.back_mut() {
             let word_ends = kind == EditKind::Typing
-                && last.changes.last().and_then(|c| c.inserted.chars().last()).is_some_and(|c| !c.is_whitespace())
+                && last
+                    .changes
+                    .last()
+                    .and_then(|c| c.inserted.chars().last())
+                    .is_some_and(|c| !c.is_whitespace())
                 && changes.first().and_then(|c| c.inserted.chars().next()).is_some_and(char::is_whitespace);
             if kind != EditKind::Other && last.kind == kind && last.after == before && now.duration_since(last.time) < GROUP_TIME && !word_ends {
                 last.changes.extend(changes);

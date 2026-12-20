@@ -1395,10 +1395,7 @@ fn check_blank_line_guides_with_word_wrap() {
         .window(|| {
             let mut w = window!("Title,x:1,y:1,w:38,h:8");
             w.add(Editor::new(
-                "def func(x, y):
-    x = t
-
-    x = u",
+                "def func(x, y):\n    x = t\n\n    x = u",
                 layout!("x:0,y:0,w:100%,h:100%"),
                 Flags::ShowSpaces | Flags::ShowTabs,
             ));
@@ -1414,15 +1411,7 @@ fn fold_app_with(script: &str, flags: Flags) {
         .debug_script(script)
         .window(move || {
             let mut w = window!("Title,x:1,y:1,w:38,h:8");
-            w.add(Editor::new(
-                "fn a() {
-    x
-    y
-}
-z",
-                layout!("x:0,y:0,w:100%,h:100%"),
-                flags,
-            ));
+            w.add(Editor::new("fn a() {\n    x\n    y\n}\nz", layout!("x:0,y:0,w:100%,h:100%"), flags));
             w
         })
         .run()
@@ -1549,12 +1538,7 @@ fn check_fold_outer_block_over_folded_inner_block() {
         .window(|| {
             let mut w = window!("Title,x:1,y:1,w:38,h:8");
             w.add(Editor::new(
-                "def f():
-    if x:
-        y
-    if w:
-        v
-z",
+                "def f():\n    if x:\n        y\n    if w:\n        v\nz",
                 layout!("x:0,y:0,w:100%,h:100%"),
                 Flags::None,
             ));
@@ -1597,10 +1581,7 @@ fn check_move_lines() {
         Screen.Assert(0x3B4667F6F0B6C2D0)
         Cursor.Assert(3,2)
     ";
-    lines_app(script, "a1
-b2
-c3
-d4");
+    lines_app(script, "a1\nb2\nc3\nd4");
 }
 
 #[test]
@@ -1618,11 +1599,7 @@ fn check_move_lines_with_two_carets() {
         Screen.Assert(0x4AFD023B502DD96)
         Cursor.Assert(2,2)
     ";
-    lines_app(script, "a1
-b2
-c3
-d4
-e5");
+    lines_app(script, "a1\nb2\nc3\nd4\ne5");
 }
 
 #[test]
@@ -1640,8 +1617,7 @@ fn check_duplicate_lines() {
         Screen.Assert(0xC894AB224B9715D0)
         Cursor.Assert(3,3)
     ";
-    lines_app(script, "a1
-b2");
+    lines_app(script, "a1\nb2");
 }
 
 #[test]
@@ -1661,10 +1637,7 @@ fn check_delete_lines() {
         Screen.Assert(0xCB8A4BCA410F7F90)
         Cursor.Assert(4,3)
     ";
-    lines_app(script, "a1
-bb2
-c3
-d4");
+    lines_app(script, "a1\nbb2\nc3\nd4");
 }
 
 #[test]
@@ -1679,10 +1652,7 @@ fn check_select_lines() {
         Screen.Assert(0xAEDB65EDDC4D4A90)
         Cursor.Assert(2,2)
     ";
-    lines_app(script, "a1
-b2
-c3
-d4");
+    lines_app(script, "a1\nb2\nc3\nd4");
 }
 
 #[test]
@@ -1699,8 +1669,7 @@ fn check_select_next_occurrence() {
         Screen.Assert(0xC18A9D33724B31A1)
         Cursor.Assert(3,3)
     ";
-    lines_app(script, "foo bar foo
-foo");
+    lines_app(script, "foo bar foo\nfoo");
 }
 
 #[test]
@@ -1717,8 +1686,7 @@ fn check_indent_and_outdent_lines_keys() {
         Screen.Assert(0xB202C1DE08ED0E90)
         Cursor.Assert(2,2)
     ";
-    lines_app(script, "a1
-b2");
+    lines_app(script, "a1\nb2");
 }
 
 #[test]
@@ -1742,11 +1710,7 @@ fn check_toggle_comment() {
         Screen.Assert(0x9E88CE441949CD17)
         Cursor.Assert(5,2)
     ";
-    lines_app(script, "fn a() {
-    x
-
-    y
-}");
+    lines_app(script, "fn a() {\n    x\n\n    y\n}");
 }
 
 #[test]
@@ -1807,9 +1771,7 @@ fn check_block_comment_on_lines() {
         Screen.Assert(0xB500E63E686AD6D7)
         Cursor.Assert(4,3)
     ";
-    lines_app(script, "a1
-b2
-c3");
+    lines_app(script, "a1\nb2\nc3");
 }
 
 #[test]
@@ -1836,8 +1798,7 @@ fn check_block_comment_with_carets() {
         Screen.Assert(0x7088A3FCEBFD1A4B)
         Cursor.Assert(8,3)
     ";
-    lines_app(script, "ab ab
-ab");
+    lines_app(script, "ab ab\nab");
 }
 
 #[test]
@@ -1923,9 +1884,7 @@ fn check_undo_line_commands() {
         Screen.Assert(0x3F3D131E01B248B0)
         Cursor.Assert(5,3)
     ";
-    lines_app(script, "a1
-b2
-c3");
+    lines_app(script, "a1\nb2\nc3");
 }
 
 #[test]
@@ -1970,13 +1929,441 @@ fn check_undo_limit() {
         .debug_script(script)
         .window(|| {
             let mut w = window!("Title,x:1,y:1,w:38,h:8");
-            let mut e = Editor::new("a1
-b2
-c3", layout!("x:0,y:0,w:100%,h:100%"), Flags::None);
+            let mut e = Editor::new("a1\nb2\nc3", layout!("x:0,y:0,w:100%,h:100%"), Flags::None);
             e.set_undo_limit(1);
             w.add(e);
             w
         })
         .run()
         .unwrap();
+}
+
+fn wrap_indent_app(script: &str, flags: Flags) {
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(move || {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            w.add(Editor::new(
+                "def f():\n    if x:\n        result = compute(first_arg, second_arg, third_arg)\n        return result",
+                layout!("x:0,y:0,w:100%,h:100%"),
+                flags,
+            ));
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_wrap_without_indent() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('continuation rows start at column 0')
+        Screen.Assert(0x8BF4B05FFBB1021A)
+        Cursor.Assert(2,2)
+    ";
+    wrap_indent_app(script, Flags::None);
+}
+
+#[test]
+fn check_wrap_indent() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('continuation rows keep the indentation')
+        Screen.Assert(0x7740C183DDBAB21A)
+        Cursor.Assert(2,2)
+        Keyboard.Press(Down,3)
+        Keyboard.Press(End)
+        Screen.Paint('the caret is after the last char of the continuation row')
+        Screen.Assert(0x7740C183DDBAB21A)
+        Cursor.Assert(32,5)
+        Keyboard.Press(Up)
+        Screen.Paint('the caret moves up inside the same line')
+        Screen.Assert(0x7740C183DDBAB21A)
+        Cursor.Assert(32,4)
+        Keyboard.Press(Home)
+        Keyboard.Press(Shift+Down)
+        Screen.Paint('the selection is painted on the shifted row')
+        Screen.Assert(0xE73234840C3E0026)
+        Cursor.Assert(10,5)
+        Mouse.Click(12,5,left)
+        Screen.Paint('a click on the continuation row')
+        Screen.Assert(0x7740C183DDBAB21A)
+        Cursor.Assert(12,5)
+        Mouse.Click(3,5,left)
+        Screen.Paint('a click in the indentation goes to the row start')
+        Screen.Assert(0x7740C183DDBAB21A)
+        Cursor.Assert(10,5)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('without wrap the line is one row')
+        Screen.Assert(0x94FDA75DD202A2F)
+        Cursor.Assert(37,4)
+    ";
+    wrap_indent_app(script, Flags::WrapIndent);
+}
+
+fn set_wrap_indent_app(script: &str, flags: Flags, indent: bool) {
+    App::new()
+        .size(Size::new(40, 10))
+        .debug_script(script)
+        .window(move || {
+            let mut w = window!("Title,x:1,y:1,w:38,h:8");
+            let mut e = Editor::new(
+                "def f():\n    if x:\n        result = compute(first_arg, second_arg, third_arg)\n        return result",
+                layout!("x:0,y:0,w:100%,h:100%"),
+                flags,
+            );
+            e.set_wrap_indent(indent);
+            w.add(e);
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_set_wrap_indent() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('set_wrap_indent(true) keeps the indentation')
+        Screen.Assert(0x7740C183DDBAB21A)
+        Cursor.Assert(2,2)
+    ";
+    set_wrap_indent_app(script, Flags::None, true);
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('set_wrap_indent(false) overrides the flag')
+        Screen.Assert(0x8BF4B05FFBB1021A)
+        Cursor.Assert(2,2)
+    ";
+    set_wrap_indent_app(script, Flags::WrapIndent, false);
+}
+
+#[test]
+fn check_wrap_indent_guides() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Alt+Z)
+        Screen.Paint('guides continue on the shifted row, without space dots')
+        Screen.Assert(0xCACF1C455EBC7660)
+        Cursor.Assert(2,2)
+    ";
+    set_wrap_indent_app(script, Flags::ShowTabs | Flags::ShowSpaces, true);
+}
+
+#[Window(events = EditorEvents, internal = true)]
+struct PopupWin {
+    editor: Handle<Editor>,
+    suggestions: bool,
+    changes: u32,
+}
+
+impl PopupWin {
+    fn new(text: &str, suggestions: bool, height: u32) -> Self {
+        let mut w = Self {
+            base: window!("Title,x:1,y:1,w:38,h:10"),
+            editor: Handle::None,
+            suggestions,
+            changes: 0,
+        };
+        let layout = LayoutBuilder::new().x(0).y(0).width(1.0).height(height).build();
+        w.editor = w.add(Editor::new(text, layout, Flags::None));
+        w
+    }
+}
+
+impl EditorEvents for PopupWin {
+    fn on_document_changed(&mut self, handle: Handle<Editor>) -> EventProcessStatus {
+        self.changes += 1;
+        let first = self.changes == 1;
+        let suggestions = self.suggestions;
+        if let Some(editor) = self.control_mut(handle) {
+            if !suggestions {
+                editor.show_info("fn compute(a: i32)\ncomputes a value");
+            } else if first {
+                editor.show_suggestions(&["println", "print", "panic", "push", "pop"]);
+            }
+        }
+        EventProcessStatus::Processed
+    }
+}
+
+fn popup_app(script: &str, text: &'static str, suggestions: bool, height: u32) {
+    App::new()
+        .size(Size::new(40, 12))
+        .debug_script(script)
+        .window(move || PopupWin::new(text, suggestions, height))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_info_box() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Down,5)
+        Keyboard.TypeText('x')
+        Screen.Paint('the info box is above the caret')
+        Screen.Assert(0x2DA7FE19250B445C)
+        Cursor.Assert(3,7)
+        Keyboard.Press(Right)
+        Screen.Paint('a key closes the info box')
+        Screen.Assert(0x1E0EE6F72B0D20B7)
+        Cursor.Assert(4,7)
+        Keyboard.Press(Ctrl+Home)
+        Keyboard.TypeText('y')
+        Screen.Paint('on the first line the info box is below the caret')
+        Screen.Assert(0xDC55456DC13BE561)
+        Cursor.Assert(3,2)
+        Keyboard.Press(Escape)
+        Screen.Paint('escape closes the info box')
+        Screen.Assert(0x7EC1B2A34E617A72)
+        Cursor.Assert(3,2)
+        Keyboard.TypeText('z')
+        Mouse.Click(20,6,left)
+        Screen.Paint('a click closes the info box')
+        Screen.Assert(0x1D86079AB967F18C)
+        Cursor.Assert(4,6)
+    ";
+    popup_app(script, "l1\nl2\nl3\nl4\nl5\nl6", false, 8);
+}
+
+#[test]
+fn check_suggestions() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.TypeText('p')
+        Screen.Paint('all the items match p')
+        Screen.Assert(0xFCF2CE412EA90382)
+        Cursor.Assert(3,2)
+        Keyboard.TypeText('r')
+        Screen.Paint('only println and print match pr')
+        Screen.Assert(0x9EDF2D29A0B3D38C)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Down)
+        Screen.Paint('print is selected')
+        Screen.Assert(0x46A82ECBB16CFC9C)
+        Cursor.Assert(4,2)
+        Keyboard.Press(Enter)
+        Screen.Paint('pr is replaced with print')
+        Screen.Assert(0x250828889D2724F5)
+        Cursor.Assert(7,2)
+        Keyboard.Press(Ctrl+Z)
+        Screen.Paint('undo restores pr')
+        Screen.Assert(0x32A360DE74F3A156)
+        Cursor.Assert(4,2)
+        Keyboard.TypeText('x')
+        Screen.Paint('the list stays closed')
+        Screen.Assert(0xF640BEC500CACF1E)
+        Cursor.Assert(5,2)
+    ";
+    popup_app(script, "", true, 8);
+}
+
+#[test]
+fn check_suggestions_close() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.TypeText('p')
+        Keyboard.Press(Escape)
+        Screen.Paint('escape closes the list')
+        Screen.Assert(0x8310F497E155A838)
+        Cursor.Assert(3,2)
+    ";
+    popup_app(script, "", true, 8);
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.TypeText('p')
+        Keyboard.TypeText('q')
+        Screen.Paint('no item matches pq, the list is closed')
+        Screen.Assert(0x533155CCA15A4445)
+        Cursor.Assert(4,2)
+    ";
+    popup_app(script, "", true, 8);
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.TypeText('p')
+        Keyboard.Press(Left)
+        Screen.Paint('the caret left the word, the list is closed')
+        Screen.Assert(0x8310F497E155A838)
+        Cursor.Assert(2,2)
+    ";
+    popup_app(script, "", true, 8);
+}
+
+#[test]
+fn check_suggestions_above_and_mouse() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.TypeText('p')
+        Screen.Paint('at the bottom the list is above the caret')
+        Screen.Assert(0x440DA5878FA7E687)
+        Cursor.Assert(3,7)
+        Mouse.Move(5,5)
+        Screen.Paint('the mouse highlights panic')
+        Screen.Assert(0x7D3E3F6C97C5B24F)
+        Cursor.Assert(3,7)
+        Mouse.Click(5,5,left)
+        Screen.Paint('a click inserts panic')
+        Screen.Assert(0xC42B4FFD9B44D7E1)
+        Cursor.Assert(7,7)
+    ";
+    popup_app(script, "a1\na2\na3\na4\na5\n", true, 8);
+}
+
+#[test]
+fn check_suggestions_scroll() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.TypeText('p')
+        Keyboard.Press(Down,4)
+        Screen.Paint('the list scrolls to pop')
+        Screen.Assert(0xCDDB929978A1F46C)
+        Cursor.Assert(3,7)
+        Keyboard.Press(PageUp)
+        Screen.Paint('page up goes back to println')
+        Screen.Assert(0x440DA5878FA7E687)
+        Cursor.Assert(3,7)
+        Keyboard.Press(Tab)
+        Screen.Paint('tab inserts println')
+        Screen.Assert(0xE8809E98455ADBDB)
+        Cursor.Assert(9,7)
+    ";
+    popup_app(script, "a1\na2\na3\na4\na5\n", true, 8);
+}
+
+#[Window(events = CommandBarEvents, commands = [Info, Suggest], internal = true)]
+struct BothWin {
+    editor: Handle<Editor>,
+}
+
+impl BothWin {
+    fn new() -> Self {
+        let mut w = Self {
+            base: window!("Title,x:1,y:1,w:38,h:10"),
+            editor: Handle::None,
+        };
+        w.editor = w.add(Editor::new("a1\na2\na3\na4\nab get", layout!("d:f"), Flags::None));
+        w
+    }
+}
+
+impl CommandBarEvents for BothWin {
+    fn on_update_commandbar(&self, commandbar: &mut CommandBar) {
+        commandbar.set(key!("F1"), "Info", bothwin::Commands::Info);
+        commandbar.set(key!("F2"), "Suggest", bothwin::Commands::Suggest);
+    }
+
+    fn on_event(&mut self, command_id: bothwin::Commands) {
+        let handle = self.editor;
+        if let Some(editor) = self.control_mut(handle) {
+            match command_id {
+                bothwin::Commands::Info => editor.show_info("info"),
+                bothwin::Commands::Suggest => editor.show_suggestions(&["get_a", "get_b"]),
+            }
+        }
+    }
+}
+
+#[test]
+fn check_info_and_suggestions_are_exclusive() {
+    let script = "
+        { screen.visible = false }
+        //Error.Disable(true)
+        Keyboard.Press(Ctrl+End)
+        Keyboard.Press(F2)
+        Screen.Paint('only the list is visible')
+        Screen.Assert(0xA40C68E141F2997)
+        Cursor.Assert(8,6)
+        Keyboard.Press(F1)
+        Screen.Paint('the info box replaced the list')
+        Screen.Assert(0xB98E583AAE21E092)
+        Cursor.Assert(8,6)
+        Keyboard.Press(F2)
+        Screen.Paint('the list replaced the info box')
+        Screen.Assert(0xA40C68E141F2997)
+        Cursor.Assert(8,6)
+    ";
+    App::new()
+        .size(Size::new(40, 12))
+        .command_bar()
+        .debug_script(script)
+        .window(BothWin::new)
+        .run()
+        .unwrap();
+}
+
+mod suggestions_with_values_tests {
+    use super::*;
+
+    #[Window(events = CommandBarEvents, commands = [Suggest], internal = true)]
+    struct ValuesWin {
+        editor: Handle<Editor>,
+    }
+
+    impl ValuesWin {
+        fn new() -> Self {
+            let mut w = Self {
+                base: window!("Title,x:1,y:1,w:38,h:10"),
+                editor: Handle::None,
+            };
+            w.editor = w.add(Editor::new("", layout!("d:f"), Flags::None));
+            w
+        }
+    }
+
+    impl CommandBarEvents for ValuesWin {
+        fn on_update_commandbar(&self, commandbar: &mut CommandBar) {
+            commandbar.set(key!("F2"), "Suggest", valueswin::Commands::Suggest);
+        }
+
+        fn on_event(&mut self, _command_id: valueswin::Commands) {
+            let handle = self.editor;
+            if let Some(editor) = self.control_mut(handle) {
+                editor.show_suggestions_with_values(&[("def", "def name():"), ("self", "self"), ("print", "print()")]);
+            }
+        }
+    }
+
+    #[test]
+    fn check_suggestions_with_values() {
+        let script = "
+            { screen.visible = false }
+            //Error.Disable(true)
+            Keyboard.Press(F2)
+            Screen.Paint('the values are shown next to the names')
+            Screen.Assert(0x9860A85ED992EA8C)
+            Cursor.Assert(2,2)
+            Keyboard.Press(Enter)
+            Screen.Paint('the value of def is inserted')
+            Screen.Assert(0xCF3253319AC0839F)
+            Cursor.Assert(13,2)
+        ";
+        App::new()
+            .size(Size::new(40, 12))
+            .command_bar()
+            .debug_script(script)
+            .window(ValuesWin::new)
+            .run()
+            .unwrap();
+    }
 }

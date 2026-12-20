@@ -81,3 +81,15 @@ impl From<u8> for KeyModifier {
         KeyModifier::None
     }
 }
+
+impl TryFrom<&str> for KeyModifier {
+    type Error = String;
+
+    fn try_from(name: &str) -> Result<Self, Self::Error> {
+        let name = name.trim();
+        [KeyModifier::Alt, KeyModifier::Ctrl, KeyModifier::Shift]
+            .into_iter()
+            .find(|m| m.name().trim_end_matches('+').eq_ignore_ascii_case(name))
+            .ok_or_else(|| format!("Unknown modifier: '{name}'"))
+    }
+}

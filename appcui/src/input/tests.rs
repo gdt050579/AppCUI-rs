@@ -249,3 +249,77 @@ fn check_key_display() {
     let key = Key::new(KeyCode::A, KeyModifier::Ctrl|KeyModifier::Shift);
     assert_eq!(key.to_string(), "Ctrl+Shift+A");
 }
+
+#[test]
+fn check_try_from_str_for_keycode() {
+    for i in 1..64u8 {
+        let code = KeyCode::from(i);
+        assert_eq!(KeyCode::try_from(code.name()), Ok(code));
+        assert_eq!(KeyCode::try_from(code.name().to_lowercase().as_str()), Ok(code));
+        assert_eq!(KeyCode::try_from(code.name().to_uppercase().as_str()), Ok(code));
+    }
+    assert_eq!(KeyCode::try_from("None"), Ok(KeyCode::None));
+    assert_eq!(KeyCode::try_from(" Enter "), Ok(KeyCode::Enter));
+    assert_eq!(KeyCode::try_from("Return"), Ok(KeyCode::Enter));
+    assert_eq!(KeyCode::try_from("Esc"), Ok(KeyCode::Escape));
+    assert_eq!(KeyCode::try_from("Ins"), Ok(KeyCode::Insert));
+    assert_eq!(KeyCode::try_from("Del"), Ok(KeyCode::Delete));
+    assert_eq!(KeyCode::try_from("Back"), Ok(KeyCode::Backspace));
+    assert_eq!(KeyCode::try_from("PgUp"), Ok(KeyCode::PageUp));
+    assert_eq!(KeyCode::try_from("pgdown"), Ok(KeyCode::PageDown));
+    assert!(KeyCode::try_from("").is_err());
+    assert!(KeyCode::try_from("/").is_err());
+    assert!(KeyCode::try_from("F13").is_err());
+    assert!(KeyCode::try_from("Ctrl").is_err());
+}
+
+#[test]
+fn check_try_from_str_for_keymodifier() {
+    assert_eq!(KeyModifier::try_from("Ctrl"), Ok(KeyModifier::Ctrl));
+    assert_eq!(KeyModifier::try_from("alt"), Ok(KeyModifier::Alt));
+    assert_eq!(KeyModifier::try_from(" SHIFT "), Ok(KeyModifier::Shift));
+    assert!(KeyModifier::try_from("").is_err());
+    assert!(KeyModifier::try_from("Ctrl+").is_err());
+    assert!(KeyModifier::try_from("Win").is_err());
+    assert!(KeyModifier::try_from("C").is_err());
+}
+
+#[test]
+fn check_try_from_str_for_key_matches_key_macro() {
+    assert_eq!(Key::try_from("Ctrl+Alt+C").unwrap().value(), key!("Ctrl+Alt+C"));
+    assert_eq!(Key::try_from("Alt+Ctrl+C").unwrap().value(), key!("Alt+Ctrl+C"));
+    assert_eq!(Key::try_from("ctrl+shift+k").unwrap().value(), key!("ctrl+shift+k"));
+    assert_eq!(Key::try_from("Ctrl+Alt+Shift+F12").unwrap().value(), key!("Ctrl+Alt+Shift+F12"));
+    assert_eq!(Key::try_from("Shift+Tab").unwrap().value(), key!("Shift+Tab"));
+    assert_eq!(Key::try_from("Alt+Up").unwrap().value(), key!("Alt+Up"));
+    assert_eq!(Key::try_from("Ctrl+Esc").unwrap().value(), key!("Ctrl+Esc"));
+    assert_eq!(Key::try_from("Shift+Del").unwrap().value(), key!("Shift+Del"));
+    assert_eq!(Key::try_from("PgUp").unwrap().value(), key!("PgUp"));
+    assert_eq!(Key::try_from("Ctrl+0").unwrap().value(), key!("Ctrl+0"));
+    assert_eq!(Key::try_from("Space").unwrap().value(), key!("Space"));
+    assert_eq!(Key::try_from("Ctrl").unwrap().value(), key!("Ctrl"));
+    assert_eq!(Key::try_from("None").unwrap().value(), key!("None"));
+}
+
+#[test]
+fn check_try_from_str_for_key() {
+    assert_eq!(Key::try_from(" Ctrl + Alt + C "), Ok(Key::new(KeyCode::C, KeyModifier::Ctrl | KeyModifier::Alt)));
+    assert_eq!(Key::try_from("Enter"), Ok(Key::new(KeyCode::Enter, KeyModifier::None)));
+    assert!(Key::try_from("").is_err());
+    assert!(Key::try_from("Ctrl+").is_err());
+    assert!(Key::try_from("Ctrl+/").is_err());
+    assert!(Key::try_from("Ctrl+Ctrl+C").is_err());
+    assert!(Key::try_from("Alt+alt+C").is_err());
+    assert!(Key::try_from("Ctrl+A+B").is_err());
+    assert!(Key::try_from("Win+C").is_err());
+}
+
+#[test]
+fn check_try_from_str_for_key_display_round_trip() {
+    for i in 1..64u8 {
+        for m in 0..8u8 {
+            let key = Key::new(KeyCode::from(i), KeyModifier::from(m));
+            assert_eq!(Key::try_from(key.to_string().as_str()), Ok(key));
+        }
+    }
+}
