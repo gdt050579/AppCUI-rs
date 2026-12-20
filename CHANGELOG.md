@@ -11,6 +11,7 @@ screenshots and the full notes.
 - update Basic controls example with new controls: HSlider, Rating and new type of buttons
 - Update the Button control with 3 new types: Border, RoundBorder and ThickBorder
 - **RichTextField**: `KeepParserColors` keeps parser colors when the field is not focused. Hover and disabled states still use the theme colors.
+- new examples: `mancala` and `breakout` games based on SceneApp by @MeHalogen in #348 and #349
 
 ## [0.5.15] - 2026-12-18
 
