@@ -217,6 +217,10 @@ name = "mancala"
 path = "mancala/main.rs"
 
 [[example]]
+name = "blackjack"
+path = "blackjack/main.rs"
+
+[[example]]
 name = "images"
 path = "images/main.rs"
 
