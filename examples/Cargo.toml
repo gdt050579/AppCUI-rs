@@ -562,6 +562,10 @@ name = "tap_the_numbers"
 path = "tap_the_numbers/main.rs"
 
 [[example]]
+name = "breakout"
+path = "breakout/main.rs"
+
+[[example]]
 name = "login"
 path = "login/main.rs"
 
