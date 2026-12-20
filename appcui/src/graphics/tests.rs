@@ -3497,3 +3497,156 @@ fn check_size_is_valid() {
     assert!(!Size::new(0, 1).is_valid());
     assert!(!Size::new(1, 0).is_valid());
 }
+mod sixel {
+    use crate::graphics::image::{CharacterSet, RenderOptions, RenderOptionsBuilder, Scale};
+    use crate::graphics::{CellSize, CharFlags, Character, Color, Image, Pixel, Rect, Size, Surface};
+
+    fn image(width: u32, height: u32) -> Image {
+        let mut img = Image::new(width, height).unwrap();
+        img.clear(Pixel::with_rgb(255, 0, 0));
+        img
+    }
+
+    fn options(scale: Scale) -> RenderOptions {
+        RenderOptionsBuilder::new().character_set(CharacterSet::Sixel).scale(scale).build()
+    }
+
+    fn surface(width: u32, height: u32) -> Surface {
+        let mut s = Surface::new(width, height);
+        s.set_cell_size(CellSize::new(8, 16));
+        s
+    }
+
+    fn raster_size(data: &str) -> (u32, u32) {
+        let start = data.find('"').unwrap() + 1;
+        let end = start + data[start..].find(['#', '\x1b']).unwrap();
+        let values: Vec<u32> = data[start..end].split(';').map(|v| v.parse().unwrap()).collect();
+        (values[2], values[3])
+    }
+
+    fn region(s: &Surface) -> (i32, i32, i32, i32, (u32, u32)) {
+        assert_eq!(s.sixel_regions().len(), 1);
+        let r = &s.sixel_regions()[0];
+        (r.x, r.y, r.char_width, r.char_height, raster_size(&r.sixel_data))
+    }
+
+    fn visible(s: &Surface) -> Vec<String> {
+        let mut result = Vec::new();
+        s.for_each_visible_sixel(|_, data| result.push(data.to_string()));
+        result
+    }
+
+    #[test]
+    fn check_region_is_relative_to_origin() {
+        let mut s = surface(20, 10);
+        s.set_origin(2, 3);
+        s.draw_image(1, 1, &image(40, 32), &options(Scale::NoScale));
+        assert_eq!(region(&s), (3, 4, 5, 2, (40, 32)));
+        assert_eq!(s.char(1, 1).unwrap().code, '\u{A0}');
+        assert_eq!(s.char(5, 2).unwrap().code, '\u{A0}');
+        assert_eq!(s.char(6, 2).unwrap().code, ' ');
+    }
+
+    #[test]
+    fn check_region_is_cropped_to_clip() {
+        let mut s = surface(20, 10);
+        s.set_clip(0, 0, 9, 9);
+        s.draw_image(-2, 8, &image(80, 64), &options(Scale::NoScale));
+        assert_eq!(region(&s), (0, 8, 8, 2, (64, 32)));
+    }
+
+    #[test]
+    fn check_region_outside_clip_is_dropped() {
+        let mut s = surface(20, 10);
+        s.set_clip(0, 0, 9, 9);
+        s.draw_image(10, 0, &image(80, 64), &options(Scale::NoScale));
+        s.draw_image(-10, 0, &image(80, 64), &options(Scale::NoScale));
+        assert!(s.sixel_regions().is_empty());
+    }
+
+    #[test]
+    fn check_draw_surface_crops_child_regions() {
+        let mut child = surface(10, 4);
+        child.draw_image(0, 0, &image(80, 64), &options(Scale::NoScale));
+        let mut parent = surface(20, 10);
+        parent.set_origin(5, 2);
+        parent.set_clip(5, 2, 12, 5);
+        parent.draw_surface(-3, -1, &child);
+        assert_eq!(region(&parent), (5, 2, 7, 3, (56, 48)));
+    }
+
+    #[test]
+    fn check_draw_surface_reuses_fully_visible_regions() {
+        let mut child = surface(10, 4);
+        child.draw_image(0, 0, &image(80, 64), &options(Scale::NoScale));
+        let mut parent = surface(20, 10);
+        parent.draw_surface(3, 2, &child);
+        assert_eq!(region(&parent), (3, 2, 10, 4, (80, 64)));
+        assert_eq!(parent.sixel_regions()[0].sixel_data, child.sixel_regions()[0].sixel_data);
+    }
+
+    #[test]
+    fn check_overwritten_cells_hide_the_image() {
+        let mut s = surface(20, 10);
+        s.draw_image(0, 0, &image(80, 64), &options(Scale::NoScale));
+        assert_eq!(visible(&s), vec![s.sixel_regions()[0].sixel_data.clone()]);
+        s.write_char(9, 3, Character::new(' ', Color::White, Color::Black, CharFlags::None));
+        let partial = visible(&s);
+        assert_eq!(partial.len(), 1);
+        assert_ne!(partial[0], s.sixel_regions()[0].sixel_data);
+        assert_eq!(raster_size(&partial[0]), (80, 64));
+        s.fill_rect(Rect::new(0, 0, 9, 3), Character::new(' ', Color::White, Color::Black, CharFlags::None));
+        assert!(visible(&s).is_empty());
+    }
+
+    #[test]
+    fn check_child_changes_after_draw_hide_the_image() {
+        let mut child = surface(10, 4);
+        child.draw_image(0, 0, &image(80, 64), &options(Scale::NoScale));
+        child.write_char(0, 0, Character::new('X', Color::White, Color::Black, CharFlags::None));
+        let mut parent = surface(20, 10);
+        parent.draw_surface(0, 0, &child);
+        assert_ne!(parent.sixel_regions()[0].sixel_data, child.sixel_regions()[0].sixel_data);
+        assert_eq!(visible(&parent), vec![parent.sixel_regions()[0].sixel_data.clone()]);
+    }
+
+    #[test]
+    fn check_redraw_replaces_region() {
+        let mut s = surface(20, 10);
+        for _ in 0..3 {
+            s.draw_image(0, 0, &image(80, 64), &options(Scale::NoScale));
+        }
+        assert_eq!(s.sixel_regions().len(), 1);
+        s.clear_sixel_regions();
+        assert!(s.sixel_regions().is_empty());
+        assert!(visible(&s).is_empty());
+    }
+
+    #[test]
+    fn check_scaled_size_matches_painted_region() {
+        let img = image(100, 50);
+        let opt = options(Scale::Scale33);
+        assert_eq!(img.render_size(&opt), Size::new(5, 2));
+        let mut s = surface(20, 10);
+        s.draw_image(0, 0, &img, &opt);
+        assert_eq!(region(&s), (0, 0, 5, 2, (34, 17)));
+        assert_eq!(raster_size(&img.to_sixel(&opt)), (34, 17));
+    }
+
+    #[test]
+    fn check_transparent_image_adds_no_region() {
+        let mut img = Image::new(16, 16).unwrap();
+        img.clear(Pixel::new(0, 0, 0, 0));
+        let mut s = surface(20, 10);
+        s.draw_image(0, 0, &img, &options(Scale::NoScale));
+        assert!(s.sixel_regions().is_empty());
+    }
+
+    #[test]
+    fn check_invalid_cell_size_falls_back_to_default() {
+        let mut s = Surface::new(20, 10);
+        s.set_cell_size(CellSize::new(0, 0));
+        s.draw_image(0, 0, &image(16, 32), &options(Scale::NoScale));
+        assert_eq!(region(&s), (0, 0, 2, 2, (16, 32)));
+    }
+}

@@ -1,6 +1,8 @@
 use std::path::Path;
+use std::sync::Arc;
 
 use super::cell_size::CellSize;
+use super::image::character_set::sixel_renderer::SixelPixels;
 use super::image::Glyph;
 use super::BitTile;
 use super::BitTileRenderMethod;
@@ -34,6 +36,27 @@ pub struct SixelRegion {
     pub char_width: i32,
     pub char_height: i32,
     pub sixel_data: String,
+}
+
+struct SixelSource {
+    pixels: Arc<SixelPixels>,
+    cell_x: u32,
+    cell_y: u32,
+    cell_size: CellSize,
+    hidden: Option<Vec<bool>>,
+    snapshot: Vec<Character>,
+}
+
+struct SixelPlacement<'a> {
+    x: i32,
+    y: i32,
+    width: i32,
+    height: i32,
+    pixels: &'a Arc<SixelPixels>,
+    cell_x: u32,
+    cell_y: u32,
+    hidden: Option<Vec<bool>>,
+    encoded: Option<(&'a str, CellSize)>,
 }
 
 #[repr(u8)]
@@ -77,6 +100,7 @@ pub struct Surface {
     right_most: i32,
     bottom_most: i32,
     pub(crate) sixel_regions: Vec<SixelRegion>,
+    sixel_sources: Vec<SixelSource>,
     pub(crate) cell_size: CellSize,
 }
 
@@ -105,7 +129,8 @@ impl Surface {
             right_most: (w - 1) as i32,
             bottom_most: (h - 1) as i32,
             sixel_regions: Vec::new(),
-            cell_size: CellSize::default(),
+            sixel_sources: Vec::new(),
+            cell_size: CellSize::current(),
         };
         s.chars.resize(count, Character::default());
         s
@@ -125,7 +150,8 @@ impl Surface {
             right_most: w,
             bottom_most: h,
             sixel_regions: Vec::new(),
-            cell_size: CellSize::default(),
+            sixel_sources: Vec::new(),
+            cell_size: CellSize::current(),
         }
     }
 
@@ -1401,18 +1427,24 @@ impl Surface {
                 index += 1;
             }
         }
-        for region in &surface.sixel_regions {
-            let abs_x = region.x + x + self.origin.x;
-            let abs_y = region.y + y + self.origin.y;
-            if abs_x < self.clip.right && abs_y < self.clip.bottom {
-                self.sixel_regions.push(SixelRegion {
-                    x: abs_x,
-                    y: abs_y,
-                    char_width: region.char_width,
-                    char_height: region.char_height,
-                    sixel_data: region.sixel_data.clone(),
-                });
-            }
+        for (region, source) in surface.sixel_regions.iter().zip(&surface.sixel_sources) {
+            let newly_hidden = surface.sixel_hidden_cells(region, source);
+            let encoded = if newly_hidden.is_none() {
+                Some((region.sixel_data.as_str(), source.cell_size))
+            } else {
+                None
+            };
+            self.add_sixel_region(SixelPlacement {
+                x: region.x + x + self.origin.x,
+                y: region.y + y + self.origin.y,
+                width: region.char_width,
+                height: region.char_height,
+                pixels: &source.pixels,
+                cell_x: source.cell_x,
+                cell_y: source.cell_y,
+                hidden: newly_hidden.or_else(|| source.hidden.clone()),
+                encoded,
+            });
         }
     }
 
@@ -1952,6 +1984,11 @@ impl Surface {
     /// at the specified character position. The actual rendering happens when
     /// the backend processes the surface.
     ///
+    /// The region is positioned relative to the origin and limited to the clip area:
+    /// the image is cropped to the visible cells, and any part of it that lies outside
+    /// the region is not drawn. Cells of the region that are overwritten afterwards
+    /// (for example by a menu or a window painted on top) hide that part of the image.
+    ///
     /// # Arguments
     /// * `x` - X position in character cells
     /// * `y` - Y position in character cells
@@ -1960,16 +1997,126 @@ impl Surface {
     /// * `image` - The image to render as sixel
     /// * `render_options` - Rendering options (scale, etc.)
     pub fn set_sixel_region(&mut self, x: i32, y: i32, char_width: i32, char_height: i32, image: &Image, render_options: &RenderOptions) {
-        use super::image::generate_sixel;
+        if char_width <= 0 || char_height <= 0 {
+            return;
+        }
+        let pixels = Arc::new(SixelPixels::new(image, render_options.scale() as u32));
+        self.add_sixel_region(SixelPlacement {
+            x: x + self.origin.x,
+            y: y + self.origin.y,
+            width: char_width,
+            height: char_height,
+            pixels: &pixels,
+            cell_x: 0,
+            cell_y: 0,
+            hidden: None,
+            encoded: None,
+        });
+    }
 
-        let sixel_data = generate_sixel(image, render_options);
+    fn add_sixel_region(&mut self, placement: SixelPlacement) {
+        if !self.clip.is_visible() || placement.width <= 0 || placement.height <= 0 {
+            return;
+        }
+        let left = placement.x.max(self.clip.left);
+        let top = placement.y.max(self.clip.top);
+        let right = (placement.x + placement.width - 1).min(self.clip.right);
+        let bottom = (placement.y + placement.height - 1).min(self.clip.bottom);
+        if left > right || top > bottom {
+            return;
+        }
+        let (dx, dy) = (left - placement.x, top - placement.y);
+        let (width, height) = (right - left + 1, bottom - top + 1);
+        let hidden = placement.hidden.map(|mask| {
+            let mut visible_mask = Vec::with_capacity((width * height) as usize);
+            for row in dy..dy + height {
+                let start = (row * placement.width + dx) as usize;
+                visible_mask.extend_from_slice(&mask[start..start + width as usize]);
+            }
+            visible_mask
+        });
+        if hidden.as_ref().is_some_and(|mask| mask.iter().all(|&h| h)) {
+            return;
+        }
+        let cell_x = placement.cell_x + dx as u32;
+        let cell_y = placement.cell_y + dy as u32;
+        let cropped = dx != 0 || dy != 0 || width != placement.width || height != placement.height;
+        let sixel_data = match placement.encoded {
+            Some((data, cell_size)) if !cropped && cell_size == self.cell_size => data.to_string(),
+            _ => match placement
+                .pixels
+                .encode_cells(cell_x, cell_y, width as u32, height as u32, self.cell_size, hidden.as_deref())
+            {
+                Some(data) => data,
+                None => return,
+            },
+        };
+
+        let mut index = 0;
+        while index < self.sixel_regions.len() {
+            let r = &self.sixel_regions[index];
+            if r.x >= left && r.y >= top && r.x + r.char_width - 1 <= right && r.y + r.char_height - 1 <= bottom {
+                self.sixel_regions.remove(index);
+                self.sixel_sources.remove(index);
+            } else {
+                index += 1;
+            }
+        }
+
+        let stride = self.size.width as usize;
+        let mut snapshot = Vec::with_capacity((width * height) as usize);
+        for row in top..=bottom {
+            let start = (row as usize) * stride + left as usize;
+            snapshot.extend_from_slice(&self.chars[start..start + width as usize]);
+        }
         self.sixel_regions.push(SixelRegion {
-            x,
-            y,
-            char_width,
-            char_height,
+            x: left,
+            y: top,
+            char_width: width,
+            char_height: height,
             sixel_data,
         });
+        self.sixel_sources.push(SixelSource {
+            pixels: placement.pixels.clone(),
+            cell_x,
+            cell_y,
+            cell_size: self.cell_size,
+            hidden,
+            snapshot,
+        });
+    }
+
+    fn sixel_hidden_cells(&self, region: &SixelRegion, source: &SixelSource) -> Option<Vec<bool>> {
+        let width = region.char_width as usize;
+        let stride = self.size.width as usize;
+        let mut mask: Option<Vec<bool>> = None;
+        for (index, expected) in source.snapshot.iter().enumerate() {
+            let pos = (region.y as usize + index / width) * stride + region.x as usize + index % width;
+            if self.chars[pos] != *expected {
+                mask.get_or_insert_with(|| source.hidden.clone().unwrap_or_else(|| vec![false; source.snapshot.len()]))[index] = true;
+            }
+        }
+        mask
+    }
+
+    pub(crate) fn for_each_visible_sixel<F: FnMut(&SixelRegion, &str)>(&self, mut f: F) {
+        for (region, source) in self.sixel_regions.iter().zip(&self.sixel_sources) {
+            match self.sixel_hidden_cells(region, source) {
+                None => f(region, &region.sixel_data),
+                Some(hidden) => {
+                    if let Some(data) = source.pixels.encode_cells(
+                        source.cell_x,
+                        source.cell_y,
+                        region.char_width as u32,
+                        region.char_height as u32,
+                        source.cell_size,
+                        Some(&hidden),
+                    ) {
+                        f(region, &data);
+                    }
+                }
+            }
+        }
     }
 
     /// Get all sixel regions for backend rendering
@@ -1980,6 +2127,7 @@ impl Surface {
     /// Clear all sixel regions
     pub fn clear_sixel_regions(&mut self) {
         self.sixel_regions.clear();
+        self.sixel_sources.clear();
     }
 
     pub fn cell_size(&self) -> CellSize {
@@ -2090,7 +2238,7 @@ impl Surface {
         self.bottom_most = (h as i32) - 1;
         self.size.width = w;
         self.size.height = h;
-        self.sixel_regions.clear();
+        self.clear_sixel_regions();
         self.reset_clip_and_origin();
     }
 

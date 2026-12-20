@@ -170,7 +170,7 @@ impl Image {
             CharacterSet::DitheredShades => dithered_shades_renderer::size(self),
             CharacterSet::Braille => braille_renderer::size(self),
             CharacterSet::AsciiArt => ascii_art_renderer::size(self),
-            CharacterSet::Sixel => sixel_renderer::size(self),
+            CharacterSet::Sixel => return sixel_renderer::size(self, render_options),
         };
         let rap = render_options.scale as u32;
         if rap == 1 {

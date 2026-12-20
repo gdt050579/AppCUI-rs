@@ -453,3 +453,14 @@ fn check_rgb_color_ignores_named_palette() {
     a.set_background_color(Color::RGB(255, 128, 0));
     assert_eq!(a.text(), "\x1b[48;2;255;128;0m");
 }
+#[test]
+fn check_ansi_renderer_with_sixel_offset() {
+    let mut a = AnsiFormatter::new(128, AnsiFlags::None);
+    let mut s = Surface::new(10, 4);
+    s.set_cell_size(CellSize::new(8, 16));
+    let mut img = Image::new(8, 16).unwrap();
+    img.clear(Pixel::with_rgb(255, 255, 255));
+    s.draw_image(2, 1, &img, &image::RenderOptionsBuilder::new().character_set(image::CharacterSet::Sixel).build());
+    a.render(&s, Point::new(0, 5));
+    assert!(a.text().contains("\u{1b}[7;3H\u{1b}P0;1;0q\"1;1;8;16"));
+}

@@ -313,7 +313,7 @@ impl AnsiFormatter {
             x = 0;
         }
 
-        self.render_sixel_regions(surface);
+        self.render_sixel_regions(surface, offset);
 
         // update the cursor
         if surface.cursor.is_visible() {
@@ -324,12 +324,11 @@ impl AnsiFormatter {
         }
     }
 
-    fn render_sixel_regions(&mut self, surface: &Surface) {
-        for region in surface.sixel_regions() {
-            self.set_cursor_position(region.x, region.y);
-
-            self.text.push_str(&region.sixel_data);
-        }
+    fn render_sixel_regions(&mut self, surface: &Surface, offset: Point) {
+        surface.for_each_visible_sixel(|region, data| {
+            self.set_cursor_position(region.x + offset.x, region.y + offset.y);
+            self.text.push_str(data);
+        });
     }
 
     #[inline(always)]

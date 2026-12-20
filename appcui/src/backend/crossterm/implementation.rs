@@ -244,12 +244,21 @@ impl Backend for CrossTerm {
         }
 
         // Render sixel graphics regions
-        for region in surface.sixel_regions() {
+        let screen_chars = &mut self.screen_chars;
+        let stride = surface.size.width as usize;
+        surface.for_each_visible_sixel(|region, data| {
             // Position cursor at the start of the sixel region
             queue!(stdout, MoveTo(region.x as u16, region.y as u16)).unwrap();
             // Output the sixel data directly
-            queue!(stdout, Print(&region.sixel_data)).unwrap();
-        }
+            queue!(stdout, Print(data)).unwrap();
+            // force a rewrite of the cells under the image next frame, so stale image pixels never survive
+            for row in region.y..region.y + region.char_height {
+                let start = (row as usize) * stride + region.x as usize;
+                if let Some(cells) = screen_chars.get_mut(start..start + region.char_width as usize) {
+                    cells.fill(Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None));
+                }
+            }
+        });
 
         if surface.cursor.is_visible() {
             queue!(stdout, Show, MoveTo(surface.cursor.x as u16, surface.cursor.y as u16)).unwrap();

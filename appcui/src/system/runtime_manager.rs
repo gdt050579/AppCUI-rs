@@ -131,6 +131,7 @@ impl RuntimeManager {
             terminal_restorer::init(restorer);
         }
         let term_sz = backend_term.size();
+        CellSize::set_current(backend_term.cell_size());
         let surface = Surface::new(term_sz.width, term_sz.height);
         let mut manager = RuntimeManager {
             theme: builder.theme,
@@ -1361,7 +1362,9 @@ impl PaintMethods for RuntimeManager {
         self.surface.hide_cursor();
         self.surface.reset_clip_and_origin();
         self.surface.clear_sixel_regions();
-        self.surface.set_cell_size(self.backend.cell_size());
+        let cell_size = self.backend.cell_size();
+        CellSize::set_current(cell_size);
+        self.surface.set_cell_size(cell_size);
         self.paint_control(self.desktop_handle);
         if !self.modal_windows.is_empty() {
             let count = self.modal_windows.len();

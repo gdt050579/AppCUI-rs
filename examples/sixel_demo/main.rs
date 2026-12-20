@@ -76,7 +76,7 @@ struct MyWin {
 impl MyWin {
     pub fn new(img: Image) -> Self {
         let mut w = Self {
-            base: Window::new("SpongeBob - HD Image Demo", layout!("d:f"), window::Flags::None),
+            base: Window::new("Sixel Image Demo", layout!("d:f"), window::Flags::None),
             himg: Handle::None,
         };
 
@@ -126,16 +126,22 @@ impl CommandBarEvents for MyWin {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let image_path = Path::new("/home/crandrei/personal/AppCUI-rs/spongbob.png");
+    let mut args = std::env::args().skip(1);
+    let Some(image_path) = args.next() else {
+        eprintln!("Usage: cargo run --example sixel_demo -- <image file> [<output .six file>]");
+        std::process::exit(1);
+    };
+    let image_path = Path::new(&image_path);
 
     let image = load_png_image(image_path).unwrap_or_else(|| panic!("Failed to load image from: {}", image_path.display()));
 
-    let render_options = image::RenderOptionsBuilder::new().build();
-    let sixel_string = image.to_sixel(&render_options);
-    let sixel_path = image_path.with_extension("six");
-    let mut file = File::create(&sixel_path).expect("Failed to create sixel file");
-    file.write_all(sixel_string.as_bytes()).expect("Failed to write sixel data");
-    println!("Saved sixel to: {}", sixel_path.display());
+    if let Some(sixel_path) = args.next() {
+        let render_options = image::RenderOptionsBuilder::new().build();
+        let sixel_string = image.to_sixel(&render_options);
+        let mut file = File::create(&sixel_path).expect("Failed to create sixel file");
+        file.write_all(sixel_string.as_bytes()).expect("Failed to write sixel data");
+        println!("Saved sixel to: {sixel_path}");
+    }
 
     App::new().command_bar().window(move || MyWin::new(image)).run()
 }

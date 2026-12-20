@@ -54,11 +54,14 @@ pub(crate) fn get_terminal_size() -> Result<Size, std::io::Error> {
 }
 
 pub(crate) fn set_terminal_size(size: &Size) -> Result<(), std::io::Error> {
+    // keep the pixel size reported by the terminal emulator, sixel rendering derives the cell size from it
+    let mut current = Winsize::default();
+    unsafe { ioctl(STDOUT_FILENO, TIOCGWINSZ, &mut current as *mut Winsize) };
     let w_size = Winsize {
         ws_col: size.width as u16,
         ws_row: size.height as u16,
-        ws_xpixel: 0,
-        ws_ypixel: 0
+        ws_xpixel: current.ws_xpixel,
+        ws_ypixel: current.ws_ypixel,
     };
 
     if unsafe {

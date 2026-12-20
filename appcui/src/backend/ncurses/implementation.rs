@@ -3,6 +3,7 @@ use crate::backend::{utils::{AnsiFlags, AnsiFormatter}, Backend, RestoreReason, 
 use super::ncursesapi::lib::ncurses_wcwidth;
 use super::ncursesapi::externs::*;
 use crate::backend::ncurses::ncursesapi::input::Input;
+use std::io::Write;
 use std::sync::mpsc::Sender;
 
 use crate::graphics::*;
@@ -198,6 +199,18 @@ impl Backend for NcursesTerminal {
         }
 
         ncursesapi::lib::ncurses_wrefresh(self.win);
+
+        let mut sixels = String::new();
+        surface.for_each_visible_sixel(|region, data| {
+            sixels.push_str(&format!("\x1b[{};{}H", region.y + 1, region.x + 1));
+            sixels.push_str(data);
+        });
+        if !sixels.is_empty() {
+            // DECSC/DECRC keep the cursor and attributes where ncurses believes they are
+            let mut stdout = std::io::stdout();
+            let _ = write!(stdout, "\x1b7{sixels}\x1b8");
+            let _ = stdout.flush();
+        }
     }
 
     fn on_resize(&mut self, new_size: Size) {
