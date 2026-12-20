@@ -4,6 +4,8 @@ Thank you for considering contributing to AppCUI-rs! Here are some guidelines to
 
 ## 🛠️ How to Contribute
 
+> **Before you start** - If you chose one of the existing items from the [issues](https://github.com/gdt050579/AppCUI-rs/issues) page, please make sure it is not already assigned to someone else. If it is not, please request the issue/feature to be assigned to you by commenting on the issue.
+
 1. **Fork the Repository**  
    Create a fork of the repository by clicking the "Fork" button at the top of the GitHub page.
 
