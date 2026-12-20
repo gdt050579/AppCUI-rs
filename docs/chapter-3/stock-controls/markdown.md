@@ -1,5 +1,5 @@
 # Markdown
-Represent a control that can properly display .md (Markdown) text.
+Represents a control that can properly display .md (Markdown) text.
 
 <img src="img/markdown.png" width=300/>
 
@@ -39,7 +39,7 @@ A markdown control supports all common parameters (as they are described in [Ins
 | `top-scroll-margin` or `tsm`  | Integer      | **No**                              | Defines the top margin of the right scroll bar in characters. If not provided, the default value is `0`. Only applies if `ScrollBars` is set.            |
 
 A markdown supports the following initialization flags:
-* `markdown::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - thils enable a set of scrollbars that can be used to change the view of the inner surface, but only when the control has focus, as described in [Components](../components.md) section.
+* `markdown::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - this enable a set of scrollbars that can be used to change the view of the inner surface, but only when the control has focus, as described in [Components](../components.md) section.
 
 Some examples that uses these paramateres:
 
@@ -88,7 +88,7 @@ pub trait MarkdownEvents {
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a canvas also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a canvas also has the following additional methods:
 
 | Method                     | Purpose                                                            |
 | -------------------------- | ------------------------------------------------------------------ |
@@ -100,7 +100,7 @@ The following keys are processed by a markdown control if it has focus:
 
 | Key                                 | Purpose                                                                                                                                |
 | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `Left`,`Right`,`Up`,`Down`          | Move the view port to a specified direction by one character.                                                                          |
+| `Left`,`Right`,`Up`,`Down`          | Move the viewport to a specified direction by one character.                                                                          |
 
 ## Example
 
@@ -110,68 +110,68 @@ The following code uses a markdown control to create a documentation viewer for 
 use appcui::prelude::*;
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-
-    let mut w = window!("Markdown,a:c,w:50,h:15,flags:sizeable");
-    let m = markdown!(
-        "'''
-        \r\n\
-        # Rust Programming Language\r\n\
-        \r\n\
-        Rust is a modern systems programming language that emphasizes memory safety, concurrency, and performance.\r\n\
-        \r\n\
-        ## Table of Contents\r\n\
-        - [Introduction](#introduction)\r\n\
-            - [What Makes Rust Unique?](#what-makes-rust-unique)\r\n\
-        - [Features](#features)\r\n\
-            - [Ownership and Borrowing](#ownership-and-borrowing)\r\n\
-            - [Concurrency](#concurrency)\r\n\
-        \r\n\
-        ## Introduction\r\n\
-        \r\n\
-        Rust is a statically typed language designed to eliminate common programming errors at compile time while delivering high performance.\r\n\
-        \r\n\
-        ### What Makes Rust Unique?\r\n\
-        \r\n\
-        - **Memory Safety**: Rust's ownership model prevents null pointer dereferences and data races.\r\n\
-        - **Concurrency**: Built-in support for safe, concurrent programming.\r\n\
-        - **Performance**: Delivers speed comparable to C/C++.\r\n\
-        - **Modern Syntax**: Offers clear, expressive code that is easy to maintain.\r\n\
-        \r\n\
-        ## Features\r\n\
-        \r\n\
-        Rust provides several advanced features that set it apart:\r\n\
-        \r\n\
-        ### Ownership and Borrowing\r\n\
-        \r\n\
-        Rust enforces strict rules for how memory is accessed and managed, ensuring that bugs like use-after-free and data races are caught at compile time.\r\n\
-        \r\n\
-        ### Concurrency\r\n\
-        \r\n\
-        Rust's design promotes safe concurrency, enabling multithreaded programming without the typical pitfalls of shared mutable state.\r\n\
-        \r\n\
-        Inline code example: `let x = 10;`\r\n\
-        \r\n\
-        Block code example:\r\n\
-        \r\n\
-        ```\r\n\
-        fn main() {\r\n\
-            println!(\"Hello, world!\");\r\n\
-        }\r\n\
-        ```\r\n\
-        \r\n\
-        | Feature           | Description                                                          |\r\n\
-        | ----------------- | -------------------------------------------------------------------- |\r\n\
-        | Memory Safety     | Prevents null pointers and data races through ownership rules.       |\r\n\
-        | Concurrency       | Enables safe multithreading with minimal runtime overhead.           |\r\n\
-        | Performance       | Optimized for high-performance, low-level systems programming.       |\r\n\
-        | Expressive Syntax | Modern syntax that enhances code clarity and maintainability.         |\r\n\
-        ''',d: c,flags: ScrollBars,lsm:10,tsm:1"
-    );
-    w.add(m);
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = window!("Markdown,a:c,w:50,h:15,flags:sizeable");
+            let m = markdown!(
+                "'''
+                \r\n\
+                # Rust Programming Language\r\n\
+                \r\n\
+                Rust is a modern systems programming language that emphasizes memory safety, concurrency, and performance.\r\n\
+                \r\n\
+                ## Table of Contents\r\n\
+                - [Introduction](#introduction)\r\n\
+                    - [What Makes Rust Unique?](#what-makes-rust-unique)\r\n\
+                - [Features](#features)\r\n\
+                    - [Ownership and Borrowing](#ownership-and-borrowing)\r\n\
+                    - [Concurrency](#concurrency)\r\n\
+                \r\n\
+                ## Introduction\r\n\
+                \r\n\
+                Rust is a statically typed language designed to eliminate common programming errors at compile time while delivering high performance.\r\n\
+                \r\n\
+                ### What Makes Rust Unique?\r\n\
+                \r\n\
+                - **Memory Safety**: Rust's ownership model prevents null pointer dereferences and data races.\r\n\
+                - **Concurrency**: Built-in support for safe, concurrent programming.\r\n\
+                - **Performance**: Delivers speed comparable to C/C++.\r\n\
+                - **Modern Syntax**: Offers clear, expressive code that is easy to maintain.\r\n\
+                \r\n\
+                ## Features\r\n\
+                \r\n\
+                Rust provides several advanced features that set it apart:\r\n\
+                \r\n\
+                ### Ownership and Borrowing\r\n\
+                \r\n\
+                Rust enforces strict rules for how memory is accessed and managed, ensuring that bugs like use-after-free and data races are caught at compile time.\r\n\
+                \r\n\
+                ### Concurrency\r\n\
+                \r\n\
+                Rust's design promotes safe concurrency, enabling multithreaded programming without the typical pitfalls of shared mutable state.\r\n\
+                \r\n\
+                Inline code example: `let x = 10;`\r\n\
+                \r\n\
+                Block code example:\r\n\
+                \r\n\
+                ```\r\n\
+                fn main() {\r\n\
+                    println!(\"Hello, world!\");\r\n\
+                }\r\n\
+                ```\r\n\
+                \r\n\
+                | Feature           | Description                                                          |\r\n\
+                | ----------------- | -------------------------------------------------------------------- |\r\n\
+                | Memory Safety     | Prevents null pointers and data races through ownership rules.       |\r\n\
+                | Concurrency       | Enables safe multithreading with minimal runtime overhead.           |\r\n\
+                | Performance       | Optimized for high-performance, low-level systems programming.       |\r\n\
+                | Expressive Syntax | Modern syntax that enhances code clarity and maintainability.         |\r\n\
+                ''',d: c,flags: ScrollBars,lsm:10,tsm:1"
+            );
+            w.add(m);
+            w
+        })
+        .run()
 }
 ```
 <img src="img/markdown_rust_exemple.png" width=500/>

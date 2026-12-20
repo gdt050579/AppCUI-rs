@@ -1,15 +1,18 @@
 pub(crate) mod api;
+pub(crate) mod constants;
+pub(crate) mod structs;
 mod clipboard;
 mod console;
-pub(crate) mod constants;
+mod console_restorer;
 mod original_screen;
-pub(crate) mod structs;
 
 #[cfg(test)]
 mod tests;
 
-pub(crate) use clipboard::Clipboard;
-pub(crate) use console::Console;
+
+pub(crate)use clipboard::Clipboard;
+pub(crate)use console::Console;
+pub(crate)use console_restorer::ConsoleRestorer;
 use original_screen::OriginalScreen;
 
 use crate::graphics::CellSize;

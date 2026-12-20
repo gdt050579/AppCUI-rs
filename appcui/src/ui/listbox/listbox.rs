@@ -6,6 +6,10 @@ use listbox::events::ListBoxEventTypes;
 use appcui_proc_macro::*;
 
 #[CustomControl(overwrite = OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal = true)]
+/// A scrollable list of selectable (and optionally checkable) text items.
+///
+/// `ListBox` supports keyboard and mouse navigation, optional search, and single or
+/// multiple selection depending on [`Flags`]. Each entry is a [`Item`].
 pub struct ListBox {
     items: Vec<Item>,
     flags: Flags,
@@ -508,7 +512,7 @@ impl OnKeyPressed for ListBox {
             }
             key!("Enter") => {
                 if self.comp.is_in_edit_mode() {
-                    self.find_first_item(self.pos + 1);
+                    self.find_first_item(self.pos.saturating_add(1));
                     return EventProcessStatus::Processed;
                 } else if self.flags.contains(Flags::CheckBoxes) {
                     if let Some(item) = self.items.get_mut(self.pos) {

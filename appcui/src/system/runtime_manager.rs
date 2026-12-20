@@ -1,11 +1,15 @@
 use std::cell::RefCell;
+use std::collections::VecDeque;
 use std::sync::mpsc::{Receiver, Sender};
+#[cfg(feature = "BENCHMARKS")]
+use std::sync::Mutex;
 
 use self::layout::ControlLayout;
 use self::menu::events::MousePressedMenuResult;
 
 use super::background_task::BackgroundTaskManager;
 use super::runtime_manager_traits::*;
+use super::terminal_restorer;
 use super::timer::TimerManager;
 use super::{ControlHandleManager, Handle, MenuHandleManager, Theme, ToolTip};
 use crate::backend::{self, Backend};
@@ -75,7 +79,7 @@ pub(crate) struct RuntimeManager {
     recompute_parent_indexes: bool,
     update_command_and_app_bars: bool,
     request_update_timer_threads: bool,
-    single_window: bool,
+    main_window: bool,
     loop_status: LoopStatus,
     request_focus: Option<Handle<()>>,
     current_focus: Option<Handle<()>>,
@@ -84,6 +88,7 @@ pub(crate) struct RuntimeManager {
     mouse_over_control: Handle<()>,
     focus_chain: Vec<Handle<()>>,
     events: Vec<ControlEvent>,
+    simulated_events: VecDeque<SystemEvent>,
     commandbar_event: Option<CommandBarEvent>,
     menu_event: Option<MenuEvent>,
     appbar_event: Option<AppBarEvent>,
@@ -95,10 +100,15 @@ pub(crate) struct RuntimeManager {
     event_sender: Sender<SystemEvent>,
     #[cfg(feature = "EVENT_RECORDER")]
     event_recorder: super::event_recorder::EventRecorder,
+    #[cfg(feature = "BENCHMARKS")]
+    statistics: super::statistics::Statistics,
 }
 
 #[cfg(feature = "GLOBAL_RUNTIME")]
 static mut RUNTIME_MANAGER: Option<RuntimeManager> = None;
+
+#[cfg(feature = "BENCHMARKS")]
+static BENCHMARK_STATISTICS: Mutex<super::statistics::Statistics> = Mutex::new(super::statistics::Statistics::new());
 
 #[cfg(not(feature = "GLOBAL_RUNTIME"))]
 thread_local! {
@@ -106,14 +116,20 @@ thread_local! {
 }
 
 impl RuntimeManager {
-    pub(super) fn create(mut builder: crate::system::Builder) -> Result<(), super::Error> {
+    pub(super) fn create(mut builder: crate::system::InternalBuilder) -> Result<(), super::Error> {
         #[cfg(debug_assertions)]
         if let Some(fname) = builder.log_file.as_ref() {
             crate::utils::log::init_log_file(fname, builder.log_append);
         }
+        if builder.debug_script.is_some() && builder.backend.is_some() {
+            panic!("When `debug_script(...)` is used to initialize an application, you can not use `.backend(...)` command to provide a custom backend !");
+        }
 
         let (sender, receiver) = std::sync::mpsc::channel::<SystemEvent>();
-        let backend_term = backend::new(&builder, sender.clone())?;
+        let mut backend_term = backend::new(&builder, sender.clone())?;
+        if let Some(restorer) = backend_term.take_restorer() {
+            terminal_restorer::init(restorer);
+        }
         let term_sz = backend_term.size();
         let surface = Surface::new(term_sz.width, term_sz.height);
         let mut manager = RuntimeManager {
@@ -130,7 +146,7 @@ impl RuntimeManager {
             update_command_and_app_bars: true,
             recompute_parent_indexes: true,
             request_update_timer_threads: false,
-            single_window: builder.single_window,
+            main_window: builder.main_window,
             mouse_pos: Point::new(-1, -1),
             key_modifier: KeyModifier::None,
             request_focus: None,
@@ -141,6 +157,7 @@ impl RuntimeManager {
             expanded_control: ExpandedControlInfo::default(),
             focus_chain: Vec::with_capacity(16),
             events: Vec::with_capacity(16),
+            simulated_events: VecDeque::new(),
             modal_windows: Vec::with_capacity(16),
             to_remove_list: Vec::with_capacity(4),
             commandbar_event: None,
@@ -160,11 +177,13 @@ impl RuntimeManager {
             appbar: if builder.has_app_bar { Some(AppBar::new(term_sz.width)) } else { None },
             #[cfg(feature = "EVENT_RECORDER")]
             event_recorder: super::event_recorder::EventRecorder::new(),
+            #[cfg(feature = "BENCHMARKS")]
+            statistics: super::statistics::Statistics::new(),
         };
-        let mut desktop = if manager.single_window {
+        let mut desktop = if manager.main_window {
             // first check if a desktop was provided - if so panic
             if builder.desktop_manager.is_some() {
-                panic!("When `single_window(...)` is being used to initialized an application, you can not use `.desktop(...)` command to provide a custom desktop !");
+                panic!("When `main_window(...)` is being used to initialized an application, you can not use `.desktop(...)` command to provide a custom desktop !");
             }
             // for a single window we will use a custom (empty) desktop
             // that does nothing
@@ -213,6 +232,38 @@ impl RuntimeManager {
             let mut_ref = binding.as_mut().expect("RuntimeManager is not initialized");
             unsafe { &mut *(mut_ref as *mut RuntimeManager) }
         })
+    }
+    #[cfg(feature = "BENCHMARKS")]
+    pub(crate) fn update_statistics<F>(callback: F)
+    where
+        F: FnOnce(&mut super::statistics::Statistics),
+    {
+        if Self::is_instantiated() {
+            callback(&mut Self::get().statistics);
+        } else {
+            if let Ok(mut stats) = BENCHMARK_STATISTICS.lock() {
+                callback(&mut stats);
+            }
+        }
+    }
+    #[cfg(feature = "BENCHMARKS")]
+    pub(crate) fn clone_statistics() -> super::statistics::Statistics {
+        if Self::is_instantiated() {
+            Self::get().statistics
+        } else {
+            if let Ok(stats) = BENCHMARK_STATISTICS.lock() {
+                *stats
+            } else {
+                super::statistics::Statistics::new()
+            }
+        }
+    }
+    #[cfg(feature = "BENCHMARKS")]
+    pub(crate) fn save_statistics(&self) {
+        if let Ok(mut stats) = BENCHMARK_STATISTICS.lock() {
+            *stats = self.statistics;
+            stats.terminal_size = self.backend.size();
+        }
     }
     pub(crate) fn terminal_size(&self) -> Size {
         self.backend.size()
@@ -357,9 +408,9 @@ impl RuntimeManager {
         T: Control + WindowControl + 'static,
     {
         let controls = unsafe { &mut *self.controls };
-        if self.single_window && (!controls.desktop_mut().base().children.is_empty()) {
+        if self.main_window && (!controls.desktop_mut().base().children.is_empty()) {
             // check to see how many window were added
-            panic!("When `single_window(...)` is being used to initialized an application, you can only use add_window(...) method once (to add the first and single window) !");
+            panic!("When `App::main_window(...)` is used to initialize an application, only one window can be added !");
         }
         let controls = unsafe { &mut *self.controls };
         let handle = controls.desktop_mut().base_mut().add_child(obj);
@@ -369,9 +420,9 @@ impl RuntimeManager {
         self.set_event_processors(handle.cast(), handle.cast());
         // all good --> the window has been registered
         if let Some(win) = controls.get_mut(handle.cast()) {
-            if self.single_window {
+            if self.main_window {
                 let base = win.base_mut();
-                base.set_singlewindow_flag();
+                base.set_mainwindow_flag();
                 let top = self.appbar.is_some();
                 let bottom = self.commandbar.is_some();
                 base.layout = ControlLayout::from(match () {
@@ -444,6 +495,20 @@ impl RuntimeManager {
     }
 
     #[inline(always)]
+    pub(crate) fn is_single_threaded(&self) -> bool {
+        self.backend.is_single_threaded()
+    }
+    /// queues an event generated by a simulated timer (single threaded backends only)
+    #[inline(always)]
+    pub(crate) fn push_simulated_event(&mut self, event: SystemEvent) {
+        self.simulated_events.push_back(event);
+    }
+    /// one step of a Timer.Tick round (see TimerManager::simulate_tick)
+    #[inline(always)]
+    pub(crate) fn simulate_timer_tick(&mut self, from_slot: usize) -> Option<usize> {
+        self.timers_manager.simulate_tick(from_slot, &mut self.simulated_events)
+    }
+    #[inline(always)]
     pub(crate) fn get_system_event_sender(&self) -> std::sync::mpsc::Sender<SystemEvent> {
         self.event_sender.clone()
     }
@@ -464,7 +529,7 @@ impl RuntimeManager {
         menus.get_mut(handle)
     }
     pub(crate) fn get_appbar(&mut self) -> &mut AppBar {
-        self.appbar.as_mut().expect("AppBar (application bar) was not enabled ! Have you forgot to add '.app_bar()' when you initialized the Application ? (e.g. App::new().app_bar().build())")
+        self.appbar.as_mut().expect("AppBar (application bar) was not enabled ! Have you forgot to add '.app_bar()' when you initialized the Application ? (e.g. App::new().app_bar().run())")
     }
     pub(crate) fn show_menu(
         &mut self,
@@ -587,7 +652,10 @@ impl RuntimeManager {
             self.event_recorder.auto_update(&self.surface);
 
             if single_threaded {
-                if let Some(sys_event) = self.backend.query_system_event() {
+                // events from simulated timers go first (they were produced by the previous step)
+                if let Some(sys_event) = self.simulated_events.pop_front() {
+                    self.process_system_event(sys_event);
+                } else if let Some(sys_event) = self.backend.query_system_event() {
                     self.process_system_event(sys_event);
                 }
             } else {
@@ -641,8 +709,8 @@ impl RuntimeManager {
         if !self.desktop_os_start_called {
             self.process_terminal_resize_event(self.backend.size());
             self.process_desktop_on_start();
-            if self.single_window && self.get_controls_mut().desktop_mut().base().children.len() != 1 {
-                panic!("You can not run a single window app and not add a window to the app. Have you forget to add an '.add_window(...)' call before the .run() call ?")
+            if self.main_window && self.get_controls_mut().desktop_mut().base().children.len() != 1 {
+                panic!("You can not run a single window app without a window. Pass a window factory to `App::main_window(...)`.")
             }
         }
 
@@ -1124,8 +1192,10 @@ impl RuntimeManager {
         let controls = unsafe { &mut *self.controls };
         if let Some(control) = controls.get_mut(handle) {
             let base = control.base_mut();
-            for i in 0..base.children.len() {
-                let child_handle = base.children[i];
+            for (i, handle) in base.children.iter().enumerate().take(base.children.len()) {
+                //for i in 0..base.children.len() {
+                //let child_handle = base.children[i];
+                let child_handle = *handle;
                 if let Some(child) = unsafe { (*self.controls).get_mut(child_handle) } {
                     child.base_mut().parent_index = VectorIndex::with_value(i);
                     self.update_parent_indexes(child_handle);
@@ -1289,14 +1359,14 @@ impl PaintMethods for RuntimeManager {
     fn paint(&mut self) {
         // reset the surface clip and hide the cursor
         self.surface.hide_cursor();
-        self.surface.reset();
+        self.surface.reset_clip_and_origin();
         self.surface.clear_sixel_regions();
         self.surface.set_cell_size(self.backend.cell_size());
         self.paint_control(self.desktop_handle);
         if !self.modal_windows.is_empty() {
             let count = self.modal_windows.len();
             for index in 0..count {
-                self.surface.reset();
+                self.surface.reset_clip_and_origin();
                 if index + 1 == count {
                     self.surface.clear(Character::with_color(Color::Gray, Color::Black));
                 }
@@ -1306,21 +1376,28 @@ impl PaintMethods for RuntimeManager {
         if !self.expanded_control.handle.is_none() {
             self.paint_control(self.expanded_control.handle);
         }
-        self.surface.reset();
-        if self.commandbar.is_some() {
-            self.commandbar.as_ref().unwrap().paint(&mut self.surface, &self.theme);
+        self.surface.reset_clip_and_origin();
+        if let Some(commandbar) = &self.commandbar {
+            commandbar.paint(&mut self.surface, &self.theme);
         }
-        if self.appbar.is_some() {
-            self.appbar.as_ref().unwrap().paint(&mut self.surface, &self.theme);
+        if let Some(appbar) = &self.appbar {
+            appbar.paint(&mut self.surface, &self.theme);
         }
         if self.tooltip.is_visible() {
             self.tooltip.paint(&mut self.surface, &self.theme);
         }
         if !self.opened_menu_handle.is_none() {
-            self.surface.reset();
+            self.surface.reset_clip_and_origin();
             self.paint_menu(self.opened_menu_handle, true);
         }
+        #[cfg(feature = "BENCHMARKS")]
+        let start = std::time::Instant::now();
         self.backend.update_screen(&self.surface);
+        #[cfg(feature = "BENCHMARKS")]
+        {
+            self.statistics.update_screen_time += start.elapsed();
+            self.statistics.update_screen_count += 1;
+        }
     }
     fn paint_control(&mut self, handle: Handle<()>) {
         let controls = unsafe { &mut *self.controls };
@@ -1621,16 +1698,16 @@ impl MouseMethods for RuntimeManager {
         // update mouse position
         self.mouse_pos.x = event.x;
         self.mouse_pos.y = event.y;
-
+    
         if let Some(menu) = self.get_opened_menu() {
             self.repaint |= menu.on_mouse_wheel(event.direction) == EventProcessStatus::Processed;
             return;
         }
-        match self.mouse_locked_object {
-            MouseLockedObject::None => {}
-            _ => return,
-        }
-        let handle = self.coordinates_to_control(event.x, event.y, false);
+        let handle = match self.mouse_locked_object {
+            MouseLockedObject::None => self.coordinates_to_control(event.x, event.y, false),
+            MouseLockedObject::Control(handle) => handle,
+            MouseLockedObject::CommandBar | MouseLockedObject::AppBar => return,
+        };
         if !handle.is_none() {
             let controls = unsafe { &mut *self.controls };
             if let Some(control) = controls.get_mut(handle) {

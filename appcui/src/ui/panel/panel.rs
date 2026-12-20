@@ -2,6 +2,10 @@ use crate::prelude::*;
 use crate::ui::panel::Type;
 
 #[CustomControl(overwrite=OnPaint, internal=true)]
+/// A rectangular container used to group related child controls.
+///
+/// `Panel` draws a border and optional caption around its children. The visual style
+/// follows the theme or can be set with [`Type`].
 pub struct Panel {
     caption: Caption,
     panel_type: Type,
@@ -41,7 +45,7 @@ impl Panel {
         Self::inner_create(caption, layout, panel_type, StatusFlags::None)
     }
 
-    pub fn inner_create(caption: &str, layout: Layout, panel_type: Type, status: StatusFlags) -> Self {
+    pub(crate) fn inner_create(caption: &str, layout: Layout, panel_type: Type, status: StatusFlags) -> Self {
         let mut panel = Panel {
             base: ControlBase::with_status_flags(layout, StatusFlags::Visible | StatusFlags::Enabled | status),
             caption: Caption::new(caption, ExtractHotKeyMethod::NoHotKey),
@@ -200,7 +204,7 @@ impl Panel {
         let r = Rect::with_point_and_size(Point::ORIGIN, sz);
         surface.clear(Character::with_char(' '));
         if enabled {
-            surface.draw_bevel_rect(r, line_type, theme.button.bevel.dark_margin, theme.button.bevel.light_margin, raised);
+            surface.draw_bevel_rect(r, line_type, theme.button.framed.dark_margin, theme.button.framed.light_margin, raised);
         } else {
             surface.draw_rect(r, line_type, attr);
         }

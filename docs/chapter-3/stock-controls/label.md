@@ -1,6 +1,6 @@
 # Label
 
-Represent a label (a text):
+Represents a label (a text):
 
 <img src="img/label.png" width=300/>
 
@@ -20,7 +20,7 @@ A label supports all common parameters (as they are described in [Instantiate vi
 
 | Parameter name                | Type   | Positional parameter                | Purpose                                 |
 | ----------------------------- | ------ | ----------------------------------- | --------------------------------------- |
-| `name` or `text` or `caption` | String | **Yes** (first postional parameter) | The caption (text) written on the label |
+| `name` or `text` or `caption` | String | **Yes** (first positional parameter) | The caption (text) written on the label |
 
 
 
@@ -29,7 +29,7 @@ A label emits no events.
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a label also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a label also has the following additional methods:
 
 | Method             | Purpose                                                                                                                                                                                                                                                                                                |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -47,11 +47,12 @@ The following code creates a window with a label that contains the text `Hello w
 use appcui::prelude::*;
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut app = App::new().build()?;
-    let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
-    w.add(Label::new("Hello world !", layout!("a:c,w:14,h:1")));
-    app.add_window(w);
-    app.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
+            w.add(Label::new("Hello world !", layout!("a:c,w:14,h:1")));
+            w
+        })
+        .run()
 }
 ```

@@ -4,21 +4,39 @@ use super::traits::{Control, CustomEvents, EventProcessStatus};
 use crate::prelude::colorpicker::events::ColorPickerEvents;
 use crate::prelude::keyselector::events::KeySelectorEvents;
 use crate::prelude::{
-    colorpicker, combobox, datepicker, dropdownlist, keyselector, listbox, listview, numericselector, selector, textfield, threestatebox,
-    togglebutton, GenericSelectorEvents, PathFinderEvents, RuntimeManager, ThreeStateBoxEvents,
+    bufferview, colorpicker, combobox, datepicker, dropdownlist, keyselector, listbox, listview, numericselector, richtextfield, selector, textfield,
+    threestatebox, togglebutton, GenericSelectorEvents, PathFinderEvents, RuntimeManager, ThreeStateBoxEvents,
 };
 use crate::system::Handle;
 
+use crate::ui::{MarkdownComposer, markdown_composer};
 use crate::ui::{
     accordion, accordion::events::AccordionEvents, button, button::events::ButtonEvents, charpicker, charpicker::events::CharPickerEvents, checkbox,
     checkbox::events::CheckBoxEvents, combobox::events::ComboBoxEvents, datepicker::events::DatePickerEvents,
     dropdownlist::events::GenericDropDownListEvents, graphview, graphview::events::GenericGraphViewEvents, listbox::events::ListBoxEvents,
-    listview::events::GenericListViewEvents, markdown, markdown::events::MarkdownEvents, numericselector::events::GenericNumericSelectorEvents,
-    password, password::events::PasswordEvents, radiobox, radiobox::events::RadioBoxEvents, tab, tab::events::TabEvents,
-    textfield::events::TextFieldEvents, treeview::events::GenericTreeViewEvents,
-    timepicker, timepicker::events::TimePickerEvents,
+    bufferview::events::GenericBufferViewEvents, listview::events::GenericListViewEvents, markdown, markdown::events::MarkdownEvents,
+    numericselector::events::GenericNumericSelectorEvents,
+    password, password::events::PasswordEvents, radiobox, radiobox::events::RadioBoxEvents, rating, rating::events::RatingEvents, tab, tab::events::TabEvents,
+    richtextfield::events::RichTextFieldEvents, textfield::events::TextFieldEvents, treeview::events::GenericTreeViewEvents,
+    timepicker, timepicker::events::TimePickerEvents, hyperlink, hyperlink::events::HyperLinkEvents,
+    vbarchart, 
+    vbarchart::events::GenericVBarChartEvents,
+    hbarchart,
+    hbarchart::events::GenericHBarChartEvents,
+    piechart,
+    piechart::events::PieChartEvents,
+    linechart,
+    linechart::events::GenericLineChartEvents,
+    usagechart,
+    usagechart::events::UsageChartEvents,
+    heatmap,
+    heatmap::events::GenericHeatMapEvents,
+    vstackedbarchart,
+    hstackedbarchart,
+    vstackedbarchart::events::GenericVStackedBarChartEvents,
+    hstackedbarchart::events::GenericHStackedBarChartEvents,
+    hslider, hslider::events::GenericHSliderEvents, pathfinder, treeview, markdown_composer::events::MarkdownComposerEvents,
 };
-use crate::ui::{pathfinder, treeview};
 
 #[derive(Copy, Clone)]
 pub(crate) struct CustomEventData {
@@ -31,6 +49,7 @@ pub(crate) enum ControlEventData {
     Button(button::events::EventData),
     CheckBox(checkbox::events::EventData),
     RadioBox(radiobox::events::EventData),
+    Rating(rating::events::EventData),
     ToggleButton(togglebutton::events::EventData),
     ThreeStateBox(threestatebox::events::EventData),
     ColorPicker(colorpicker::events::EventData),
@@ -38,6 +57,8 @@ pub(crate) enum ControlEventData {
     Password(password::events::EventData),
     KeySelector(keyselector::events::EventData),
     TextField(textfield::events::EventData),
+    MarkdownComposer(markdown_composer::events::EventData),
+    RichTextField(textfield::events::EventData),
     Selector(selector::events::EventData),
     ComboBox(combobox::events::EventData),
     DropDownList(dropdownlist::events::EventData),
@@ -45,6 +66,7 @@ pub(crate) enum ControlEventData {
     DatePicker(datepicker::events::EventData),
     ListBox(listbox::events::EventData),
     ListView(listview::events::EventData),
+    BufferView(bufferview::events::EventData),
     PathFinder(pathfinder::events::EventData),
     TreeView(treeview::events::EventData),
     Markdown(markdown::events::EventData),
@@ -52,6 +74,16 @@ pub(crate) enum ControlEventData {
     Tab(tab::events::EventData),
     TimePicker(timepicker::events::EventData),
     GraphView(graphview::events::EventData),
+    HyperLink(hyperlink::events::EventData),
+    HSliderEvents(hslider::events::EventData),
+    VBarChart(vbarchart::events::EventData),
+    HBarChart(hbarchart::events::EventData),
+    PieChart(piechart::events::EventData),
+    LineChart(linechart::events::EventData),
+    UsageChart(usagechart::events::EventData),
+    HeatMap(heatmap::events::EventData),
+    VStackedBarChart(vstackedbarchart::events::EventData),
+    HStackedBarChart(hstackedbarchart::events::EventData),
 }
 
 pub(crate) struct ControlEvent {
@@ -66,6 +98,7 @@ impl ControlEvent {
             ControlEventData::Button(_) => ButtonEvents::on_pressed(receiver, self.emitter.cast()),
             ControlEventData::CheckBox(data) => CheckBoxEvents::on_status_changed(receiver, self.emitter.cast(), data.checked),
             ControlEventData::RadioBox(_) => RadioBoxEvents::on_selected(receiver, self.emitter.cast()),
+            ControlEventData::Rating(data) => RatingEvents::on_value_changed(receiver, self.emitter.cast(), data.value),
             ControlEventData::ToggleButton(data) => {
                 togglebutton::events::ToggleButtonEvents::on_selection_changed(receiver, self.emitter.cast(), data.status)
             }
@@ -90,6 +123,34 @@ impl ControlEvent {
                         }
                     }
                     textfield::events::TextFieldEventsType::OnTextChanged => TextFieldEvents::on_text_changed(receiver, self.emitter.cast()),
+                }
+            }
+            ControlEventData::MarkdownComposer(data) => {
+                let h: Handle<MarkdownComposer> = self.emitter.cast();
+                match data.evtype {
+                    markdown_composer::events::MarkdownComposerEventsType::OnValidate => {
+                        if let Some(tf) = RuntimeManager::get().get_control(h) {
+                            MarkdownComposerEvents::on_validate(receiver, self.emitter.cast(), tf.text())
+                        } else {
+                            EventProcessStatus::Ignored
+                        }
+                    }
+                    markdown_composer::events::MarkdownComposerEventsType::OnTextChanged => MarkdownComposerEvents::on_text_changed(receiver, self.emitter.cast()),
+                }
+            }
+            ControlEventData::RichTextField(data) => {
+                let h: Handle<richtextfield::RichTextField> = self.emitter.cast();
+                match data.evtype {
+                    textfield::events::TextFieldEventsType::OnValidate => {
+                        if let Some(rtf) = RuntimeManager::get().get_control(h) {
+                            RichTextFieldEvents::on_validate(receiver, self.emitter.cast(), rtf.text())
+                        } else {
+                            EventProcessStatus::Ignored
+                        }
+                    }
+                    textfield::events::TextFieldEventsType::OnTextChanged => {
+                        RichTextFieldEvents::on_text_changed(receiver, self.emitter.cast())
+                    }
                 }
             }
             ControlEventData::Custom(data) => CustomEvents::on_event(receiver, self.emitter.cast(), data.class_hash, data.event_id),
@@ -122,6 +183,14 @@ impl ControlEvent {
                 }
                 listview::events::ListViewEventTypes::ItemAction(index) => {
                     GenericListViewEvents::on_item_action(receiver, self.emitter.cast(), data.type_id, index)
+                }
+            },
+            ControlEventData::BufferView(data) => match data.event_type {
+                bufferview::events::BufferViewEventTypes::CurrentPosChanged => {
+                    GenericBufferViewEvents::on_current_pos_changed(receiver, self.emitter.cast(), data.type_id)
+                }
+                bufferview::events::BufferViewEventTypes::SelectionChanged => {
+                    GenericBufferViewEvents::on_selection_changed(receiver, self.emitter.cast(), data.type_id)
                 }
             },
             ControlEventData::PathFinder(_) => PathFinderEvents::on_path_updated(receiver, self.emitter.cast()),
@@ -160,6 +229,77 @@ impl ControlEvent {
                 }
                 graphview::events::GraphViewEventTypes::NodeAction(index) => {
                     GenericGraphViewEvents::on_node_action(receiver, self.emitter.cast(), data.type_id, index)
+                }
+                graphview::events::GraphViewEventTypes::RequestNewNode(p) => {
+                    GenericGraphViewEvents::on_request_new_node(receiver, self.emitter.cast(), data.type_id, p)
+                }
+                graphview::events::GraphViewEventTypes::RequestNewEdge(from, to) => {
+                    GenericGraphViewEvents::on_request_new_edge(receiver, self.emitter.cast(), data.type_id, from, to)
+                }
+                graphview::events::GraphViewEventTypes::SelectionChanged => {
+                    GenericGraphViewEvents::on_selection_changed(receiver, self.emitter.cast(), data.type_id)
+                }
+            },
+            ControlEventData::HyperLink(_) => HyperLinkEvents::on_open(receiver, self.emitter.cast()),
+            ControlEventData::HSliderEvents(data) => GenericHSliderEvents::on_value_changed(receiver, self.emitter.cast(), data.type_id),
+            ControlEventData::VBarChart(data) => match data.event_type {
+                vbarchart::events::EventType::BarSelected(bar_index) => {
+                    GenericVBarChartEvents::on_bar_selected(receiver, self.emitter.cast(), data.type_id, bar_index)
+                }
+                vbarchart::events::EventType::ClearSelection => {
+                    GenericVBarChartEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id)
+                }
+            },
+            ControlEventData::HBarChart(data) => match data.event_type {
+                hbarchart::events::EventType::BarSelected(bar_index) => {
+                    GenericHBarChartEvents::on_bar_selected(receiver, self.emitter.cast(), data.type_id, bar_index)
+                }
+                hbarchart::events::EventType::ClearSelection => {
+                    GenericHBarChartEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id)
+                }
+            },
+            ControlEventData::PieChart(data) => match data.event_type {
+                piechart::events::EventType::SliceSelected(index) => PieChartEvents::on_slice_selected(receiver, self.emitter.cast(), index),
+                piechart::events::EventType::ClearSelection => PieChartEvents::on_clear_selection(receiver, self.emitter.cast()),
+            },
+            ControlEventData::LineChart(data) => match data.event_type {
+                linechart::events::EventType::PointSelected { series_index, point_index } => {
+                    GenericLineChartEvents::on_point_selected(receiver, self.emitter.cast(), data.type_id, series_index, point_index)
+                }
+                linechart::events::EventType::ClearSelection => {
+                    GenericLineChartEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id)
+                }
+            },
+            ControlEventData::UsageChart(data) => match data.index {
+                Some(index) => UsageChartEvents::on_usage_segment_selected(receiver, self.emitter.cast(), index as usize),
+                None => UsageChartEvents::on_clear_selection(receiver, self.emitter.cast()),
+            },
+            ControlEventData::HeatMap(data) => match data.event_type {
+                heatmap::events::EventType::CellSelected { row, column } => {
+                    GenericHeatMapEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, row, column)
+                }
+                heatmap::events::EventType::ClearSelection => GenericHeatMapEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id),
+            },
+            ControlEventData::VStackedBarChart(data) => match data.event_type {
+                vstackedbarchart::events::EventType::ClearSelection => {
+                    GenericVStackedBarChartEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id)
+                }
+                vstackedbarchart::events::EventType::StackSelected(index) => {
+                    GenericVStackedBarChartEvents::on_stack_selected(receiver, self.emitter.cast(), data.type_id, index)
+                }
+                vstackedbarchart::events::EventType::CellSelected { stack_index, cell_index } => {
+                    GenericVStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
+                }
+            },
+            ControlEventData::HStackedBarChart(data) => match data.event_type {
+                hstackedbarchart::events::EventType::ClearSelection => {
+                    GenericHStackedBarChartEvents::on_clear_selection(receiver, self.emitter.cast(), data.type_id)
+                }
+                hstackedbarchart::events::EventType::StackSelected(index) => {
+                    GenericHStackedBarChartEvents::on_stack_selected(receiver, self.emitter.cast(), data.type_id, index)
+                }
+                hstackedbarchart::events::EventType::CellSelected { stack_index, cell_index } => {
+                    GenericHStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
                 }
             },
         }

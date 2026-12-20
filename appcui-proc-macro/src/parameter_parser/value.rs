@@ -129,7 +129,7 @@ impl<'a> Value<'a> {
             return *value;
         }
         panic!("Invalid dock value: {}", self.raw_data);
-    }      
+    }
     pub(crate) fn get_alignment(&mut self) -> Option<Alignment> {
         if !self.is_value() {
             return None;
@@ -163,7 +163,7 @@ impl<'a> Value<'a> {
         if let ValueType::Color(value) = &self.data_type {
             return Some(*value);
         }
-        if let Some(value) = Color::from_hash(utils::compute_hash(self.raw_data)) {
+        if let Some(value) = Color::from_str(self.raw_data) {
             self.data_type = ValueType::Color(value);
             return Some(value);
         }
@@ -390,13 +390,47 @@ impl<'a> Value<'a> {
         Err(Error::new(
             param_list,
             format!(
-                "Expecting an color name (Black,DarkBlue,DarkGreen,Teal,DarkRed,Magenta,Olive,Silver,Gray,Blue,Green,Aqua,Red,Pink,Yellow,White,Transparent) for parameter '{}' but found '{}'",
-                display_param_name, self.raw_data
+                "Invalid color '{}' for parameter '{}'. Expected a color name (Black, DarkBlue, DarkGreen, Teal, DarkRed, Magenta, Olive, Silver, Gray, Blue, Green, Aqua, Red, Pink, Yellow, White, Transparent), a hex color (#RGB or #RRGGBB, e.g. #F00 or #FF0000) or an RGB color (rgb(r, g, b) with values from 0 to 255, e.g. rgb(255, 128, 0))",
+                self.raw_data, display_param_name
             )
             .as_str(),
             self.start,
             self.end,
         ))
+    }
+    fn validate_function(&mut self, display_param_name: &str, param_list: &str) -> Result<(), Error> {
+        // a function starts with a letter and contains letters, number, underscores dots and :
+        if !self.raw_data.starts_with(|c: char| c.is_ascii_alphabetic()) {
+            return Err(Error::new(
+                param_list,
+                format!(
+                    "Expecting a function name for parameter '{}' but found '{}'",
+                    display_param_name, self.raw_data
+                )
+                .as_str(),
+                self.start,
+                self.end,
+            ));
+        }
+        let buf = self.raw_data.as_bytes();
+        for ch in buf {
+            match ch {
+                b'0'..=b'9' | b'a'..=b'z' | b'A'..=b'Z' | b'_' | b'.' | b':' => continue,
+                _ => {
+                    return Err(Error::new(
+                        param_list,
+                        format!(
+                            "Invalid character '{}' in function name for parameter '{}' but found '{}'",
+                            ch, display_param_name, self.raw_data
+                        )
+                        .as_str(),
+                        self.start,
+                        self.end,
+                    ))
+                }
+            }
+        }
+        Ok(())
     }
     fn validate_size(&mut self, display_param_name: &str, param_list: &str) -> Result<(), Error> {
         if self.get_size().is_some() {
@@ -521,6 +555,7 @@ impl<'a> Value<'a> {
             super::ParamType::Percentage => self.validate_percentage(display_param_name, param_list)?,
             super::ParamType::Dimension => self.validate_dimension(display_param_name, param_list)?,
             super::ParamType::Coordonate => self.validate_coordonate(display_param_name, param_list)?,
+            super::ParamType::Function => self.validate_function(display_param_name, param_list)?,
         }
         // all good
         self.validated = true;

@@ -174,27 +174,27 @@ fn test_get_id_from_header() {
 #[test]
 fn check_scrollbars_on_arrows_and_click() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state')
-        CheckHash(0x5EC4171CCE8C9EA9)
-        Key.Pressed(Right,5)
-        Paint('2. bottom scrollbar moved with keys')
-        CheckHash(0xB63A094AC561BACF)
-        Key.Pressed(Down,3)
-        Paint('3. vertical scrollbar moved with keys')
-        CheckHash(0x9B4BF0FBAFDA353F)
-        Key.Pressed(Left,3)
-        Key.Pressed(Right,20)
-        Key.Pressed(Up,1)
-        Paint('4. Scrollbars on bottom-right')
-        CheckHash(0x32ABDD6A0506AB2)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0x5EC4171CCE8C9EA9)
+        Keyboard.Press(Right,5)
+        Screen.Paint('2. bottom scrollbar moved with keys')
+        Screen.Assert(0xB63A094AC561BACF)
+        Keyboard.Press(Down,3)
+        Screen.Paint('3. vertical scrollbar moved with keys')
+        Screen.Assert(0x9B4BF0FBAFDA353F)
+        Keyboard.Press(Left,3)
+        Keyboard.Press(Right,20)
+        Keyboard.Press(Up,1)
+        Screen.Paint('4. Scrollbars on bottom-right')
+        Screen.Assert(0x32ABDD6A0506AB2)
         Mouse.Move(49,7)
         Mouse.Click(49,7,left)
         Mouse.Move(31,13)
         Mouse.Click(31,13,left)
         Mouse.Move(44,16)
-        Paint('5. scroll bars moved with mouse')
-        CheckHash(0xB7F2FEFDD0647BF4) 
+        Screen.Paint('5. scroll bars moved with mouse')
+        Screen.Assert(0xB7F2FEFDD0647BF4) 
 ";
     let m = markdown!("'
     # My Markdown Example\r\n\r\n\
@@ -245,32 +245,32 @@ fn check_scrollbars_on_arrows_and_click() {
     ', d:f, flags:ScrollBars"
     );
 
-    let mut a = App::debug(60, 20, script).build().unwrap();
-    let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
-    w.add(m);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
+        let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
+        w.add(m);
+        w
+    }).run().unwrap();
 }
 
 // complete here
 #[test]
 fn check_scrollbars_on_drag_and_weel() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state')
-        CheckHash(0x93FD8A2AF6052839)
-        Mouse.Wheel(5,5,down,5)
-        Paint('2. Scroll weel down')
-        CheckHash(0x64BD055E27582B91)
-        Mouse.Wheel(5,5,up,5)
-        Paint('3. scroll weel up')
-        CheckHash(0x93FD8A2AF6052839)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0x93FD8A2AF6052839)
+        Mouse.Scroll(5,5,down,5)
+        Screen.Paint('2. Scroll weel down')
+        Screen.Assert(0x64BD055E27582B91)
+        Mouse.Scroll(5,5,up,5)
+        Screen.Paint('3. scroll weel up')
+        Screen.Assert(0x93FD8A2AF6052839)
         Mouse.Drag(5,5,5,3)
-        Paint('4. drag mouse up (scroll down)')
-        CheckHash(0xA70336B5C3B4EC86)
+        Screen.Paint('4. drag mouse up (scroll down)')
+        Screen.Assert(0xA70336B5C3B4EC86)
         Mouse.Drag(5,5,5,12)
-        Paint('5. drag mouse down (scroll up)')
-        CheckHash(0x93FD8A2AF6052839)
+        Screen.Paint('5. drag mouse down (scroll up)')
+        Screen.Assert(0x93FD8A2AF6052839)
     ";
     let m = markdown!("'
     # My Markdown Example\r\n\r\n\
@@ -321,23 +321,23 @@ fn check_scrollbars_on_drag_and_weel() {
     ', d:f, flags:ScrollBars"
     );
 
-    let mut a = App::debug(40, 8, script).build().unwrap();
-    let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
-    w.add(m);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
+        w.add(m);
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_move_to_section_on_link_click() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state')
-        CheckHash(0x173C84B9116601C0)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0x173C84B9116601C0)
         Mouse.Move(3,2)
         Mouse.Click(3,2,left)
-        Paint('2. scroll bars moved with mouse')
-        CheckHash(0x19DD90B0FD257FA9) 
+        Screen.Paint('2. scroll bars moved with mouse')
+        Screen.Assert(0x19DD90B0FD257FA9) 
     ";
     let m = markdown!("'
     [Go to end](#end-link)\r\n\r\n\
@@ -381,23 +381,23 @@ fn check_move_to_section_on_link_click() {
     ', d:f, flags:ScrollBars"
     );
 
-    let mut a = App::debug(40, 8, script).build().unwrap();
-    let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
-    w.add(m);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,a:c,w:40,h:8,flags:Sizeable");
+        w.add(m);
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_inactive() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state')
-        CheckHash(0xF5953A121DF629B6)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0xF5953A121DF629B6)
         Mouse.Move(3,2)
         Mouse.Click(3,2,left)
-        Paint('2. scroll bars moved with mouse')
-        CheckHash(0xF5953A121DF629B6) 
+        Screen.Paint('2. scroll bars moved with mouse')
+        Screen.Assert(0xF5953A121DF629B6) 
 ";
     let mut m = markdown!("'
     [Go to end](#end-link)\r\n\r\n\
@@ -426,20 +426,20 @@ fn check_inactive() {
     ', d:f, flags:ScrollBars"
     );
 
-    let mut a = App::debug(70, 30, script).build().unwrap();
-    let mut w = window!("Title,a:c,w:70,h:30,flags:Sizeable");
-    m.set_enabled(false);
-    w.add(m);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(70, 30)).debug_script(script).window(|| {
+        let mut w = window!("Title,a:c,w:70,h:30,flags:Sizeable");
+        m.set_enabled(false);
+        w.add(m);
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_set_content() {
     let script = "
-        Paint.Enable(false)
-        Paint('1. Initial state')
-        CheckHash(0xF1F34BA26A32DF9C)
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0xF1F34BA26A32DF9C)
 ";
     let mut m = markdown!("'
     [Go to end](#end-link)\r\n\r\n\
@@ -468,11 +468,11 @@ fn check_set_content() {
     ', d:f, flags:ScrollBars"
     );
 
-    let mut a = App::debug(70, 30, script).build().unwrap();
-    let mut w = window!("Title,a:c,w:70,h:30,flags:Sizeable");
-    m.set_enabled(false);
-    m.set_content("# Empty markdown");
-    w.add(m);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(70, 30)).debug_script(script).window(|| {
+        let mut w = window!("Title,a:c,w:70,h:30,flags:Sizeable");
+        m.set_enabled(false);
+        m.set_content("# Empty markdown");
+        w.add(m);
+        w
+    }).run().unwrap();
 }

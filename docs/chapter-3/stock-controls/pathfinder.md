@@ -17,11 +17,11 @@ A pathfinder supports all common parameters (as they are described in [Instantia
 
 | Parameter name      | Type   | Positional parameter                | Purpose                                                                                                              |
 | ------------------- | ------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `path` | String | **Yes** (first postional parameter) | The file path used as a starting point when navigating through the file system. |
+| `path` | String | **Yes** (first positional parameter) | The file path used as a starting point when navigating through the file system. |
 | `flags`             | List   | **No**                              | PathFinder initialization flags that control if the path finder is case-sensitive, readonly, etc                  |
 
 A pathfinder supports the following initialization flags:
-* `pathfinder::Type::Readonly` or `Readonly` (for macro initialization) - thils will allow you to view or copy the text but not to modify it
+* `pathfinder::Type::Readonly` or `Readonly` (for macro initialization) - this will allow you to view or copy the text but not to modify it
 * `pathfinder::Type::CaseSensitive` or `CaseSensitive` (for macro initialization) - by default the control is case insensitive, set this if you want it to be case sensitive.
 Some examples that use these parameters:
 ```rs
@@ -40,7 +40,7 @@ pub trait PathFinderEvents {
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a pathfinder also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a pathfinder also has the following additional methods:
 
 | Method          | Purpose                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------ |
@@ -66,13 +66,15 @@ The following keys are processed by a PathFinder control if it has focus:
 | `Ctrl`+`V` or `Shift`+`Insert`       | Paste the text from the clipboard (if any) to current position                                                                            |
 | `Ctrl`+`X` or `Shift`+`Delete`       | If a selection is present, it copies it into the clipboard and then delets it (acts like a `Cut` command)                                 |
 
-Aditionally, all printable characters can be used to insert / modify or edit the current text.
+Additionally, all printable characters can be used to insert / modify or edit the current text.
 
 ## Mouse actions
 
-Mouse cursor can be used to select the text. Aditionally, a double click over the control will select all the text.
+Mouse cursor can be used to select the text. Additionally, a double click over the control will select all the text.
 
 ## Example
+
+Run `cargo run --example pathfinder` from the repository root. Type a path or use `Up` and `Down` to choose a suggestion, then press `Enter` to show the selected path in the label.
 
 The following code creates multiple path finders with both unicode and regular text.
 
@@ -80,13 +82,14 @@ The following code creates multiple path finders with both unicode and regular t
 use appcui::prelude::*;
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut app = App::new().build()?;
-    let mut w = Window::new("Title", layout!("a:c,w:40,h:11"), window::Flags::None);
-    w.add(pathfinder!("path: 'C:\\Program Files',x:1,y:1,w:36,h:1"));
-    w.add(pathfinder!("'C:\\Program Files',x:1,y:3,w:36,h:1, flags: ReadOnly"));
-    w.add(pathfinder!("path:'C:\\Program Files\\Țambal.exe',x:1,y:5,w:36,h:1,enable: false"));
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = Window::new("Title", layout!("a:c,w:40,h:11"), window::Flags::None);
+            w.add(pathfinder!("path: 'C:\\Program Files',x:1,y:1,w:36,h:1"));
+            w.add(pathfinder!("'C:\\Program Files',x:1,y:3,w:36,h:1, flags: ReadOnly"));
+            w.add(pathfinder!("path:'C:\\Program Files\\Țambal.exe',x:1,y:5,w:36,h:1,enable: false"));
+            w
+        })
+        .run()
 }
 ```

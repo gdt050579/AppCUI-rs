@@ -22,6 +22,11 @@ struct Item {
     size: u16,
     receiver_control: Handle<()>,
 }
+/// The bottom bar that lists context-sensitive commands and their keyboard shortcuts.
+///
+/// `CommandBar` is updated by the focused control. It shows the actions currently
+/// available for the active modifier keys and invokes the selected command when
+/// clicked or activated from the keyboard.
 pub struct CommandBar {
     width: u32,
     y: i32,
@@ -82,9 +87,7 @@ impl CommandBar {
 
     pub(crate) fn clear(&mut self) {
         self.version += 1;
-        for has_shift in &mut self.has_shifts {
-            *has_shift = false;
-        }
+        self.has_shifts.fill(false);
         for vec in &mut self.indexes {
             vec.clear();
         }

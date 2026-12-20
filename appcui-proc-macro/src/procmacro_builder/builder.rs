@@ -14,21 +14,21 @@ fn generate_commands(a: &Arguments) -> String {
     // step 1 --> generate the list of enum variants
     temp.clear();
     for (idx, cmd) in a.commands.iter().enumerate() {
-        write!(temp, "{} = {}, ", &cmd, idx).unwrap();
+        write!(temp, "{} = {}, ", cmd, idx).unwrap();
     }
     cmd_code = cmd_code.replace("$(COMMANDS_IDS)", &temp);
 
     // step 2 --> generate the conversion code (from u32 to commands)
     temp.clear();
     for (idx, cmd) in a.commands.iter().enumerate() {
-        writeln!(temp, "{} => Ok(Commands::{}),", idx, &cmd).unwrap();
+        writeln!(temp, "{} => Ok(Commands::{}),", idx, cmd).unwrap();
     }
     cmd_code = cmd_code.replace("$(U32_TO_COMMANDS)", &temp);
 
     // step 3 --> generate the conversion code (from commands to u32)
     temp.clear();
     for (idx, cmd) in a.commands.iter().enumerate() {
-        writeln!(temp, "Commands::{} => {},", &cmd, idx).unwrap();
+        writeln!(temp, "Commands::{} => {},", cmd, idx).unwrap();
     }
     cmd_code = cmd_code.replace("$(COMMANDS_TO_U32)", &temp);
     cmd_code
@@ -41,21 +41,21 @@ fn generate_emitted_events(a: &Arguments) -> String {
     // step 1 --> generate the list of enum variants
     temp.clear();
     for (idx, event_name) in a.emitted_events.iter().enumerate() {
-        write!(temp, "{} = {}, ", &event_name, idx).unwrap();
+        write!(temp, "{} = {}, ", event_name, idx).unwrap();
     }
     cmd_code = cmd_code.replace("$(EVENTS_IDS)", &temp);
 
     // step 2 --> generate the conversion code (from u32 to events)
     temp.clear();
     for (idx, cmd) in a.emitted_events.iter().enumerate() {
-        writeln!(temp, "{} => Ok(Events::{}),", idx, &cmd).unwrap();
+        writeln!(temp, "{} => Ok(Events::{}),", idx, cmd).unwrap();
     }
     cmd_code = cmd_code.replace("$(U32_TO_EVENTS)", &temp);
 
     // step 3 --> generate the conversion code (from events to u32)
     temp.clear();
     for (idx, cmd) in a.emitted_events.iter().enumerate() {
-        writeln!(temp, "Events::{} => {},", &cmd, idx).unwrap();
+        writeln!(temp, "Events::{} => {},", cmd, idx).unwrap();
     }
     cmd_code = cmd_code.replace("$(EVENTS_TO_U32)", &temp);
     cmd_code
@@ -175,6 +175,24 @@ fn generate_listview_events(a: &mut Arguments) -> String {
         .replace("$(TYPE_ID_TRANSLATION_FOR_LISTVIEW_ON_ITEM_ACTION)", &on_item_action_code)
 }
 
+fn generate_bufferview_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericBufferViewEvents) {
+        panic!("Missing generic type for BufferView event (Have you used events=BufferViewEvents<Type> ?)");
+    }
+    let mut on_current_pos_changed_code = String::new();
+    let mut on_selection_changed_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericBufferViewEvents].iter() {
+        on_current_pos_changed_code.push_str(templates::BUFFERVIEW_ON_CURRENT_POS_CHANGED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_selection_changed_code.push_str(templates::BUFFERVIEW_ON_SELECTION_CHANGED_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::BUFFERVIEW_TRAIT_DEF
+        .replace(
+            "$(TYPE_ID_TRANSLATION_FOR_BUFFERVIEW_ON_CURRENT_POS_CHANGED)",
+            &on_current_pos_changed_code,
+        )
+        .replace("$(TYPE_ID_TRANSLATION_FOR_BUFFERVIEW_ON_SELECTION_CHANGED)", &on_selection_changed_code)
+}
+
 fn generate_treeview_events(a: &mut Arguments) -> String {
     if !a.template_events.contains_key(&AppCUITrait::GenericTreeViewEvents) {
         panic!("Missing generic type for TreeView event (Have you used events=TreeVewEvents<Type> ?)");
@@ -208,9 +226,15 @@ fn generate_graphview_events(a: &mut Arguments) -> String {
     }
     let mut on_current_node_changed_code = String::new();
     let mut on_node_action_code = String::new();
+    let mut on_request_new_node_code = String::new();
+    let mut on_request_new_edge_code = String::new();
+    let mut on_selection_changed_code = String::new();
     for trait_name in a.template_events[&AppCUITrait::GenericGraphViewEvents].iter() {
         on_current_node_changed_code.push_str(templates::GRAPHVIEW_ON_CURRENT_NODE_CHANGED_DEF.replace("$(TYPE)", trait_name).as_str());
         on_node_action_code.push_str(templates::GRAPHVIEW_ON_NODE_ACTION_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_request_new_node_code.push_str(templates::GRAPHVIEW_ON_REQUEST_NEW_NODE_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_request_new_edge_code.push_str(templates::GRAPHVIEW_ON_REQUEST_NEW_EDGE_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_selection_changed_code.push_str(templates::GRAPHVIEW_ON_SELECTION_CHANGED_DEF.replace("$(TYPE)", trait_name).as_str());
     }
     templates::GRAPHVIEW_TRAIT_DEF
         .replace(
@@ -218,6 +242,116 @@ fn generate_graphview_events(a: &mut Arguments) -> String {
             &on_current_node_changed_code,
         )
         .replace("$(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_NODE_ACTION)", &on_node_action_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_REQUEST_NEW_NODE)", &on_request_new_node_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_REQUEST_NEW_EDGE)", &on_request_new_edge_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_SELECTION_CHANGED)", &on_selection_changed_code)
+}
+
+fn generate_hslider_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericHSliderEvents) {
+        panic!("Missing generic type for HSlider event (Have you used events=HSliderEvents<Type> ?)");
+    }
+    let mut s = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericHSliderEvents].iter() {
+        s.push_str(templates::HSLIDER_SELECT_ON_VALUE_CHANGE_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::HSLIDER_SELECTOR_TRAIT_DEF.replace("$(TYPE_ID_TRANSLATION_FOR_HSLIDER)", s.as_str())
+}
+
+fn generate_vbarchart_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericVBarChartEvents) {
+        panic!("Missing generic type for VBarChart event (Have you used events=VBarChartEvents<Type> ?)");
+    }
+    let mut on_bar_selected_code = String::new();
+    let mut on_clear_selection_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericVBarChartEvents].iter() {
+        on_bar_selected_code.push_str(templates::VBARCHART_ON_BAR_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_clear_selection_code.push_str(templates::VBARCHART_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::VBARCHART_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_VBARCHART_ON_BAR_SELECTED)", &on_bar_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_VBARCHART_ON_CLEAR_SELECTION)", &on_clear_selection_code)
+}
+
+fn generate_hbarchart_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericHBarChartEvents) {
+        panic!("Missing generic type for HBarChart event (Have you used events=HBarChartEvents<Type> ?)");
+    }
+    let mut on_bar_selected_code = String::new();
+    let mut on_clear_selection_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericHBarChartEvents].iter() {
+        on_bar_selected_code.push_str(templates::HBARCHART_ON_BAR_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_clear_selection_code.push_str(templates::HBARCHART_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::HBARCHART_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HBARCHART_ON_BAR_SELECTED)", &on_bar_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HBARCHART_ON_CLEAR_SELECTION)", &on_clear_selection_code)
+}
+
+fn generate_vstackedbarchart_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericVStackedBarChartEvents) {
+        panic!("Missing generic type for VStackedBarChart event (Have you used events=VStackedBarChartEvents<Type> ?)");
+    }
+    let mut on_clear_selection_code = String::new();
+    let mut on_stack_selected_code = String::new();
+    let mut on_cell_selected_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericVStackedBarChartEvents].iter() {
+        on_clear_selection_code.push_str(templates::VSTACKEDBARCHART_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_stack_selected_code.push_str(templates::VSTACKEDBARCHART_ON_STACK_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_cell_selected_code.push_str(templates::VSTACKEDBARCHART_ON_CELL_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::VSTACKEDBARCHART_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_CLEAR_SELECTION)", &on_clear_selection_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_STACK_SELECTED)", &on_stack_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_CELL_SELECTED)", &on_cell_selected_code)
+}
+
+fn generate_hstackedbarchart_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericHStackedBarChartEvents) {
+        panic!("Missing generic type for HStackedBarChart event (Have you used events=HStackedBarChartEvents<Type> ?)");
+    }
+    let mut on_clear_selection_code = String::new();
+    let mut on_stack_selected_code = String::new();
+    let mut on_cell_selected_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericHStackedBarChartEvents].iter() {
+        on_clear_selection_code.push_str(templates::HSTACKEDBARCHART_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_stack_selected_code.push_str(templates::HSTACKEDBARCHART_ON_STACK_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_cell_selected_code.push_str(templates::HSTACKEDBARCHART_ON_CELL_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::HSTACKEDBARCHART_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_CLEAR_SELECTION)", &on_clear_selection_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_STACK_SELECTED)", &on_stack_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_CELL_SELECTED)", &on_cell_selected_code)
+}
+
+fn generate_heatmap_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericHeatMapEvents) {
+        panic!("Missing generic type for HeatMap event (Have you used events=HeatMapEvents<Type> ?)");
+    }
+    let mut on_cell_selected_code = String::new();
+    let mut on_clear_selection_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericHeatMapEvents].iter() {
+        on_cell_selected_code.push_str(templates::HEATMAP_ON_CELL_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_clear_selection_code.push_str(templates::HEATMAP_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::HEATMAP_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HEATMAP_ON_CELL_SELECTED)", &on_cell_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_HEATMAP_ON_CLEAR_SELECTION)", &on_clear_selection_code)
+}
+
+fn generate_linechart_events(a: &mut Arguments) -> String {
+    if !a.template_events.contains_key(&AppCUITrait::GenericLineChartEvents) {
+        panic!("Missing generic type for LineChart event (Have you used events=LineChartEvents<Type> ?)");
+    }
+    let mut on_point_selected_code = String::new();
+    let mut on_clear_selection_code = String::new();
+    for trait_name in a.template_events[&AppCUITrait::GenericLineChartEvents].iter() {
+        on_point_selected_code.push_str(templates::LINECHART_ON_POINT_SELECTED_DEF.replace("$(TYPE)", trait_name).as_str());
+        on_clear_selection_code.push_str(templates::LINECHART_ON_CLEAR_SELECTION_DEF.replace("$(TYPE)", trait_name).as_str());
+    }
+    templates::LINECHART_TRAIT_DEF
+        .replace("$(TYPE_ID_TRANSLATION_FOR_LINECHART_ON_POINT_SELECTED)", &on_point_selected_code)
+        .replace("$(TYPE_ID_TRANSLATION_FOR_LINECHART_ON_CLEAR_SELECTION)", &on_clear_selection_code)
 }
 
 fn generate_backgroundtask_events(a: &mut Arguments) -> String {
@@ -273,7 +407,7 @@ pub(crate) fn build(args: TokenStream, input: TokenStream, base_control: BaseCon
     }
     if !a.custom_events.is_empty() {
         if config.get(AppCUITrait::CustomEvents) != TraitImplementation::Default {
-            panic!("Support for custom events (via 'custom_events' attribute) is only allowed for a Window or a ModalWindow !");
+            panic!("Support for custom events (via 'custom_events' attribute) is only allowed for a Window, a ModalWindow or a MainWindow !");
         } else {
             // we clear the custom event to avoid default implementation
             config.clear(AppCUITrait::CustomEvents);
@@ -290,9 +424,17 @@ pub(crate) fn build(args: TokenStream, input: TokenStream, base_control: BaseCon
                         AppCUITrait::GenericDropDownListEvents => code.push_str(generate_dropdownlist_events(&mut a).as_str()),
                         AppCUITrait::GenericNumericSelectorEvents => code.push_str(generate_numeric_selector_events(&mut a).as_str()),
                         AppCUITrait::GenericListViewEvents => code.push_str(generate_listview_events(&mut a).as_str()),
+                        AppCUITrait::GenericBufferViewEvents => code.push_str(generate_bufferview_events(&mut a).as_str()),
                         AppCUITrait::GenericTreeViewEvents => code.push_str(generate_treeview_events(&mut a).as_str()),
-                        AppCUITrait::GenericBackgroundTaskEvents=> code.push_str(generate_backgroundtask_events(&mut a).as_str()),
+                        AppCUITrait::GenericBackgroundTaskEvents => code.push_str(generate_backgroundtask_events(&mut a).as_str()),
                         AppCUITrait::GenericGraphViewEvents => code.push_str(generate_graphview_events(&mut a).as_str()),
+                        AppCUITrait::GenericHSliderEvents => code.push_str(generate_hslider_events(&mut a).as_str()),
+                        AppCUITrait::GenericVBarChartEvents => code.push_str(generate_vbarchart_events(&mut a).as_str()),
+                        AppCUITrait::GenericHBarChartEvents => code.push_str(generate_hbarchart_events(&mut a).as_str()),
+                        AppCUITrait::GenericLineChartEvents => code.push_str(generate_linechart_events(&mut a).as_str()),
+                        AppCUITrait::GenericHeatMapEvents => code.push_str(generate_heatmap_events(&mut a).as_str()),
+                        AppCUITrait::GenericVStackedBarChartEvents => code.push_str(generate_vstackedbarchart_events(&mut a).as_str()),
+                        AppCUITrait::GenericHStackedBarChartEvents => code.push_str(generate_hstackedbarchart_events(&mut a).as_str()),
                         _ => {}
                     }
                 }
@@ -319,7 +461,7 @@ pub(crate) fn build(args: TokenStream, input: TokenStream, base_control: BaseCon
         // add the MenudBar events wrapper if needed
         if config.get(AppCUITrait::MenuEvents) == TraitImplementation::None {
             code.push_str(templates::MENU_EVENTS);
-        }    
+        }
         // add raise events support
         if !a.emitted_events.is_empty() {
             code.push_str(templates::RAISE_EVENTS_TEMPLATE);

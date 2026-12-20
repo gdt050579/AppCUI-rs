@@ -3,6 +3,11 @@ use super::control_manager::ParentLayout;
 use crate::graphics::*;
 use crate::input::*;
 use crate::prelude::colorpicker::events::ColorPickerEvents;
+use crate::prelude::heatmap::events::GenericHeatMapEvents;
+use crate::prelude::vstackedbarchart::events::GenericVStackedBarChartEvents;
+use crate::prelude::hstackedbarchart::events::GenericHStackedBarChartEvents;
+use crate::prelude::piechart::events::PieChartEvents;
+use crate::prelude::usagechart::events::UsageChartEvents;
 use crate::system::Theme;
 use crate::system::ThemeMethods;
 use crate::system::Timer;
@@ -10,7 +15,7 @@ use crate::system::TimerMethods;
 use crate::system::{Handle, LayoutMethods, RuntimeManager};
 use crate::ui::AppBar;
 use crate::ui::{
-    button::events::ButtonEvents, checkbox::events::CheckBoxEvents, command_bar::events::GenericCommandBarEvents, common::traits::*, common::*,
+    button::events::ButtonEvents, checkbox::events::CheckBoxEvents, rating::events::RatingEvents, command_bar::events::GenericCommandBarEvents, common::traits::*, common::*,
     desktop::events::DesktopEvents, layout::*, menu::events::GenericMenuEvents, menu::Menu, menu::MenuItem, window::events::ToolBarEvents,
     window::events::WindowEvents,
 };
@@ -18,7 +23,7 @@ use crate::utils::VectorIndex;
 use EnumBitFlags::EnumBitFlags;
 
 #[EnumBitFlags(bits = 16)]
-pub enum StatusFlags {
+pub(crate) enum StatusFlags {
     Visible = 0x0001,
     Enabled = 0x0002,
     AcceptInput = 0x0004,
@@ -32,7 +37,8 @@ pub enum StatusFlags {
     Expanded = 0x0400,
     IncreaseRightMarginOnFocus = 0x0800,
     IncreaseBottomMarginOnFocus = 0x1000,
-    SingleWindow = 0x2000,
+    MainWindow = 0x2000,
+    // TBD
     ThemeType = 0x4000,
 }
 #[derive(Copy, Clone, Default)]
@@ -43,6 +49,11 @@ pub(crate) struct Margins {
     pub(crate) bottom: u8,
 }
 
+/// Shared state and behavior embedded in every UI control.
+///
+/// `ControlBase` stores layout, visibility, focus, children, and input flags. Custom
+/// controls created with the `CustomControl` macro receive this type as their `base`
+/// field.
 #[repr(C)]
 #[derive(Default)]
 pub struct ControlBase {
@@ -139,7 +150,7 @@ impl ControlBase {
     /// This method has no effect on a Desktop control.
     #[inline(always)]
     pub fn set_size(&mut self, width: u16, height: u16) {
-        if self.status_flags.contains_one(StatusFlags::DesktopControl | StatusFlags::SingleWindow) {
+        if self.status_flags.contains_one(StatusFlags::DesktopControl | StatusFlags::MainWindow) {
             return;
         }
         self.layout.layout_resize(width, height);
@@ -158,7 +169,7 @@ impl ControlBase {
     /// Sets the new position for a control (to a specified coordonate given by parameters `x` and `y`). Keep in mind that this method will change the existing layout to an a layout based on top-left corner (given by coordonates `x` and `y`) and the controls current width and height. Any dock or alignment properties will be removed.
     /// This method has no effect on a Desktop control.
     pub fn set_position(&mut self, x: i32, y: i32) {
-        if self.status_flags.contains_one(StatusFlags::DesktopControl | StatusFlags::SingleWindow) {
+        if self.status_flags.contains_one(StatusFlags::DesktopControl | StatusFlags::MainWindow) {
             return;
         }
         self.layout.layout_set_position(x, y);
@@ -192,7 +203,7 @@ impl ControlBase {
             self.status_flags.set(StatusFlags::Visible);
         } else {
             // desktop controls can not be hidden
-            if self.status_flags.contains_one(StatusFlags::DesktopControl | StatusFlags::SingleWindow) {
+            if self.status_flags.contains_one(StatusFlags::DesktopControl | StatusFlags::MainWindow) {
                 return;
             }
             self.status_flags.remove(StatusFlags::Visible);
@@ -263,12 +274,12 @@ impl ControlBase {
         }
     }
     #[inline(always)]
-    pub(crate) fn set_singlewindow_flag(&mut self) {
-        self.status_flags |= StatusFlags::SingleWindow;
+    pub(crate) fn set_mainwindow_flag(&mut self) {
+        self.status_flags |= StatusFlags::MainWindow;
     }
     #[inline(always)]
-    pub(crate) fn is_singlewindow(&self) -> bool {
-        self.status_flags.contains(StatusFlags::SingleWindow)
+    pub(crate) fn is_mainwindow(&self) -> bool {
+        self.status_flags.contains(StatusFlags::MainWindow)
     }
 
     #[inline(always)]
@@ -682,7 +693,13 @@ impl GenericCommandBarEvents for ControlBase {}
 impl GenericMenuEvents for ControlBase {}
 impl ButtonEvents for ControlBase {}
 impl ColorPickerEvents for ControlBase {}
+impl PieChartEvents for ControlBase {}
+impl UsageChartEvents for ControlBase {}
+impl GenericHeatMapEvents for ControlBase {}
+impl GenericVStackedBarChartEvents for ControlBase {}
+impl GenericHStackedBarChartEvents for ControlBase {}
 impl CheckBoxEvents for ControlBase {}
+impl RatingEvents for ControlBase {}
 impl WindowEvents for ControlBase {}
 impl ToolBarEvents for ControlBase {}
 impl DesktopEvents for ControlBase {}

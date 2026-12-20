@@ -76,11 +76,12 @@ pub(crate) fn new() -> Theme {
                 hotkey: controlattr!("white,silver", "black,w", "black,w", "gray,black", "white,silver"),
                 shadow: charattr!("black"),
             },
-            bevel: BevelButtonTheme {
+            framed: FrameButtonTheme {
                 text: controlattr!("black", "white", "y", "silver", "black"),
                 hotkey: controlattr!("dr,flags: underline", "y,flags: underline", "black,flags: underline", "silver,flags: underline", "dr,flags: underline"),
                 dark_margin: charattr!("black"),
                 light_margin: charattr!("silver"),
+                border: controlattr!("black", "white", "y", "silver", "black"),
             },
         },
         tab: TabTheme {
@@ -140,6 +141,24 @@ pub(crate) fn new() -> Theme {
             background: Color::Black,
             progress: Color::Gray,
             text: Color::White,
+        },
+        hyperlink: controlattr!("aqua,flags:Underline", "w,flags:Underline", "y,flags:Underline", "gray", "black,white,flags:Underline"),
+        slider: SliderTheme {
+            before_line: charattr!("silver"),
+            after_line: charattr!("black"),
+            marker: controlattr!("silver", "w", "w", "black", "w"),
+            marker_border: controlattr!("silver", "w", "w", "black", "w"),
+            cap: charattr!("silver"),
+        },
+        chart: ChartTheme {
+            background: charattr!("silver,black"),
+            axis: charattr!("white,black"),
+            label: charattr!("silver,black"),
+            grid: charattr!("gray,black"),
+            bar: [charattr!("white,black"), charattr!("yellow,black"), charattr!("gray,black"), charattr!("silver,black")],
+            inactive: charattr!("gray,black"),
+            selection_border: charattr!("yellow,black"),
+            hover: charattr!("black,white"),
         },
     }
 }

@@ -1,3 +1,5 @@
+use appcui_proc_macro::numericformat;
+
 use super::Caption;
 use super::ExtractHotKeyMethod;
 use super::FormatNumber;
@@ -6,6 +8,7 @@ use super::GlyphParser;
 use super::Strategy;
 use super::TempBuffer;
 use super::TempString;
+use super::TempVec;
 use super::VectorIndex;
 use crate::input::Key;
 use crate::input::KeyCode;
@@ -432,6 +435,46 @@ fn check_format_number_bin() {
 }
 
 #[test]
+fn check_numericformat_macro() {
+    let mut output: [u8; 64] = [0; 64];
+    const DECIMAL: FormatNumber = numericformat!("dec");
+    assert_eq!(DECIMAL.write_number(1234u64, &mut output), Some("1234"));
+
+    const GROUPED: FormatNumber = numericformat!("10, group: 3");
+    assert_eq!(GROUPED.write_number(1234u64, &mut output), Some("1,234"));
+
+    const CUSTOM_SEP: FormatNumber = numericformat!("dec, group: 3, sep: '_'");
+    assert_eq!(CUSTOM_SEP.write_number(1234567u64, &mut output), Some("1_234_567"));
+
+    const HEX: FormatNumber = numericformat!("hex, prefix: 0x, digits: 8");
+    assert_eq!(HEX.write_number(0x1234u64, &mut output), Some("0x00001234"));
+
+    const HEX_GROUP: FormatNumber = numericformat!("Hex, group: 4, separator: '_', prefix: '0x'");
+    assert_eq!(HEX_GROUP.write_number(0x123456u64, &mut output), Some("0x12_3456"));
+
+    const BIN: FormatNumber = numericformat!("base: binary, digits: 8, prefix: 0b");
+    assert_eq!(BIN.write_number(0b10u64, &mut output), Some("0b00000010"));
+
+    const MONEY: FormatNumber = numericformat!("dec, group: 3, sep: '_', decimals: 2, prefix: 'USD '");
+    assert_eq!(MONEY.write_float(1234.5, &mut output), Some("USD 1_234.50"));
+
+    const PADDED: FormatNumber = numericformat!("dec, fill: 10, fillchar: '#'");
+    assert_eq!(PADDED.write_number(1234u64, &mut output), Some("######1234"));
+
+    const PERCENT: FormatNumber = numericformat!("base: 10, suffix: '%'");
+    assert_eq!(PERCENT.write_number(42u64, &mut output), Some("42%"));
+
+    const NAMED: FormatNumber = numericformat!("radix: oct, prefix: '0o'");
+    assert_eq!(NAMED.write_number(8u64, &mut output), Some("0o10"));
+
+    const NO_GROUP: FormatNumber = numericformat!("dec, group: 0");
+    assert_eq!(NO_GROUP.write_number(1234u64, &mut output), Some("1234"));
+
+    const NO_FILL: FormatNumber = numericformat!("dec, fill: 0");
+    assert_eq!(NO_FILL.write_number(1234u64, &mut output), Some("1234"));
+}
+
+#[test]
 fn check_format_number_float() {
     let mut ouput: [u8; 64] = [0; 64];
     const F1: FormatNumber = FormatNumber::new(10).decimals(3);
@@ -768,6 +811,43 @@ fn check_temp_string() {
     let t: TempString<10> = TempString::new("1234567890A");
     assert_eq!(t.as_str(), "1234567890A");
     assert!(t.is_on_heap());
+
+    let mut t: TempString<10> = TempString::new("hello");
+    t.push_str("");
+    assert_eq!(t.as_str(), "hello");
+    assert!(!t.is_on_heap());
+    t.push_str("!");
+    assert_eq!(t.as_str(), "hello!");
+    assert!(!t.is_on_heap());
+    t.push_str(" world");
+    assert_eq!(t.as_str(), "hello! world");
+    assert!(t.is_on_heap());
+    t.push_str("!");
+    assert_eq!(t.as_str(), "hello! world!");
+    assert!(t.is_on_heap());
+
+    t.clear();
+    assert!(t.is_empty());
+    assert_eq!(t.as_str(), "");
+    assert!(t.is_on_heap());
+    t.push_str("ab");
+    assert_eq!(t.as_str(), "ab");
+    assert!(t.is_on_heap());
+
+    t.reset();
+    assert!(t.is_empty());
+    assert!(!t.is_on_heap());
+    t.push_str("back");
+    assert_eq!(t.as_str(), "back");
+    assert!(!t.is_on_heap());
+
+    t.reset();
+    write!(t, "n={value}", value = 42).unwrap();
+    assert_eq!(t.as_str(), "n=42");
+    assert!(!t.is_on_heap());
+    write!(t, " overflow").unwrap();
+    assert_eq!(t.as_str(), "n=42 overflow");
+    assert!(t.is_on_heap());
 }
 
 #[test]
@@ -775,9 +855,107 @@ fn check_temp_buffer() {
     let buf: TempBuffer<10> = TempBuffer::new(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     assert_eq!(buf.as_slice(), &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     assert!(!buf.is_on_heap());
-    let buf: TempBuffer<10> = TempBuffer::new(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    let mut buf: TempBuffer<10> = TempBuffer::new(&[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     assert_eq!(buf.as_slice(), &[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     assert!(buf.is_on_heap());
+    buf.clear();
+    assert!(buf.is_empty());
+    assert_eq!(buf.as_slice(), &[] as &[u8]);
+    assert!(buf.is_on_heap());
+    buf.reset();
+    assert!(buf.is_empty());
+    assert!(!buf.is_on_heap());
+}
+
+#[test]
+fn check_temp_vec() {
+    let mut v: TempVec<u8, 4> = TempVec::new();
+    assert!(v.is_empty());
+    assert_eq!(v.len(), 0);
+    assert_eq!(v.as_slice(), &[] as &[u8]);
+    assert!(!v.is_on_heap());
+    assert_eq!(v.get(0), None);
+    assert!(v.get_mut(0).is_none());
+
+    v.push(10);
+    v.push(20);
+    v.push(30);
+    assert!(!v.is_empty());
+    assert_eq!(v.len(), 3);
+    assert_eq!(v.as_slice(), &[10, 20, 30]);
+    assert!(!v.is_on_heap());
+    assert_eq!(v.get(0), Some(&10));
+    assert_eq!(v.get(1), Some(&20));
+    assert_eq!(v.get(2), Some(&30));
+    assert_eq!(v.get(3), None);
+
+    *v.get_mut(1).unwrap() = 21;
+    assert_eq!(v.as_slice(), &[10, 21, 30]);
+
+    v.push(40);
+    assert_eq!(v.len(), 4);
+    assert_eq!(v.as_slice(), &[10, 21, 30, 40]);
+    assert!(!v.is_on_heap());
+}
+
+#[test]
+fn check_temp_vec_moves_to_heap() {
+    let mut v: TempVec<u8, 3> = TempVec::new();
+    v.push(1);
+    v.push(2);
+    v.push(3);
+    assert!(!v.is_on_heap());
+    assert_eq!(v.as_slice(), &[1, 2, 3]);
+
+    v.push(4);
+    assert!(v.is_on_heap());
+    assert_eq!(v.len(), 4);
+    assert_eq!(v.as_slice(), &[1, 2, 3, 4]);
+    assert_eq!(v.get(0), Some(&1));
+    assert_eq!(v.get(3), Some(&4));
+    assert_eq!(v.get(4), None);
+
+    *v.get_mut(0).unwrap() = 9;
+    v.push(5);
+    assert!(v.is_on_heap());
+    assert_eq!(v.as_slice(), &[9, 2, 3, 4, 5]);
+}
+
+#[test]
+fn check_temp_vec_clear() {
+    let mut v: TempVec<i32, 2> = TempVec::new();
+    v.push(1);
+    v.push(2);
+    v.clear();
+    assert!(v.is_empty());
+    assert_eq!(v.len(), 0);
+    assert!(!v.is_on_heap());
+    assert!(v.get_mut(0).is_none());
+
+    v.push(3);
+    v.push(4);
+    v.push(5);
+    assert!(v.is_on_heap());
+    v.clear();
+    assert!(v.is_empty());
+    assert_eq!(v.as_slice(), &[] as &[i32]);
+    assert!(v.is_on_heap());
+
+    v.push(6);
+    assert_eq!(v.as_slice(), &[6]);
+    assert!(v.is_on_heap());
+}
+
+#[test]
+#[should_panic(expected = "N must be greater than 0")]
+fn check_temp_vec_n_zero() {
+    let _v: TempVec<u8, 0> = TempVec::new();
+}
+
+#[test]
+#[should_panic(expected = "N must be less than 65535")]
+fn check_temp_vec_n_too_large() {
+    let _v: TempVec<u8, 65535> = TempVec::new();
 }
 
 #[test]

@@ -46,10 +46,10 @@ impl ToolBarEvents for MyWin {
 
     fn on_checkbox_clicked(&mut self, handle: Handle<toolbar::CheckBox>, checked: bool) -> EventProcessStatus {
         if handle == self.cb1 {
-            self.set_info(format! {"CheckBox 1 is {checked}"}.as_str());
+            self.set_info(format!("CheckBox 1 is {checked}").as_str());
         }
         if handle == self.cb2 {
-            self.set_info(format! {"CheckBox 2 is {checked}"}.as_str());
+            self.set_info(format!("CheckBox 2 is {checked}").as_str());
         }
         EventProcessStatus::Processed
     }
@@ -69,8 +69,5 @@ impl ToolBarEvents for MyWin {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut app = App::new().build()?;
-    app.add_window(MyWin::new());
-    app.run();
-    Ok(())
+    App::new().window(MyWin::new).run()
 }

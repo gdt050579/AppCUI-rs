@@ -3,160 +3,160 @@ use crate::prelude::*;
 #[test]
 fn check_on_paint() {
     let script = "
-        Paint.Enable(false)
-        Paint('tests')   
-        CheckHash(0x7309311AC45F730F)
+        { screen.visible = false }
+        Screen.Paint('tests')   
+        Screen.Assert(0x7309311AC45F730F)
     ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    let mut w = window!("test,a:c,w:40,h:10");
-    w.add(KeySelector::new(
-        Key::new(KeyCode::F1, KeyModifier::Ctrl),
-        layout!("x:1,y:1,w:35,h:1"),
-        keyselector::Flags::None,
-    ));
-    w.add(KeySelector::new(
-        Key::new(KeyCode::Insert, KeyModifier::Ctrl | KeyModifier::Alt),
-        layout!("x:1,y:3,w:35,h:1"),
-        keyselector::Flags::None,
-    ));
-    let mut ks = KeySelector::new(
-        Key::new(KeyCode::Escape, KeyModifier::Ctrl | KeyModifier::Shift),
-        layout!("x:1,y:5,w:35,h:1"),
-        keyselector::Flags::AcceptEscape,
-    );
-    ks.set_enabled(false);
-    w.add(ks);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = window!("test,a:c,w:40,h:10");
+        w.add(KeySelector::new(
+            Key::new(KeyCode::F1, KeyModifier::Ctrl),
+            layout!("x:1,y:1,w:35,h:1"),
+            keyselector::Flags::None,
+        ));
+        w.add(KeySelector::new(
+            Key::new(KeyCode::Insert, KeyModifier::Ctrl | KeyModifier::Alt),
+            layout!("x:1,y:3,w:35,h:1"),
+            keyselector::Flags::None,
+        ));
+        let mut ks = KeySelector::new(
+            Key::new(KeyCode::Escape, KeyModifier::Ctrl | KeyModifier::Shift),
+            layout!("x:1,y:5,w:35,h:1"),
+            keyselector::Flags::AcceptEscape,
+        );
+        ks.set_enabled(false);
+        w.add(ks);
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_macro() {
     let script = "
-        Paint.Enable(false)
-        Paint('macro tests')   
-        CheckHash(0x598A2D33EC5D8CF0)
+        { screen.visible = false }
+        Screen.Paint('macro tests')   
+        Screen.Assert(0x598A2D33EC5D8CF0)
     ";
-    let mut a = App::debug(60, 14, script).build().unwrap();
-    let mut w = window!("test,a:c,w:40,h:14");
-    w.add(keyselector!("F1,x:1,y:1,w:35,h:1"));
-    w.add(keyselector!("x:1,y:3,w:35,h:1,key:'Ctrl+Alt+Insert'"));
-    w.add(keyselector!("Ctrl+Shift+Escape,x:1,y:5,w:35,h:1,enable:false,flags:AcceptEscape"));
-    w.add(keyselector!("Ctrl+Alt+K,x:1,y:7,w:35,h:1,flags:AcceptTab+ReadOnly"));
-    w.add(keyselector!("x:1,y:9,w:35,h:1"));
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 14)).debug_script(script).window(|| {
+        let mut w = window!("test,a:c,w:40,h:14");
+        w.add(keyselector!("F1,x:1,y:1,w:35,h:1"));
+        w.add(keyselector!("x:1,y:3,w:35,h:1,key:'Ctrl+Alt+Insert'"));
+        w.add(keyselector!("Ctrl+Shift+Escape,x:1,y:5,w:35,h:1,enable:false,flags:AcceptEscape"));
+        w.add(keyselector!("Ctrl+Alt+K,x:1,y:7,w:35,h:1,flags:AcceptTab+ReadOnly"));
+        w.add(keyselector!("x:1,y:9,w:35,h:1"));
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_tab_key() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('initial state (focus on first)')   
-        CheckHash(0x1C6AC89BA2743EFE)
-        Key.Pressed(Tab)
+        Screen.Paint('initial state (focus on first)')   
+        Screen.Assert(0x1C6AC89BA2743EFE)
+        Keyboard.Press(Tab)
         // focus should be changed because the first keyselector is readonly
-        Paint('Focus on second keyselector') 
-        CheckHash(0x3111DF60C332BBAE)
-        Key.Pressed(F1)  
-        Paint('Second key selector now has F1') 
-        CheckHash(0x38469025C1B0B847)
-        Key.Pressed(Tab)
-        Paint('Focus on 3rd keyselector') 
-        CheckHash(0x8A84DADCB73BA9D7)
-        Key.Pressed(Space)
-        Paint('3rd key selector now has Space') 
-        CheckHash(0x82CD8C72C8299691)
-        Key.Pressed(Tab)
+        Screen.Paint('Focus on second keyselector') 
+        Screen.Assert(0x3111DF60C332BBAE)
+        Keyboard.Press(F1)  
+        Screen.Paint('Second key selector now has F1') 
+        Screen.Assert(0x38469025C1B0B847)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus on 3rd keyselector') 
+        Screen.Assert(0x8A84DADCB73BA9D7)
+        Keyboard.Press(Space)
+        Screen.Paint('3rd key selector now has Space') 
+        Screen.Assert(0x82CD8C72C8299691)
+        Keyboard.Press(Tab)
         // since 3rd keyselector accepts TAB - it should intercept it
-        Paint('3rd key selector now has Tab') 
-        CheckHash(0x1563BCFE7E234062)
+        Screen.Paint('3rd key selector now has Tab') 
+        Screen.Assert(0x1563BCFE7E234062)
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('Back to first')  
-        CheckHash(0x3F7B3D010FD1DF02)
+        Screen.Paint('Back to first')  
+        Screen.Assert(0x3F7B3D010FD1DF02)
     ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    let mut w = window!("test,a:c,w:40,h:10");
-    w.add(keyselector!("F1,x:1,y:1,w:35,h:1,flags:AcceptTab+ReadOnly"));
-    w.add(keyselector!("x:1,y:3,w:35,h:1"));
-    w.add(keyselector!("x:1,y:5,w:35,h:1,flags:AcceptTab"));
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = window!("test,a:c,w:40,h:10");
+        w.add(keyselector!("F1,x:1,y:1,w:35,h:1,flags:AcceptTab+ReadOnly"));
+        w.add(keyselector!("x:1,y:3,w:35,h:1"));
+        w.add(keyselector!("x:1,y:5,w:35,h:1,flags:AcceptTab"));
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_enter_key() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('initial state (focus on first)')   
-        CheckHash(0xD32B06D73947F7A0)
-        Key.Pressed(F5)
-        Paint('Now the key is F5')   
-        CheckHash(0x3FDB25EF5AE3C344)
-        Key.Pressed(Enter)
-        Paint('Now the key is Enter')   
-        CheckHash(0x9E7ABA2EFC88CBF)
-        Key.Pressed(Tab)
-        Paint('Focus on the second keyselector')   
-        CheckHash(0x18530A81C49D2DAF)
-        Key.Pressed(Enter)
-        Paint('Nothing changes - Enter is not captured')   
-        CheckHash(0x18530A81C49D2DAF)
-        Key.Pressed(Insert)
-        Paint('Insert is the second keyselector')   
-        CheckHash(0x5657C532B015EC26)
-        Key.Pressed(Tab)
-        Paint('Focus on the 3rd keyselector')   
-        CheckHash(0xE96A44D9FC272DB6)
-        Key.Pressed(Enter)
-        Paint('Nothing changes - 3rd report is readonly')   
-        CheckHash(0xE96A44D9FC272DB6)
-        Key.Pressed(F3)
-        Paint('Nothing changes - 3rd report is readonly (2)')   
-        CheckHash(0xE96A44D9FC272DB6)
+        Screen.Paint('initial state (focus on first)')   
+        Screen.Assert(0xD32B06D73947F7A0)
+        Keyboard.Press(F5)
+        Screen.Paint('Now the key is F5')   
+        Screen.Assert(0x3FDB25EF5AE3C344)
+        Keyboard.Press(Enter)
+        Screen.Paint('Now the key is Enter')   
+        Screen.Assert(0x9E7ABA2EFC88CBF)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus on the second keyselector')   
+        Screen.Assert(0x18530A81C49D2DAF)
+        Keyboard.Press(Enter)
+        Screen.Paint('Nothing changes - Enter is not captured')   
+        Screen.Assert(0x18530A81C49D2DAF)
+        Keyboard.Press(Insert)
+        Screen.Paint('Insert is the second keyselector')   
+        Screen.Assert(0x5657C532B015EC26)
+        Keyboard.Press(Tab)
+        Screen.Paint('Focus on the 3rd keyselector')   
+        Screen.Assert(0xE96A44D9FC272DB6)
+        Keyboard.Press(Enter)
+        Screen.Paint('Nothing changes - 3rd report is readonly')   
+        Screen.Assert(0xE96A44D9FC272DB6)
+        Keyboard.Press(F3)
+        Screen.Paint('Nothing changes - 3rd report is readonly (2)')   
+        Screen.Assert(0xE96A44D9FC272DB6)
     ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    let mut w = window!("test,a:c,w:40,h:10");
-    w.add(keyselector!("F1,x:1,y:1,w:35,h:1,flags:AcceptEnter"));
-    w.add(keyselector!("x:1,y:3,w:35,h:1"));
-    w.add(keyselector!("F2,x:1,y:5,w:35,h:1,flags:[AcceptEnter,ReadOnly]"));
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = window!("test,a:c,w:40,h:10");
+        w.add(keyselector!("F1,x:1,y:1,w:35,h:1,flags:AcceptEnter"));
+        w.add(keyselector!("x:1,y:3,w:35,h:1"));
+        w.add(keyselector!("F2,x:1,y:5,w:35,h:1,flags:[AcceptEnter,ReadOnly]"));
+        w
+    }).run().unwrap();
 }
 
 #[test]
 fn check_esc_key() {
     let script = "
-        Paint.Enable(false)
+        { screen.visible = false }
         Mouse.Click(20,2,left)
         Mouse.Move(0,0)
-        Paint('initial state (focus on first)')   
-        CheckHash(0xD32B06D73947F7A0)
-        Key.Pressed(F5)
-        Paint('Now the key is F5')   
-        CheckHash(0x3FDB25EF5AE3C344)
-        Key.Pressed(Escape)
-        Paint('Now the key is Escape')   
-        CheckHash(0x4A4FCD3F96196F36)
-        Key.Pressed(Tab,2)
-        Paint('Focus on the 3rd keyselector')   
-        CheckHash(0x5DB16390FC968356)
-        Key.Pressed(Escape)
-        Paint('Window is closed (escape is captured)')   
-        CheckHash(0x734FECAF52FDE955)
+        Screen.Paint('initial state (focus on first)')   
+        Screen.Assert(0xD32B06D73947F7A0)
+        Keyboard.Press(F5)
+        Screen.Paint('Now the key is F5')   
+        Screen.Assert(0x3FDB25EF5AE3C344)
+        Keyboard.Press(Escape)
+        Screen.Paint('Now the key is Escape')   
+        Screen.Assert(0x4A4FCD3F96196F36)
+        Keyboard.Press(Tab,2)
+        Screen.Paint('Focus on the 3rd keyselector')   
+        Screen.Assert(0x5DB16390FC968356)
+        Keyboard.Press(Escape)
+        Screen.Paint('Window is closed (escape is captured)')   
+        Screen.Assert(0x734FECAF52FDE955)
     ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    let mut w = window!("test,a:c,w:40,h:10");
-    w.add(keyselector!("F1,x:1,y:1,w:35,h:1,flags:AcceptEscape"));
-    w.add(keyselector!("x:1,y:3,w:35,h:1"));
-    w.add(keyselector!("F2,x:1,y:5,w:35,h:1,flags:[AcceptEscape,ReadOnly]"));
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = window!("test,a:c,w:40,h:10");
+        w.add(keyselector!("F1,x:1,y:1,w:35,h:1,flags:AcceptEscape"));
+        w.add(keyselector!("x:1,y:3,w:35,h:1"));
+        w.add(keyselector!("F2,x:1,y:5,w:35,h:1,flags:[AcceptEscape,ReadOnly]"));
+        w
+    }).run().unwrap();
 }
 
 #[test]
@@ -199,36 +199,34 @@ fn check_events() {
     }
 
     let script = "
-        Paint.Enable(false)
-        Paint('initial state')   
-        CheckHash(0xF7B889598DA3905D)
-        Key.Pressed(Ctrl+Alt+Shift+F5)
-        Paint('Now the key is F5')   
-        CheckHash(0x8EDEC6861A791691)
+        { screen.visible = false }
+        Screen.Paint('initial state')   
+        Screen.Assert(0xF7B889598DA3905D)
+        Keyboard.Press(Ctrl+Alt+Shift+F5)
+        Screen.Paint('Now the key is F5')   
+        Screen.Assert(0x8EDEC6861A791691)
    ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    a.add_window(MyWin::new());
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script(script).window(MyWin::new).run().unwrap();
 }
 
 #[test]
 fn check_api() {
     let script = "
-        Paint.Enable(false)
-        Paint('tests')   
-        CheckHash(0xDD6F824143FF6353)
+        { screen.visible = false }
+        Screen.Paint('tests')   
+        Screen.Assert(0xDD6F824143FF6353)
     ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    let mut w = window!("test,a:c,w:40,h:10");
-    let mut ks = KeySelector::new(
-        Key::new(KeyCode::F1, KeyModifier::Ctrl),
-        layout!("x:1,y:1,w:35,h:1"),
-        keyselector::Flags::None,
-    );
-    assert_eq!(ks.key(),Key::new(KeyCode::F1, KeyModifier::Ctrl));
-    ks.set_key(Key::new(KeyCode::F2, KeyModifier::Alt));
-    assert_eq!(ks.key(),Key::new(KeyCode::F2, KeyModifier::Alt));
-    w.add(ks);
-    a.add_window(w);
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script(script).window(|| {
+        let mut w = window!("test,a:c,w:40,h:10");
+        let mut ks = KeySelector::new(
+            Key::new(KeyCode::F1, KeyModifier::Ctrl),
+            layout!("x:1,y:1,w:35,h:1"),
+            keyselector::Flags::None,
+        );
+        assert_eq!(ks.key(),Key::new(KeyCode::F1, KeyModifier::Ctrl));
+        ks.set_key(Key::new(KeyCode::F2, KeyModifier::Alt));
+        assert_eq!(ks.key(),Key::new(KeyCode::F2, KeyModifier::Alt));
+        w.add(ks);
+        w
+    }).run().unwrap();
 }

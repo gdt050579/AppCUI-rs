@@ -220,7 +220,5 @@ pub fn main() {
     web_sys::console::log_1(&"Starting Image Viewer Web Demo...".into());
     web_sys::console::log_1(&"Press F1 to change scale, F2 to change rendering method, F3 to change image".into());
 
-    let mut app = App::new().single_window().command_bar().build().unwrap();
-    app.add_window(ImageWindow::new());
-    app.run();
+    App::new().command_bar().window(ImageWindow::new).run().unwrap();
 }

@@ -1,6 +1,6 @@
 # HLine
 
-Represent a horizontal line:
+Represents a horizontal line:
 
 <img src="img/hline.png" width=300/>
 
@@ -19,12 +19,13 @@ A horizontal line supports all common parameters (as they are described in [Inst
 
 | Parameter name    | Type   | Positional parameter                | Purpose                                                  |
 | ----------------- | ------ | ----------------------------------- | -------------------------------------------------------- |
-| `text` or `title` | String | **Yes** (first postional parameter) | The title (text) written on the line                     |
+| `text` or `title` | String | **Yes** (first positional parameter) | The title (text) written on the line                     |
 | `flags`           | Enum   | **No**                              | Flags to specify how the horizontal line should be drawn |
 
 Where the flags are defined as follows:
 * `hline::Flags::DoubleLine` or `DoubleLine` (for macro initialization) - this will draw a double line instead of a single one.
 * `hline::Flags::HasTitle` or `HasTitle` (for macro initialization) - this will draw a title (a text) centered on the line.
+* `hline::Flags::MergeBorders` or `MergeBorders` (for macro initialization) - this will merge the borders of the line with the borders of the window (use box junctions to draw the line).
 
 
 
@@ -33,7 +34,7 @@ A horizontal line emits no events.
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a horizontal line also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a horizontal line also has the following additional methods:
 
 | Method           | Purpose                                  |
 | ---------------- | ---------------------------------------- |
@@ -51,13 +52,14 @@ The following code creates a window with a horizontal line that contains the tex
 use appcui::prelude::*;
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut app = App::new().build()?;
-    let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
-    
-    w.add(HLine::new("Hello world !", layout!("x:1,y:3,w:30"), 
-                                      hline::Flags::DoubleLine | hline::Flags::HasTitle));
-    app.add_window(w);
-    app.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None);
+
+            w.add(HLine::new("Hello world !", layout!("x:1,y:3,w:30"), 
+                                              hline::Flags::DoubleLine | hline::Flags::HasTitle));
+            w
+        })
+        .run()
 }
 ```

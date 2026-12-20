@@ -1,13 +1,13 @@
 # Modal Window
 
-A modal window is a window that captures the entire focus for the duration of its existance. In other word, when a modal window is started, it will be on top of everything else and the entire input (mouse and keyboard will be treated by it). 
+A modal window is a window that captures the entire focus for the duration of its existence. In other words, when a modal window is started, it will be on top of everything else and the entire input (mouse and keyboard will be treated by it). 
 
 When a modal window is opened the rest of the windows or other modal windows will be disabled:
 <img src="img/modal_window.png"/>
 
 A modal window is in fact just like a regular window (you can add other controls, you can resize and move it) and you can intercept events just like in a regular window case. However, since a modal window can not lose the focus, it has another property (**response**) that implies that it will provide a response once its execution ends. The **response** can be any kind of type (including a void type).
 
-To create a modal window that will handle events from its children, use `#[ModalWindow(...)]` method:
+To create a modal window that will handle events from its children, use the `#[ModalWindow(...)]` attribute. It rewrites the struct the same way [`#[Window]`](../event_loop.md#what-the-window-attribute-does) does: a leading `base` field, `Deref` / `DerefMut`, and an empty implementation of every event trait you did not name. The `base` field has type `ModalWindow<Response>` (the `response` parameter below) instead of `Window`.
 
 ```rs
 #[ModalWindow(events=..., response=...)]
@@ -21,7 +21,7 @@ Besides the normal [methods](./window.md#methods) that a regular Window has, the
 | Method                | Purpose                                                                                                                                                                                          |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `exit()` or `close()` | Exits the current modal window without returning anything. This translates into returning `None` from the call of method `show(...)`                                                             |
-| `exit_with(...)`      | Exits and returns a value of the same type as the parameter `reponse` from the `#[ModalWindo(...)]` definition. This translates into returning `Some(value)` from the call of method `show(...)` |
+| `exit_with(...)`      | Exits and returns a value of the same type as the parameter `response` from the `#[ModalWindow(...)]` definition. This translates into returning `Some(value)` from the call of method `show(...)` |
 | `show()`              | Shows the modal window and capture the entire input. The execution flow is blocked until method `show` returns.                                                                                  |
 
 
@@ -29,7 +29,7 @@ Besides the keys that a regular (non-modal) window supports, the following keys 
 
 | Key      | Purpose                                                                                                                                                                                                                   |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Escape` | Trigers a call to `on_cancel(...)` method. By default this will close the modal window and will return `None` to the caller. The behavior can be changed by returning `ActionRequest::Deny` from the `on_cancel` callback |
+| `Escape` | Triggers a call to `on_cancel(...)` method. By default this will close the modal window and will return `None` to the caller. The behavior can be changed by returning `ActionRequest::Deny` from the `on_cancel` callback |
 | `Enter`  | Calls the `on_accept(...)` method. This will not close the window unless you call `exit()` or `exit_with(...)` from within the callback                                                                                   |
 
 
@@ -51,7 +51,7 @@ impl WindowEvents for MyWindow {
 
 # Execution flow
 
-Normaly, a modal window looks like the following template:
+Normally, a modal window looks like the following template:
 
 ```rust
 // ResponseType is a type of data that you want to return
@@ -140,9 +140,6 @@ impl ButtonEvents for MyWin {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-    a.add_window(MyWin::new());
-    a.run();
-    Ok(())
+    App::new().window(MyWin::new).run()
 }
 ```

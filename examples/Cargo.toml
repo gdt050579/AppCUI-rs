@@ -22,24 +22,24 @@ web-sys = { version = "0.3", features = [
     "Url",
     "KeyboardEvent",
     "WheelEvent",
-    "Worker", 
+    "Worker",
     "WebGlUniformLocation",
-    "Window", 
-    "Document", 
+    "Window",
+    "Document",
     "DomRect",
     "Navigator",
     "Clipboard",
-    "HtmlCanvasElement", 
+    "HtmlCanvasElement",
     "HtmlElement",
-    "CssStyleDeclaration", 
-    "WebGlRenderingContext", 
+    "CssStyleDeclaration",
+    "WebGlRenderingContext",
     "WebGl2RenderingContext",
-    "WebGlBuffer", 
-    "WebGlProgram", 
-    "WebGlShader", 
-    "WebGlTexture", 
-    "MouseEvent", 
-    "console", 
+    "WebGlBuffer",
+    "WebGlProgram",
+    "WebGlShader",
+    "WebGlTexture",
+    "MouseEvent",
+    "console",
     "CanvasRenderingContext2d",
     "TextMetrics"]}
 js-sys = "0.3"
@@ -90,6 +90,10 @@ name = "radioboxes_types"
 path = "radioboxes_types/main.rs"
 
 [[example]]
+name = "rating"
+path = "rating/main.rs"
+
+[[example]]
 name = "colorpicker"
 path = "colorpicker/main.rs"
 
@@ -100,6 +104,38 @@ path = "hello_world/main.rs"
 [[example]]
 name = "hello_world_procmacro"
 path = "hello_world_procmacro/main.rs"
+
+[[example]]
+name = "hello_world_frame_app"
+path = "hello_world_frame_app/main.rs"
+
+[[example]]
+name = "hello_world_input_app"
+path = "hello_world_input_app/main.rs"
+
+[[example]]
+name = "typewriter"
+path = "typewriter/main.rs"
+
+[[example]]
+name = "mouse_target"
+path = "mouse_target/main.rs"
+
+[[example]]
+name = "memory"
+path = "memory/main.rs"
+
+[[example]]
+name = "shader"
+path = "shader/main.rs"
+
+[[example]]
+name = "plasma"
+path = "plasma/main.rs"
+
+[[example]]
+name = "starfield"
+path = "starfield/main.rs"
 
 [[example]]
 name = "window_toolbar"
@@ -134,6 +170,10 @@ name = "markdown"
 path = "markdown/main.rs"
 
 [[example]]
+name = "markdown_composer"
+path = "markdown_composer/main.rs"
+
+[[example]]
 name = "notification_dialogs"
 path = "notification_dialogs/main.rs"
 
@@ -154,12 +194,20 @@ name = "textfield"
 path = "textfield/main.rs"
 
 [[example]]
+name = "richtextfield"
+path = "richtextfield/main.rs"
+
+[[example]]
 name = "custom_desktop"
 path = "custom_desktop/main.rs"
 
 [[example]]
-name = "single_window"
-path = "single_window/main.rs"
+name = "main_window"
+path = "main_window/main.rs"
+
+[[example]]
+name = "frame_app"
+path = "frame_app/main.rs"
 
 [[example]]
 name = "tic-tac-toe"
@@ -222,12 +270,20 @@ name = "calculator"
 path = "calculator/main.rs"
 
 [[example]]
+name = "scene_calculator"
+path = "scene_calculator/main.rs"
+
+[[example]]
 name = "theme_switcher"
 path = "theme_switcher/main.rs"
 
 [[example]]
 name = "timer"
 path = "timer/main.rs"
+
+[[example]]
+name = "frameapp_timer"
+path = "frameapp_timer/main.rs"
 
 [[example]]
 name = "treeview"
@@ -262,6 +318,10 @@ name = "matrix"
 path = "matrix/main.rs"
 
 [[example]]
+name = "game_of_life"
+path = "game_of_life/main.rs"
+
+[[example]]
 name = "fractals"
 path = "fractals/main.rs"
 
@@ -272,6 +332,10 @@ path = "spiral/main.rs"
 [[example]]
 name = "counter"
 path = "counter/main.rs"
+
+[[example]]
+name = "panic"
+path = "panic/main.rs"
 
 [[example]]
 name = "window_toolbar_button"
@@ -295,12 +359,20 @@ name = "threestatebox_types"
 path = "threestatebox_types/main.rs"
 
 [[example]]
+name = "togglebutton"
+path = "togglebutton/main.rs"
+
+[[example]]
 name = "ramit"
 path = "ramit/main.rs"
 
 [[example]]
 name = "minesweeper"
 path = "minesweeper/main.rs"
+
+[[example]]
+name = "file_navigator"
+path = "file_navigator/main.rs"
 
 [[example]]
 name = "flappy"
@@ -327,12 +399,40 @@ name = "graphs"
 path = "graphs/main.rs"
 
 [[example]]
+name = "graph_editor"
+path = "graph_editor/main.rs"
+
+[[example]]
+name = "vbarchart_editor"
+path = "vbarchart_editor/main.rs"
+
+[[example]]
+name = "vstackbarchart_editor"
+path = "vstackbarchart_editor/main.rs"
+
+[[example]]
+name = "hstackbarchart_editor"
+path = "hstackbarchart_editor/main.rs"
+
+[[example]]
+name = "hbarchart_editor"
+path = "hbarchart_editor/main.rs"
+
+[[example]]
 name = "layout_tester"
 path = "layout_tester/main.rs"
 
 [[example]]
 name = "select_folder"
 path = "select_folder/main.rs"
+
+[[example]]
+name = "pathfinder"
+path = "pathfinder/main.rs"
+
+[[example]]
+name = "opensave_dialogs"
+path = "opensave_dialogs/main.rs"
 
 [[example]]
 name = "basic_controls"
@@ -363,9 +463,118 @@ name = "window_type"
 path = "window_type/main.rs"
 
 [[example]]
+name = "window_guide"
+path = "window_guide/main.rs"
+
+[[example]]
+name = "palette"
+path = "palette/main.rs"
+
+[[example]]
+name = "palette_gray"
+path = "palette_gray/main.rs"
+
+[[example]]
 name = "panels_3d"
 path = "panels_3d/main.rs"
 
 [[example]]
+name = "hbarchart"
+path = "hbarchart/main.rs"
+
+[[example]]
+name = "vbarchart"
+path = "vbarchart/main.rs"
+
+[[example]]
+name = "vstackedbarchart"
+path = "vstackedbarchart/main.rs"
+
+[[example]]
+name = "hstackedbarchart"
+path = "hstackedbarchart/main.rs"
+
+[[example]]
+name = "piechart"
+path = "piechart/main.rs"
+
+[[example]]
+name = "piechart_editor"
+path = "piechart_editor/main.rs"
+
+[[example]]
+name = "linechart"
+path = "linechart/main.rs"
+
+[[example]]
+name = "linechart_editor"
+path = "linechart_editor/main.rs"
+
+[[example]]
+name = "usagechart"
+path = "usagechart/main.rs"
+
+[[example]]
+name = "usagechart_editor"
+path = "usagechart_editor/main.rs"
+
+[[example]]
+name = "heatmap"
+path = "heatmap/main.rs"
+
+[[example]]
+name = "heatmap_editor"
+path = "heatmap_editor/main.rs"
+
+[[example]]
+name = "hexview"
+path = "hexview/main.rs"
+
+[[example]]
+name = "hyperlink"
+path = "hyperlink/main.rs"
+
+[[example]]
+name = "hslider"
+path = "hslider/main.rs"
+
+[[example]]
+name = "numericselector"
+path = "numericselector/main.rs"
+
+[[example]]
+name = "booking_form"
+path = "booking_form/main.rs"
+
+[[example]]
+name = "survey_form"
+path = "survey_form/main.rs"
+
+[[example]]
+name = "sparkline"
+path = "sparkline/main.rs"
+
+[[example]]
+name = "progressbar"
+path = "progressbar/main.rs"
+
+[[example]]
+name = "tap_the_numbers"
+path = "tap_the_numbers/main.rs"
+
+[[example]]
+name = "login"
+path = "login/main.rs"
+
+[[example]]
+name = "todo_list"
+path = "todo_list/main.rs"
+
+[[example]]
 name = "sixel_demo"
 path = "sixel_demo/main.rs"
+
+[lints]
+workspace = true
+
+

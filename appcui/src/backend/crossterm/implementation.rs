@@ -1,14 +1,17 @@
 use super::input::Input;
 use crate::prelude::Character;
 use crate::{
-    backend::{Backend, SystemEventReader},
+    backend::{
+        utils::{AnsiFlags, AnsiFormatter},
+        Backend, ColorPalette, Palette, RestoreReason, SystemEventReader, TerminalRestorer,
+    },
     graphics::{CellSize, CharFlags, Color, Size, Surface},
     system::{Error, SystemEvent},
 };
 use crossterm::event::{DisableMouseCapture, EnableMouseCapture};
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
-    execute, queue,
+    execute,
     style::{Color as CrosstermColor, Print, ResetColor, SetBackgroundColor, SetForegroundColor},
     terminal::{disable_raw_mode, enable_raw_mode, size, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen},
 };
@@ -25,12 +28,35 @@ use copypasta::ClipboardProvider;
 
 pub(crate) struct CrossTerm {
     size: Size,
-    use_color_schema: bool,
+    use_rgb_for_palette: bool,
+    rgb_palette: ColorPalette,
     screen_chars: Vec<Character>, // Contains characters painted on screen
+    restorer: Option<Box<dyn TerminalRestorer>>,
+}
+
+struct CrossTermRestorer {
+    palette_changed: bool,
+}
+
+impl TerminalRestorer for CrossTermRestorer {
+    fn restore(self: Box<Self>, reason: RestoreReason) {
+        let _ = execute!(stdout(), DisableMouseCapture);
+        if self.palette_changed {
+            let mut ansi = AnsiFormatter::new(256, AnsiFlags::Use16ColorSchema);
+            ansi.reset_palette();
+            let _ = execute!(stdout(), Print(ansi.text()));
+        }
+        let _ = execute!(stdout(), LeaveAlternateScreen, Show, ResetColor);
+        let _ = disable_raw_mode();
+        if reason == RestoreReason::Panic {
+            // The panic hook prints after this returns. Start that message on its own line.
+            println!();
+        }
+    }
 }
 
 impl CrossTerm {
-    pub(crate) fn new(builder: &crate::system::Builder, sender: Sender<SystemEvent>) -> Result<Self, Error> {
+    pub(crate) fn new(builder: &crate::system::InternalBuilder, sender: Sender<SystemEvent>) -> Result<Self, Error> {
         // Enable raw mode
         enable_raw_mode().map_err(|e| {
             Error::new(
@@ -55,14 +81,20 @@ impl CrossTerm {
 
         let mut term = CrossTerm {
             size: Size::new(width as u32, height as u32),
-            use_color_schema: builder.use_color_schema,
+            use_rgb_for_palette: builder.use_rgb_for_palette,
+            rgb_palette: match builder.palette {
+                Palette::Custom(palette) => palette,
+                // Palette::Terminal never reaches RGB mode (rejected by InternalBuilder::build)
+                _ => ColorPalette::built_in(),
+            },
             screen_chars: Vec::new(),
+            restorer: None,
         };
-
-        for _n in 0..(width * height) {
-            term.screen_chars
-                .push(Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None));
-        }
+        
+        let len = width as usize * height as usize;
+        let ch = Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None);    
+        term.screen_chars.resize(len, ch);
+        term.screen_chars.fill(ch);
 
         if let Some(sz) = builder.size {
             term.size = sz;
@@ -75,13 +107,22 @@ impl CrossTerm {
             )
         })?;
 
+        let palette_changed = builder.is_palette_changed();
+        if palette_changed {
+            // indexed mode: reprogram the 16 terminal slots (OSC 4)
+            let mut ansi = AnsiFormatter::new(512, AnsiFlags::Use16ColorSchema);
+            ansi.set_palette(builder.palette);
+            let _ = execute!(stdout(), Print(ansi.text()));
+        }
+
         Input::new().start(sender);
+        term.restorer = Some(Box::new(CrossTermRestorer { palette_changed }));
 
         Ok(term)
     }
 
     fn convert_color(&self, color: Color) -> CrosstermColor {
-        if self.use_color_schema {
+        if !self.use_rgb_for_palette {
             match color {
                 Color::Black => CrosstermColor::Black,
                 Color::DarkRed => CrosstermColor::DarkRed,
@@ -90,8 +131,8 @@ impl CrossTerm {
                 Color::DarkBlue => CrosstermColor::DarkBlue,
                 Color::Magenta => CrosstermColor::DarkMagenta,
                 Color::Teal => CrosstermColor::DarkCyan,
-                Color::Silver => CrosstermColor::White,
-                Color::Gray => CrosstermColor::Grey,
+                Color::Silver => CrosstermColor::Grey,
+                Color::Gray => CrosstermColor::DarkGrey,
                 Color::Red => CrosstermColor::Red,
                 Color::Green => CrosstermColor::Green,
                 Color::Yellow => CrosstermColor::Yellow,
@@ -105,25 +146,13 @@ impl CrossTerm {
             }
         } else {
             match color {
-                Color::Black => CrosstermColor::Rgb { r: 0, g: 0, b: 0 },
-                Color::DarkRed => CrosstermColor::Rgb { r: 128, g: 0, b: 0 },
-                Color::DarkGreen => CrosstermColor::Rgb { r: 0, g: 128, b: 0 },
-                Color::Olive => CrosstermColor::Rgb { r: 128, g: 128, b: 0 },
-                Color::DarkBlue => CrosstermColor::Rgb { r: 0, g: 0, b: 128 },
-                Color::Magenta => CrosstermColor::Rgb { r: 128, g: 0, b: 128 },
-                Color::Teal => CrosstermColor::Rgb { r: 0, g: 128, b: 128 },
-                Color::Silver => CrosstermColor::Rgb { r: 196, g: 196, b: 196 },
-                Color::Gray => CrosstermColor::Rgb { r: 128, g: 128, b: 128 },
-                Color::Red => CrosstermColor::Rgb { r: 255, g: 0, b: 0 },
-                Color::Green => CrosstermColor::Rgb { r: 0, g: 255, b: 0 },
-                Color::Yellow => CrosstermColor::Rgb { r: 255, g: 255, b: 0 },
-                Color::Blue => CrosstermColor::Rgb { r: 0, g: 0, b: 255 },
-                Color::Pink => CrosstermColor::Rgb { r: 255, g: 0, b: 255 },
-                Color::Aqua => CrosstermColor::Rgb { r: 0, g: 255, b: 255 },
-                Color::White => CrosstermColor::Rgb { r: 255, g: 255, b: 255 },
                 Color::Transparent => CrosstermColor::Reset,
                 #[cfg(feature = "TRUE_COLORS")]
                 Color::RGB(r, g, b) => CrosstermColor::Rgb { r, g, b },
+                _ => {
+                    let (r, g, b) = self.rgb_palette.colors[color.as_color_index() as usize];
+                    CrosstermColor::Rgb { r, g, b }
+                }
             }
         }
     }
@@ -188,8 +217,8 @@ impl Backend for CrossTerm {
 
                     flags = ch.flags;
                 }
-                if !position_changed {
-                    queue!(stdout, MoveTo(x as u16, y as u16)).unwrap();
+                if ! position_changed {
+                    queue!(stdout, MoveTo(x, y as u16)).unwrap();
                     position_changed = true;
                 }
                 if !ch.code.is_ascii() {
@@ -230,12 +259,11 @@ impl Backend for CrossTerm {
     }
 
     fn on_resize(&mut self, new_size: Size) {
+        let new_len = new_size.width as usize * new_size.height as usize;
+        let ch = Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None);
         self.size = new_size;
-        self.screen_chars = Vec::new();
-        for _n in 0..(self.size.width * self.size.height) {
-            self.screen_chars
-                .push(Character::new(0, Color::Transparent, Color::Transparent, CharFlags::None));
-        }
+        self.screen_chars.resize(new_len, ch);
+        self.screen_chars.fill(ch);
     }
 
     fn size(&self) -> Size {
@@ -245,7 +273,7 @@ impl Backend for CrossTerm {
     fn cell_size(&self) -> CellSize {
         #[cfg(target_family = "unix")]
         {
-            crate::backend::utils::unix::get_cell_size()
+            crate::backend::termios::get_cell_size()
         }
 
         #[cfg(target_os = "windows")]
@@ -300,9 +328,7 @@ impl Backend for CrossTerm {
         false
     }
 
-    fn on_close(&mut self) {
-        let _ = execute!(stdout(), DisableMouseCapture);
-        let _ = execute!(stdout(), LeaveAlternateScreen, Show, ResetColor);
-        let _ = disable_raw_mode();
+    fn take_restorer(&mut self) -> Option<Box<dyn TerminalRestorer>> {
+        self.restorer.take()
     }
 }

@@ -1,7 +1,7 @@
 # Tab
 
 
-Represent tabulator (tab control) where you can select the visible page:
+Represents a tabulator (tab control) where you can select the visible page:
 
 <img src="img/tab.png" width=400/>
 
@@ -62,7 +62,7 @@ pub trait AccordionEvents {
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a tab also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a tab also has the following additional methods:
 
 | Method                 | Purpose                                                                                                  |
 | ---------------------- | -------------------------------------------------------------------------------------------------------- |
@@ -84,7 +84,7 @@ The following keys are processed by a Tab control if it has focus:
 | `Ctrl+Tab`       | Select the next tab. If the current tab is the last one, the first one will be selected.    |
 | `Ctrl+Shift+Tab` | Select the previous tab. If the current tab is the first one, the last one will be selected |
 
-Aditionally, `Alt`+**letter or number** will automatically select the tab with that particular hotkey combination.
+Additionally, `Alt`+**letter or number** will automatically select the tab with that particular hotkey combination.
 
 ## Example
 
@@ -95,22 +95,22 @@ use appcui::prelude::*;
 
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut app = App::new().build()?;
-    let mut w = window!("Test,d:f");
-    let mut t = tab!("l:1,t:1,r:1,b:3,tabs:['Tab &1','Tab &2','Tab &3']");
-    t.add(0, button!("T1-1-A,r:1,b:0,w:10,type:flat"));
-    t.add(0, button!("T1-1-B,a:c,w:10,type:flat"));      
-    t.add(1, button!("T1-2-A,r:1,b:0,w:14,type:flat"));
-    t.add(1, button!("T1-2-B,a:c,w:14,type:flat")); 
-    t.add(2, button!("T1-3-A,r:1,b:0,w:20,type:flat"));
-    t.add(2, button!("T1-3-B,d:l,w:20,type:flat"));  
-    w.add(t); 
+    App::new()
+        .window(|| {
+            let mut w = window!("Test,d:f");
+            let mut t = tab!("l:1,t:1,r:1,b:3,tabs:['Tab &1','Tab &2','Tab &3']");
+            t.add(0, button!("T1-1-A,r:1,b:0,w:10,type:flat"));
+            t.add(0, button!("T1-1-B,a:c,w:10,type:flat"));      
+            t.add(1, button!("T1-2-A,r:1,b:0,w:14,type:flat"));
+            t.add(1, button!("T1-2-B,a:c,w:14,type:flat")); 
+            t.add(2, button!("T1-3-A,r:1,b:0,w:20,type:flat"));
+            t.add(2, button!("T1-3-B,d:l,w:20,type:flat"));  
+            w.add(t); 
 
-    w.add(button!("OK,r:0,b:0,w:10, type: flat"));
-    w.add(button!("Cancel,r:12,b:0,w:10, type: flat"));
-
-    a.add_window(w);
-    a.run();
-    Ok(())
+            w.add(button!("OK,r:0,b:0,w:10, type: flat"));
+            w.add(button!("Cancel,r:12,b:0,w:10, type: flat"));
+            w
+        })
+        .run()
 }
 ```

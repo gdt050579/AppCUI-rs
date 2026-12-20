@@ -1,7 +1,6 @@
 use super::events::EventData;
 use super::{Flags, FoldStatus, Item, TreeDataManager};
 use components::listitem::render_method::RenderData;
-use appcui_proc_macro::*;
 
 use crate::prelude::*;
 
@@ -34,6 +33,10 @@ enum HoverStatus {
 }
 
 #[CustomControl(overwrite=OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal=true)]
+/// A hierarchical, multi-column view of items that implement [`ListItem`].
+///
+/// `TreeView` displays parent-child relationships with fold/expand controls, optional
+/// columns, search, and selection. Tree and column behavior are controlled by [`Flags`].
 pub struct TreeView<T>
 where
     T: ListItem + 'static,
@@ -1196,7 +1199,7 @@ where
         // paint items
         self.paint_items(surface, theme);
         // paint separation lines (columns) - show wheather or not HideHeader is set or not
-        self.header.paint_columns(surface, theme, &self.base);
+        self.header.paint_columns(surface, theme, &self.base, self.flags.contains(Flags::MergeBorders));
         // paint scroll bars and searh bars
         self.comp.paint(surface, theme, &self.base);
     }

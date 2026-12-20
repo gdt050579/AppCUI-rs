@@ -137,8 +137,5 @@ fn main() -> Result<(), appcui::system::Error> {
     file.write_all(sixel_string.as_bytes()).expect("Failed to write sixel data");
     println!("Saved sixel to: {}", sixel_path.display());
 
-    let mut app = App::new().single_window().command_bar().build()?;
-    app.add_window(MyWin::new(image));
-    app.run();
-    Ok(())
+    App::new().command_bar().window(move || MyWin::new(image)).run()
 }

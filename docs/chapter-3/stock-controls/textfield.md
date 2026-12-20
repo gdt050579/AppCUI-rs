@@ -1,6 +1,6 @@
 # TextField
 
-Represent a control where you can add/modify a text:
+Represents a control where you can add/modify a text:
 
 <img src="img/textfield.png" width=300/>
 
@@ -18,11 +18,11 @@ A textfield supports all common parameters (as they are described in [Instantiat
 
 | Parameter name      | Type   | Positional parameter                | Purpose                                                                                                              |
 | ------------------- | ------ | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `text` or `caption` | String | **Yes** (first postional parameter) | The caption (text) from a text field. If ommited an empty string will be considered as the caption of the textfield. |
+| `text` or `caption` | String | **Yes** (first positional parameter) | The caption (text) from a text field. If ommited an empty string will be considered as the caption of the textfield. |
 | `flags`             | List   | **No**                              | TextField initialization flags that control how Enter is process, if the textfield is readonly, etc                  |
 
 A textfield supports the following initialization flags:
-* `textfield::Type::Readonly` or `Readonly` (for macro initialization) - thils will allow you to view or copy the text but not to modify it
+* `textfield::Type::Readonly` or `Readonly` (for macro initialization) - this will allow you to view or copy the text but not to modify it
 * `textfield::Type::ProcessEnter` or `ProcessEnter` (for macro initialization) - by default the `Enter` key is not processed by this control. However, if this flag is being used, `Enter` key is being captured and when pressed the `TextFieldEvents::on_validate(...)` method is being called.
 * `textfield::Type::DisableAutoSelectOnFocus` or `DisableAutoSelectOnFocus` (for macro initialization) - by default, a textfield will automatically select its content when it receives the focus. This behavior can be disabled by adding this flag to the initialization flags.
   
@@ -44,12 +44,14 @@ pub trait TextFieldEvents {
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a textfield also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a textfield also has the following additional methods:
 
-| Method          | Purpose                                                                                                                  |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `set_text(...)` | Set the new text for a textfield.                                                                                        |
-| `text()`        | Returns the current text from a textfield                                                                                |
+| Method          | Purpose                                                                                                                    |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `set_text(...)` | Set the new text for a textfield.                                                                                          |
+| `undo()`        | Undo last text editing action.                                                                                             |
+| `redo()`        | Redo the most recently undone text editing action.                                                                         |
+| `text()`        | Returns the current text from a textfield                                                                                  |
 | `is_readonly()` | Returns `true` if the current textfield is in a readonly state (was created with the readonlu flag) or `false` otherwise |
 
 ## Key association
@@ -76,13 +78,17 @@ The following keys are processed by a TextField control if it has focus:
 | `Ctrl`+`C` or `Ctrl`+`Insert`        | Copy the current selection to clipboard                                                                                                   |
 | `Ctrl`+`V` or `Shift`+`Insert`       | Paste the text from the clipboard (if any) to current position                                                                            |
 | `Ctrl`+`X` or `Shift`+`Delete`       | If a selection is present, it copies it into the clipboard and then delets it (acts like a `Cut` command)                                 |
+| `Ctrl`+`Z`                           | Undo last action                                                                                                                           |
+| `Ctrl`+`Y` or `Ctrl`+`Shift`+`Z`     | Redo last undone action                                                                                                                    |
 | `Enter`                              | Only if the  flag `textfield::Type::ProcessEnter` is present will trigger a call to `TextFieldEvents::on_validate(...)`                   |
 
-Aditionally, al printable characters can be used to insert / modify or edit the current text.
+Additionally, al printable characters can be used to insert / modify or edit the current text.
+
+Undo history is optimized for normal typing: continuous typing runs are grouped, so one `Ctrl`+`Z` typically reverts the last typed run instead of just one character.
 
 ## Mouse actions
 
-Mouse cursor can be used to select the text. Aditionally, a double click over a word will select it.
+Mouse cursor can be used to select the text. Additionally, a double click over a word will select it.
 
 ## Example
 
@@ -92,14 +98,15 @@ The following code creates multiple text fields with both unicode and regular te
 use appcui::prelude::*;
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut app = App::new().build()?;
-    let mut w = Window::new("Title", layout!("a:c,w:40,h:11"), window::Flags::None);
-    w.add(textfield!("text:'I ❤️ Rust Language',x:1,y:1,w:36,h:1"));
-    w.add(textfield!("'Read only text',x:1,y:3,w:36,h:1, flags: Readonly"));
-    w.add(textfield!("Inactive,x:1,y:5,w:36,h:1,enable: false"));
-    w.add(textfield!("'No auto selection',x:1,y:7,w:36,h:1, flags: DisableAutoSelectOnFocus"));
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = Window::new("Title", layout!("a:c,w:40,h:11"), window::Flags::None);
+            w.add(textfield!("text:'I ❤️ Rust Language',x:1,y:1,w:36,h:1"));
+            w.add(textfield!("'Read only text',x:1,y:3,w:36,h:1, flags: Readonly"));
+            w.add(textfield!("Inactive,x:1,y:5,w:36,h:1,enable: false"));
+            w.add(textfield!("'No auto selection',x:1,y:7,w:36,h:1, flags: DisableAutoSelectOnFocus"));
+            w
+        })
+        .run()
 }
 ```

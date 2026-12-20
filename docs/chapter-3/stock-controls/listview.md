@@ -31,7 +31,7 @@ The field `columns` is a list of columns that are displayed in the ListView cont
 
 | Parameter name                | Type    | Positional parameter                 | Purpose                                                                                                                                                                                |
 | ----------------------------- | ------- | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `caption` or `name` or `text` | String  | **Yes**, first positional parameter  | The name of the column. If a character in the name is precedeed by the `&` character, that column will have a hot key associated that will allow clicking on a column via `Ctrl`+<key> |
+| `caption` or `name` or `text` | String  | **Yes**, first positional parameter  | The name of the column. If a character in the name is precedeed by the `&` character, that column will have a hot key associated that will allow clicking on a column via `Ctrl+<key>` |
 | `width` or `w`                | Numeric | **Yes**, second positional parameter | The width of the column in characters.                                                                                                                                                 |
 | `align` or `alignment` or `a` | String  | **Yes**, third positional parameter  | The alignment of the column (`left` or `l`, `right` or `r`, and `center` or `c`).                                                                                                      |
 
@@ -56,6 +56,7 @@ A listview supports the following initialization flags:
 * `listview::Flags::LargeIcons` or `LargeIcons` (for macro initialization) - this enables the large icons (two characters or unicode surrogates) view mode for the list view.
 * `listview::Flags::CustomFilter` or `CustomFilter` (for macro initialization) - this enables the custom filter that can be used to filter the list of items. The custom filter should be provided by the user in the [ListItem](../object-traits/listitem.md) implementation.
 * `listview::Flags::NoSelection` or `NoSelection` (for macro initialization) - this disables the selection of items from the list view. This flag is useful when the list view is used only for displaying information and the selection is not needed (such as a Save or Open file dialog). Using this flag together with the `CheckBoxes` flag will result in a panic.
+* `listview::Flags::MergeBorders` or `MergeBorders` (for macro initialization) - this will merge the borders of the list view with the borders of the window (use box junctions to draw the list view).
 
 
 ## Events
@@ -93,7 +94,7 @@ pub trait ListViewEvents<T: ListItem + 'static> {
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a list view also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a list view also has the following additional methods:
 
 ### Adding items and groups
 
@@ -169,7 +170,7 @@ The following keys are processed by a `ListView` control if it has focus:
 | `Ctrl`+{`A`..`Z`, `0`..`9`}                                                  | If a column has a hot key associated (by using the `&` character in the column name), this will sort all items bsed on that column. If that column is already selected, this will reverse the order of the sort items (ascendent or descendent) |
 | `Ctrl`+{`Left`, `Right`}                                                     | Enter in the column resize mode.                                                                                                                                                                                                                |
 
-Aditionally, typing any character will trigger the search bar (if the flag `SearchBar` is present) and will filter the items based on the search text. While the search bar is active, the following keys are processed:
+Additionally, typing any character will trigger the search bar (if the flag `SearchBar` is present) and will filter the items based on the search text. While the search bar is active, the following keys are processed:
 * `Backspace` - removes the last character from the search text
 * `Escape` - clears the search text and closes the search bar
 * Movement keys (such as `Up`, `Down`, `Left`, `Right`, `PageUp`, `PageDown`, `Home`, `End`) - will disable the search bar, but will keep the search text
@@ -203,7 +204,7 @@ that contains the following characteristics:
 ## Populating a list view
 
 Whenever an element is being added to a listview, the listview will try to assigned to a group and if the search bar contains a filter expression, will try to filter the item based on that expression. After this steps, the listview will also try to sort the items based on the current sorting column.
-Aditionally, there might be cases where you want to add an item with a specific icon, selection status or color.
+Additionally, there might be cases where you want to add an item with a specific icon, selection status or color.
 As such, there are several methods that can be used to add items to a listview (each one design for a different scenario).
 
 These operations can be expensive if the listview contains a large number of items. 
@@ -297,7 +298,7 @@ The listview control has two ways to display the items:
 * `Details` - the items are displayed in a table with multiple columns. Each column can have a different width and alignment and contain information about various fields of the item.
 * `Columns` - the items are displayed in a table with multiple columns. Each column has one item and represents the fist content of the first column in the Details view mode.
 
-You can change the view mode of the listview by using the `view` parameter in the `listview!` macro or by using the `set_view_mode` method programatically. The default view mode is `Details`.
+You can change the view mode of the listview by using the `view` parameter in the `listview!` macro or by using the `set_view_mode` method programmatically. The default view mode is `Details`.
 
 | View mode       | Enum                           | Example                                         |
 | --------------- | ------------------------------ | ----------------------------------------------- |
@@ -341,39 +342,40 @@ struct DownloadItem {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-    let mut w = window!("Download,d:f,flags: Sizeable");
-    let mut l = listview!("DownloadItem,a:c,view:Details,flags: ScrollBars+CheckBoxes");
-    l.add(DownloadItem {
-        name: "music.mp3",
-        age: 21,
-        server: "London",
-        stars: 4,
-        download: listview::Status::Running(0.5),
-        created: chrono::NaiveDate::from_ymd_opt(2016, 7, 8).unwrap().and_hms_opt(9, 10, 11).unwrap(),
-        enabled: true,
-    });
-    l.add(DownloadItem {
-        name: "picture.png",
-        age: 30,
-        server: "Bucharest",
-        stars: 3,
-        download: listview::Status::Paused(0.25),
-        created: chrono::NaiveDate::from_ymd_opt(2016, 7, 8).unwrap().and_hms_opt(9, 10, 11).unwrap(),
-        enabled: false,
-    });
-    l.add(DownloadItem {
-        name: "game.exe",
-        age: 40,
-        server: "Bucharest",
-        stars: 5,
-        download: listview::Status::Completed,
-        created: chrono::NaiveDate::from_ymd_opt(2016, 7, 8).unwrap().and_hms_opt(9, 10, 11).unwrap(),
-        enabled: true,
-    });
-    w.add(l);
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = window!("Download,d:f,flags: Sizeable");
+            let mut l = listview!("DownloadItem,a:c,view:Details,flags: ScrollBars+CheckBoxes");
+            l.add(DownloadItem {
+                name: "music.mp3",
+                age: 21,
+                server: "London",
+                stars: 4,
+                download: listview::Status::Running(0.5),
+                created: chrono::NaiveDate::from_ymd_opt(2016, 7, 8).unwrap().and_hms_opt(9, 10, 11).unwrap(),
+                enabled: true,
+            });
+            l.add(DownloadItem {
+                name: "picture.png",
+                age: 30,
+                server: "Bucharest",
+                stars: 3,
+                download: listview::Status::Paused(0.25),
+                created: chrono::NaiveDate::from_ymd_opt(2016, 7, 8).unwrap().and_hms_opt(9, 10, 11).unwrap(),
+                enabled: false,
+            });
+            l.add(DownloadItem {
+                name: "game.exe",
+                age: 40,
+                server: "Bucharest",
+                stars: 5,
+                download: listview::Status::Completed,
+                created: chrono::NaiveDate::from_ymd_opt(2016, 7, 8).unwrap().and_hms_opt(9, 10, 11).unwrap(),
+                enabled: true,
+            });
+            w.add(l);
+            w
+        })
+        .run()
 }
 ```

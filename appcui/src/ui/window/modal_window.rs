@@ -4,6 +4,11 @@ use super::{events::ModalWindowMethods, Flags, Window};
 use crate::prelude::*;
 use std::ops::{Deref, DerefMut};
 
+/// A blocking dialog window that returns a typed result when it closes.
+///
+/// `ModalWindow` wraps a [`struct@Window`] and pauses the rest of the UI until
+/// [`ModalWindow::exit`] or [`ModalWindow::exit_with`] is called. It has no implicit
+/// close button; the owner must exit explicitly.
 #[repr(C)]
 pub struct ModalWindow<T: Sized> {
     base: Window,
@@ -77,7 +82,7 @@ impl<T> ModalWindow<T> {
     }
 
     /// Creates a new Modal Window with the specified title, layout, flags, window type and background.
-    /// The window type can be one of `Classic`, `Rounded` or `Panel`.
+    /// The window type can be one of `Classic`, `Rounded`, `Panel`, or `Borderless`.
     /// The background can be one of `Normal`, `Error`, `Warning` or `Notification`.
     ///
     /// A Modal Window does not have an implicit close button
@@ -87,7 +92,7 @@ impl<T> ModalWindow<T> {
     /// * `title` - The title of the window
     /// * `layout` - The layout of the window (position and size)
     /// * `flags` - The initialization flags for the window
-    /// * `window_type` - The type of the window (Classic, Rounded, Panel)
+    /// * `window_type` - The type of the window (Classic, Rounded, Panel, Borderless)
     /// * `background` - The background of the window (Normal, Error, Warning, Notification)
     pub fn with_type(title: &str, layout: Layout, flags: Flags, window_type: window::Type, background: window::Background) -> Self {
         // a Modal Window does not have an implicit close button
@@ -139,11 +144,15 @@ impl<T> ToolBarEvents for ModalWindow<T> {}
 impl<T> WindowEvents for ModalWindow<T> {}
 impl<T> GenericCommandBarEvents for ModalWindow<T> {}
 impl<T> CheckBoxEvents for ModalWindow<T> {}
+impl<T> RatingEvents for ModalWindow<T> {}
 impl<T> RadioBoxEvents for ModalWindow<T> {}
 impl<T> PasswordEvents for ModalWindow<T> {}
 impl<T> KeySelectorEvents for ModalWindow<T> {}
 impl<T> TextFieldEvents for ModalWindow<T> {}
+impl<T> MarkdownComposerEvents for ModalWindow<T> {}
+impl<T> RichTextFieldEvents for ModalWindow<T> {}
 impl<T> ButtonEvents for ModalWindow<T> {}
+impl<T> HyperLinkEvents for ModalWindow<T> {}
 impl<T> ToggleButtonEvents for ModalWindow<T> {}
 impl<T> ColorPickerEvents for ModalWindow<T> {}
 impl<T> CharPickerEvents for ModalWindow<T> {}
@@ -155,10 +164,20 @@ impl<T> CustomEvents for ModalWindow<T> {}
 impl<T> GenericSelectorEvents for ModalWindow<T> {}
 impl<T> GenericDropDownListEvents for ModalWindow<T> {}
 impl<T> GenericNumericSelectorEvents for ModalWindow<T> {}
+impl<T> GenericHSliderEvents for ModalWindow<T> {}
 impl<T> GenericListViewEvents for ModalWindow<T> {}
+impl<T> GenericBufferViewEvents for ModalWindow<T> {}
 impl<T> GenericTreeViewEvents for ModalWindow<T> {}
 impl<T> GenericBackgroundTaskEvents for ModalWindow<T> {}
 impl<T> GenericGraphViewEvents for ModalWindow<T> {}
+impl<T> GenericVBarChartEvents for ModalWindow<T> {}
+impl<T> GenericHBarChartEvents for ModalWindow<T> {}
+impl<T> PieChartEvents for ModalWindow<T> {}
+impl<T> GenericLineChartEvents for ModalWindow<T> {}
+impl<T> UsageChartEvents for ModalWindow<T> {}
+impl<T> GenericHeatMapEvents for ModalWindow<T> {}
+impl<T> GenericVStackedBarChartEvents for ModalWindow<T> {}
+impl<T> GenericHStackedBarChartEvents for ModalWindow<T> {}
 impl<T> OnDefaultAction for ModalWindow<T> {}
 impl<T> WindowControl for ModalWindow<T> {}
 impl<T> OnExpand for ModalWindow<T> {}

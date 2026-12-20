@@ -132,18 +132,14 @@ impl<'a> ControlBuilder<'a> {
         if let Some(value) = self.parser.get(template_param) {
             let name = value.get_string();
             if name.is_empty() {
-                panic!(
-                    "Parameter `{template_param}` can not be an empty string. It should be a generic/template type to be used !"
-                );
+                panic!("Parameter `{template_param}` can not be an empty string. It should be a generic/template type to be used !");
             }
             self.content.push_str(name);
             self.content.push_str(">::");
             self.content.push_str(method);
             self.content.push('(');
         } else {
-            panic!(
-                "Parameter `{template_param}` is mandatory and must express the generic/template type to be used !"
-            );
+            panic!("Parameter `{template_param}` is mandatory and must express the generic/template type to be used !");
         }
     }
     pub(super) fn finish_control_initialization(&mut self) {
@@ -157,9 +153,7 @@ impl<'a> ControlBuilder<'a> {
                 self.content.push_str(x);
             }
         } else {
-            panic!(
-                "Parameter '{param_name}' is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter '{param_name}' is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_string_parameter(&mut self, param_name: &str, default: Option<&str>) {
@@ -173,9 +167,7 @@ impl<'a> ControlBuilder<'a> {
         } else if let Some(default_value) = default {
             self.add_text(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_key_parameter(&mut self, param_name: &str, default: Option<&str>) {
@@ -187,9 +179,32 @@ impl<'a> ControlBuilder<'a> {
         } else if let Some(default_value) = default {
             self.content.push_str(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
+        }
+    }
+    pub(super) fn add_function(&mut self, param_name: &str, default: Option<&str>, as_option: bool) {
+        self.add_comma();
+        let value = self.parser.get(param_name);
+        if let Some(str_value) = value {
+            if as_option {
+                self.content.push_str("Some(");
+            }
+            self.content.push_str(str_value.get_string());
+            if as_option {
+                self.content.push(')');
+            }
+        } else if let Some(default_value) = default {
+            if as_option {
+                self.content.push_str("Some(");
+            }
+            self.content.push_str(default_value);
+            if as_option {
+                self.content.push(')');
+            }
+        } else if as_option {
+            self.content.push_str("None");
+        } else {
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_coordonate_parameter(&mut self, param_name: &str, default: Option<Coordonate>) {
@@ -200,9 +215,7 @@ impl<'a> ControlBuilder<'a> {
         } else if let Some(default_value) = default {
             self.add_coordonate(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_dimension_parameter(&mut self, param_name: &str, default: Option<Dimension>) {
@@ -213,9 +226,7 @@ impl<'a> ControlBuilder<'a> {
         } else if let Some(default_value) = default {
             self.add_dimension(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_bool_parameter(&mut self, param_name: &str, default: Option<bool>) {
@@ -226,9 +237,7 @@ impl<'a> ControlBuilder<'a> {
         } else if let Some(default_value) = default {
             self.add_bool(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_size_parameter(&mut self, param_name: &str, default: Option<Size>) {
@@ -239,9 +248,7 @@ impl<'a> ControlBuilder<'a> {
         } else if let Some(default_value) = default {
             self.add_size(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_layout(&mut self) {
@@ -332,9 +339,7 @@ impl<'a> ControlBuilder<'a> {
             self.content.push_str("::");
             self.content.push_str(default_value);
         } else {
-            panic!(
-                "Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)"
-            );
+            panic!("Parameter {param_name} is mandatory ! (you need to provided it as part of macro initialization)");
         }
     }
     pub(super) fn add_flags_parameter(&mut self, param_name: &str, flag_name: &str, available_flags: &FlagsSignature) {
@@ -390,6 +395,130 @@ impl<'a> ControlBuilder<'a> {
         self.content.push_str(content);
         self.content.push('\n');
     }
+
+    pub(super) fn call_method_with_enum_parameter(
+        &mut self,
+        method_name: &str,
+        param_name: &str,
+        enum_name: &str,
+        available_variants: &FlagsSignature,
+    ) {
+        if self.has_parameter(param_name) {
+            self.add("control.");
+            self.add(method_name);
+            self.add("(");
+            self.add_enum_parameter(param_name, enum_name, available_variants, None);
+            self.add_line(");\n");
+        }
+    }
+
+    pub(super) fn call_method_with_integer_parameter<F>(&mut self, method_name: &str, param_name: &str, validate: Option<F>)
+    where
+        F: Fn(i32) -> Result<(), String>,
+    {
+        if !self.has_parameter(param_name) {
+            return;
+        }
+        let value = self
+            .get_i32(param_name)
+            .unwrap_or_else(|| panic!("Parameter {param_name} should be an integer !"));
+        if let Some(validate) = validate {
+            match validate(value) {
+                Ok(_) => (),
+                Err(e) => panic!("Value {value} for parameter {param_name} is invalid: {e}"),
+            }
+        }
+        self.add("control.");
+        self.add(method_name);
+        self.add("(");
+        write!(self.content, "{value}").unwrap();
+        self.add_line(");\n");
+    }
+    pub(super) fn call_method_with_integer_parameter_and_range(&mut self, method_name: &str, param_name: &str, min: i32, max: i32) {
+        self.call_method_with_integer_parameter(
+            method_name,
+            param_name,
+            Some(|value| {
+                if (value >= min) && (value <= max) {
+                    Ok(())
+                } else {
+                    Err(format!("Expecting a value between {} and {}", min, max))
+                }
+            }),
+        )
+    }
+
+    pub(super) fn call_method_with_string_parameter(&mut self, method_name: &str, param_name: &str) {
+        if self.has_parameter(param_name) {
+            self.add("control.");
+            self.add(method_name);
+            self.add("(");
+            self.add_string_parameter(param_name, None);
+            self.add_line(");\n");
+        }
+    }
+
+    pub(super) fn call_method_with_string_parameter_parser(&mut self, method_name: &str, param_name: &str, parser: fn(&str) -> String) {
+        if let Some(repr) = self.get_value(param_name) {
+            let result = parser(repr);
+            self.add("control.");
+            self.add(method_name);
+            self.add("(");
+            self.add(&result);
+            self.add_line(");\n");
+        }
+    }
+    pub(super) fn call_method_with_list_parameter_parser(&mut self, method_name: &str, param_name: &str, parser: fn(&mut Vec<Value<'a>>) -> String) {
+        if let Some(list) = self.get_list(param_name) {
+            let result = parser(list);
+            self.add("let list_");
+            self.add(method_name);
+            self.add(" = ");
+            self.add(&result);
+            self.add(";\n");
+            self.add("control.");
+            self.add(method_name);
+            self.add("(list_");
+            self.add(method_name);
+            self.add_line(");\n");
+        }
+    }
+    pub(super) fn call_method_with_dict_parameter_parser(
+        &mut self,
+        method_name: &str,
+        param_name: &str,
+        parser: fn(&str, &mut NamedParamsMap<'a>) -> String,
+    ) {
+        if self.has_parameter(param_name) {
+            let repr = self.get_string_representation().to_string();
+            if let Some(dict) = self.get_dict(param_name) {
+                let result = parser(&repr, dict);
+                self.add("control.");
+                self.add(method_name);
+                self.add("(");
+                self.add(&result);
+                self.add_line(");\n");
+            }
+        }
+    }
+    pub(super) fn call_method_with_value_parser(&mut self, method_name: &str, param_name: &str, parser: fn(&mut Value<'a>) -> String) {
+        if self.has_parameter(param_name) {
+            let value = self.parser.get_mut(param_name).unwrap();
+            let result = parser(value);
+            self.add("let list_");
+            self.add(method_name);
+            self.add(" = ");
+            self.add(&result);
+            self.add(";\n");
+            self.add("control.");
+            self.add(method_name);
+            self.add("(list_");
+            self.add(method_name);
+            self.add_line(");\n");
+
+        }
+    }
+
     #[inline(always)]
     pub(super) fn get_dict(&mut self, name: &str) -> Option<&mut NamedParamsMap<'a>> {
         self.parser.get_mut(name)?.get_dict()

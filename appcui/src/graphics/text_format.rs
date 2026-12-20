@@ -1,4 +1,4 @@
-use crate::utils::Caption;
+use crate::{graphics::CharVariant, utils::Caption};
 
 use super::CharAttribute;
 use EnumBitFlags::EnumBitFlags;
@@ -7,9 +7,12 @@ use EnumBitFlags::EnumBitFlags;
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Default, Eq)]
 pub enum TextAlignment {
+    /// Align to the left edge of the layout box.
     #[default]
     Left,
+    /// Center horizontally in the layout box.
     Center,
+    /// Align to the right edge of the layout box.
     Right,
 }
 
@@ -23,11 +26,16 @@ pub enum TextAlignment {
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, PartialEq, Default)]
 pub enum WrapType {
+    /// Wrap at word boundaries within the given width (in characters).
     WordWrap(u16),
+    /// Wrap at any character within the given width.
     CharacterWrap(u16),
+    /// Honor `\n` as line breaks; do not wrap long lines.
     MultiLine,
+    /// Draw as one line; line breaks are ignored. This is the default.
     #[default]
     SingleLine,
+    /// Draw as one line and clip to the given width.
     SingleLineWrap(u16),
 }
 
@@ -50,6 +58,7 @@ pub struct TextFormat {
     pub(super) chars_count: u16,
     pub(crate) align: TextAlignment,
     pub(crate) wrap_type: WrapType,
+    pub(crate) char_variant: CharVariant,
 }
 
 impl TextFormat {
@@ -110,6 +119,12 @@ impl TextFormat {
         self.flags.set(TextFormatFlags::CharsCount);
     }
 
+    /// Sets the character variant of the text. It can be None, Uppercase, Lowercase, MathBold, MathItalic, MathBoldItalic, Script, ScriptBold, Fraktur, FrakturBold, DoubleStruck, SansSerif, SansSerifBold, SansSerifItalic, SansSerifBoldItalic, Monospace, Circled, CircledNegative, Squared, SquaredNegative, Superscript, Subscript, SmallCaps.
+    #[inline(always)]
+    pub fn set_char_variant(&mut self, char_variant: CharVariant) {
+        self.char_variant = char_variant;
+    }
+
     // inner methods
     #[inline(always)]
     pub(crate) fn width(&self) -> u16 {
@@ -140,6 +155,7 @@ impl Default for TextFormat {
     /// - `chars_count`: 0
     /// - `align`: TextAlignment::Left
     /// - `wrap_type`: WrapType::SingleLine 
+    /// - `char_variant`: CharVariant::None
     fn default() -> Self {
         Self {
             flags: TextFormatFlags::None,
@@ -151,6 +167,7 @@ impl Default for TextFormat {
             chars_count: 0,
             align: TextAlignment::Left,
             wrap_type: WrapType::SingleLine,
+            char_variant: CharVariant::None,
         }
     }
 }
@@ -221,6 +238,13 @@ impl TextFormatBuilder {
     #[inline(always)]
     pub fn wrap_type(mut self, wrap_type: WrapType) -> Self {
         self.format.set_wrap_type(wrap_type);
+        self
+    }
+
+    /// Sets the character variant of the text. It can be None, Uppercase, Lowercase, MathBold, MathItalic, MathBoldItalic, Script, ScriptBold, Fraktur, FrakturBold, DoubleStruck, SansSerif, SansSerifBold, SansSerifItalic, SansSerifBoldItalic, Monospace, Circled, CircledNegative, Squared, SquaredNegative, Superscript, Subscript, SmallCaps.
+    #[inline(always)]
+    pub fn char_variant(mut self, char_variant: CharVariant) -> Self {
+        self.format.char_variant = char_variant;
         self
     }
 

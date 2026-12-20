@@ -21,7 +21,7 @@ pub trait OnPaint {
 }
 ```
 
-The `surface` object will be clipped to the visible space ocupied by the control and the coordonates will be translated to corespond to the top-left corner of the control(this means that `surface.write_char(0,0,...)` will draw a character to the top-left corner of the control).
+The `surface` object will be clipped to the visible space occupied by the control and the coordinates will be translated to correspond to the top-left corner of the control (this means that `surface.write_char(0,0,...)` will draw a character to the top-left corner of the control).
 
 ## OnResize
 
@@ -131,12 +131,13 @@ impl OnKeyPressed for MyControl {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-    let mut w = window!("caption:'Custom Control',a:c,w:30,h:10");
-    w.add(MyControl::new(layout!("l:1,t:1,r:1,b:1")));
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = window!("caption:'Custom Control',a:c,w:30,h:10");
+            w.add(MyControl::new(layout!("l:1,t:1,r:1,b:1")));
+            w
+        })
+        .run()
 }
 ```
 
@@ -214,11 +215,12 @@ impl OnMouseEvent for MyControl {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-    let mut w = window!("caption:'Custom Control',a:c,w:30,h:10");
-    w.add(MyControl::new(layout!("l:1,t:1,r:1,b:1")));
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = window!("caption:'Custom Control',a:c,w:30,h:10");
+            w.add(MyControl::new(layout!("l:1,t:1,r:1,b:1")));
+            w
+        })
+        .run()
 }
 ```

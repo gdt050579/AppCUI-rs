@@ -1,7 +1,54 @@
+use crate::backend::{ColorPalette, Palette};
 use crate::graphics::{CharFlags, Color, Point, Surface};
+use crate::utils::IsWideChar;
 use std::io::Write;
 use EnumBitFlags::EnumBitFlags;
 
+#[derive(Copy, Clone)]
+struct AnsiPaletteEntry {
+    buf: [u8; 11],
+    len: u8,
+}
+impl AnsiPaletteEntry {
+    #[inline(always)]
+    fn as_str(&self) -> &str {
+        unsafe { std::str::from_utf8_unchecked(&self.buf[..self.len as usize]) }
+    }
+    fn new(txt: &str) -> Self {
+        let len = txt.len().min(11);
+        let mut buf: [u8; 11] = [0; 11];
+        buf[..len].copy_from_slice(&txt.as_bytes()[..len]);
+        Self { buf, len: len as u8 }
+    }
+    fn from_rgb(r: u8, g: u8, b: u8) -> Self {
+        let mut buf: [u8; 11] = [0; 11];
+        let v = [r, g, b];
+        let mut pos = 0;
+        for (index, c) in v.iter().enumerate() {
+            let mut value = *c;
+            if value > 99 {
+                buf[pos] = b'0' + (value / 100);
+                value %= 100;
+                pos += 1;
+                buf[pos] = b'0' + (value / 10);
+                value %= 10;
+                pos += 1;
+            } else if value > 9 {
+                buf[pos] = b'0' + (value / 10);
+                value %= 10;
+                pos += 1;
+            }
+            buf[pos] = b'0' + value;
+            pos += 1;
+            if index < 2 {
+                buf[pos] = b';';
+                pos += 1;
+            }
+        }
+        // "255;255;255" fills all 11 bytes, so there is no room for a trailing NUL.
+        Self { buf, len: pos as u8 }
+    }
+}
 #[EnumBitFlags]
 pub(crate) enum AnsiFlags {
     Use16ColorSchema = 1,
@@ -10,13 +57,49 @@ pub(crate) enum AnsiFlags {
 pub(crate) struct AnsiFormatter {
     text: String,
     flags: AnsiFlags,
+    palette: [AnsiPaletteEntry; 16],
 }
 
 impl AnsiFormatter {
+    const APPCUI_TO_ANSI: [u8; 16] = [0, 4, 2, 6, 1, 5, 3, 7, 8, 12, 10, 14, 9, 13, 11, 15];
     pub(crate) fn new(capacity: usize, flags: AnsiFlags) -> Self {
         Self {
             text: String::with_capacity(capacity),
             flags,
+            palette: [
+                // Black
+                AnsiPaletteEntry::new("0;0;0"),
+                // DarkBlue
+                AnsiPaletteEntry::new("0;0;128"),
+                // DarkGreen
+                AnsiPaletteEntry::new("0;128;0"),
+                // Teal
+                AnsiPaletteEntry::new("0;128;128"),
+                // DarkRed
+                AnsiPaletteEntry::new("128;0;0"),
+                // Magenta
+                AnsiPaletteEntry::new("128;0;128"),
+                // Olive
+                AnsiPaletteEntry::new("128;128;0"),
+                // Silver
+                AnsiPaletteEntry::new("196;196;196"),
+                // Gray
+                AnsiPaletteEntry::new("128;128;128"),
+                // Blue
+                AnsiPaletteEntry::new("0;0;255"),
+                // Green
+                AnsiPaletteEntry::new("0;255;0"),
+                // Aqua
+                AnsiPaletteEntry::new("0;255;255"),
+                // Red
+                AnsiPaletteEntry::new("255;0;0"),
+                // Pink
+                AnsiPaletteEntry::new("255;0;255"),
+                // Yellow
+                AnsiPaletteEntry::new("255;255;0"),
+                // White
+                AnsiPaletteEntry::new("255;255;255"),
+            ],
         }
     }
     #[inline(always)]
@@ -54,6 +137,46 @@ impl AnsiFormatter {
     #[inline(always)]
     pub(crate) fn reset_screen(&mut self) {
         self.text.push_str("\x1b[0m\x1b[2J\x1b[3J\x1b[H");
+    }
+
+    #[inline(always)]
+    pub(crate) fn set_palette(&mut self, palette: Palette) {
+        match palette {
+            Palette::Terminal => {}
+            Palette::BuiltIn => self.set_color_palette(ColorPalette::built_in()),
+            Palette::Custom(colors) => self.set_color_palette(colors),
+        }
+    }
+    fn set_color_palette(&mut self, palette: ColorPalette) {
+        if self.flags.contains_one(AnsiFlags::Use16ColorSchema) {
+            let mut buffer: [u8; 10] = [0, 0, b'/', 0, 0, b'/', 0, 0, 0x1b, b'\\'];
+            let hex = "0123456789abcdef".as_bytes();
+            for (i, color) in palette.colors.iter().enumerate() {
+                let idx = Self::APPCUI_TO_ANSI[i];
+                self.text.push_str("\x1b]4;");
+                self.write_number(idx as i32);
+                self.text.push_str(";rgb:");
+                buffer[0] = hex[(color.0 / 16) as usize];
+                buffer[1] = hex[(color.0 % 16) as usize];
+                buffer[3] = hex[(color.1 / 16) as usize];
+                buffer[4] = hex[(color.1 % 16) as usize];
+                buffer[6] = hex[(color.2 / 16) as usize];
+                buffer[7] = hex[(color.2 % 16) as usize];
+                self.text.push_str(unsafe { std::str::from_utf8_unchecked(&buffer) });
+            }
+        } else {
+            for (i, color) in palette.colors.iter().enumerate() {
+                self.palette[i] = AnsiPaletteEntry::from_rgb(color.0, color.1, color.2);
+            }
+        }
+    }
+    pub(crate) fn reset_palette(&mut self) {
+        for slot in 0..16 {
+            self.text.push_str("\x1b]104;");
+            self.write_number(slot);
+            self.text.push_str("\x1b\\");
+        }
+        self.text.push_str("\x1b]104\x1b\\");
     }
 
     #[inline(always)]
@@ -171,7 +294,7 @@ impl AnsiFormatter {
                     self.update_char_flags(ch.flags, c_flags);
                     c_flags = ch.flags;
                 }
-                if Self::is_wide_char(ch.code) {
+                if ch.code.is_wide_char() {
                     // 1. write two spaces
                     self.write_string("  ");
                     // 2. reposition the cursor
@@ -278,22 +401,22 @@ impl AnsiFormatter {
     #[inline(always)]
     fn write_color_as_rgb(&mut self, color: Color) {
         match color {
-            Color::Black => self.text.push_str("0;0;0"),
-            Color::DarkRed => self.text.push_str("128;0;0"),
-            Color::DarkGreen => self.text.push_str("0;128;0"),
-            Color::Olive => self.text.push_str("128;128;0"),
-            Color::DarkBlue => self.text.push_str("0;0;128"),
-            Color::Magenta => self.text.push_str("128;0;128"),
-            Color::Teal => self.text.push_str("0;128;128"),
-            Color::Silver => self.text.push_str("196;196;196"),
-            Color::Gray => self.text.push_str("128;128;128"),
-            Color::Red => self.text.push_str("255;0;0"),
-            Color::Green => self.text.push_str("0;255;0"),
-            Color::Yellow => self.text.push_str("255;255;0"),
-            Color::Blue => self.text.push_str("0;0;255"),
-            Color::Pink => self.text.push_str("255;0;255"),
-            Color::Aqua => self.text.push_str("0;255;255"),
-            Color::White => self.text.push_str("255;255;255"),
+            Color::Black
+            | Color::DarkRed
+            | Color::DarkGreen
+            | Color::Olive
+            | Color::DarkBlue
+            | Color::Magenta
+            | Color::Teal
+            | Color::Silver
+            | Color::Gray
+            | Color::Red
+            | Color::Green
+            | Color::Yellow
+            | Color::Blue
+            | Color::Pink
+            | Color::Aqua
+            | Color::White => self.text.push_str(self.palette[color.as_color_index() as usize].as_str()),
             Color::Transparent => self.text.push_str("0;0;0"),
             #[cfg(feature = "TRUE_COLORS")]
             Color::RGB(r, g, b) => {
@@ -331,10 +454,5 @@ impl AnsiFormatter {
         let _ = std::io::stdout().flush();
         // clear the text
         self.text.clear();
-    }
-
-    #[inline(always)]
-    fn is_wide_char(ch: char) -> bool {
-        matches!(ch as u32, 0x1100..=0x115F | 0x231A..=0x231B | 0x2329 | 0x232A | 0x23E9..=0x23EC | 0x23F0 | 0x23F3 | 0x25FD..=0x25FE | 0x2614..=0x2615 | 0x2630..=0x2637 | 0x2648..=0x2653 | 0x267F | 0x268A..=0x268F | 0x2693 | 0x26A1 | 0x26AA..=0x26AB | 0x26BD..=0x26BE | 0x26C4..=0x26C5 | 0x26CE | 0x26D4 | 0x26EA | 0x26F2..=0x26F3 | 0x26F5 | 0x26FA | 0x26FD | 0x2705 | 0x270A..=0x270B | 0x2728 | 0x274C | 0x274E | 0x2753..=0x2755 | 0x2757 | 0x2795..=0x2797 | 0x27B0 | 0x27BF | 0x2B1B..=0x2B1C | 0x2B50 | 0x2B55 | 0x2E80..=0x2E99 | 0x2E9B..=0x2EF3 | 0x2F00..=0x2FD5 | 0x2FF0..=0x2FFF | 0x3000 | 0x3001..=0x3003 | 0x3004 | 0x3005 | 0x3006 | 0x3007 | 0x3008 | 0x3009 | 0x300A | 0x300B | 0x300C | 0x300D | 0x300E | 0x300F | 0x3010 | 0x3011 | 0x3012..=0x3013 | 0x3014 | 0x3015 | 0x3016 | 0x3017 | 0x3018 | 0x3019 | 0x301A | 0x301B | 0x301C | 0x301D | 0x301E..=0x301F | 0x3020 | 0x3021..=0x3029 | 0x302A..=0x302D | 0x302E..=0x302F | 0x3030 | 0x3031..=0x3035 | 0x3036..=0x3037 | 0x3038..=0x303A | 0x303B | 0x303C | 0x303D | 0x303E | 0x3041..=0x3096 | 0x3099..=0x309A | 0x309B..=0x309C | 0x309D..=0x309E | 0x309F | 0x30A0 | 0x30A1..=0x30FA | 0x30FB | 0x30FC..=0x30FE | 0x30FF | 0x3105..=0x312F | 0x3131..=0x318E | 0x3190..=0x3191 | 0x3192..=0x3195 | 0x3196..=0x319F | 0x31A0..=0x31BF | 0x31C0..=0x31E5 | 0x31EF | 0x31F0..=0x31FF | 0x3200..=0x321E | 0x3220..=0x3229 | 0x322A..=0x3247 | 0x3250 | 0x3251..=0x325F | 0x3260..=0x327F | 0x3280..=0x3289 | 0x328A..=0x32B0 | 0x32B1..=0x32BF | 0x32C0..=0x32FF | 0x3300..=0x33FF | 0x3400..=0x4DBF | 0x4DC0..=0x4DFF | 0x4E00..=0x9FFF | 0xA000..=0xA014 | 0xA015 | 0xA016..=0xA48C | 0xA490..=0xA4C6 | 0xA960..=0xA97C | 0xAC00..=0xD7A3 | 0xF900..=0xFA6D | 0xFA6E..=0xFA6F | 0xFA70..=0xFAD9 | 0xFADA..=0xFAFF | 0xFE10..=0xFE16 | 0xFE17 | 0xFE18 | 0xFE19 | 0xFE30 | 0xFE31..=0xFE32 | 0xFE33..=0xFE34 | 0xFE35 | 0xFE36 | 0xFE37 | 0xFE38 | 0xFE39 | 0xFE3A | 0xFE3B | 0xFE3C | 0xFE3D | 0xFE3E | 0xFE3F | 0xFE40 | 0xFE41 | 0xFE42 | 0xFE43 | 0xFE44 | 0xFE45..=0xFE46 | 0xFE47 | 0xFE48 | 0xFE49..=0xFE4C | 0xFE4D..=0xFE4F | 0xFE50..=0xFE52 | 0xFE54..=0xFE57 | 0xFE58 | 0xFE59 | 0xFE5A | 0xFE5B | 0xFE5C | 0xFE5D | 0xFE5E | 0xFE5F..=0xFE61 | 0xFE62 | 0xFE63 | 0xFE64..=0xFE66 | 0xFE68 | 0xFE69 | 0xFE6A..=0xFE6B | 0xFF01..=0xFF03 | 0xFF04 | 0xFF05..=0xFF07 | 0xFF08 | 0xFF09 | 0xFF0A | 0xFF0B | 0xFF0C | 0xFF0D | 0xFF0E..=0xFF0F | 0xFF10..=0xFF19 | 0xFF1A..=0xFF1B | 0xFF1C..=0xFF1E | 0xFF1F..=0xFF20 | 0xFF21..=0xFF3A | 0xFF3B | 0xFF3C | 0xFF3D | 0xFF3E | 0xFF3F | 0xFF40 | 0xFF41..=0xFF5A | 0xFF5B | 0xFF5C | 0xFF5D | 0xFF5E | 0xFF5F | 0xFF60 | 0xFFE0..=0xFFE1 | 0xFFE2 | 0xFFE3 | 0xFFE4 | 0xFFE5..=0xFFE6 | 0x16FE0..=0x16FE1 | 0x16FE2 | 0x16FE3 | 0x16FE4 | 0x16FF0..=0x16FF1 | 0x16FF2..=0x16FF3 | 0x16FF4..=0x16FF6 | 0x17000..=0x187FF | 0x18800..=0x18AFF | 0x18B00..=0x18CD5 | 0x18CFF | 0x18D00..=0x18D1E | 0x18D80..=0x18DF2 | 0x1AFF0..=0x1AFF3 | 0x1AFF5..=0x1AFFB | 0x1AFFD..=0x1AFFE | 0x1B000..=0x1B0FF | 0x1B100..=0x1B122 | 0x1B132 | 0x1B150..=0x1B152 | 0x1B155 | 0x1B164..=0x1B167 | 0x1B170..=0x1B2FB | 0x1D300..=0x1D356 | 0x1D360..=0x1D376 | 0x1F004 | 0x1F0CF | 0x1F18E | 0x1F191..=0x1F19A | 0x1F200..=0x1F202 | 0x1F210..=0x1F23B | 0x1F240..=0x1F248 | 0x1F250..=0x1F251 | 0x1F260..=0x1F265 | 0x1F300..=0x1F320 | 0x1F32D..=0x1F335 | 0x1F337..=0x1F37C | 0x1F37E..=0x1F393 | 0x1F3A0..=0x1F3CA | 0x1F3CF..=0x1F3D3 | 0x1F3E0..=0x1F3F0 | 0x1F3F4 | 0x1F3F8..=0x1F3FA | 0x1F3FB..=0x1F3FF | 0x1F400..=0x1F43E | 0x1F440 | 0x1F442..=0x1F4FC | 0x1F4FF..=0x1F53D | 0x1F54B..=0x1F54E | 0x1F550..=0x1F567 | 0x1F57A | 0x1F595..=0x1F596 | 0x1F5A4 | 0x1F5FB..=0x1F5FF | 0x1F600..=0x1F64F | 0x1F680..=0x1F6C5 | 0x1F6CC | 0x1F6D0..=0x1F6D2 | 0x1F6D5..=0x1F6D8 | 0x1F6DC..=0x1F6DF | 0x1F6EB..=0x1F6EC | 0x1F6F4..=0x1F6FC | 0x1F7E0..=0x1F7EB | 0x1F7F0 | 0x1F90C..=0x1F93A | 0x1F93C..=0x1F945 | 0x1F947..=0x1F9FF | 0x1FA70..=0x1FA7C | 0x1FA80..=0x1FA8A | 0x1FA8E..=0x1FAC6 | 0x1FAC8 | 0x1FACD..=0x1FADC | 0x1FADF..=0x1FAEA | 0x1FAEF..=0x1FAF8 | 0x20000..=0x2A6DF | 0x2A6E0..=0x2A6FF | 0x2A700..=0x2B81D | 0x2B81E..=0x2B81F | 0x2B820..=0x2CEAD | 0x2CEAE..=0x2CEAF | 0x2CEB0..=0x2EBE0 | 0x2EBE1..=0x2EBEF | 0x2EBF0..=0x2EE5D | 0x2EE5E..=0x2F7FF | 0x2F800..=0x2FA1D | 0x2FA1E..=0x2FA1F | 0x2FA20..=0x2FFFD | 0x30000..=0x3134A | 0x3134B..=0x3134F | 0x31350..=0x33479 | 0x3347A..=0x3FFFD)
     }
 }

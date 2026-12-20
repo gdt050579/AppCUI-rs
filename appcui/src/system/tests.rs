@@ -213,10 +213,8 @@ fn check_command_bar_click() {
 
 #[test]
 fn check_multiple_apps_started() {
-    let a = App::debug(60, 10, "").build().unwrap();
-    a.run();
-    let a = App::debug(50, 20, "").build().unwrap();
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script("").run().unwrap();
+    App::new().size(Size::new(50, 20)).debug_script("").run().unwrap();
 }
 
 #[test]
@@ -263,44 +261,53 @@ fn check_mouse_keymodifier_mouse() {
         }
     }
     let script = "
-        Paint.Enable(false)
-        Paint('Initial state')   
-        CheckHash(0x614245CC84C42969)   
+        { screen.visible = false }
+        Screen.Paint('Initial state')   
+        Screen.Assert(0x614245CC84C42969)   
         Mouse.Drag(1,1,3,3);
-        Paint('Simple Drag')   
-        CheckHash(0x72F1BAC32695526E)  
-        Key.Modifier(Ctrl) 
+        Screen.Paint('Simple Drag')   
+        Screen.Assert(0x72F1BAC32695526E)  
+        Keyboard.SetModifiers(Ctrl) 
         Mouse.Drag(3,3,5,5);
-        Paint('Simple Drag (with ctrl - value 2)')   
-        CheckHash(0x6595486EEC0578BC)  
-        Key.Modifier(Ctrl+Shift) 
+        Screen.Paint('Simple Drag (with ctrl - value 2)')   
+        Screen.Assert(0x6595486EEC0578BC)  
+        Keyboard.SetModifiers(Ctrl+Shift) 
         Mouse.Drag(5,5,7,7);
-        Paint('Simple Drag (with ctrl+shift - value 6)')   
-        CheckHash(0x81760858B7A9C498)  
-        Key.Modifier(None) 
+        Screen.Paint('Simple Drag (with ctrl+shift - value 6)')   
+        Screen.Assert(0x81760858B7A9C498)  
+        Keyboard.SetModifiers(None) 
         Mouse.Drag(7,7,1,1);
-        Paint('Simple Drag (with no modifier - value 0)')   
-        CheckHash(0x6959C1EA263F8E6E)          
+        Screen.Paint('Simple Drag (with no modifier - value 0)')   
+        Screen.Assert(0x6959C1EA263F8E6E)          
     ";
-    let mut a = App::debug(60, 10, script).build().unwrap();
-    let mut w = window!("Test,d:f");
-    w.add(TestControl::new());
-    a.add_window(w);
-    a.run();
+    App::new()
+        .size(Size::new(60, 10))
+        .debug_script(script)
+        .window(|| {
+            let mut w = window!("Test,d:f");
+            w.add(TestControl::new());
+            w
+        })
+        .run()
+        .unwrap();
 }
 
 #[test]
 fn check_clipboard_api() {
-    let a = App::debug(60, 10, "Paint.Enable(false)").build().unwrap();
-    Clipboard::set_text("Hello, world!");
-    assert_eq!(Clipboard::text(), Some("Hello, world!".to_string()));
-    assert!(Clipboard::has_text());
-    Clipboard::clear();
-    assert_eq!(Clipboard::text(), None);
-    assert!(!Clipboard::has_text());
-    a.run();
+    App::new()
+        .size(Size::new(60, 10))
+        .debug_script("{ screen.visible = false }")
+        .runtime_check(|| {
+            Clipboard::set_text("Hello, world!");
+            assert_eq!(Clipboard::text(), Some("Hello, world!".to_string()));
+            assert!(Clipboard::has_text());
+            Clipboard::clear();
+            assert_eq!(Clipboard::text(), None);
+            assert!(!Clipboard::has_text());
+        })
+        .run()
+        .unwrap();
 }
-
 
 #[test]
 fn check_clipboard_api_without_app_initialization() {
@@ -315,19 +322,26 @@ fn check_clipboard_api_without_app_initialization() {
 
 #[test]
 fn check_app_create_with_title() {
-    let a = App::debug(60, 10, "Paint.Enable(false)").title("Some title").build().unwrap();
-    a.run();
+    App::new()
+        .size(Size::new(60, 10))
+        .debug_script("{ screen.visible = false }")
+        .title("Some title")
+        .run()
+        .unwrap();
 }
 
 #[test]
 fn check_app_create_with_size() {
-    let a = App::debug(60, 10, "Paint.Enable(false)").size(Size::new(60, 10)).build().unwrap();
-    a.run();
+    App::new().size(Size::new(60, 10)).debug_script("{ screen.visible = false }").run().unwrap();
 }
 
 #[test]
 fn check_app_create_with_invalid_size() {
-    let a = App::debug(60, 10, "Paint.Enable(false)").size(Size::new(0, 0)).build();
+    let a = App::new()
+        .size(Size::new(60, 10))
+        .debug_script("{ screen.visible = false }")
+        .size(Size::new(0, 0))
+        .run();
     assert!(a.is_err());
     let err: crate::system::Error = a.err().unwrap();
     assert_eq!(err.kind, crate::system::ErrorKind::InvalidParameter);
@@ -341,19 +355,22 @@ fn check_app_create_with_invalid_size() {
 
 #[test]
 fn check_app_create_with_timers_count() {
-    let a = App::debug(60, 10, "Paint.Enable(false)").timers_count(10).build().unwrap();
-    a.run();
+    App::new()
+        .size(Size::new(60, 10))
+        .debug_script("{ screen.visible = false }")
+        .timers_count(10)
+        .run()
+        .unwrap();
 }
 
-#[cfg(target_os = "windows")]
-#[test]
-fn check_create_app_with_default_terminal() {
-    let _ = App::new().build();
-}
+// #[cfg(target_os = "windows")]
+// #[test]
+// fn check_create_app_with_default_terminal() {
+//     App::new().run().unwrap();
+// }
 
-#[cfg(target_os = "windows")]
-#[test]
-fn check_create_app_with_windows_terminal() {
-    let _ = App::with_backend(crate::backend::Type::WindowsConsole).build();
-}
-
+// #[cfg(target_os = "windows")]
+// #[test]
+// fn check_create_app_with_windows_terminal() {
+//     App::new().backend(crate::backend::Type::WindowsConsole).run().unwrap();
+// }

@@ -27,7 +27,7 @@ The following parameters are supported for a toolbar button:
 
 | Parameter name      | Type   | Positional parameter                | Purpose                                                                                       |
 | ------------------- | ------ | ----------------------------------- | --------------------------------------------------------------------------------------------- |
-| `text` or `caption` | String | **Yes** (first postional parameter) | The caption (text) written on the button                                                      |
+| `text` or `caption` | String | **Yes** (first positional parameter) | The caption (text) written on the button                                                      |
 | `type`              | String | **No**                              | For a button use: `type:Button`                                                               |
 | `tooltip`           | String | **No**                              | The tooltip associated with the button                                                        |
 | `visible`           | Bool   | **No**                              | `true` if the toolbar item is visible (this is also the default setting) or `false` otherwise |
@@ -102,10 +102,7 @@ impl ToolBarEvents for MyWin {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-    a.add_window(MyWin::new());
-    a.run();
-    Ok(())
+    App::new().window(MyWin::new).run()
 }
 
 ```

@@ -69,16 +69,19 @@
 
 mod app;
 mod background_task;
-mod builder;
+mod builders;
 mod clipboard;
 mod control_handle_manager;
 mod error;
 #[cfg(feature = "EVENT_RECORDER")]
 mod event_recorder;
+#[cfg(feature = "BENCHMARKS")]
+mod statistics; 
 mod handle;
 mod menu_handle_manager;
 mod runtime_manager;
 mod runtime_manager_traits;
+mod terminal_restorer;
 #[cfg(test)]
 mod tests;
 mod theme;
@@ -98,7 +101,15 @@ pub use self::theme::Themes;
 pub use self::app::App;
 pub use self::background_task::BackgroundTask;
 pub use self::background_task::BackgroundTaskConector;
-pub use self::builder::Builder;
+pub(crate) use self::builders::InternalBuilder;
+pub use self::builders::MultiWindowAppBuilder;
+pub use self::builders::MainWindowAppBuilder;
+pub use self::builders::FrameAppBuilder;
+pub use self::builders::FrameApp;
+pub use self::builders::FrameAppRepaint;
+pub use self::builders::InputAppBuilder;
+pub use self::builders::InputApp;
+pub use self::builders::SceneAppBuilder;
 pub use self::clipboard::Clipboard;
 pub use self::error::Error;
 pub use self::error::ErrorKind;
@@ -107,6 +118,7 @@ pub(crate) use self::runtime_manager_traits::LayoutMethods;
 pub(crate) use self::runtime_manager_traits::PaintMethods;
 pub(crate) use self::runtime_manager_traits::TimerMethods;
 pub use self::timer::Timer;
+pub(crate) use self::timer::{TimerSlotStatus, TimerStatus};
 pub(crate) use self::tooltip::ToolTip;
 
 pub(crate) use self::system_event::KeyPressedEvent;

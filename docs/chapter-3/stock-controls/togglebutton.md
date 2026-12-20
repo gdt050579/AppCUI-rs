@@ -34,7 +34,7 @@ A toggle button supports all common parameters (as they are described in [Instan
 
 | Parameter name                       | Type   | Positional parameter                  | Purpose                                                                                                                                                                                                                                        |
 | ------------------------------------ | ------ | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name` or `text` or `caption`        | String | **Yes** (first postional parameter)   | The caption (text) written on a button                                                                                                                                                                                                         |
+| `name` or `text` or `caption`        | String | **Yes** (first positional parameter)   | The caption (text) written on a button                                                                                                                                                                                                         |
 | `tooltip` or `desc` or `description` | String | **Yes** (second positional parameter) | The tool tip that will be showed if the mouse is hovered over the control. Since the text within this control is usually small (2-3 character - such as a pictogram), this is the way to convey more information on the purpose of the control |
 | `type`                               | String | **No**                                | The type of the toggle button                                                                                                                                                                                                                  |
 | `state` or `selected` or `select`    | bool   | **No**                                | The initial state of the toggle button (on/off)                                                                                                                                                                                                |
@@ -58,7 +58,7 @@ pub trait ToggleButtonEvents {
 
 ## Methods
 
-Besides the [Common methods for all Controls](../common_methods.md) a button also has the following aditional methods:
+Besides the [Common methods for all Controls](../common_methods.md) a button also has the following additional methods:
 
 | Method              | Purpose                                                          |
 | ------------------- | ---------------------------------------------------------------- |
@@ -103,32 +103,33 @@ The following code creates a window with three toggle buttons (`Case sensitive`,
 use appcui::prelude::*;
 
 fn main() -> Result<(), appcui::system::Error> {
-    let mut a = App::new().build()?;
-    let mut w = window!("Test,a:c,w:60,h:10");
-    let tg1 = ToggleButton::new(
-        "Aa", 
-        "Case sensitive", 
-        layout!("x:1,y:1,w:2,h:1"), 
-        true, 
-        togglebutton::Type::Underlined);
-    let tg2 = ToggleButton::new(
-        "..",
-        "Match whole word",
-        layout!("x:4,y:1,w:2,h:1"),
-        false,
-        togglebutton::Type::Underlined,
-    );
-    let tg3 = ToggleButton::new(
-        ".*", 
-        "RegExp search", 
-        layout!("x:7,y:1,w:2,h:1"), 
-        true, 
-        togglebutton::Type::Underlined);
-    w.add(tg1);
-    w.add(tg2);
-    w.add(tg3);
-    a.add_window(w);
-    a.run();
-    Ok(())
+    App::new()
+        .window(|| {
+            let mut w = window!("Test,a:c,w:60,h:10");
+            let tg1 = ToggleButton::new(
+                "Aa", 
+                "Case sensitive", 
+                layout!("x:1,y:1,w:2,h:1"), 
+                true, 
+                togglebutton::Type::Underlined);
+            let tg2 = ToggleButton::new(
+                "..",
+                "Match whole word",
+                layout!("x:4,y:1,w:2,h:1"),
+                false,
+                togglebutton::Type::Underlined,
+            );
+            let tg3 = ToggleButton::new(
+                ".*", 
+                "RegExp search", 
+                layout!("x:7,y:1,w:2,h:1"), 
+                true, 
+                togglebutton::Type::Underlined);
+            w.add(tg1);
+            w.add(tg2);
+            w.add(tg3);
+            w
+        })
+        .run()
 }
 ```

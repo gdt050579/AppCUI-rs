@@ -3,7 +3,8 @@
 Writing text on a surface is a common task in GUI programming, that can be achieved using the following methods:
 1. `write_string(...)` - writes a string (`String` or `&str`) on the surface starting from a specific position, color and character attribute.
 2. `write_ascii(...)` - similar to **write_string**, but it writes only ASCII characters.
-3. `write_text(...)` - a more complex method that allows alignment, wrapping and text formatting.
+3. `write_chars(...)` - writes a slice of already-built [characters](../screen.md#character) from left to right (each cell can have its own colors and flags).
+4. `write_text(...)` - a more complex method that allows alignment, wrapping and text formatting.
 
 ## Write a string
 
@@ -59,6 +60,21 @@ surface.write_ascii(10, 10,
                    false);
 ```
 
+## Write a slice of characters
+
+The `write_chars(...)` method writes a slice of already-built [characters](../screen.md#character) from left to right. Unlike `write_string`, each cell can have its own code, colors and flags. Cells outside the clip area are skipped.
+
+```rust
+use appcui::graphics::{Surface, Character, CharFlags, Color};
+
+let mut surface = Surface::new(100, 50);
+let chars = [
+    Character::new('H', Color::White, Color::Black, CharFlags::None),
+    Character::new('i', Color::Yellow, Color::Black, CharFlags::Bold),
+];
+surface.write_chars(10, 10, &chars);
+```
+
 ## Write a formatted text
 
 In some cases, you may need to write a text that is formatted in a specific way (like alignment, wrapping, etc). The `write_text(...)` method allows you to do this. The method has the following signature:
@@ -69,16 +85,17 @@ pub fn write_text(&mut self, text: &str, format: &TextFormat)
 
 where the `TextFormat` structure can be created using the `TextFormatBuilder` in the following way:
 
-| Method             | Description                                                                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `new()`            | Creates a new `TextFormatBuilder` object                                                                                           |
-| `position(...)`    | Sets the position where the text will be written (X and Y axes)                                                                    |
-| `attribute(...)`   | Sets the character attribute for the text (forecolor, backcolor and other attributes)                                              |
-| `hotkey(...)`      | Sets the hotkey attribute and position for the text (if any)                                                                       |
-| `align(...)`       | Sets the text alignment (left, right, center)                                                                                     |
-| `wrap_type(...)`   | Sets the text wrapping type of the code (`WrapType` enum)                                                                          |
-| `chars_count(...)` | Sets the number of characters in the text (this is useful to optimize several operations especially if this value is aready known) |
-| `build()`          | Builds the `TextFormat` object                                                                                                     |
+| Method              | Description                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `new()`             | Creates a new `TextFormatBuilder` object                                                                                           |
+| `position(...)`     | Sets the position where the text will be written (X and Y axes)                                                                    |
+| `attribute(...)`    | Sets the character attribute for the text (forecolor, backcolor and other attributes)                                              |
+| `hotkey(...)`       | Sets the hotkey attribute and position for the text (if any)                                                                       |
+| `align(...)`        | Sets the text alignment (left, right, center)                                                                                      |
+| `wrap_type(...)`    | Sets the text wrapping type of the code (`WrapType` enum)                                                                          |
+| `chars_count(...)`  | Sets the number of characters in the text (this is useful to optimize several operations especially if this value is aready known) |
+| `char_variant(...)` | Sets the character variant of the text (`CharVariant` enum)                                                                        |
+| `build()`           | Builds the `TextFormat` object                                                                                                     |
 
 Example:
 
@@ -101,9 +118,10 @@ Once a `TextFormat` object is created, you can modify it and use it using the fo
 | `set_attribute(...)`   | Sets the character attribute for the text (forecolor, backcolor and other attributes)                                              |
 | `set_hotkey(...)`      | Sets the hotkey attribute and position for the text (if any)                                                                       |
 | `clear_hotkey()`       | Clears the hotkey attribute from the text                                                                                          |
-| `set_align(...)`       | Sets the text alignment (left, right, center)                                                                                     |
+| `set_align(...)`       | Sets the text alignment (left, right, center)                                                                                      |
 | `set_wrap_type(...)`   | Sets the text wrapping type of the code (`WrapType` enum)                                                                          |
 | `set_chars_count(...)` | Sets the number of characters in the text (this is useful to optimize several operations especially if this value is aready known) |
+| `set_char_variant(...)` | Sets the character variant of the text (`CharVariant` enum)                                                                          |
 
 The `WrapType` enum is defined as follows:
 

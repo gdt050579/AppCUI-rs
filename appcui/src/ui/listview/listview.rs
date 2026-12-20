@@ -47,6 +47,10 @@ impl TextLine {
 }
 
 #[CustomControl(overwrite=OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal=true)]
+/// A multi-column table for displaying and selecting items that implement [`ListItem`].
+///
+/// `ListView` supports sortable columns, optional check marks, grouping, filtering, and
+/// search. Column layout and selection behavior are controlled by [`Flags`].
 pub struct ListView<T>
 where
     T: ListItem + 'static,
@@ -284,6 +288,9 @@ where
         // override selection state if the NoSelection flag is set
         if self.flags.contains(Flags::NoSelection) {
             item.set_checked(false);
+        }
+        if item.is_checked() {
+            self.selected_items_count += 1;
         }
         self.data.push(item);
         // refilter everything
@@ -1325,6 +1332,11 @@ where
             for _ in 0..count {
                 x += item_size;
                 surface.draw_vertical_line_with_size(x, 0, h, LineType::Single, attr);
+                // doar pentru modul de afisare in coloane
+                if self.flags.contains(Flags::MergeBorders) {
+                    surface.write_box_junction(x, h as i32);
+                    surface.write_box_junction(x, - 1);
+                }
                 x += 1;
             }
         }
@@ -1780,7 +1792,7 @@ where
                 // paint items
                 let has_groups = self.paint_items(surface, theme);
                 // paint separation lines (columns)
-                self.header.paint_columns(surface, theme, &self.base);
+                self.header.paint_columns(surface, theme, &self.base, self.flags.contains(Flags::MergeBorders));
                 // paint groups if visible
                 if has_groups {
                     self.paint_groups(surface, theme);

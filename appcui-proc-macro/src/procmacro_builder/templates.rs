@@ -303,6 +303,280 @@ if std::any::TypeId::of::<$(TYPE)>() == type_id {
 ";
 
 
+pub(crate) static HSLIDER_SELECTOR_TRAIT_DEF: &str = "
+trait HSliderEvents<T: Number+'static> {
+    fn on_value_changed(&mut self, handle: Handle<HSlider<T>>, value: T) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericHSliderEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_value_changed(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HSLIDER)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+pub(crate) static HSLIDER_SELECT_ON_VALUE_CHANGE_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HSlider<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if let Some(obj) = self.control(h) {
+        let value = obj.value();
+        return HSliderEvents::<$(TYPE)>::on_value_changed(self, h, value);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static VBARCHART_TRAIT_DEF: &str = "
+trait VBarChartEvents<T: Number+'static> {
+    fn on_bar_selected(&mut self, handle: Handle<VBarChart<T>>, index: u32) -> EventProcessStatus;
+    fn on_clear_selection(&mut self, handle: Handle<VBarChart<T>>) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericVBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_bar_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_VBARCHART_ON_BAR_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_clear_selection(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_VBARCHART_ON_CLEAR_SELECTION)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+
+pub(crate) static VBARCHART_ON_BAR_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<VBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return VBarChartEvents::<$(TYPE)>::on_bar_selected(self, h, index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static VBARCHART_ON_CLEAR_SELECTION_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<VBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return VBarChartEvents::<$(TYPE)>::on_clear_selection(self, h);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HBARCHART_TRAIT_DEF: &str = "
+trait HBarChartEvents<T: Number+'static> {
+    fn on_bar_selected(&mut self, handle: Handle<HBarChart<T>>, index: u32) -> EventProcessStatus;
+    fn on_clear_selection(&mut self, handle: Handle<HBarChart<T>>) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericHBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_bar_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HBARCHART_ON_BAR_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_clear_selection(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HBARCHART_ON_CLEAR_SELECTION)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+
+pub(crate) static HBARCHART_ON_BAR_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HBarChartEvents::<$(TYPE)>::on_bar_selected(self, h, index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HBARCHART_ON_CLEAR_SELECTION_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HBarChartEvents::<$(TYPE)>::on_clear_selection(self, h);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static LINECHART_TRAIT_DEF: &str = "
+trait LineChartEvents<T: Number+'static> {
+    fn on_point_selected(&mut self, handle: Handle<LineChart<T>>, series_index: u32, point_index: u32) -> EventProcessStatus;
+    fn on_clear_selection(&mut self, handle: Handle<LineChart<T>>) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericLineChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_point_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, series_index: u32, point_index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_LINECHART_ON_POINT_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_clear_selection(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_LINECHART_ON_CLEAR_SELECTION)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+
+pub(crate) static LINECHART_ON_POINT_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<LineChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return LineChartEvents::<$(TYPE)>::on_point_selected(self, h, series_index, point_index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static LINECHART_ON_CLEAR_SELECTION_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<LineChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return LineChartEvents::<$(TYPE)>::on_clear_selection(self, h);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HEATMAP_TRAIT_DEF: &str = "
+trait HeatMapEvents<T: Number+'static> {
+    fn on_cell_selected(&mut self, handle: Handle<HeatMap<T>>, row: u32, column: u32) -> EventProcessStatus;
+    fn on_clear_selection(&mut self, handle: Handle<HeatMap<T>>) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericHeatMapEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_cell_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, row: u32, column: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HEATMAP_ON_CELL_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_clear_selection(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HEATMAP_ON_CLEAR_SELECTION)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+
+pub(crate) static HEATMAP_ON_CELL_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HeatMap<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HeatMapEvents::<$(TYPE)>::on_cell_selected(self, h, row, column);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HEATMAP_ON_CLEAR_SELECTION_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HeatMap<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HeatMapEvents::<$(TYPE)>::on_clear_selection(self, h);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static VSTACKEDBARCHART_TRAIT_DEF: &str = "
+trait VStackedBarChartEvents<T: Number+'static> {
+    fn on_clear_selection(&mut self, handle: Handle<VStackedBarChart<T>>) -> EventProcessStatus;
+    fn on_stack_selected(&mut self, handle: Handle<VStackedBarChart<T>>, index: u32) -> EventProcessStatus;
+    fn on_cell_selected(&mut self, handle: Handle<VStackedBarChart<T>>, stack_index: u32, cell_index: u32) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericVStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_clear_selection(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_CLEAR_SELECTION)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_stack_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_STACK_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_cell_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, stack_index: u32, cell_index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_VSTACKEDBARCHART_ON_CELL_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+
+pub(crate) static VSTACKEDBARCHART_ON_CLEAR_SELECTION_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<VStackedBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return VStackedBarChartEvents::<$(TYPE)>::on_clear_selection(self, h);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static VSTACKEDBARCHART_ON_STACK_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<VStackedBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return VStackedBarChartEvents::<$(TYPE)>::on_stack_selected(self, h, index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static VSTACKEDBARCHART_ON_CELL_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<VStackedBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return VStackedBarChartEvents::<$(TYPE)>::on_cell_selected(self, h, stack_index, cell_index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HSTACKEDBARCHART_TRAIT_DEF: &str = "
+trait HStackedBarChartEvents<T: Number+'static> {
+    fn on_clear_selection(&mut self, handle: Handle<HStackedBarChart<T>>) -> EventProcessStatus;
+    fn on_stack_selected(&mut self, handle: Handle<HStackedBarChart<T>>, index: u32) -> EventProcessStatus;
+    fn on_cell_selected(&mut self, handle: Handle<HStackedBarChart<T>>, stack_index: u32, cell_index: u32) -> EventProcessStatus;
+}
+impl$(TEMPLATE_TYPE) GenericHStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+    fn on_clear_selection(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_CLEAR_SELECTION)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_stack_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_STACK_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+    fn on_cell_selected(&mut self, handle: Handle<()>, type_id: std::any::TypeId, stack_index: u32, cell_index: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_HSTACKEDBARCHART_ON_CELL_SELECTED)
+        return EventProcessStatus::Ignored;
+    }
+}
+";
+
+pub(crate) static HSTACKEDBARCHART_ON_CLEAR_SELECTION_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HStackedBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HStackedBarChartEvents::<$(TYPE)>::on_clear_selection(self, h);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HSTACKEDBARCHART_ON_STACK_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HStackedBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HStackedBarChartEvents::<$(TYPE)>::on_stack_selected(self, h, index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
+pub(crate) static HSTACKEDBARCHART_ON_CELL_SELECTED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<HStackedBarChart<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    if self.control(h).is_some() {
+        return HStackedBarChartEvents::<$(TYPE)>::on_cell_selected(self, h, stack_index, cell_index);
+    }
+    return EventProcessStatus::Ignored;
+}
+";
+
 pub(crate) static LISTVIEW_ON_CURRENT_ITEM_CHANGED_DEF: &str = "
 if std::any::TypeId::of::<$(TYPE)>() == type_id {
     let h: Handle<ListView<$(TYPE)>> = unsafe { handle.unsafe_cast() };
@@ -387,7 +661,43 @@ impl$(TEMPLATE_TYPE) GenericListViewEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
 ";
 
 
+pub(crate) static BUFFERVIEW_ON_CURRENT_POS_CHANGED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<BufferView<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    return BufferViewEvents::<$(TYPE)>::on_current_pos_changed(self, h);
+}
+";
 
+pub(crate) static BUFFERVIEW_ON_SELECTION_CHANGED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<BufferView<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    return BufferViewEvents::<$(TYPE)>::on_selection_changed(self, h);
+}
+";
+
+pub(crate) static BUFFERVIEW_TRAIT_DEF: &str = "
+trait BufferViewEvents<T: bufferview::BufferAccess+'static> {
+    fn on_current_pos_changed(&mut self, handle: Handle<BufferView<T>>) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
+    fn on_selection_changed(&mut self, handle: Handle<BufferView<T>>) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
+}
+impl$(TEMPLATE_TYPE) GenericBufferViewEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
+
+    fn on_current_pos_changed(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_BUFFERVIEW_ON_CURRENT_POS_CHANGED)
+        return EventProcessStatus::Ignored;
+    }
+
+    fn on_selection_changed(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_BUFFERVIEW_ON_SELECTION_CHANGED)
+        return EventProcessStatus::Ignored;
+    }
+
+}
+";
 
 
 pub(crate) static GRAPHVIEW_ON_CURRENT_NODE_CHANGED_DEF: &str = "
@@ -404,12 +714,42 @@ if std::any::TypeId::of::<$(TYPE)>() == type_id {
 }
 ";
 
+pub(crate) static GRAPHVIEW_ON_REQUEST_NEW_NODE_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<GraphView<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    return GraphViewEvents::<$(TYPE)>::on_request_new_node(self, h, point);
+}
+";
+
+pub(crate) static GRAPHVIEW_ON_REQUEST_NEW_EDGE_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<GraphView<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    return GraphViewEvents::<$(TYPE)>::on_request_new_edge(self, h, from, to);
+}
+";
+
+pub(crate) static GRAPHVIEW_ON_SELECTION_CHANGED_DEF: &str = "
+if std::any::TypeId::of::<$(TYPE)>() == type_id {
+    let h: Handle<GraphView<$(TYPE)>> = unsafe { handle.unsafe_cast() };
+    return GraphViewEvents::<$(TYPE)>::on_selection_changed(self, h);
+}
+";
+
 pub(crate) static GRAPHVIEW_TRAIT_DEF: &str = "
 trait GraphViewEvents<T: graphview::GraphNode+'static> {
     fn on_current_node_changed(&mut self, handle: Handle<GraphView<T>>) -> EventProcessStatus {
         EventProcessStatus::Ignored
     }
     fn on_node_action(&mut self, handle: Handle<GraphView<T>>, item_index: usize) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
+    fn on_request_new_node(&mut self, handle: Handle<GraphView<T>>, point: Point) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }    
+    fn on_request_new_edge(&mut self, handle: Handle<GraphView<T>>, from: u32, to: u32) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
+    fn on_selection_changed(&mut self, handle: Handle<GraphView<T>>) -> EventProcessStatus {
         EventProcessStatus::Ignored
     }
 }
@@ -425,6 +765,20 @@ impl$(TEMPLATE_TYPE) GenericGraphViewEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {
         return EventProcessStatus::Ignored;
     }    
 
+    fn on_request_new_node(&mut self, handle: Handle<()>, type_id: std::any::TypeId, point: Point) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_REQUEST_NEW_NODE)
+        return EventProcessStatus::Ignored;
+    }    
+
+    fn on_request_new_edge(&mut self, handle: Handle<()>, type_id: std::any::TypeId, from: u32, to: u32) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_REQUEST_NEW_EDGE)
+        return EventProcessStatus::Ignored;
+    }    
+
+    fn on_selection_changed(&mut self, handle: Handle<()>, type_id: std::any::TypeId) -> EventProcessStatus {
+        $(TYPE_ID_TRANSLATION_FOR_GRAPHVIEW_ON_SELECTION_CHANGED)
+        return EventProcessStatus::Ignored;
+    }
 }
 ";
 
@@ -586,4 +940,4 @@ impl$(TEMPLATE_TYPE) GenericBackgroundTaskEvents for $(STRUCT_NAME)$(TEMPLATE_DE
         EventProcessStatus::Ignored
     }
 }
-";
+";

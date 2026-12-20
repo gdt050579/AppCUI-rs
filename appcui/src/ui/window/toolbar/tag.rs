@@ -6,6 +6,10 @@ use crate::{
 use super::super::Type;
 use super::{AddToToolbar, Group, ItemBase, PaintData, ToolBarItem};
 
+/// A non-interactive toolbar item that shows a short status string on a window.
+///
+/// `Tag` is typically placed in a toolbar group to display transient text such as a
+/// mode name or count. An empty caption hides the tag.
 pub struct Tag {
     pub(super) base: ItemBase,
     text: String,
@@ -35,7 +39,7 @@ impl Tag {
         let x = self.base.left();
         let y = self.base.y();
         let attr = match self.base.window_type() {
-            Type::Classic | Type::Rounded => match data.focused {
+            Type::Classic | Type::Rounded | Type::Borderless => match data.focused {
                 true => theme.text.enphasized_2,
                 false => theme.text.inactive,
             },
