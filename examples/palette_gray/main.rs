@@ -15,7 +15,7 @@ impl OnPaint for Swatches {
     fn on_paint(&self, surface: &mut Surface, _theme: &Theme) {
         // first 8 colors on the left column, last 8 on the right column
         for i in 0..16 {
-            let color = Color::from_value(i).unwrap();
+            let color = Color::from_value(i as u8).unwrap();
             let x = (i / 8) * 22;
             let y = i % 8;
             let attr = CharAttribute::with_color(color.contrast_color(), color);

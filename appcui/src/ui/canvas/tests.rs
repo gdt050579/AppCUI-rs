@@ -675,7 +675,7 @@ fn check_colors_schema_false() {
             let back = Color::from_value(b).unwrap();
             for f in 0..16 {
                 let fore = Color::from_value(f).unwrap();
-                s.write_string(f * 2 + 2, b + 1, "()", CharAttribute::with_color(fore, back), false);
+                s.write_string(f as i32 * 2 + 2, b as i32 + 1, "()", CharAttribute::with_color(fore, back), false);
             }
         }
 
@@ -700,7 +700,7 @@ fn check_terminal_palette() {
             let back = Color::from_value(b).unwrap();
             for f in 0..16 {
                 let fore = Color::from_value(f).unwrap();
-                s.write_string(f * 2 + 2, b + 1, "()", CharAttribute::with_color(fore, back), false);
+                s.write_string(f as i32 * 2 + 2, b as i32 + 1, "()", CharAttribute::with_color(fore, back), false);
             }
         }
 

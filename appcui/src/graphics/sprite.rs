@@ -41,8 +41,18 @@ impl Sprite {
     #[cfg(feature = "TCIF")]
     pub fn from_tcif(buffer: &[u8]) -> Result<Self, tcif::Error> {
         let obj = tcif::decode(buffer)?;
-        let sprite = Sprite::new(obj.width as u32, obj.height as u32);
-        Ok(obj)
+        let mut sprite = Sprite::new(obj.width() as u32, obj.height() as u32);
+        let mut x = 0;
+        let mut y = 0;
+        for cell in obj.data() {
+            sprite.set(x, y, Character::from_tcif(cell));
+            x += 1;
+            if x >= sprite.size().width {
+                x = 0;
+                y += 1;
+            }
+        }
+        Ok(sprite)
     }
 
     /// Returns the size of the sprite (width and height).

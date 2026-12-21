@@ -104,7 +104,7 @@ impl ColorPicker {
         } else {
             result = result.clamp(0, NUMBER_OF_COLORS);
         }
-        if let Some(col) = Color::from_value(result) {
+        if let Some(col) = Color::from_value(result as u8) {
             self.color = col;
             self.raise_event(ControlEvent {
                 emitter: self.handle,
@@ -181,7 +181,7 @@ impl OnPaint for ColorPicker {
             );
             for y in 0..COLOR_MATRIX_HEIGHT {
                 for x in 0..COLOR_MATRIX_WIDTH {
-                    space_char.background = Color::from_value(y * COLOR_MATRIX_WIDTH + x).unwrap();
+                    space_char.background = Color::from_value((y * COLOR_MATRIX_WIDTH + x) as u8).unwrap();
                     surface.fill_horizontal_line_with_size(
                         x * SPACES_PER_COLOR + 1,
                         y + 1 + self.expanded_panel_y,
@@ -325,7 +325,7 @@ impl OnMouseEvent for ColorPicker {
             }
             MouseEvent::Pressed(data) => {
                 let idx = self.mouse_to_color_index(data.x, data.y);
-                if let Some(col) = Color::from_value(idx) {
+                if let Some(col) = Color::from_value(idx as u8) {
                     if col != self.color {
                         self.color = col;
                         self.raise_event(ControlEvent {

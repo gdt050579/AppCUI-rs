@@ -197,7 +197,7 @@ impl Color {
     /// assert_eq!(Color::from_value(12), Some(Color::Red));
     /// assert_eq!(Color::from_value(99), None);
     /// ```
-    pub fn from_value(value: i32) -> Option<Color> {
+    pub fn from_value(value: u8) -> Option<Color> {
         match value {
             0 => Some(Color::Black),
             1 => Some(Color::DarkBlue),
