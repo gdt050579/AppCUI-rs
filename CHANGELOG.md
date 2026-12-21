@@ -5,12 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Untracked]
+## [0.5.16] - 2026-12-22
 
 ### Added
 - new feature: `TCIF` that allows tcif images to be loaded into a sprite.
 - update Basic controls example with new controls: HSlider, Rating and new type of buttons
-- Update the Button control with 3 new types: Border, RoundBorder and ThickBorder
+- Update the Button control with 3 new types: `Border`, `RoundBorder` and `ThickBorder`
 - **RichTextField**: `KeepParserColors` keeps parser colors when the field is not focused. Hover and disabled states still use the theme colors.
 - new examples: `mancala`, `breakout` and `blackjack` games based on SceneApp by @MeHalogen in #348 and #349
 
@@ -578,6 +578,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.16]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.16
 [0.5.15]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.15
 [0.5.14]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.14
 [0.5.13]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.13
