@@ -8,6 +8,7 @@ screenshots and the full notes.
 ## [Untracked]
 
 ### Added
+- new feature: `TCIF` that allows tcif images to be loaded into a sprite.
 - update Basic controls example with new controls: HSlider, Rating and new type of buttons
 - Update the Button control with 3 new types: Border, RoundBorder and ThickBorder
 - **RichTextField**: `KeepParserColors` keeps parser colors when the field is not focused. Hover and disabled states still use the theme colors.
