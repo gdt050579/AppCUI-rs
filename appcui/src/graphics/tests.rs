@@ -3497,3 +3497,196 @@ fn check_size_is_valid() {
     assert!(!Size::new(0, 1).is_valid());
     assert!(!Size::new(1, 0).is_valid());
 }
+
+#[cfg(feature = "TCIF")]
+fn encode_tcif(width: u16, height: u16, cells: &[tcif::Cell]) -> Vec<u8> {
+    assert_eq!(cells.len(), width as usize * height as usize);
+    let mut obj = tcif::TCIFObject::new(width, height, tcif::Cell::default());
+    if width > 0 {
+        for (i, cell) in cells.iter().enumerate() {
+            let x = (i % width as usize) as u16;
+            let y = (i / width as usize) as u16;
+            *obj.cell_mut(x, y).unwrap() = *cell;
+        }
+    }
+    tcif::encode(&obj)
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_character_from_tcif_maps_palette_colors() {
+    for index in 0..16u8 {
+        let cell = tcif::Cell::new('A', tcif::CellColor::Index16(index), tcif::CellColor::Index16(15 - index));
+        let ch = Character::from_tcif(&cell);
+        assert_eq!(ch.code, 'A');
+        assert_eq!(ch.foreground, Color::from_value(index).unwrap());
+        assert_eq!(ch.background, Color::from_value(15 - index).unwrap());
+        assert_eq!(ch.flags, CharFlags::None);
+    }
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_character_from_tcif_rejects_palette_indexes_past_15() {
+    for index in [16u8, 17, 255] {
+        let cell = tcif::Cell::new('A', tcif::CellColor::Index16(index), tcif::CellColor::Index16(index));
+        let ch = Character::from_tcif(&cell);
+        assert_eq!(ch.foreground, Color::Transparent);
+        assert_eq!(ch.background, Color::Transparent);
+    }
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_character_from_tcif_maps_rgb_colors() {
+    let cell = tcif::Cell::new('R', tcif::CellColor::RGB(255, 0, 0), tcif::CellColor::RGB(0, 128, 255));
+    let ch = Character::from_tcif(&cell);
+    assert_eq!(ch.code, 'R');
+    assert_eq!(ch.foreground, Color::from_rgb(255, 0, 0));
+    assert_eq!(ch.background, Color::from_rgb(0, 128, 255));
+    #[cfg(not(feature = "TRUE_COLORS"))]
+    {
+        assert_eq!(ch.foreground, Color::Red);
+        assert_eq!(ch.background, Color::Aqua);
+    }
+    #[cfg(feature = "TRUE_COLORS")]
+    {
+        assert_eq!(ch.foreground, Color::RGB(255, 0, 0));
+        assert_eq!(ch.background, Color::RGB(0, 128, 255));
+    }
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_character_from_tcif_uses_transparent_defaults_for_missing_fields() {
+    let ch = Character::from_tcif(&tcif::Cell::default());
+    assert_eq!(
+        ch,
+        Character {
+            code: '\0',
+            foreground: Color::Transparent,
+            background: Color::Transparent,
+            flags: CharFlags::None,
+        }
+    );
+
+    let mut foreground_only = tcif::Cell::default();
+    foreground_only.set_character('Z');
+    foreground_only.set_foreground(tcif::CellColor::Index16(12));
+    assert_eq!(
+        Character::from_tcif(&foreground_only),
+        Character::new('Z', Color::Red, Color::Transparent, CharFlags::None)
+    );
+
+    let mut background_only = tcif::Cell::default();
+    background_only.set_background(tcif::CellColor::Index16(1));
+    assert_eq!(
+        Character::from_tcif(&background_only),
+        Character::new('\0', Color::Transparent, Color::DarkBlue, CharFlags::None)
+    );
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_character_from_tcif_maps_attributes() {
+    const PAIRS: &[(tcif::CellAttribute, CharFlags)] = &[
+        (tcif::CellAttribute::Bold, CharFlags::Bold),
+        (tcif::CellAttribute::Italic, CharFlags::Italic),
+        (tcif::CellAttribute::Underline, CharFlags::Underline),
+        (tcif::CellAttribute::CurlyUnderline, CharFlags::CurlyUnderline),
+        (tcif::CellAttribute::DottedUnderline, CharFlags::DottedUnderline),
+        (tcif::CellAttribute::DoubleUnderline, CharFlags::DoubleUnderline),
+        (tcif::CellAttribute::StrikeThrough, CharFlags::StrikeThrough),
+    ];
+
+    let mut combined_attr = tcif::CellAttribute::None;
+    let mut combined_flags = CharFlags::None;
+    for (attribute, flag) in PAIRS {
+        let cell = tcif::Cell::new('A', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0)).with_attribute(*attribute);
+        assert_eq!(Character::from_tcif(&cell).flags, *flag);
+        combined_attr |= *attribute;
+        combined_flags |= *flag;
+    }
+
+    let cell = tcif::Cell::new('你', tcif::CellColor::Index16(14), tcif::CellColor::Index16(4)).with_attribute(combined_attr);
+    let ch = Character::from_tcif(&cell);
+    assert_eq!(ch.code, '你');
+    assert_eq!(ch.foreground, Color::Yellow);
+    assert_eq!(ch.background, Color::DarkRed);
+    assert_eq!(ch.flags, combined_flags);
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_sprite_from_tcif_places_cells_in_row_major_order() {
+    let cells = [
+        tcif::Cell::new('A', tcif::CellColor::Index16(12), tcif::CellColor::Index16(0)).with_attribute(tcif::CellAttribute::Bold),
+        tcif::Cell::new('B', tcif::CellColor::Index16(14), tcif::CellColor::Index16(1)),
+        tcif::Cell::new('你', tcif::CellColor::RGB(255, 0, 0), tcif::CellColor::Index16(15))
+            .with_attribute(tcif::CellAttribute::Underline | tcif::CellAttribute::Italic),
+        {
+            let mut cell = tcif::Cell::new('D', tcif::CellColor::Index16(10), tcif::CellColor::Index16(4));
+            cell.clear_foreground();
+            cell
+        },
+        tcif::Cell::default(),
+        tcif::Cell::new('F', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0)).with_attribute(
+            tcif::CellAttribute::Bold
+                | tcif::CellAttribute::Italic
+                | tcif::CellAttribute::Underline
+                | tcif::CellAttribute::CurlyUnderline
+                | tcif::CellAttribute::DottedUnderline
+                | tcif::CellAttribute::DoubleUnderline
+                | tcif::CellAttribute::StrikeThrough,
+        ),
+    ];
+
+    let sprite = Sprite::from_tcif(&encode_tcif(3, 2, &cells)).unwrap();
+    assert_eq!(sprite.size(), Size::new(3, 2));
+    for (i, cell) in cells.iter().enumerate() {
+        let x = (i % 3) as u32;
+        let y = (i / 3) as u32;
+        assert_eq!(sprite_cell(&sprite, x, y), Character::from_tcif(cell));
+    }
+    assert!(sprite.get(3, 0).is_none());
+    assert!(sprite.get(0, 2).is_none());
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_sprite_from_tcif_clamps_an_empty_image() {
+    let sprite = Sprite::from_tcif(&encode_tcif(0, 0, &[])).unwrap();
+    assert_eq!(sprite.size(), Size::new(1, 1));
+    assert_eq!(sprite_cell(&sprite, 0, 0), Character::default());
+
+    let wide = Sprite::from_tcif(&encode_tcif(4, 0, &[])).unwrap();
+    assert_eq!(wide.size(), Size::new(4, 1));
+    assert_eq!(sprite_cell(&wide, 3, 0), Character::default());
+}
+
+#[cfg(feature = "TCIF")]
+fn tcif_error(buffer: &[u8]) -> tcif::Error {
+    match Sprite::from_tcif(buffer) {
+        Ok(_) => panic!("expected a TCIF decode error"),
+        Err(error) => error,
+    }
+}
+
+#[cfg(feature = "TCIF")]
+#[test]
+fn check_sprite_from_tcif_rejects_invalid_buffers() {
+    assert_eq!(tcif_error(&[]), tcif::Error::HeaderTooShort);
+    assert_eq!(tcif_error(&[0; 11]), tcif::Error::HeaderTooShort);
+
+    let mut bad_magic = encode_tcif(1, 1, &[tcif::Cell::new('A', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0))]);
+    bad_magic[0] = b'X';
+    assert_eq!(tcif_error(&bad_magic), tcif::Error::InvalidMagicNumber);
+
+    let mut truncated = encode_tcif(1, 1, &[tcif::Cell::new('A', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0))]);
+    truncated.pop();
+    assert_eq!(tcif_error(&truncated), tcif::Error::UnexpectedEndOfData);
+
+    let mut trailing = encode_tcif(1, 1, &[tcif::Cell::new('A', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0))]);
+    trailing.push(0);
+    assert_eq!(tcif_error(&trailing), tcif::Error::TrailingData);
+}
