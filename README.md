@@ -76,6 +76,7 @@ AppCUI-rs is a fast, cross-platform Rust library for building modern, text-based
 - [x] support for Unicode characters
 - [x] predefined dialogs (message box, input box, color picker, save & open dialogs, folder navigator, etc.)
 - [x] true-color support (24 bits per pixel) for terminals that support it.
+- [x] load [TCIF](https://crates.io/crates/tcif) images (Terminal Cell Image Format) into a sprite, when the `TCIF` feature is enabled (see [Sprites](https://gdt050579.github.io/AppCUI-rs/chapter-2/surface/sprite.html#loading-a-tcif-image))
 - [x] retained mode and immediate mode support (through Frame-based and Input-based modes)
 
 ## 📦 Out-of-the-box controls and widgets

@@ -252,6 +252,33 @@ impl Character {
         self.flags = ch.flags;
     }
 
+    /// Builds a character from one cell of a [TCIF](https://crates.io/crates/tcif) image
+    /// (Terminal Cell Image Format).
+    ///
+    /// This method is available when the `TCIF` feature is enabled.
+    ///
+    /// A missing character becomes `'\0'`, which does not replace the glyph already on a
+    /// surface. A missing color becomes [`Color::Transparent`]. A palette index from 0 to 15
+    /// becomes the [`Color`] with that index (`0` is black, `15` is white). Any other index
+    /// becomes [`Color::Transparent`]. An RGB color is passed to [`Color::from_rgb`]: with the
+    /// `TRUE_COLORS` feature it stays a 24-bit color, and without it the nearest of the 16
+    /// palette colors is used.
+    ///
+    /// Cell attributes map to [`CharFlags`]: bold, italic, underline, curly underline, dotted
+    /// underline, double underline, and strike-through. Attributes that are not set stay off.
+    ///
+    /// # Example
+    /// ```rust
+    /// use appcui::prelude::*;
+    ///
+    /// let cell = tcif::Cell::new('A', tcif::CellColor::Index16(12), tcif::CellColor::Index16(1))
+    ///     .with_attribute(tcif::CellAttribute::Bold);
+    /// let ch = Character::from_tcif(&cell);
+    /// assert_eq!(ch.code, 'A');
+    /// assert_eq!(ch.foreground, Color::Red);
+    /// assert_eq!(ch.background, Color::DarkBlue);
+    /// assert_eq!(ch.flags, CharFlags::Bold);
+    /// ```
     #[cfg(feature = "TCIF")]
     pub fn from_tcif(cell: &tcif::Cell) -> Self {
         let mut flags = CharFlags::None;

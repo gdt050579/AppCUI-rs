@@ -18,6 +18,7 @@ A Sprite has no origin and no clip area of its own. Those belong to the [Surface
 | Method                      | Purpose                                                                                                                             |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `new(width, height)`        | Creates a sprite filled with the default character                                                                                  |
+| `from_tcif(buffer)`         | Loads a sprite from a TCIF image. Requires the `TCIF` feature (see [Loading a TCIF image](#loading-a-tcif-image))                    |
 | `size()`                    | Returns the size (width and height) as a `Size`                                                                                     |
 | `get(x, y)`                 | Returns `Some(character)` at (x, y), or `None` if the coordinates are outside the sprite                                            |
 | `set(x, y, ch)`             | Writes a character at (x, y). Coordinates outside the sprite are ignored                                                            |
@@ -32,6 +33,29 @@ The width and height are clamped between `1` and `10000`, the same limits as a s
 - A width or height of `0` becomes `1`.
 - A width or height above `10000` becomes `10000`.
 - `resize(...)` uses the same limits, then replaces every cell with the character given to it.
+- `from_tcif(...)` uses the same limits. Cells that fall outside the clamped size are not stored.
+
+## Loading a TCIF image
+
+The `TCIF` feature loads a [TCIF](https://crates.io/crates/tcif) image (Terminal Cell Image Format) into a sprite. TCIF is a compact binary format for a grid of characters, where every cell has its own glyph, foreground, background, and text attributes. Enable the feature in `Cargo.toml`:
+
+```toml
+appcui = { version = "*", features = ["TCIF"] }
+```
+
+`Sprite::from_tcif(buffer)` decodes the bytes and returns `Result<Sprite, tcif::Error>`. A buffer that is not a TCIF image produces the error from the decoder, for example a header that is too short, a wrong magic number, a file that ends early, or bytes left after the image.
+
+Cells are stored left to right, then top to bottom. Each cell is converted with [`Character::from_tcif`](../screen.md#loading-a-character-from-tcif). A width or height of `0` is clamped to `1`. That image has no cells along the empty side, so the sprite is filled with the default character (a space, white on black).
+
+```rs
+use appcui::prelude::*;
+
+let background = tcif::Cell::new(' ', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0));
+let mut image = tcif::TCIFObject::new(2, 1, background);
+*image.cell_mut(0, 0).unwrap() = tcif::Cell::new('A', tcif::CellColor::Index16(14), tcif::CellColor::Index16(1));
+let sprite = Sprite::from_tcif(&tcif::encode(&image)).unwrap();
+assert_eq!(sprite.get(0, 0).unwrap().code, 'A');
+```
 
 ## Usage
 

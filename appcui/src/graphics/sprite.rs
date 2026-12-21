@@ -7,6 +7,9 @@ use tcif;
 /// A sprite keeps its own characters and has no origin or clip area.
 /// Paint it with [`Surface::draw_sprite`], or draw into it with [`Sprite::edit`].
 /// The width and height are always clamped between `1` and `10000`.
+///
+/// With the `TCIF` feature, [`Sprite::from_tcif`] loads a sprite from a
+/// [TCIF](https://crates.io/crates/tcif) image (Terminal Cell Image Format).
 pub struct Sprite {
     chars: Vec<Character>,
     size: Size
@@ -38,6 +41,32 @@ impl Sprite {
         }
     }
 
+    /// Loads a sprite from a [TCIF](https://crates.io/crates/tcif) image
+    /// (Terminal Cell Image Format).
+    ///
+    /// This method is available when the `TCIF` feature is enabled.
+    ///
+    /// Cells are read left to right, then top to bottom, and each one is converted with
+    /// [`Character::from_tcif`]. The width and height follow the same limits as [`Sprite::new`]:
+    /// a dimension of `0` becomes `1`, and a dimension above `10000` becomes `10000`. Cells that
+    /// fall outside that size are not stored. An image whose width or height is `0` is a sprite
+    /// filled with [`Character::default`].
+    ///
+    /// Returns the error from the TCIF decoder when `buffer` is not a valid image.
+    ///
+    /// # Example
+    /// ```rust
+    /// use appcui::prelude::*;
+    ///
+    /// let background = tcif::Cell::new(' ', tcif::CellColor::Index16(15), tcif::CellColor::Index16(0));
+    /// let mut image = tcif::TCIFObject::new(2, 1, background);
+    /// *image.cell_mut(0, 0).unwrap() =
+    ///     tcif::Cell::new('A', tcif::CellColor::Index16(14), tcif::CellColor::Index16(1));
+    /// let sprite = Sprite::from_tcif(&tcif::encode(&image)).unwrap();
+    /// assert_eq!(sprite.size().width, 2);
+    /// assert_eq!(sprite.get(0, 0).unwrap().code, 'A');
+    /// assert_eq!(sprite.get(1, 0).unwrap().code, ' ');
+    /// ```
     #[cfg(feature = "TCIF")]
     pub fn from_tcif(buffer: &[u8]) -> Result<Self, tcif::Error> {
         let obj = tcif::decode(buffer)?;

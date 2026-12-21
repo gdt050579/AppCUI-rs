@@ -154,6 +154,49 @@ Besides `Character::new(...)` the following constructors are also available:
     ```
     **Note:** Using the character with code 0 means keeping the existing character but changing the colors and attributes.
 
+3. ```rust, no_compile
+    pub fn from_tcif(cell: &tcif::Cell) -> Character
+    ```
+    builds a character from one cell of a TCIF image. This method exists only when the `TCIF` feature is enabled. See [Loading a character from TCIF](#loading-a-character-from-tcif).
+
+
+# Loading a character from TCIF
+
+[TCIF](https://crates.io/crates/tcif) (Terminal Cell Image Format) is a compact binary format for a grid of characters. When the `TCIF` feature is enabled, `Character::from_tcif(&cell)` copies one cell into a `Character`. The same conversion is used by [`Sprite::from_tcif`](surface/sprite.md#loading-a-tcif-image).
+
+Enable the feature in `Cargo.toml`:
+
+```toml
+appcui = { version = "*", features = ["TCIF"] }
+```
+
+| TCIF cell                         | Character                                                                                                                                          |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| missing character                 | code `'\0'`, which does not replace the glyph already on a surface                                                                                |
+| `Index16` from 0 to 15            | the palette color with that index (`0` is `Color::Black`, `15` is `Color::White`)                                                                 |
+| any other palette index           | `Color::Transparent`                                                                                                                               |
+| `RGB(r, g, b)`                    | `Color::from_rgb(r, g, b)`. With `TRUE_COLORS` this is a 24-bit color. Without it, the nearest of the 16 palette colors                            |
+| missing foreground or background  | `Color::Transparent`                                                                                                                               |
+
+| TCIF attribute    | `CharFlags`                  |
+| ----------------- | ---------------------------- |
+| `Bold`            | `CharFlags::Bold`            |
+| `Italic`          | `CharFlags::Italic`          |
+| `Underline`       | `CharFlags::Underline`       |
+| `CurlyUnderline`  | `CharFlags::CurlyUnderline`  |
+| `DottedUnderline` | `CharFlags::DottedUnderline` |
+| `DoubleUnderline` | `CharFlags::DoubleUnderline` |
+| `StrikeThrough`   | `CharFlags::StrikeThrough`   |
+
+Attributes that are not set on the cell stay off. Several attributes on one cell are combined, the same way `CharFlags` values are combined with `|`.
+
+```rust,no_compile
+let cell = tcif::Cell::new('A', tcif::CellColor::Index16(12), tcif::CellColor::Index16(1))
+    .with_attribute(tcif::CellAttribute::Bold);
+let ch = Character::from_tcif(&cell);
+// 'A', red on dark blue, bold
+```
+
 
 # Macro builds
 
