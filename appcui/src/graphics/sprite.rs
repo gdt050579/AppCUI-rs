@@ -1,4 +1,6 @@
 use super::{Character, Size, Surface};
+#[cfg(feature = "TCIF")]
+use tcif;
 
 /// A rectangular block of [`Character`]s that can be drawn onto a [`Surface`].
 ///
@@ -35,6 +37,14 @@ impl Sprite {
             size: Size::new(w, h)
         }
     }
+
+    #[cfg(feature = "TCIF")]
+    pub fn from_tcif(buffer: &[u8]) -> Result<Self, tcif::Error> {
+        let obj = tcif::decode(buffer)?;
+        let sprite = Sprite::new(obj.width as u32, obj.height as u32);
+        Ok(obj)
+    }
+
     /// Returns the size of the sprite (width and height).
     ///
     /// # Example
