@@ -53,10 +53,11 @@ Besides the [Common methods for all Controls](../common_methods.md) a password a
 
 The following keys are processed by a password control if it has focus:
 
-| Key      | Purpose                                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `Enter`  | Attempts to accept password by emitting `passwordEvents::on_accept(...)` event.  This is where a password can be validated. |
-| `Escape` | Cancel the password validation and emits `passwordEvents::on_cancel(...)`.                                                  |
+| Key                      | Purpose                                                                                                                     |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| `Enter`                  | Attempts to accept password by emitting `passwordEvents::on_accept(...)` event.  This is where a password can be validated. |
+| `Escape`                 | Cancel the password validation and emits `passwordEvents::on_cancel(...)`.                                                  |
+| `Ctrl+V`, `Shift+Insert` | Adds the clipboard text at the end of the password. Line breaks and other control characters are removed.                   |
 
 
 ## Example
