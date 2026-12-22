@@ -116,7 +116,7 @@ where
             } else {
                 0 // No extra space
             },
-            fold_sign_with: 3,
+            fold_sign_with: if flags.contains(Flags::Compact) { 1 } else { 3 },
             update_item_list_enabled: true,
             start_mouse_select: 0,
             mouse_check_mode: SelectMode::False,
@@ -568,6 +568,11 @@ where
         self.size().width
     }
     #[inline(always)]
+    fn level_indent(&self) -> i32 {
+        // connector (2) + fold sign + trailing space (1) + icon
+        2 + self.fold_sign_with as i32 + 1 + self.icon_width as i32
+    }
+    #[inline(always)]
     fn paint_icon(&self, x: i32, item: &Item<T>, attr: Option<CharAttribute>, surface: &mut Surface, theme: &Theme) {
         let attr = attr.unwrap_or(theme.list_current_item.icon);
         match self.icon_width {
@@ -623,7 +628,7 @@ where
                 surface.set_relative_clip(c.x - 2, y, r.max(min_left), y);
                 surface.set_origin(c.x - 2, y);
                 let line_mask = item.line_mask;
-                let space = (self.icon_width + 6) as i32;
+                let space = self.level_indent();
                 for i in 1..item.depth {
                     if line_mask & (1 << (i - 1)) != 0 {
                         surface.write_char(
@@ -652,10 +657,11 @@ where
                 }
                 extra += 2;
             }
+            let compact = self.flags.contains(Flags::Compact);
             let (s, fold_attr) = match item.fold_status {
-                FoldStatus::Collapsed => ("[+]", theme.text.normal),
-                FoldStatus::Expanded => ("[-]", theme.text.normal),
-                FoldStatus::NonExpandable => ("──▷", theme.text.inactive),
+                FoldStatus::Collapsed => (if compact { "+" } else { "[+]" }, theme.text.normal),
+                FoldStatus::Expanded => (if compact { "-" } else { "[-]" }, theme.text.normal),
+                FoldStatus::NonExpandable => (if compact { "▷" } else { "──▷" }, theme.text.inactive),
             };
             surface.write_string(extra, 0, s, attr.unwrap_or(fold_attr), false);
             extra += (self.fold_sign_with as i32) + 1;
