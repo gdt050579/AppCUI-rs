@@ -44,7 +44,7 @@ fn main() -> Result<(), appcui::system::Error> {
 
 Using a constructor such as `App::new` , `App::main_window`, `App::frame_app`, `App::input_app` or `App::scene_app` creates a different builder object that can further be used to set up how the application will be constructed. For example, you can change the terminal size, colors, font, etc. using this object. Keep in mind that not all settings apply to each terminal, and using the wrong configuration might lead to an initialization error. 
 
-Regarless of the app type, the following methods are available for each builder:
+Regardless of the app type, the following methods are available for each builder:
 * `.size(terminal_size)` to set up a terminal size
 * `.title(terminal_title)` to set up a terminal title
 * `.backend(backend_type)` to select a specific terminal backend
@@ -54,7 +54,7 @@ Regarless of the app type, the following methods are available for each builder:
 * `.restore_screen(enabled)` if set the backend will attempt to restore the original screen status (content, cursor position, etc.) as it was before the application started. This option is **enabled** by default. Keep in mind that not all backends have this kind of support.
 * `.debug_script(script)` to simulate input for unit tests. Combine this with `.size(...)` to set the simulated terminal dimensions.
 
-Besides these, each build has aditional methods specific to it.
+Besides these, each build has additional methods specific to it.
 
 After setting up the configuration for an application, call the `run()` method to create the runtime, instantiate every registered window, and start the event loop. This method returns a result of type `Result<(),Error>` that can be obtained via several methods such as:
 * `unwrap()` or `expect(...)` methods

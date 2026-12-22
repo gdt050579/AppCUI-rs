@@ -10,7 +10,7 @@ Command-2()
 // comment
 ```
 
-Each command has a specfic form (Class.Verb) where the `Class` is the name of the class that implements the command, and the `Verb` is the name of the method that implements the command.
+Each command has a specific form (Class.Verb) where the `Class` is the name of the class that implements the command, and the `Verb` is the name of the method that implements the command.
 
 Currently, the following classes are supported:
 * `Mouse` - for mouse related commands (moving, dragging, clicking, double clicking, scrolling)
