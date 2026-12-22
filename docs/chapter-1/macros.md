@@ -61,7 +61,7 @@ Windows, controls, and menus can be used in these modes as well. Once you add th
 
 ## Debugging macros
 
-Sometimes macros don't work as expected and the errors they produce might be hard to undestand (while most of the constructor macros don't have this problem, with the exception of `#[Window]` and `#[ModalWindow]` which might produce errors that are not very helpful due to the fact that they change the structure code and the Rust compiler is not able to provide a helpful error message).
+Sometimes macros don't work as expected and the errors they produce might be hard to understand (while most of the constructor macros don't have this problem, with the exception of `#[Window]` and `#[ModalWindow]` which might produce errors that are not very helpful due to the fact that they change the structure code and the Rust compiler is not able to provide a helpful error message).
 In this case, there are several things you can do to help debug the problem:
 
 ### Read and evaluate the macro message

@@ -62,7 +62,7 @@ After compiling and executing this code you should see something like this:
 
 ## Using FrameApp or InputApp modes
 
-These modes allow you to write direcly to the screen - and are simpler but imply that you have to do most of the work:
+These modes allow you to write directly to the screen - and are simpler but imply that you have to do most of the work:
 
 ```rs
 use appcui::prelude::*;
