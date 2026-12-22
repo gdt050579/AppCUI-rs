@@ -116,7 +116,7 @@ where
             } else {
                 0 // No extra space
             },
-            fold_sign_with: 3,
+            fold_sign_with: if flags.contains(Flags::Compact) { 1 } else { 3 },
             update_item_list_enabled: true,
             start_mouse_select: 0,
             mouse_check_mode: SelectMode::False,
@@ -259,6 +259,25 @@ where
     /// Sets the number of frozen columns. Frozen columns are columns that are always visible, even when the list view is scrolled horizontally. The frozen columns are always the first columns in the list view. Using the value 0 will disable frozen columns.
     pub fn set_frozen_columns(&mut self, count: u16) {
         self.header.set_frozen_columns(count);
+        self.update_scrollbars();
+    }
+
+    /// Enables or disables compact mode.
+    ///
+    /// Compact mode draws one-character fold signs (`►`, `▼`, `●`) and uses tighter indentation.
+    /// This can also be enabled at construction with [`Flags::Compact`].
+    pub fn set_compact_mode(&mut self, compact: bool) {
+        if compact == self.flags.contains(Flags::Compact) {
+            return;
+        }
+        if compact {
+            self.flags.set(Flags::Compact);
+            self.fold_sign_with = 1;
+        } else {
+            self.flags.remove(Flags::Compact);
+            self.fold_sign_with = 3;
+        }
+        self.hover_status = HoverStatus::None;
         self.update_scrollbars();
     }
 
@@ -568,6 +587,19 @@ where
         self.size().width
     }
     #[inline(always)]
+    fn connector_width(&self) -> u8 {
+        if self.flags.contains(Flags::Compact) { 1 } else { 2 }
+    }
+    #[inline(always)]
+    fn level_indent(&self) -> i32 {
+        // connector + fold sign + trailing space (1) + icon
+        self.connector_width() as i32 + self.fold_sign_with as i32 + 1 + self.icon_width as i32
+    }
+    #[inline(always)]
+    fn item_x_offset(&self, item: &Item<T>, from_fold_button: bool) -> i32 {
+        item.x_offset(self.fold_sign_with, self.icon_width, self.connector_width(), from_fold_button)
+    }
+    #[inline(always)]
     fn paint_icon(&self, x: i32, item: &Item<T>, attr: Option<CharAttribute>, surface: &mut Surface, theme: &Theme) {
         let attr = attr.unwrap_or(theme.list_current_item.icon);
         match self.icon_width {
@@ -597,7 +629,7 @@ where
         };
         // first column
         let c = &columns[0];
-        let d = item.x_offset(self.fold_sign_with, self.icon_width, false);
+        let d = self.item_x_offset(item, false);
         let l = c.x + d;
         let r = c.x + c.width as i32;
         let mut extra = 0;
@@ -620,10 +652,11 @@ where
         /*&& (r >= min_left)*/
         {
             if d > 0 {
-                surface.set_relative_clip(c.x - 2, y, r.max(min_left), y);
-                surface.set_origin(c.x - 2, y);
+                let connector_width = self.connector_width() as i32;
+                surface.set_relative_clip(c.x - connector_width, y, r.max(min_left), y);
+                surface.set_origin(c.x - connector_width, y);
                 let line_mask = item.line_mask;
-                let space = (self.icon_width + 6) as i32;
+                let space = self.level_indent();
                 for i in 1..item.depth {
                     if line_mask & (1 << (i - 1)) != 0 {
                         surface.write_char(
@@ -641,23 +674,41 @@ where
                 surface.set_relative_clip(l, y, r, y);
                 surface.set_origin(l, y);
             }
+            let compact = self.flags.contains(Flags::Compact);
             if d > 0 {
                 if item.depth < 32 {
                     let mask = 1 << (item.depth - 1);
-                    if item.line_mask & mask != 0 {
-                        surface.write_string(extra, 0, "├─", attr.unwrap_or(theme.text.inactive), false);
+                    let connector_attr = attr.unwrap_or(theme.text.inactive);
+                    if compact {
+                        let connector = if item.line_mask & mask != 0 {
+                            SpecialChar::BoxMidleLeft
+                        } else {
+                            SpecialChar::BoxBottomLeftCornerSingleLine
+                        };
+                        surface.write_char(extra, 0, Character::with_attributes(connector, connector_attr));
+                    } else if item.line_mask & mask != 0 {
+                        surface.write_string(extra, 0, "├─", connector_attr, false);
                     } else {
-                        surface.write_string(extra, 0, "└─", attr.unwrap_or(theme.text.inactive), false);
+                        surface.write_string(extra, 0, "└─", connector_attr, false);
                     }
                 }
-                extra += 2;
+                extra += self.connector_width() as i32;
             }
-            let (s, fold_attr) = match item.fold_status {
-                FoldStatus::Collapsed => ("[+]", theme.text.normal),
-                FoldStatus::Expanded => ("[-]", theme.text.normal),
-                FoldStatus::NonExpandable => ("──▷", theme.text.inactive),
-            };
-            surface.write_string(extra, 0, s, attr.unwrap_or(fold_attr), false);
+            if compact {
+                let (ch, fold_attr) = match item.fold_status {
+                    FoldStatus::Collapsed => (SpecialChar::TriangleRight, theme.text.normal),
+                    FoldStatus::Expanded => (SpecialChar::TriangleDown, theme.text.normal),
+                    FoldStatus::NonExpandable => (SpecialChar::CircleFilled, theme.text.inactive),
+                };
+                surface.write_char(extra, 0, Character::with_attributes(ch, attr.unwrap_or(fold_attr)));
+            } else {
+                let (s, fold_attr) = match item.fold_status {
+                    FoldStatus::Collapsed => ("[+]", theme.text.normal),
+                    FoldStatus::Expanded => ("[-]", theme.text.normal),
+                    FoldStatus::NonExpandable => ("──▷", theme.text.inactive),
+                };
+                surface.write_string(extra, 0, s, attr.unwrap_or(fold_attr), false);
+            }
             extra += (self.fold_sign_with as i32) + 1;
             // icon
             if self.icon_width > 0 {
@@ -736,7 +787,7 @@ where
                 if (item.is_selected()) && (has_focus) {
                     surface.reset_clip();
                     surface.reset_origin();
-                    //let x = item.x_offset(self.fold_sign_with, self.icon_width, true) + self.header.columns()[0].x;
+                    //let x = self.item_x_offset(item, true) + self.header.columns()[0].x;
                     surface.fill_horizontal_line_with_size(0, y, item_size, Character::with_attributes(0, theme.list_current_item.selected));
                 }
                 if is_enabled {
@@ -777,7 +828,7 @@ where
             if let Some(item) = self.manager.get(*handle) {
                 if let Some(rm) = item.value().render_method(column_index) {
                     let x_offset =
-                        item.x_offset(self.fold_sign_with, self.icon_width, true) + 1 + self.icon_width as i32 + self.fold_sign_with as i32;
+                        self.item_x_offset(item, true) + 1 + self.icon_width as i32 + self.fold_sign_with as i32;
                     if column_index == 0 {
                         new_width = new_width.max(listview::RenderMethod::min_width(&rm) + x_offset as u32);
                     } else {
@@ -1020,7 +1071,7 @@ where
         }
         let left_pos = self.header.columns()[0].x;
         if let Some(item) = self.manager.get(self.item_list[pos]) {
-            let p_x = left_pos + item.x_offset(self.fold_sign_with, self.icon_width, true);
+            let p_x = left_pos + self.item_x_offset(item, true);
             if (item.fold_status != FoldStatus::NonExpandable) && (x >= p_x) && (x < p_x + self.fold_sign_with as i32) {
                 return HoverStatus::OverFoldButton(p_x, pos);
             }

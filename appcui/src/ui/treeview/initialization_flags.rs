@@ -1,6 +1,6 @@
 use EnumBitFlags::EnumBitFlags;
 
-#[EnumBitFlags(bits = 8)]
+#[EnumBitFlags(bits = 16)]
 /// Initialization flags for a [`struct@super::TreeView`].
 ///
 /// Combine values with `|`. `Flags::None` is a selectable tree with a column header
@@ -22,4 +22,6 @@ pub enum Flags {
     HideHeader = 0x40,
     /// Join column and control borders with neighboring window or panel frames.
     MergeBorders = 0x80,
+    /// Draw a compact tree with one-character fold signs (`►`, `▼`, `●`) and tighter indentation.
+    Compact = 0x100,
 }

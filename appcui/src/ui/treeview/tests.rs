@@ -2017,3 +2017,256 @@ fn check_merge_borders() {
         w
     }).run().unwrap();
 }
+
+#[test]
+fn check_compact() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial compact state')
+        Screen.Assert(0xC3D00DA1BB50E974)
+        Keyboard.Press(Down,3)
+        Screen.Paint('2. Focus on Advance Calculus')
+        Screen.Assert(0x83833ACE8601A8C8)
+        Keyboard.Press(Down,10)
+        Screen.Paint('3. Focus on Literature')
+        Screen.Assert(0xCBD22B53B05B1B04)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::Compact);
+        Course::populate_with_courses(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_with_macro() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial compact state')
+        Screen.Assert(0xC3D00DA1BB50E974)
+        Keyboard.Press(Down,3)
+        Screen.Paint('2. Focus on Advance Calculus')
+        Screen.Assert(0x83833ACE8601A8C8)
+        Keyboard.Press(Down,10)
+        Screen.Paint('3. Focus on Literature')
+        Screen.Assert(0xCBD22B53B05B1B04)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = treeview!("type:Course,d:f,flags: ScrollBars+Compact");
+        Course::populate_with_courses(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_small_icons() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Drag(31,1,40,1)
+        Screen.Paint('1. Initial compact state with small icons')
+        Screen.Assert(0x4DBAB5E184E9EDB8)
+        Mouse.Click(11,8,left)
+        Screen.Paint('2. Advanced is folded ►')
+        Screen.Assert(0x94A793C371974177)
+    ";
+    App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::SmallIcons | treeview::Flags::Compact);
+        Course::populate_with_icons(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_large_icons() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Drag(31,1,40,1)
+        Screen.Paint('1. Initial compact state with large icons')
+        Screen.Assert(0x3573A3F879A71BCA)
+        Mouse.Click(13,8,left)
+        Screen.Paint('2. Advanced is folded ►')
+        Screen.Assert(0x294ED5770AA37FC2)
+    ";
+    App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::LargeIcons | treeview::Flags::Compact);
+        Course::populate_with_icons(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_hover_and_fold_mouse() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Down,3)
+        Screen.Paint('1. Initial state (focus on Advance Calculus)')
+        Screen.Assert(0x4BD2328882899AEB)
+        Mouse.Move(1,3)
+        Screen.Paint('2. Hover over Alice ▼ button')
+        Screen.Assert(0xD432334B4337C60D)
+        Mouse.Move(7,9)
+        Screen.Paint('3. Hover over Grammar ▼ button')
+        Screen.Assert(0xDAEB197386975421)
+        Mouse.Click(1,3,left)
+        Screen.Paint('4. Alice is collapsed ►')
+        Screen.Assert(0x575FEF58256E929D)
+        Mouse.Click(1,3,left)
+        Screen.Paint('5. Alice is expanded ▼')
+        Screen.Assert(0xDC19FE2FEF806180)
+        Mouse.Click(7,9,left)
+        Screen.Paint('6. Grammar is collapsed ►')
+        Screen.Assert(0x943636CFAEFDB00C)
+    ";
+    App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::Compact);
+        Course::populate_with_courses_batch(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_fold_using_space() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Down,2)
+        Screen.Paint('1. Initial state (focus on Math)')
+        Screen.Assert(0x6927905A6C6763C0)
+        Keyboard.Press(Space)
+        Screen.Paint('2. Math is collapsed ►')
+        Screen.Assert(0xFB272FEEE7655662)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Math is expanded ▼')
+        Screen.Assert(0x6927905A6C6763C0)
+        Keyboard.Press(Down,5)
+        Keyboard.Press(Space)
+        Screen.Paint('4. Grammar is now collapsed ►')
+        Screen.Assert(0x56FCFAF8B9D1A053)
+    ";
+    App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::Compact);
+        Course::populate_with_courses_batch(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_set_compact_mode() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Compact mode enabled through set_compact_mode(true)')
+        Screen.Assert(0xC3D00DA1BB50E974)
+        Keyboard.Press(Down,3)
+        Screen.Paint('2. Focus on Advance Calculus')
+        Screen.Assert(0x83833ACE8601A8C8)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars);
+        Course::populate_with_courses(&mut tv);
+        tv.set_compact_mode(true);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_unset_compact_mode() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Compact mode disabled through set_compact_mode(false)')
+        Screen.Assert(0x53D4AD9C69E158B1)
+        Keyboard.Press(Down,3)
+        Screen.Paint('2. Focus on Advance Calculus')
+        Screen.Assert(0x7710F08FA2A69C11)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::Compact);
+        Course::populate_with_courses(&mut tv);
+        tv.set_compact_mode(false);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_mode_checkbox() {
+    #[Window(events = CheckBoxEvents, internal: true)]
+    struct MyWin {
+        cb: Handle<CheckBox>,
+        tv: Handle<TreeView<Course>>,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut w = MyWin {
+                base: window!("Test,d:f,flags: Sizeable"),
+                cb: Handle::None,
+                tv: Handle::None,
+            };
+            w.cb = w.add(checkbox!("'Compact mode',x:1,y:0,w:20"));
+            let mut tv = TreeView::new(layout!("x:0,y:2,w:58,h:21"), treeview::Flags::ScrollBars);
+            Course::populate_with_courses(&mut tv);
+            w.tv = w.add(tv);
+            w
+        }
+    }
+    impl CheckBoxEvents for MyWin {
+        fn on_status_changed(&mut self, handle: Handle<CheckBox>, checked: bool) -> EventProcessStatus {
+            if handle == self.cb {
+                let tv = self.tv;
+                if let Some(tree) = self.control_mut(tv) {
+                    tree.set_compact_mode(checked);
+                }
+                EventProcessStatus::Processed
+            } else {
+                EventProcessStatus::Ignored
+            }
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state (compact mode off)')
+        Screen.Assert(0xCF642E050E434DF3)
+        Mouse.Click(3,1,left)
+        Screen.Paint('2. Compact mode enabled from the checkbox')
+        Screen.Assert(0x224F559F2272C2B)
+        Mouse.Click(3,1,left)
+        Screen.Paint('3. Compact mode disabled from the checkbox')
+        Screen.Assert(0x83EDCAC925014507)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
+fn check_compact_fold_recursively() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state')
+        Screen.Assert(0x433C14479EDF6D6F)
+        Keyboard.Press(Ctrl+Space)
+        Screen.Paint('2. Math collapsed recursively')
+        Screen.Assert(0xC38810D56E43200B)
+        Keyboard.Press(Space)
+        Screen.Paint('3. Math expanded (Geometry, Calculus and Logic are collapsed)')
+        Screen.Assert(0x295875EF25D11BE)
+    ";
+    App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::Compact);
+        Course::populate_with_icons(&mut tv);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}

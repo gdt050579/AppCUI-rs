@@ -5,6 +5,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Unreleased]
+
+### Added
+- **TreeView** flag `Compact`: draws a tighter tree with one-character fold signs (`►` folded,
+  `▼` expanded, `●` for items with no children) and 1-cell connectors. Compact mode can also be
+  switched at runtime with `TreeView::set_compact_mode(bool)`. `treeview!` accepts `Compact`.
+- new example: `treeview_compact`, a window with a checkbox that turns TreeView compact mode on
+  and off.
+
+### Documentation
+- TreeView chapter documents the `Compact` flag, `set_compact_mode(...)`, and the compact example.
+- README lists the `treeview_compact` example.
+- Typo fixes in chapters 1 and 2 by @ToBeUnknown in #351
+
 ## [0.5.16] - 2026-12-22
 
 ### Added

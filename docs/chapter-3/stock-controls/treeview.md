@@ -55,6 +55,7 @@ A treeview supports the following initialization flags:
 * `treeview::Flags::NoSelection` or `NoSelection` (for macro initialization) - this disables the selection of items from the tree view. This flag is useful when the tree view is used only for displaying information and the selection is not needed (such as a Save or Open file dialog).
 * `treeview::Flags::HideHeader` or `HideHeader` (for macro initialization) - this hides the header of the tree view. This flag is useful when the tree view is used only for displaying information and the header is not needed.
 * `treeview::Flags::MergeBorders` or `MergeBorders` (for macro initialization) - this will merge the borders of the tree view with the borders of the window (use box junctions to draw the tree view).
+* `treeview::Flags::Compact` or `Compact` (for macro initialization) - this draws a compact tree with one-character fold signs and tighter indentation. Folded items use `►`, expanded items use `▼`, and items with no children use `●`. Compact mode can also be switched at runtime with `set_compact_mode(...)`.
 
 ## Events
 
@@ -166,6 +167,7 @@ Besides the [Common methods for all Controls](../common_methods.md) a tree view 
 | Method                    | Purpose                                                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `set_frozen_columns(...)` | Sets the number of frozen columns. Frozen columns are columns that are not scrolled when the treeview is scrolled horizontally. |
+| `set_compact_mode(...)`   | Enables or disables compact mode. Compact mode draws `►` / `▼` / `●` fold signs and uses tighter indentation.                  |
 | `sort(...)`               | Sorts the items in the TreeView control based on a column index.                                                                |
 | `clear_search()`          | Clears the content of the search box of the treeview.                                                                           |
 | `move_cursor_to(...)`     | Moves the cursor to a specific item in the treeview.                                                                            |
@@ -227,6 +229,8 @@ To add an item to a tree view, the item type has to implement the [ListItem](../
 
 
 # Example
+
+Run `cargo run --example treeview` for a three-column tree, or `cargo run --example treeview_compact` for a window with a checkbox that turns compact mode on and off.
 
 The following example shows how to create a tree view with a custom item type that implements the `ListItem` trait:
 
