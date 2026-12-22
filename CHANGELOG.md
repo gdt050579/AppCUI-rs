@@ -8,6 +8,8 @@ screenshots and the full notes.
 ## [Unreleased]
 
 ### Added
+- Add NumericSelector control wheel support for mouse input (by @MeHalogen in #354)
+- Add Paste support for Password control by @jh-cmd-project in #355
 - **TreeView** flag `Compact`: draws a tighter tree with one-character fold signs (`►` folded,
   `▼` expanded, `●` for items with no children) and 1-cell connectors. Compact mode can also be
   switched at runtime with `TreeView::set_compact_mode(bool)`. `treeview!` accepts `Compact`.
