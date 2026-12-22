@@ -11,12 +11,21 @@ screenshots and the full notes.
 - **TreeView** flag `Compact`: draws a tighter tree with one-character fold signs (`►` folded,
   `▼` expanded, `●` for items with no children) and 1-cell connectors. Compact mode can also be
   switched at runtime with `TreeView::set_compact_mode(bool)`. `treeview!` accepts `Compact`.
+- **NumericSelector**: the mouse wheel changes the value by one `step`, up to `max` or down to `min`.
+  It is ignored with the `ReadOnly` flag and while a value is being typed. By @MeHalogen in #357 (#354)
+- project templates for [cargo-generate](https://github.com/cargo-generate/cargo-generate), one for
+  each application mode (`main-window`, `multi-window`, `frame-app`, `input-app` and `scene-app`).
+  Start a new project with `cargo generate gdt050579/appcui-templates`. The templates are in the
+  [appcui-templates](https://github.com/gdt050579/appcui-templates) repository.
 - new example: `treeview_compact`, a window with a checkbox that turns TreeView compact mode on
   and off.
 
 ### Documentation
 - TreeView chapter documents the `Compact` flag, `set_compact_mode(...)`, and the compact example.
+- NumericSelector chapter has a new "Mouse association" section.
 - README lists the `treeview_compact` example.
+- README Quick Start explains how to create a project from a template. The main window snippet and the
+  order of the Quick Start steps are corrected.
 - Typo fixes in chapters 1 and 2 by @ToBeUnknown in #351
 
 ## [0.5.16] - 2026-12-22

@@ -186,7 +186,7 @@ Every AppCUI program starts in one of five modes. In the first two, you place co
 * **Scene app** — `App::scene_app(...)`. Several scenes share one data value and paint every frame. Good for multi-screen games. [Details](https://gdt050579.github.io/AppCUI-rs/chapter-2/scene_app.html)
 
 ```rust
-App::main_window(MyWindow::new())?.run();   // one full-screen window
+App::main_window(MyWindow::new).run()?;   // one full-screen window
 ```
 
 |                        | Multi-window            | Main window                           | Frame app             | Input app             | Scene app                          |
@@ -204,7 +204,38 @@ App::main_window(MyWindow::new())?.run();   // one full-screen window
 
 `ModalWindow` dialogs work in every mode (in a ModalWindow you can use all existing UI controls)
 
+Each mode has a ready-made project template. See [Start from a template](#start-from-a-template).
+
 ## 🚀 Quick Start
+
+### Start from a template
+
+The fastest way to start is with [cargo-generate](https://github.com/cargo-generate/cargo-generate) and one of the [AppCUI templates](https://github.com/gdt050579/appcui-templates):
+
+```bash
+cargo install cargo-generate
+cargo generate gdt050579/appcui-templates
+```
+
+Pick a template, enter a project name and answer a few questions, then run `cargo run` in the new folder. There is one template for each mode:
+
+| Template       | Mode         | Good for                                 |
+| -------------- | ------------ | ---------------------------------------- |
+| `main-window`  | Main window  | One full-screen tool, with a command bar |
+| `multi-window` | Multi-window | A desktop with menus and several windows |
+| `frame-app`    | Frame app    | Animations and simple one-screen games   |
+| `input-app`    | Input app    | Editors and menus that redraw on input   |
+| `scene-app`    | Scene app    | Games and tools with several screens     |
+
+You can also name the template and the project directly:
+
+```bash
+cargo generate gdt050579/appcui-templates main-window --name my-app
+```
+
+Each generated project includes a UI test that you can run with `cargo test`.
+
+### Start from scratch
 
 Add the following to your `Cargo.toml`:
 
@@ -252,6 +283,8 @@ fn main() -> Result<(), appcui::system::Error> {
 }
 ```
 
+Then run the project with `cargo run`. You should see a window with the title `Test` and the text `Hello World !` in the center.
+
 Alternatively, you can use the frame-based or input-based mode to create applications that can access the screen directly (without needing the entire UI architecture):
 
 ```rs
@@ -267,8 +300,6 @@ fn main() -> Result<(), appcui::system::Error> {
     App::input_app(HelloWorld {}).run()
 }
 ```
-
-Then run the project with `cargo run`. You should see a window with the title `Test` and the text `Hello World !` in the center.
 
 ## 🧪 Examples
 
