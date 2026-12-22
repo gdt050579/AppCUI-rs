@@ -297,6 +297,10 @@ name = "treeview"
 path = "treeview/main.rs"
 
 [[example]]
+name = "treeview_compact"
+path = "treeview_compact/main.rs"
+
+[[example]]
 name = "background_task"
 path = "background_task/main.rs"
 
