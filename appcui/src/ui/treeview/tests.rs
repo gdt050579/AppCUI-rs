@@ -2162,6 +2162,94 @@ fn check_compact_fold_using_space() {
 }
 
 #[test]
+fn check_set_compact_mode() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Compact mode enabled through set_compact_mode(true)')
+        Screen.Assert(0xC3D00DA1BB50E974)
+        Keyboard.Press(Down,3)
+        Screen.Paint('2. Focus on Advance Calculus')
+        Screen.Assert(0x83833ACE8601A8C8)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars);
+        Course::populate_with_courses(&mut tv);
+        tv.set_compact_mode(true);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_unset_compact_mode() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Compact mode disabled through set_compact_mode(false)')
+        Screen.Assert(0x53D4AD9C69E158B1)
+        Keyboard.Press(Down,3)
+        Screen.Paint('2. Focus on Advance Calculus')
+        Screen.Assert(0x7710F08FA2A69C11)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
+        let mut w = window!("Test,d:f,flags: Sizeable");
+        let mut tv = TreeView::new(layout!("d:f"), treeview::Flags::ScrollBars | treeview::Flags::Compact);
+        Course::populate_with_courses(&mut tv);
+        tv.set_compact_mode(false);
+        w.add(tv);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_compact_mode_checkbox() {
+    #[Window(events = CheckBoxEvents, internal: true)]
+    struct MyWin {
+        cb: Handle<CheckBox>,
+        tv: Handle<TreeView<Course>>,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut w = MyWin {
+                base: window!("Test,d:f,flags: Sizeable"),
+                cb: Handle::None,
+                tv: Handle::None,
+            };
+            w.cb = w.add(checkbox!("'Compact mode',x:1,y:0,w:20"));
+            let mut tv = TreeView::new(layout!("x:0,y:2,w:58,h:21"), treeview::Flags::ScrollBars);
+            Course::populate_with_courses(&mut tv);
+            w.tv = w.add(tv);
+            w
+        }
+    }
+    impl CheckBoxEvents for MyWin {
+        fn on_status_changed(&mut self, handle: Handle<CheckBox>, checked: bool) -> EventProcessStatus {
+            if handle == self.cb {
+                let tv = self.tv;
+                if let Some(tree) = self.control_mut(tv) {
+                    tree.set_compact_mode(checked);
+                }
+                EventProcessStatus::Processed
+            } else {
+                EventProcessStatus::Ignored
+            }
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('1. Initial state (compact mode off)')
+        Screen.Assert(0xCF642E050E434DF3)
+        Mouse.Click(3,1,left)
+        Screen.Paint('2. Compact mode enabled from the checkbox')
+        Screen.Assert(0x224F559F2272C2B)
+        Mouse.Click(3,1,left)
+        Screen.Paint('3. Compact mode disabled from the checkbox')
+        Screen.Assert(0x83EDCAC925014507)
+    ";
+    App::new().size(Size::new(60, 25)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
 fn check_compact_fold_recursively() {
     let script = "
         { screen.visible = false }

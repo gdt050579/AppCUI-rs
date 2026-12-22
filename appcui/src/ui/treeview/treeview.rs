@@ -262,6 +262,25 @@ where
         self.update_scrollbars();
     }
 
+    /// Enables or disables compact mode.
+    ///
+    /// Compact mode draws one-character fold signs (`►`, `▼`, `●`) and uses tighter indentation.
+    /// This can also be enabled at construction with [`Flags::Compact`].
+    pub fn set_compact_mode(&mut self, compact: bool) {
+        if compact == self.flags.contains(Flags::Compact) {
+            return;
+        }
+        if compact {
+            self.flags.set(Flags::Compact);
+            self.fold_sign_with = 1;
+        } else {
+            self.flags.remove(Flags::Compact);
+            self.fold_sign_with = 3;
+        }
+        self.hover_status = HoverStatus::None;
+        self.update_scrollbars();
+    }
+
     /// Moves the cursor to a specified item. That item has to be visible in the tree view. If the item is not visible, the method will return false.
     pub fn move_cursor_to(&mut self, handle: Handle<Item<T>>) -> bool {
         self.goto_handle(handle, false)
