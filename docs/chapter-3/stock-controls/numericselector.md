@@ -86,6 +86,18 @@ The following keys are processed by a `NumericSelector` control if it has focus:
 
 Besides this using any one of the following keys: `A` to `F` and/or `0` to `9` will move enter the edit mode and will allow the user to enter a new value.  
 
+## Mouse association
+
+The following mouse actions are processed by a `NumericSelector` control:
+
+| Action                | Purpose                                                                                                                         |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `Click` on `-` / `+`  | Decreases / increases the value using the `step` parameter (not available with the `HideButtons` or `ReadOnly` flags)           |
+| `Wheel Up`            | Increases the value by one `step`. The value stops at the `max` parameter                                                        |
+| `Wheel Down`          | Decreases the value by one `step`. The value stops at the `min` parameter                                                        |
+
+The wheel works with or without the `HideButtons` flag. It is ignored if the control has the `ReadOnly` flag, or while the user is typing a new value (edit mode). Wheel left / right are ignored. The `on_value_changed` event is raised only if the value really changes.
+
 ## Example
 
 The following example shows how to create a simple application that converts a temperature from Celsius to Fahrenheit and vice versa. The application uses two numeric selectors, one for Celsius and one for Fahrenheit. When the value of one of the numeric selectors is changed, the other numeric selector is updated with the converted value.
