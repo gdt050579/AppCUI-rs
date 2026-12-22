@@ -22,6 +22,6 @@ pub enum Flags {
     HideHeader = 0x40,
     /// Join column and control borders with neighboring window or panel frames.
     MergeBorders = 0x80,
-    /// Compact mode (the arrows towards each subitems are smaller and take less characters)
+    /// Draw a compact tree with one-character fold signs (`+`, `-`, `▷`) and tighter indentation.
     Compact = 0x100,
 }

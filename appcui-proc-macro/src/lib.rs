@@ -2668,6 +2668,7 @@ pub fn pathfinder(input: TokenStream) -> TokenStream {
 ///   - **NoSelection** - Disables item selection
 ///   - **HideHeader** - Hides the column header
 ///   - **MergeBorders** - Merges the borders of the tree view with the borders of the window (use box junctions to draw the tree view)
+///   - **Compact** - Draws a compact tree with one-character fold signs and tighter indentation
 /// * `left-scroll-margin` or `lsm` - Left scroll margin in characters (optional)
 /// * `top-scroll-margin` or `tsm` - Top scroll margin in characters (optional)
 /// * Position and size:
