@@ -355,7 +355,19 @@ where
                 return response;
             }
         }
-        // do other processing here
+        // the wheel is ignored when the control is read-only or while a value is being typed
+        if self.edit_mode || self.flags.contains(Flags::ReadOnly) {
+            return response;
+        }
+        let old_value = self.value;
+        match event {
+            MouseEvent::Wheel(MouseWheelDirection::Up) => self.increment(),
+            MouseEvent::Wheel(MouseWheelDirection::Down) => self.decrement(),
+            _ => {}
+        }
+        if self.value != old_value {
+            response = EventProcessStatus::Processed;
+        }
         response
     }
 }

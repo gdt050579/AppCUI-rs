@@ -595,3 +595,153 @@ fn test_signed_size_to_string() {
     assert_eq!(output, "900 TB");      
 }
 
+
+#[test]
+fn check_mouse_wheel() {
+    // value starts at 5 in the range 3..8, with a step of 1
+    let script = "
+        { screen.visible = false }
+        Mouse.Scroll(10,3,up,1)
+        Screen.Paint('value: 6')
+        Screen.Assert(0xB35C2AE1139641A8)
+        Mouse.Scroll(10,3,up,10)
+        Screen.Paint('value: 8, the wheel stops at max')
+        Screen.Assert(0x3F03BA5FA9F80BAA)
+        Mouse.Scroll(10,3,up,1)
+        Screen.Paint('value: 8, nothing changes')
+        Screen.Assert(0x3F03BA5FA9F80BAA)
+        Mouse.Scroll(10,3,down,1)
+        Screen.Paint('value: 7')
+        Screen.Assert(0x1EF0AF28867D456D)
+        Mouse.Scroll(10,3,down,20)
+        Screen.Paint('value: 3, the wheel stops at min')
+        Screen.Assert(0xAB2ADD34B5706401)
+        Mouse.Scroll(10,3,down,1)
+        Screen.Paint('value: 3, nothing changes')
+        Screen.Assert(0xAB2ADD34B5706401)
+        Mouse.Scroll(10,3,left,1)
+        Mouse.Scroll(10,3,right,1)
+        Screen.Paint('value: 3, left and right are ignored')
+        Screen.Assert(0xAB2ADD34B5706401)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:38,h:5,x:1,y:1,");
+        w.add(numericselector!("i32,5,min:3,max:8,step:1,x:1,y:1,w:20"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_hide_buttons() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Scroll(10,3,up,2)
+        Screen.Paint('value: 7')
+        Screen.Assert(0xD5C0D08B387BED03)
+        Mouse.Scroll(10,3,up,10)
+        Screen.Paint('value: 8, the wheel stops at max')
+        Screen.Assert(0x66E7691EEC02EFF4)
+        Mouse.Scroll(10,3,down,20)
+        Screen.Paint('value: 3, the wheel stops at min')
+        Screen.Assert(0x9782B89FB51A2A27)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:38,h:5,x:1,y:1,");
+        w.add(numericselector!("i32,5,min:3,max:8,step:1,x:1,y:1,w:20,flags:HideButtons"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_readonly() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial state')
+        Screen.Assert(0xBE164F0A76471873)
+        Mouse.Scroll(10,3,up,2)
+        Screen.Paint('nothing changes')
+        Screen.Assert(0xBE164F0A76471873)
+        Mouse.Scroll(10,3,down,2)
+        Screen.Paint('nothing changes')
+        Screen.Assert(0xBE164F0A76471873)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:38,h:5,x:1,y:1,");
+        w.add(numericselector!("i32,5,min:3,max:8,step:1,x:1,y:1,w:20,flags:ReadOnly"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_while_typing() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.TypeText('7')
+        Screen.Paint('typing 7')
+        Screen.Assert(0xC161B6FF4A070066)
+        Mouse.Scroll(10,3,up,2)
+        Screen.Paint('typing 7, the wheel is ignored')
+        Screen.Assert(0xC161B6FF4A070066)
+        Mouse.Scroll(10,3,down,2)
+        Screen.Paint('typing 7, the wheel is ignored')
+        Screen.Assert(0xC161B6FF4A070066)
+        Keyboard.Press(Enter)
+        Screen.Paint('value: 7')
+        Screen.Assert(0x3F03BA5FA9F80BAA)
+        Mouse.Scroll(10,3,down,1)
+        Screen.Paint('value: 6, the wheel works again')
+        Screen.Assert(0x1EF0AF28867D456D)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:38,h:5,x:1,y:1,");
+        w.add(numericselector!("i32,5,min:3,max:8,step:1,x:1,y:1,w:20"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_raises_event_only_on_change() {
+    #[Window(events = NumericSelectorEvents<i32>, internal = true)]
+    struct MyWin {
+        h: Handle<NumericSelector<i32>>,
+        l: Handle<Label>,
+        count: u32,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut w = Self {
+                base: window!("Title,w:38,h:6,x:1,y:1"),
+                h: Handle::None,
+                l: Handle::None,
+                count: 0,
+            };
+            w.h = w.add(numericselector!("i32,7,min:3,max:8,step:1,x:1,y:1,w:20"));
+            w.l = w.add(label!("'0',x:1,y:3,w:20"));
+            w
+        }
+    }
+    impl NumericSelectorEvents<i32> for MyWin {
+        fn on_value_changed(&mut self, _handle: Handle<NumericSelector<i32>>, _value: i32) -> EventProcessStatus {
+            self.count += 1;
+            let c = self.count;
+            let h = self.l;
+            if let Some(l) = self.control_mut(h) {
+                l.set_caption(&format!("{c}"));
+            }
+            EventProcessStatus::Processed
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Mouse.Scroll(10,3,up,1)
+        Screen.Paint('value: 8, event raised once')
+        Screen.Assert(0x6FE464618239CDE0)
+        Mouse.Scroll(10,3,up,5)
+        Screen.Paint('value: 8, no further event')
+        Screen.Assert(0x6FE464618239CDE0)
+        Mouse.Scroll(10,3,down,1)
+        Screen.Paint('value: 7, event raised twice')
+        Screen.Assert(0xDB170524ADB9B4A4)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(MyWin::new).run().unwrap();
+}
