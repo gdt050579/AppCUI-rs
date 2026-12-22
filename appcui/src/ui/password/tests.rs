@@ -1,4 +1,6 @@
 use crate::prelude::*;
+use std::cell::RefCell;
+use std::rc::Rc;
 
 #[test]
 fn check_behavior() {
@@ -227,4 +229,126 @@ fn check_no_events_implementation() {
         w.add(password!("x:1,y:3,w:30,pass:123"));
         w
     }).run().unwrap();
+}
+
+// Runs the script over a window with one password control and returns the password from every Enter press
+fn accepted_passwords(script: &str) -> Vec<String> {
+    #[Window(events = PasswordEvents, internal=true)]
+    struct MyWin {
+        accepted: Rc<RefCell<Vec<String>>>,
+    }
+    impl PasswordEvents for MyWin {
+        fn on_accept(&mut self, handle: Handle<Password>) -> EventProcessStatus {
+            if let Some(p) = self.control(handle) {
+                self.accepted.borrow_mut().push(p.password().to_string());
+            }
+            EventProcessStatus::Processed
+        }
+    }
+
+    let accepted = Rc::new(RefCell::new(Vec::new()));
+    let win_accepted = accepted.clone();
+    App::new().size(Size::new(60, 11)).debug_script(script).window(move || {
+        let mut w = MyWin {
+            base: Window::new("Title", layout!("a:c,w:40,h:9"), window::Flags::None),
+            accepted: win_accepted,
+        };
+        w.add(password!("x:1,y:1,w:30"));
+        w
+    }).run().unwrap();
+    let result = accepted.borrow().clone();
+    result
+}
+
+#[test]
+fn check_paste() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.TypeText(abc)
+        Screen.Paint('1. typed abc')
+        Screen.Assert(0x4DDE3EBA59D1D595)
+        Cursor.Assert(16,3)
+        Keyboard.Press(Backspace,3)
+        Clipboard.SetText('abc')
+        Keyboard.Press(Ctrl+V)
+        Screen.Paint('2. Ctrl+V - masked (same hash as step 1)')
+        Screen.Assert(0x4DDE3EBA59D1D595)
+        Cursor.Assert(16,3)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Backspace,3)
+        Keyboard.Press(Shift+Insert)
+        Screen.Paint('3. Shift+Insert - masked (same hash as step 1)')
+        Screen.Assert(0x4DDE3EBA59D1D595)
+        Cursor.Assert(16,3)
+        Keyboard.Press(Enter)
+    ";
+    assert_eq!(accepted_passwords(script), ["abc", "abc"]);
+}
+
+#[test]
+fn check_paste_removes_control_chars() {
+    let script = "
+        { screen.visible = false }
+        Clipboard.SetText(' my\\tpass\r\\nword \\n')
+        Keyboard.Press(Ctrl+V)
+        Screen.Paint('1. line breaks and tab removed, spaces kept')
+        Cursor.Assert(25,3)
+        Keyboard.Press(Enter)
+        Clipboard.SetText('\r\\n')
+        Keyboard.Press(Shift+Insert)
+        Screen.Paint('2. only a line break - nothing happens')
+        Cursor.Assert(25,3)
+        Keyboard.Press(Enter)
+    ";
+    assert_eq!(accepted_passwords(script), [" mypassword ", " mypassword "]);
+}
+
+#[test]
+fn check_paste_empty_clipboard() {
+    let script = "
+        { screen.visible = false }
+        Clipboard.Clear()
+        Keyboard.TypeText(abc)
+        Keyboard.Press(Ctrl+V)
+        Keyboard.Press(Shift+Insert)
+        Screen.Paint('1. nothing pasted')
+        Cursor.Assert(16,3)
+        Keyboard.Press(Enter)
+    ";
+    assert_eq!(accepted_passwords(script), ["abc"]);
+}
+
+#[test]
+fn check_paste_after_typed_chars() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.TypeText(abc)
+        Clipboard.SetText('café')
+        Keyboard.Press(Ctrl+V)
+        Screen.Paint('1. abc + café')
+        Cursor.Assert(20,3)
+        Keyboard.Press(Enter)
+        Keyboard.Press(Backspace)
+        Keyboard.TypeText(e)
+        Screen.Paint('2. last char replaced')
+        Cursor.Assert(20,3)
+        Keyboard.Press(Enter)
+    ";
+    assert_eq!(accepted_passwords(script), ["abccafé", "abccafe"]);
+}
+
+#[test]
+fn check_copy_and_cut_not_supported() {
+    let script = "
+        { screen.visible = false }
+        Clipboard.SetText('other')
+        Keyboard.TypeText(abc)
+        Keyboard.Press(Ctrl+C)
+        Keyboard.Press(Ctrl+Insert)
+        Keyboard.Press(Ctrl+X)
+        Keyboard.Press(Shift+Delete)
+        Clipboard.Assert('other')
+        Keyboard.Press(Enter)
+    ";
+    assert_eq!(accepted_passwords(script), ["abc"]);
 }

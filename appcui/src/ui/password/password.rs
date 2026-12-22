@@ -44,6 +44,16 @@ impl Password {
     pub fn password(&self) -> &str {
         &self.pass
     }
+
+    // the control has a single line, so line breaks and other control characters are skipped
+    fn paste_text(&mut self) {
+        if let Some(text) = RuntimeManager::get().backend().clipboard_text() {
+            for ch in text.chars().filter(|ch| !ch.is_control()) {
+                self.pass.push(ch);
+                self.chars_count += 1;
+            }
+        }
+    }
 }
 impl OnPaint for Password {
     fn on_paint(&self, surface: &mut Surface, theme: &Theme) {
@@ -89,6 +99,10 @@ impl OnPaint for Password {
 }
 impl OnKeyPressed for Password {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
+        if matches!(key.value(), key!("Ctrl+V") | key!("Shift+Insert")) {
+            self.paste_text();
+            return EventProcessStatus::Processed;
+        }
         if character as u32 > 0 {
             self.pass.push(character);
             self.chars_count += 1;
