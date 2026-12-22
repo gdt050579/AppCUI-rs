@@ -2023,13 +2023,13 @@ fn check_compact() {
     let script = "
         { screen.visible = false }
         Screen.Paint('1. Initial compact state')
-        Screen.Assert(0xBD3C9F72610F41F1)
+        Screen.Assert(0xC3D00DA1BB50E974)
         Keyboard.Press(Down,3)
         Screen.Paint('2. Focus on Advance Calculus')
-        Screen.Assert(0xD1999EAF2B2C06CD)
+        Screen.Assert(0x83833ACE8601A8C8)
         Keyboard.Press(Down,10)
         Screen.Paint('3. Focus on Literature')
-        Screen.Assert(0x1E9941BE7F574839)
+        Screen.Assert(0xCBD22B53B05B1B04)
     ";
     App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2045,13 +2045,13 @@ fn check_compact_with_macro() {
     let script = "
         { screen.visible = false }
         Screen.Paint('1. Initial compact state')
-        Screen.Assert(0xBD3C9F72610F41F1)
+        Screen.Assert(0xC3D00DA1BB50E974)
         Keyboard.Press(Down,3)
         Screen.Paint('2. Focus on Advance Calculus')
-        Screen.Assert(0xD1999EAF2B2C06CD)
+        Screen.Assert(0x83833ACE8601A8C8)
         Keyboard.Press(Down,10)
         Screen.Paint('3. Focus on Literature')
-        Screen.Assert(0x1E9941BE7F574839)
+        Screen.Assert(0xCBD22B53B05B1B04)
     ";
     App::new().size(Size::new(60, 25)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2068,10 +2068,10 @@ fn check_compact_small_icons() {
         { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial compact state with small icons')
-        Screen.Assert(0x7C39D25454E520A3)
-        Mouse.Click(13,8,left)
-        Screen.Paint('2. Advanced is folded +')
-        Screen.Assert(0x9A5A7E2D13FB6290)
+        Screen.Assert(0x4DBAB5E184E9EDB8)
+        Mouse.Click(11,8,left)
+        Screen.Paint('2. Advanced is folded ►')
+        Screen.Assert(0x94A793C371974177)
     ";
     App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2088,10 +2088,10 @@ fn check_compact_large_icons() {
         { screen.visible = false }
         Mouse.Drag(31,1,40,1)
         Screen.Paint('1. Initial compact state with large icons')
-        Screen.Assert(0x1B77B53DCB070D2D)
-        Mouse.Click(15,8,left)
-        Screen.Paint('2. Advanced is folded +')
-        Screen.Assert(0xCB4792114CE0BB89)
+        Screen.Assert(0x3573A3F879A71BCA)
+        Mouse.Click(13,8,left)
+        Screen.Paint('2. Advanced is folded ►')
+        Screen.Assert(0x294ED5770AA37FC2)
     ";
     App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2108,22 +2108,22 @@ fn check_compact_hover_and_fold_mouse() {
         { screen.visible = false }
         Keyboard.Press(Down,3)
         Screen.Paint('1. Initial state (focus on Advance Calculus)')
-        Screen.Assert(0xA50EFCE0163E448D)
+        Screen.Assert(0x4BD2328882899AEB)
         Mouse.Move(1,3)
-        Screen.Paint('2. Hover over Alice - button')
-        Screen.Assert(0x3A247933CABB1A77)
-        Mouse.Move(9,9)
-        Screen.Paint('3. Hover over Grammar - button')
-        Screen.Assert(0xDBEFB4E94BE10B73)
+        Screen.Paint('2. Hover over Alice ▼ button')
+        Screen.Assert(0xD432334B4337C60D)
+        Mouse.Move(7,9)
+        Screen.Paint('3. Hover over Grammar ▼ button')
+        Screen.Assert(0xDAEB197386975421)
         Mouse.Click(1,3,left)
-        Screen.Paint('4. Alice is collapsed +')
-        Screen.Assert(0x6D785571E4465AFB)
+        Screen.Paint('4. Alice is collapsed ►')
+        Screen.Assert(0x575FEF58256E929D)
         Mouse.Click(1,3,left)
-        Screen.Paint('5. Alice is expanded -')
-        Screen.Assert(0x59ED696D37834A52)
-        Mouse.Click(9,9,left)
-        Screen.Paint('6. Grammar is collapsed +')
-        Screen.Assert(0x5F8BA12D11B15434)
+        Screen.Paint('5. Alice is expanded ▼')
+        Screen.Assert(0xDC19FE2FEF806180)
+        Mouse.Click(7,9,left)
+        Screen.Paint('6. Grammar is collapsed ►')
+        Screen.Assert(0x943636CFAEFDB00C)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2140,17 +2140,17 @@ fn check_compact_fold_using_space() {
         { screen.visible = false }
         Keyboard.Press(Down,2)
         Screen.Paint('1. Initial state (focus on Math)')
-        Screen.Assert(0x439BE22E04F5516)
+        Screen.Assert(0x6927905A6C6763C0)
         Keyboard.Press(Space)
-        Screen.Paint('2. Math is collapsed +')
-        Screen.Assert(0x47CA349CA36DE43A)
+        Screen.Paint('2. Math is collapsed ►')
+        Screen.Assert(0xFB272FEEE7655662)
         Keyboard.Press(Space)
-        Screen.Paint('3. Math is expanded -')
-        Screen.Assert(0x439BE22E04F5516)
+        Screen.Paint('3. Math is expanded ▼')
+        Screen.Assert(0x6927905A6C6763C0)
         Keyboard.Press(Down,5)
         Keyboard.Press(Space)
-        Screen.Paint('4. Grammar is now collapsed +')
-        Screen.Assert(0x54484583EDA4B213)
+        Screen.Paint('4. Grammar is now collapsed ►')
+        Screen.Assert(0x56FCFAF8B9D1A053)
     ";
     App::new().size(Size::new(60, 15)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -2166,13 +2166,13 @@ fn check_compact_fold_recursively() {
     let script = "
         { screen.visible = false }
         Screen.Paint('1. Initial state')
-        Screen.Assert(0xA34F5D49CD91AA28)
+        Screen.Assert(0x433C14479EDF6D6F)
         Keyboard.Press(Ctrl+Space)
         Screen.Paint('2. Math collapsed recursively')
-        Screen.Assert(0x1A8C8729FBB9649D)
+        Screen.Assert(0xC38810D56E43200B)
         Keyboard.Press(Space)
         Screen.Paint('3. Math expanded (Geometry, Calculus and Logic are collapsed)')
-        Screen.Assert(0x70B5C1635CC94EA5)
+        Screen.Assert(0x295875EF25D11BE)
     ";
     App::new().size(Size::new(60, 20)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
