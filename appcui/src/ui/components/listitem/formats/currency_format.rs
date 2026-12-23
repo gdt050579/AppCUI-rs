@@ -10,6 +10,8 @@ const YEN: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefi
 const YEM_SYMBOL: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("¥ ");
 const BTC: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("BTC ");
 const BTC_SYMBOL: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("₿ ");
+const XNO: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("XNO ");
+const XNO_SYMBOL: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("Ӿ ");
 const RON: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("RON ");
 
 
@@ -39,6 +41,10 @@ pub enum CurrencyFormat {
     Bitcoin,
     /// Bitcoin with `₿`, for example `₿ 12.50`.
     BitcoinSymbol,
+    /// Nano with an `XNO` prefix, for example `XNO 12.50`.
+    Nano,
+    /// Nano with `Ӿ` (U+04FE, the Nano sign), for example `Ӿ 12.50`.
+    NanoSymbol,
     /// Romanian lei with a `RON` prefix, for example `RON 12.50`.
     RON,    
 }
@@ -57,6 +63,8 @@ impl CurrencyFormat {
             CurrencyFormat::YENSymbol => ("¥", 1),
             CurrencyFormat::Bitcoin => ("BTC", 3),
             CurrencyFormat::BitcoinSymbol => ("₿", 1),
+            CurrencyFormat::Nano => ("XNO", 3),
+            CurrencyFormat::NanoSymbol => ("Ӿ", 1),
             CurrencyFormat::RON => ("RON", 3),            
         }
     }
@@ -72,6 +80,8 @@ impl CurrencyFormat {
             CurrencyFormat::YENSymbol => &YEM_SYMBOL,
             CurrencyFormat::Bitcoin => &BTC,
             CurrencyFormat::BitcoinSymbol => &BTC_SYMBOL,
+            CurrencyFormat::Nano => &XNO,
+            CurrencyFormat::NanoSymbol => &XNO_SYMBOL,
             CurrencyFormat::RON => &RON,
         }
     }

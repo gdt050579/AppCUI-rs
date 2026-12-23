@@ -8,6 +8,7 @@ screenshots and the full notes.
 ## [Unreleased]
 
 ### Added
+- **ListView / TreeView** `CurrencyFormat::Nano` (`XNO 1,234.50`) and `CurrencyFormat::NanoSymbol` (`Ӿ 1,234.50`) for Nano (XNO) amounts.
 - Add NumericSelector control wheel support for mouse input (by @MeHalogen in #354)
 - Add Paste support for Password control by @jh-cmd-project in #355
 - **TreeView** flag `Compact`: draws a tighter tree with one-character fold signs (`►` folded,

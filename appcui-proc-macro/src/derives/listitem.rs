@@ -96,7 +96,7 @@ impl RenderMethod {
     const SPEED_FORMATS: [&'static str; 9] = ["KilometersPerHour","MetersPerHour","KilometersPerSecond","MetersPerSecond","MilesPerHour","MilesPerSecond","Knots","FeetPerSecond","Mach",  ];
     const PERCENTAGE_FORMATS: [&'static str; 2] = ["Normal","Decimals"];
     const TEMPERATURE_FORMATS: [&'static str; 3] = ["Celsius","Fahrenheit","Kelvin"];
-    const CURRENCY_FORMATS: [&'static str; 11] = ["USD","USDSymbol","EUR","EURSymbol","GBP","GBPSymbol","YEN","YENSymbol","Bitcoin","BitcoinSymbol","RON"];
+    const CURRENCY_FORMATS: [&'static str; 13] = ["USD","USDSymbol","EUR","EURSymbol","GBP","GBPSymbol","YEN","YENSymbol","Bitcoin","BitcoinSymbol","Nano","NanoSymbol","RON"];
     const RATNG_FORMATS: [&'static str; 4] = ["Numerical","Stars","Circles","Asterix"];
     const STATUS_FORMATS: [&'static str; 4] = ["Hashtag","Graphical","Arrow","Block"];
     const DATETIME_FORMATS: [&'static str; 3] = ["Full","Normal","Short"];
