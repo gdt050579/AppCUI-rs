@@ -1514,7 +1514,7 @@ impl KeyboardMethods for RuntimeManager {
     }
 }
 impl MouseMethods for RuntimeManager {
-    fn coordinates_to_child_control(&mut self, handle: Handle<()>, x: i32, y: i32, ignore_expanded: bool) -> Handle<()> {
+    fn coordinates_to_child_control(&mut self, handle: Handle<()>, x: i32, y: i32, ignore_expanded: bool, mouse_over: bool) -> Handle<()> {
         let controls = unsafe { &mut *self.controls };
         if let Some(control) = controls.get_mut(handle) {
             let base = control.base_mut();
@@ -1568,14 +1568,19 @@ impl MouseMethods for RuntimeManager {
                     0
                 };
                 for _ in 0..count {
-                    let result = self.coordinates_to_child_control(base.children[idx], x, y, ignore_expanded);
+                    let result = self.coordinates_to_child_control(base.children[idx], x, y, ignore_expanded, mouse_over);
                     if !result.is_none() {
                         return result;
                     }
                     idx = (idx + count - 1) % count;
                 }
             }
-            if base.can_receive_input() {
+            let can_receive_event = if mouse_over {
+                base.can_receive_mouse_over()
+            } else {
+                base.can_receive_input()
+            };
+            if can_receive_event {
                 return handle;
             } else {
                 return Handle::None;
@@ -1583,10 +1588,10 @@ impl MouseMethods for RuntimeManager {
         }
         Handle::None
     }
-    fn coordinates_to_control(&mut self, x: i32, y: i32, ignore_expanded: bool) -> Handle<()> {
+    fn coordinates_to_control(&mut self, x: i32, y: i32, ignore_expanded: bool, mouse_over: bool) -> Handle<()> {
         // if an expanded control exists --> check it first
         if !self.expanded_control.handle.is_none() {
-            let handle = self.coordinates_to_child_control(self.expanded_control.handle, x, y, ignore_expanded);
+            let handle = self.coordinates_to_child_control(self.expanded_control.handle, x, y, ignore_expanded, mouse_over);
             if !handle.is_none() {
                 return handle;
             }
@@ -1594,13 +1599,13 @@ impl MouseMethods for RuntimeManager {
         // check the focused one
         if self.current_focus.is_some() {
             let handle = self.current_focus.unwrap();
-            let handle = self.coordinates_to_child_control(handle, x, y, ignore_expanded);
+            let handle = self.coordinates_to_child_control(handle, x, y, ignore_expanded, mouse_over);
             if !handle.is_none() {
                 return handle;
             }
         }
         // check from root
-        self.coordinates_to_child_control(self.get_root_control_handle(), x, y, ignore_expanded)
+        self.coordinates_to_child_control(self.get_root_control_handle(), x, y, ignore_expanded, mouse_over)
     }
 
     fn process_menu_and_cmdbar_mousemove(&mut self, x: i32, y: i32) -> bool {
@@ -1702,7 +1707,7 @@ impl MouseMethods for RuntimeManager {
             return;
         }
         let handle = match self.mouse_locked_object {
-            MouseLockedObject::None => self.coordinates_to_control(event.x, event.y, false),
+            MouseLockedObject::None => self.coordinates_to_control(event.x, event.y, false, false),
             MouseLockedObject::Control(handle) => handle,
             MouseLockedObject::CommandBar | MouseLockedObject::AppBar => return,
         };
@@ -1736,7 +1741,7 @@ impl MouseMethods for RuntimeManager {
             return;
         }
         let controls = unsafe { &mut *self.controls };
-        let handle = self.coordinates_to_control(event.x, event.y, false);
+        let handle = self.coordinates_to_control(event.x, event.y, false, true);
         if handle != self.mouse_over_control {
             self.hide_tooltip();
             if !self.mouse_over_control.is_none() {
@@ -1816,7 +1821,7 @@ impl MouseMethods for RuntimeManager {
             }
         }
         // check for a control
-        let handle = self.coordinates_to_control(event.x, event.y, false);
+        let handle = self.coordinates_to_control(event.x, event.y, false, false);
         if !handle.is_none() {
             let controls = unsafe { &mut *self.controls };
             if let Some(control) = controls.get_mut(handle) {
@@ -1895,7 +1900,7 @@ impl MouseMethods for RuntimeManager {
         // Hide ToolTip
         self.hide_tooltip();
         // check for a control
-        let handle = self.coordinates_to_control(event.x, event.y, false);
+        let handle = self.coordinates_to_control(event.x, event.y, false, false);
         if !handle.is_none() {
             let controls = unsafe { &mut *self.controls };
             if let Some(control) = controls.get_mut(handle) {

@@ -40,6 +40,8 @@ pub(crate) enum StatusFlags {
     MainWindow = 0x2000,
     // TBD
     ThemeType = 0x4000,
+    // receives Enter, Over and Leave mouse events even if it does not accept input
+    AcceptMouseOver = 0x8000,
 }
 #[derive(Copy, Clone, Default)]
 pub(crate) struct Margins {
@@ -402,6 +404,12 @@ impl ControlBase {
         // all 3 flags must be present for an object to be able to receive input (key or mouse)
         self.status_flags
             .contains(StatusFlags::Enabled | StatusFlags::Visible | StatusFlags::AcceptInput)
+    }
+
+    /// Returns `true` if the current control can receive input or if it only needs to know when the mouse is over it (for example to show a tooltip)
+    #[inline(always)]
+    pub(crate) fn can_receive_mouse_over(&self) -> bool {
+        self.can_receive_input() || (self.is_active() && self.status_flags.contains(StatusFlags::AcceptMouseOver))
     }
 
     /// Returns `true` if the current control has the focus or `false` otherwise

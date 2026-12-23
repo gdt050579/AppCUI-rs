@@ -3803,6 +3803,43 @@ pub fn piechart(input: TokenStream) -> TokenStream {
     crate::controls::piechart::create(input)
 }
 
+/// Creates a new chart legend.
+/// The format is `chartlegend!("attributes")` where the attributes are pairs of key-value, separated by comma.
+///
+/// # Parameters
+/// * `entries` or `items` - List of entries (optional). Each item is a label or a dictionary
+///   (e.g. `{CPU, marker: '▓▓', color: red, description: 'Processor usage'}`):
+///   - `label`, `text` or `caption` - The label (required, first positional parameter)
+///   - `marker` or `symbol` - Text drawn before the label (optional, `■` by default)
+///   - `attr`, `attribute`, `charattr` or `color` - Color of the marker (optional), using the same syntax as [`charattr!`]
+///   - `description`, `desc` or `tooltip` - Text shown when the entry is hovered (optional)
+/// * `arrangement` - How the entries are placed (optional, `Row` by default):
+///   - **Row** - All the entries on one row
+///   - **Column** - One entry on each row
+///   - **Grid(columns)** - Rows with this number of columns
+/// * `text-attr` or `text-color` - Attribute of the labels (optional), using the same syntax as [`charattr!`]
+/// * Position and size:
+///   - `x`, `y` - Position coordinates
+///   - `width`/`w`, `height`/`h` - Control dimensions
+/// * Layout:
+///   - `align`/`a` - Alignment: Left, Right, Top, Bottom, Center, etc.
+///   - `dock`/`d` - Docking: Left, Right, Top, Bottom, Center, etc.
+/// * Margins: `left`/`l`, `right`/`r`, `top`/`t`, `bottom`/`b`
+/// * State: `enabled`, `visible`
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// let a = chartlegend!("x:1,y:1,w:40,h:1,entries:[CPU,GPU,RAM]");
+/// let b = chartlegend!("x:1,y:1,w:40,h:2,arrangement:Grid(3),entries:[Jan,Feb,Mar,Apr,May,Jun]");
+/// let c = chartlegend!("d:f,text-color:yellow,entries:[{Duck,marker:'🦆',description:'A bird'},{Horse,marker:'🐎'}]");
+/// ```
+#[proc_macro]
+pub fn chartlegend(input: TokenStream) -> TokenStream {
+    crate::controls::chartlegend::create(input)
+}
+
 /// Creates a new usage chart.
 /// The format is `usagechart!("attributes")` where the attributes are pairs of key-value, separated by comma.
 ///

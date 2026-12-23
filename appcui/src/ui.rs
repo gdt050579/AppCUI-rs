@@ -31,6 +31,7 @@
 //! - [`Label`]: Static text display
 //! - [`ProgressBar`]: Visual representation of progress
 //! - [`Sparkline`]: Compact trend of a numeric series
+//! - [`ChartLegend`]: Markers and labels that explain a chart
 //! - [`ImageViewer`]: Display and manipulation of images
 //! - [`Canvas`]: Custom drawing surface
 //! - [`HLine`]/[`VLine`]: Horizontal and vertical separators
@@ -135,6 +136,7 @@ pub mod piechart;
 pub mod linechart;
 pub mod sparkline;
 pub mod usagechart;
+pub mod chartlegend;
 pub mod heatmap;
 pub mod vstackedbarchart;
 pub mod hstackedbarchart;
@@ -201,6 +203,7 @@ pub use linechart::LineChart;
 pub use markdown_composer::MarkdownComposer;
 pub use sparkline::Sparkline;
 pub use usagechart::UsageChart;
+pub use chartlegend::ChartLegend;
 pub use heatmap::HeatMap;
 pub use vstackedbarchart::VStackedBarChart;
 pub use hstackedbarchart::HStackedBarChart;

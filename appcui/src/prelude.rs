@@ -102,6 +102,7 @@ pub use super::ui::linechart;
 pub use super::ui::linechart::events::GenericLineChartEvents;
 pub use super::ui::sparkline;
 pub use super::ui::usagechart;
+pub use super::ui::chartlegend;
 pub use super::ui::usagechart::events::UsageChartEvents;
 pub use super::ui::heatmap;
 pub use super::ui::heatmap::events::GenericHeatMapEvents;
