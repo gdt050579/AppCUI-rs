@@ -23,6 +23,10 @@ screenshots and the full notes.
 - new example: `treeview_compact`, a window with a checkbox that turns TreeView compact mode on
   and off.
 
+### Fixed
+- **Windows Console** backend: the text after a one-cell character above `0xFFFF` (such as the ones written by
+  `CharVariant::MathBold`) no longer loses characters. (#226)
+
 ### Documentation
 - TreeView chapter documents the `Compact` flag, `set_compact_mode(...)`, and the compact example.
 - NumericSelector chapter has a new "Mouse association" section.
