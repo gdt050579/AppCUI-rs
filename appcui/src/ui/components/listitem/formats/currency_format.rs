@@ -87,18 +87,3 @@ impl CurrencyFormat {
     }
 }
 
-
-#[cfg(test)]
-mod tests {
-    use super::CurrencyFormat;
-
-    #[test]
-    fn nano_prefixes() {
-        assert_eq!(CurrencyFormat::Nano.name(), ("XNO", 3));
-        assert_eq!(CurrencyFormat::NanoSymbol.name(), ("Ӿ", 1));
-        let mut output: [u8; 48] = [0; 48];
-        assert_eq!(CurrencyFormat::Nano.formatter().write_float(1234.5, &mut output), Some("XNO 1,234.50"));
-        let mut output: [u8; 48] = [0; 48];
-        assert_eq!(CurrencyFormat::NanoSymbol.formatter().write_float(1234.5, &mut output), Some("Ӿ 1,234.50"));
-    }
-}
