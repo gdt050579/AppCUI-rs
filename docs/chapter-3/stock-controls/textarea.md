@@ -77,6 +77,8 @@ Additionally, all printable characters can be used to insert / modify or edit th
 
 Mouse cursor can be used to select the text.
 
+The mouse wheel scrolls the text up or down by one line. The cursor stays on the same character as long as that character is visible. Otherwise, it moves to the closest visible line.
+
 ## Example
 
 The following code creates multiple text areas with both unicode and regular text.

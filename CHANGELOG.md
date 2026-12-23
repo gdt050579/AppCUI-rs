@@ -15,6 +15,7 @@ screenshots and the full notes.
   switched at runtime with `TreeView::set_compact_mode(bool)`. `treeview!` accepts `Compact`.
 - **NumericSelector**: the mouse wheel changes the value by one `step`, up to `max` or down to `min`.
   It is ignored with the `ReadOnly` flag and while a value is being typed. By @MeHalogen in #357 (#354)
+- **TextArea**: the mouse wheel scrolls the text up or down by one line. (#356)
 - project templates for [cargo-generate](https://github.com/cargo-generate/cargo-generate), one for
   each application mode (`main-window`, `multi-window`, `frame-app`, `input-app` and `scene-app`).
   Start a new project with `cargo generate gdt050579/appcui-templates`. The templates are in the

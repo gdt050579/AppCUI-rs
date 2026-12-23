@@ -2983,3 +2983,112 @@ fn paint_horizontal_scroll_multibyte_uses_char_columns() {
         w
     }).run().unwrap();
 }
+
+#[test]
+fn mouse_wheel_scrolls_text() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Right, 6)
+        // the first line is already visible
+        Mouse.Scroll(5, 3, up, 1)
+        Screen.Paint('Cursor at the end of Line 1')
+        Screen.Assert(0xFCECC41FB9B48B8D)
+        Cursor.Assert(7, 1)
+
+        // Line 1 leaves the view and the next line is shorter
+        Mouse.Scroll(5, 3, down, 1)
+        Screen.Paint('Cursor at the end of B')
+        Screen.Assert(0x3B4D85D47C6EF169)
+        Cursor.Assert(2, 1)
+
+        // the text is inserted where the cursor is
+        Keyboard.Press(X)
+        Screen.Paint('B is now Bx')
+        Screen.Assert(0xC676F3EC92CAB4C1)
+        Cursor.Assert(3, 1)
+
+        // the cursor stays on the same character while it is visible
+        Keyboard.Press(Down, 2)
+        Cursor.Assert(3, 3)
+        Mouse.Scroll(5, 3, down, 1)
+        Screen.Paint('Line 3 is the first visible line')
+        Screen.Assert(0xA2EA3316B8CCC4A8)
+        Cursor.Assert(3, 2)
+
+        // left and right are ignored
+        Mouse.Scroll(5, 3, left, 1)
+        Mouse.Scroll(5, 3, right, 1)
+        Screen.Paint('Nothing changed')
+        Screen.Assert(0xA2EA3316B8CCC4A8)
+        Cursor.Assert(3, 2)
+
+        // stops when the last line is visible
+        Mouse.Scroll(5, 3, down, 1)
+        Mouse.Scroll(5, 3, down, 1)
+        Mouse.Scroll(5, 3, down, 1)
+        Screen.Paint('Line 11 is the last visible line')
+        Screen.Assert(0xC2CC862D954F9CE3)
+        Cursor.Assert(3, 1)
+
+        // Line 11 leaves the view
+        Keyboard.Press(Down, 7)
+        Cursor.Assert(3, 8)
+        Mouse.Scroll(5, 3, up, 1)
+        Screen.Paint('Line 10 is the last visible line')
+        Screen.Assert(0xA2EA3316B8CCC4A8)
+        Cursor.Assert(3, 8)
+    ";
+
+    let text_print = "Line 1\nB\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9\nLine 10\nLine 11";
+    let textarea = TextArea::new(text_print, layout!("d:f"), textarea::Flags::ScrollBars);
+    App::new().size(Size::new(30, 10)).debug_script(script).window(|| {
+        let mut w = Window::new("Wheel", layout!("d:f"), window::Flags::Sizeable);
+        w.add(textarea);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn mouse_wheel_keeps_selection_in_readonly_text() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Shift+Right, 4)
+        Screen.Paint('Line is selected')
+        Screen.Assert(0x6C2805A15B38F3D7)
+        Mouse.Scroll(5, 3, down, 1)
+        Screen.Paint('Selected text is not visible')
+        Screen.Assert(0x9B0CF92A3E46CB5F)
+        Mouse.Scroll(5, 3, up, 1)
+        Screen.Paint('Line is still selected')
+        Screen.Assert(0x6C2805A15B38F3D7)
+    ";
+
+    let text_print = "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6\nLine 7\nLine 8\nLine 9";
+    let textarea = TextArea::new(text_print, layout!("d:f"), textarea::Flags::ReadOnly | textarea::Flags::ShowLineNumber);
+    App::new().size(Size::new(30, 10)).debug_script(script).window(|| {
+        let mut w = Window::new("Wheel", layout!("d:f"), window::Flags::None);
+        w.add(textarea);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn mouse_wheel_does_nothing_if_text_fits() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state')
+        Screen.Assert(0xE29EA74CD51BC8DC)
+        Mouse.Scroll(5, 3, down, 1)
+        Mouse.Scroll(5, 3, up, 1)
+        Screen.Paint('Nothing changed')
+        Screen.Assert(0xE29EA74CD51BC8DC)
+        Cursor.Assert(1, 1)
+    ";
+
+    let textarea = TextArea::new("Line 1\nLine 2", layout!("d:f"), textarea::Flags::None);
+    App::new().size(Size::new(30, 10)).debug_script(script).window(|| {
+        let mut w = Window::new("Wheel", layout!("d:f"), window::Flags::None);
+        w.add(textarea);
+        w
+    }).run().unwrap();
+}
