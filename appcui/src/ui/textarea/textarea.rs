@@ -1869,7 +1869,25 @@ impl OnMouseEvent for TextArea {
 
                 EventProcessStatus::Processed
             }
-            MouseEvent::Wheel(_) => EventProcessStatus::Ignored,
+            MouseEvent::Wheel(direction) => {
+                let vertical = match direction {
+                    MouseWheelDirection::Up if self.line_offset > 0 => -1,
+                    MouseWheelDirection::Down if self.line_offset + self.size().height < self.line_sizes.len() as u32 => 1,
+                    MouseWheelDirection::Up | MouseWheelDirection::Down => return EventProcessStatus::Processed,
+                    _ => return EventProcessStatus::Ignored,
+                };
+
+                let cursor_line = self.line_offset as usize + self.cursor.pos_y;
+                self.update_view_from_scrollbars(vertical, 0);
+
+                // The cursor was moved to another line, that can be shorter than the previous one
+                if self.line_offset as usize + self.cursor.pos_y != cursor_line {
+                    self.reposition_cursor();
+                }
+                self.update_scrollbar_pos();
+
+                EventProcessStatus::Processed
+            }
         }
     }
 }
