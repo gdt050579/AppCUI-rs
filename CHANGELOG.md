@@ -7,38 +7,46 @@ screenshots and the full notes.
 
 ## [Unreleased]
 
+## [0.5.17] - 2026-12-25
+
 ### Added
-- **ListView / TreeView** `CurrencyFormat::Nano` (`XNO 1,234.50`) and `CurrencyFormat::NanoSymbol` (`Ӿ 1,234.50`) for Nano (XNO) amounts.
-- Add NumericSelector control wheel support for mouse input (by @MeHalogen in #354)
-- Add Paste support for Password control by @jh-cmd-project in #355
+- **ChartLegend** control: shows markers and labels that explain the colors of a chart, on a row,
+  on a column or in a grid. An entry can have a description that is shown in a tooltip when the entry
+  is hovered. The legend is display only: it receives mouse hover events but never takes the focus or
+  clicks. Created with `ChartLegend::new` or `chartlegend!`. By @tncraft2011-webdeveloper in #362 (#284)
 - **TreeView** flag `Compact`: draws a tighter tree with one-character fold signs (`►` folded,
   `▼` expanded, `●` for items with no children) and 1-cell connectors. Compact mode can also be
-  switched at runtime with `TreeView::set_compact_mode(bool)`. `treeview!` accepts `Compact`.
+  switched at runtime with `TreeView::set_compact_mode(bool)`. `treeview!` accepts `Compact`. (#352, #209)
 - **NumericSelector**: the mouse wheel changes the value by one `step`, up to `max` or down to `min`.
   It is ignored with the `ReadOnly` flag and while a value is being typed. By @MeHalogen in #357 (#354)
-- **TextArea**: the mouse wheel scrolls the text up or down by one line. (#356)
+- **TextArea**: the mouse wheel scrolls the text up or down by one line. By @fazal-bhinder in #359 (#356)
+- **Password**: text can be pasted with `Ctrl+V` or `Shift+Insert`. Control characters in the pasted
+  text are removed. By @jh-cmd-project in #358
+- **ListView / TreeView** `CurrencyFormat::Nano` (`XNO 1,234.50`) and `CurrencyFormat::NanoSymbol`
+  (`Ӿ 1,234.50`) for Nano (XNO) amounts. By @dhyabi2 in #361
 - project templates for [cargo-generate](https://github.com/cargo-generate/cargo-generate), one for
   each application mode (`main-window`, `multi-window`, `frame-app`, `input-app` and `scene-app`).
   Start a new project with `cargo generate gdt050579/appcui-templates`. The templates are in the
   [appcui-templates](https://github.com/gdt050579/appcui-templates) repository.
-- **ChartLegend** control (#284): shows markers and labels that explain the colors of a chart, on a row,
-  on a column or in a grid. An entry can have a description that is shown when it is hovered. Created with
-  `ChartLegend::new` or `chartlegend!`.
-- new example: `chartlegend`.
+- new example: `chartlegend`, by @tncraft2011-webdeveloper in #362.
 - new example: `treeview_compact`, a window with a checkbox that turns TreeView compact mode on
   and off.
 
 ### Fixed
 - **Windows Console** backend: the text after a one-cell character above `0xFFFF` (such as the ones written by
-  `CharVariant::MathBold`) no longer loses characters. (#226)
+  `CharVariant::MathBold`) no longer loses characters. By @nyilasmark10-lab in #360 (#226)
 
 ### Documentation
+- new ChartLegend chapter, with a screenshot, by @tncraft2011-webdeveloper in #362.
 - TreeView chapter documents the `Compact` flag, `set_compact_mode(...)`, and the compact example.
-- NumericSelector chapter has a new "Mouse association" section.
-- README lists the `treeview_compact` example.
+- NumericSelector chapter has a new "Mouse association" section, by @MeHalogen in #357.
+- Password chapter documents pasting, by @jh-cmd-project in #358.
+- README lists the `chartlegend` and `treeview_compact` examples.
 - README Quick Start explains how to create a project from a template. The main window snippet and the
   order of the Quick Start steps are corrected.
-- Typo fixes in chapters 1 and 2 by @ToBeUnknown in #351
+- Broken links in the ImageViewer and Canvas chapters are fixed, and `DropDownListType` is added to the
+  Object Traits section, by @itsakina in #363 (#353)
+- Typo fixes in chapters 1 and 2 by @ToBeUnkn0wn in #351
 
 ## [0.5.16] - 2026-12-22
 
@@ -613,6 +621,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.17]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.17
 [0.5.16]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.16
 [0.5.15]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.15
 [0.5.14]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.14
