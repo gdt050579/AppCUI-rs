@@ -4,7 +4,7 @@ Represents an image that is being rendered under a view-port:
 
 <img src="img/imageviewer.png" width=300/>
 
-To create an image viewer use `ImageViewer::new` method (with 4 parameters: an image, a layout, render options, and initialization flags). To understand more on how an image is being rendered or constructed read the [Images](../../chapter-2/images.md) chapter.
+To create an image viewer use `ImageViewer::new` method (with 4 parameters: an image, a layout, render options, and initialization flags). To understand more on how an image is being rendered or constructed read the [Images](../../chapter-2/surface/images.md) chapter.
 
 ```rs
 let i = ImageViewer::new(Image::from_str(...).unwrap(), 
@@ -38,7 +38,7 @@ An image viewer supports all common parameters (as they are described in [Instan
 | `tsm` or `top-scroll-margin`            | Numeric      | **No**               | The top margin of the right scroll bar in characters. If not provided the default value is 0. This should be a positive number and it only has an effect if the flag `Scrollbars` was set up.   |
 
 An image viewer supports the following initialization flags:
-* `imageviewer::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - this enables a set of scrollbars that can be used to change the view of the inner surface, but only when the control has focus, as described in [Components](../components.md) section.
+* `imageviewer::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - this enables a set of scrollbars that can be used to change the view of the inner surface, but only when the control has focus, as described in [ScrollBars](../custon-controls/scrollbars.md) section.
 
 Some examples that use these parameters:
 
