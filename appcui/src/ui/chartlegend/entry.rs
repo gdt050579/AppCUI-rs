@@ -1,5 +1,6 @@
 use crate::graphics::CharAttribute;
 use crate::utils::IsWideChar;
+use flat_string::FlatString;
 
 /// One item of a [`struct@super::ChartLegend`].
 ///
@@ -7,7 +8,7 @@ use crate::utils::IsWideChar;
 /// Build one with [`EntryBuilder`], or convert a `&str`. A string becomes an entry with
 /// that label, the default marker (`■`), an automatic color and no description.
 pub struct Entry {
-    pub(super) marker: String,
+    pub(super) marker: FlatString<14>,
     pub(super) label: String,
     pub(super) attr: Option<CharAttribute>,
     pub(super) description: String,
@@ -59,7 +60,7 @@ impl EntryBuilder {
     pub fn new(label: &str) -> Self {
         Self {
             entry: Entry {
-                marker: String::from("■"),
+                marker: FlatString::from_str("■"),
                 label: String::from(label),
                 attr: None,
                 description: String::new(),
@@ -67,9 +68,10 @@ impl EntryBuilder {
         }
     }
     /// Sets the text drawn before the label. It can have several characters (for example `▒▒`) or
-    /// an emoji. If it is empty, only the label is drawn.
+    /// an emoji. If it is empty, only the label is drawn. Only the characters that fit in 14 bytes
+    /// are kept.
     pub fn marker(mut self, marker: &str) -> Self {
-        self.entry.marker = String::from(marker);
+        self.entry.marker = FlatString::from_str(marker);
         self
     }
     /// Sets the color of the marker. Without this, the legend uses the next theme chart color.

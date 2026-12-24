@@ -91,6 +91,17 @@ fn check_empty_legend() {
 }
 
 #[test]
+fn check_long_marker() {
+    // a marker keeps the characters that fit in 14 bytes: 4 of 3 bytes, or 3 of 4 bytes
+    in_app(|| {
+        let mut c = sized(ChartLegend::new(layout!("x:0,y:0,w:20,h:2"), chartlegend::Arrangement::Column), 20, 2);
+        c.add_entry(chartlegend::EntryBuilder::new("Bar").marker("▒▒▒▒▒▒").build());
+        c.add_entry(chartlegend::EntryBuilder::new("Ducks").marker("🦆🦆🦆🦆").build());
+        assert_eq!(rows(&c), ["▒▒▒▒ Bar", "🦆 🦆 🦆  Ducks"]);
+    });
+}
+
+#[test]
 fn check_markers() {
     in_app(|| {
         let mut c = sized(ChartLegend::new(layout!("x:0,y:0,w:40,h:4"), chartlegend::Arrangement::Grid(2)), 40, 4);

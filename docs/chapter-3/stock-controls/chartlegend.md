@@ -2,10 +2,7 @@
 
 A `ChartLegend` explains the colors or the symbols used in a chart. It is a list of entries, each one drawn as a marker followed by a label:
 
-```
-■ Jan   ■ Feb   ■ Mar
-■ Apr   ■ May   ■ Jun
-```
+<img src="img/chartlegend.png" width=500/>
 
 Create one with `ChartLegend::new` (a layout and an arrangement) or with the `chartlegend!` macro:
 
@@ -50,7 +47,7 @@ In the `entries` (or `items`) list, an item is either a label or a dictionary. O
 | Parameter name                                 | Type   | Positional parameter | Purpose                                                             |
 | ---------------------------------------------- | ------ | -------------------- | ------------------------------------------------------------------- |
 | `label` or `text` or `caption`                 | String | **Yes** (first)      | The label of the entry                                              |
-| `marker` or `symbol`                           | String | **No**               | Text drawn before the label. It can have several characters         |
+| `marker` or `symbol`                           | String | **No**               | Text drawn before the label, up to 14 bytes (3 or more characters)  |
 | `attr` or `attribute` or `charattr` or `color` | Dict   | **No**               | Color of the marker (same syntax as `charattr!`)                    |
 | `description` or `desc` or `tooltip`           | String | **No**               | Text shown in a tooltip when the entry is hovered                   |
 
