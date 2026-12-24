@@ -25,7 +25,7 @@ A canvas supports all common parameters (as they are described in [Instantiate v
 | `tsm` or `top-scroll-margin`  | Numeric      | **No**                               | The top margin of the right scroll bar in characters. If not provided the default value is 0. This should be a positive number and it only has an effect if the flag `Scrollbars` was set up.   |
 
 A canvas supports the following initialization flags:
-* `canvas::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - this enable a set of scrollbars that can be used to change the view of the inner surface, but only when the control has focus, as described in [Components](../components.md) section.
+* `canvas::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - this enable a set of scrollbars that can be used to change the view of the inner surface, but only when the control has focus, as described in [ScrollBars](../custon-controls/scrollbars.md) section.
 
 Some examples that uses these paramateres:
 
