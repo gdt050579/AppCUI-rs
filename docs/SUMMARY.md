@@ -78,6 +78,7 @@
         - [CheckBox](chapter-3/stock-controls/checkbox.md)
         - [ColorPicker](chapter-3/stock-controls/colorpicker.md)
         - [CharPicker](chapter-3/stock-controls/charpicker.md)
+        - [ChartLegend](chapter-3/stock-controls/chartlegend.md)
         - [ComboBox](chapter-3/stock-controls/combobox.md)
         - [DatePicker](chapter-3/stock-controls/datepicker.md)
         - [DropDownList](chapter-3/stock-controls/dropdownlist.md)

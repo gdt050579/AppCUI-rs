@@ -21,6 +21,10 @@ screenshots and the full notes.
   each application mode (`main-window`, `multi-window`, `frame-app`, `input-app` and `scene-app`).
   Start a new project with `cargo generate gdt050579/appcui-templates`. The templates are in the
   [appcui-templates](https://github.com/gdt050579/appcui-templates) repository.
+- **ChartLegend** control (#284): shows markers and labels that explain the colors of a chart, on a row,
+  on a column or in a grid. An entry can have a description that is shown when it is hovered. Created with
+  `ChartLegend::new` or `chartlegend!`.
+- new example: `chartlegend`.
 - new example: `treeview_compact`, a window with a checkbox that turns TreeView compact mode on
   and off.
 
