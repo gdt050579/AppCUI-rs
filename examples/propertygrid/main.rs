@@ -18,7 +18,7 @@ const CHARACTER: PropertyId = PropertyId::new(10);
 const BORDER_TYPE: PropertyId = PropertyId::new(11);
 const TEXT_STYLE: PropertyId = PropertyId::new(12);
 
-const SPRITE_PROPERTIES: &[PropertyDescriptor] = &[
+const ANIMATION_METADATA_PROPERTIES: &[PropertyDescriptor] = &[
     PropertyDescriptor::new(NAME, "General", "Name", PropertyKind::String, false),
     PropertyDescriptor::new(VERSION, "General", "Version", PropertyKind::String, true),
     PropertyDescriptor::new(VISIBLE, "General", "Visible", PropertyKind::Bool, false),
@@ -72,7 +72,7 @@ impl AnimationMetadata {
 
 impl Properties for AnimationMetadata {
     fn descriptors(&self) -> &'static [PropertyDescriptor] {
-        SPRITE_PROPERTIES
+        ANIMATION_METADATA_PROPERTIES
     }
 
     fn get(&self, id: PropertyId) -> Value {
