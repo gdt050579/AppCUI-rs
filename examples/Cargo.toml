@@ -526,6 +526,10 @@ name = "chartlegend"
 path = "chartlegend/main.rs"
 
 [[example]]
+name = "propertygrid"
+path = "propertygrid/main.rs"
+
+[[example]]
 name = "usagechart"
 path = "usagechart/main.rs"
 
