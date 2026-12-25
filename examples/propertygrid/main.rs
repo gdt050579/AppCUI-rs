@@ -136,4 +136,4 @@ impl PropertiesWindow {
 
 fn main() -> Result<(), appcui::system::Error> {
     App::new().window(PropertiesWindow::new).run()
-}
+ }
