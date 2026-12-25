@@ -8,12 +8,13 @@ use crate::prelude::*;
 use crate::utils::GlyphParser;
 use components::ListScrollBars;
 
-const NAME_COLUMN: u8 = 0;
-const VALUE_COLUMN: u8 = 1;
 const NAME_INDENT: i32 = 2;
 const VALUE_INDENT: i32 = 1;
-const DEFAULT_NAME_WIDTH: u8 = 20;
-const DEFAULT_VALUE_WIDTH: u8 = 30;
+const MIN_NAME_WIDTH: i32 = 4;
+const MIN_VALUE_WIDTH: i32 = 7;
+const DEFAULT_NAME_RATIO: u16 = 500;
+const MIN_NAME_RATIO: u16 = 100;
+const MAX_NAME_RATIO: u16 = 900;
 
 #[derive(Copy, Clone, PartialEq, Eq)]
 enum Row {
@@ -99,10 +100,9 @@ pub struct PropertyGrid {
     comp: ListScrollBars,
     top_view: usize,
     pos: usize,
-    column_widths: [u8; 2],
-    left_scroll: u32,
-    hovered_separator: Option<u8>,
-    selected_separator: Option<u8>,
+    name_ratio: u16,
+    hovered_separator: bool,
+    resize_mode: bool,
     mouse_capture: bool,
     hovered_fold_button: Option<usize>,
 }
@@ -126,10 +126,9 @@ impl PropertyGrid {
             comp: ListScrollBars::new(flags.contains(Flags::ScrollBars), flags.contains(Flags::SearchBar)),
             top_view: 0,
             pos: 0,
-            column_widths: [DEFAULT_NAME_WIDTH, DEFAULT_VALUE_WIDTH],
-            left_scroll: 0,
-            hovered_separator: None,
-            selected_separator: None,
+            name_ratio: DEFAULT_NAME_RATIO,
+            hovered_separator: false,
+            resize_mode: false,
             mouse_capture: false,
             hovered_fold_button: None,
         }
@@ -261,65 +260,51 @@ impl PropertyGrid {
     }
 
     #[inline(always)]
-    fn column_x(&self, column: u8) -> i32 {
-        let x = -(self.left_scroll as i32);
-        if column == NAME_COLUMN {
-            x
-        } else {
-            x + self.column_widths[NAME_COLUMN as usize] as i32 + 1
+    fn available_width(&self) -> i32 {
+        self.size().width as i32 - 1
+    }
+
+    fn name_width_limits(&self) -> (i32, i32) {
+        let available = self.available_width().max(0);
+        let min = MIN_NAME_WIDTH.min(available);
+        let max = (available - MIN_VALUE_WIDTH).max(min);
+        (min, max)
+    }
+
+    fn name_width(&self) -> i32 {
+        let available = self.available_width();
+        if available <= 0 {
+            return 0;
         }
+        let (min, max) = self.name_width_limits();
+        (available * self.name_ratio as i32 / 1000).clamp(min, max)
     }
 
     #[inline(always)]
-    fn separator_x(&self, column: u8) -> i32 {
-        self.column_x(column) + self.column_widths[column as usize] as i32
+    fn separator_x(&self) -> i32 {
+        self.name_width()
     }
 
-    #[inline(always)]
-    fn total_width(&self) -> u32 {
-        self.column_widths[0] as u32 + self.column_widths[1] as u32 + 2
-    }
-
-    fn set_column_width(&mut self, column: u8, width: i32) {
-        self.column_widths[column as usize] = width.clamp(0, u8::MAX as i32) as u8;
-        self.scroll_to(self.left_scroll);
-    }
-
-    fn scroll_to(&mut self, pos: u32) {
-        let max_scroll = self.total_width().saturating_sub(self.size().width);
-        self.left_scroll = pos.min(max_scroll);
-        self.update_scrollbars();
-    }
-
-    fn ensure_separator_visible(&mut self, column: u8) {
-        let width = self.size().width as i32;
-        let x = self.separator_x(column);
-        if x < 0 {
-            self.scroll_to((self.left_scroll as i32 + x).max(0) as u32);
-        } else if x >= width {
-            self.scroll_to((self.left_scroll as i32 + x - width + 1) as u32);
+    fn set_name_width(&mut self, width: i32) {
+        let available = self.available_width();
+        if available <= 0 {
+            return;
         }
+        let (min, max) = self.name_width_limits();
+        let width = width.clamp(min, max);
+        let ratio = (width * 1000 + available - 1) / available;
+        self.name_ratio = (ratio.clamp(0, u16::MAX as i32) as u16).clamp(MIN_NAME_RATIO, MAX_NAME_RATIO);
     }
 
-    fn autoresize_column(&mut self, column: u8) {
-        let mut width = 0usize;
-        if column == NAME_COLUMN {
-            for entry in self.entries.iter() {
-                width = width.max(entry.descriptor.name.chars_count() + NAME_INDENT as usize);
-            }
-        } else {
-            let mut text = String::new();
-            for entry in self.entries.iter() {
-                format_value(entry.descriptor.kind, &entry.value, &mut text);
-                let extra = match entry.value {
-                    Value::Bool(_) | Value::Color(_) => 4,
-                    _ => 0,
-                };
-                width = width.max(text.chars().count() + extra + VALUE_INDENT as usize);
-            }
-        }
+    fn autoresize_name_column(&mut self) {
+        let width = self
+            .entries
+            .iter()
+            .map(|e| e.descriptor.name.chars_count() as i32 + NAME_INDENT + 1)
+            .max()
+            .unwrap_or(0);
         if width > 0 {
-            self.set_column_width(column, width as i32);
+            self.set_name_width(width);
         }
     }
 
@@ -329,14 +314,11 @@ impl PropertyGrid {
     }
 
     fn update_scrollbars(&mut self) {
-        self.comp
-            .resize(self.total_width() as u64, self.rows.len() as u64, &self.base, self.size());
-        self.comp.set_indexes(self.left_scroll as u64, self.top_view as u64);
+        self.comp.resize(0, self.rows.len() as u64, &self.base, self.size());
+        self.comp.set_indexes(0, self.top_view as u64);
     }
 
     fn update_scroll_pos_from_scrollbars(&mut self) {
-        let max_scroll = self.total_width().saturating_sub(self.size().width);
-        self.left_scroll = (self.comp.horizontal_index() as u32).min(max_scroll);
         self.top_view = (self.comp.vertical_index() as usize).min(self.rows.len());
     }
 
@@ -374,39 +356,21 @@ impl PropertyGrid {
     }
 
     fn process_resize_key(&mut self, key: Key) -> Option<bool> {
-        if let Some(column) = self.selected_separator {
+        if self.resize_mode {
             match key.value() {
-                key!("Left") => {
-                    self.set_column_width(column, self.column_widths[column as usize] as i32 - 1);
-                    self.ensure_separator_visible(column);
-                }
-                key!("Right") => {
-                    self.set_column_width(column, self.column_widths[column as usize] as i32 + 1);
-                    self.ensure_separator_visible(column);
-                }
-                key!("Ctrl+Left") => {
-                    self.selected_separator = Some(NAME_COLUMN);
-                    self.ensure_separator_visible(NAME_COLUMN);
-                }
-                key!("Ctrl+Right") => {
-                    self.selected_separator = Some(VALUE_COLUMN);
-                    self.ensure_separator_visible(VALUE_COLUMN);
-                }
-                key!("Escape") => self.selected_separator = None,
+                key!("Left") => self.set_name_width(self.name_width() - 1),
+                key!("Right") => self.set_name_width(self.name_width() + 1),
+                key!("Ctrl+Left") | key!("Ctrl+Right") => {}
+                key!("Escape") => self.resize_mode = false,
                 _ => {
-                    self.selected_separator = None;
+                    self.resize_mode = false;
                     return Some(false);
                 }
             }
             Some(true)
         } else {
             match key.value() {
-                key!("Left") => self.scroll_to(self.left_scroll.saturating_sub(1)),
-                key!("Right") => self.scroll_to(self.left_scroll.saturating_add(1)),
-                key!("Ctrl+Left") | key!("Ctrl+Right") => {
-                    self.selected_separator = Some(NAME_COLUMN);
-                    self.ensure_separator_visible(NAME_COLUMN);
-                }
+                key!("Ctrl+Left") | key!("Ctrl+Right") => self.resize_mode = true,
                 _ => return None,
             }
             Some(true)
@@ -450,12 +414,9 @@ impl PropertyGrid {
         matches!(self.rows.get(self.top_view + y as usize), Some(Row::Group(_)))
     }
 
-    fn separator_at(&self, x: i32, y: i32) -> Option<u8> {
+    fn is_on_separator(&self, x: i32, y: i32) -> bool {
         let sz = self.size();
-        if (y < 0) || (y >= sz.height as i32) || self.is_group_row(y) {
-            return None;
-        }
-        [NAME_COLUMN, VALUE_COLUMN].into_iter().find(|&column| self.separator_x(column) == x)
+        (y >= 0) && (y < sz.height as i32) && !self.is_group_row(y) && (x == self.separator_x())
     }
 
     fn fold_button_at(&self, x: i32, y: i32) -> Option<usize> {
@@ -469,9 +430,9 @@ impl PropertyGrid {
     fn process_mouse_event(&mut self, event: &MouseEvent) -> bool {
         match event {
             MouseEvent::Enter | MouseEvent::Leave => {
-                if self.hovered_fold_button.is_some() || self.hovered_separator.is_some() {
+                if self.hovered_fold_button.is_some() || self.hovered_separator {
                     self.hovered_fold_button = None;
-                    self.hovered_separator = None;
+                    self.hovered_separator = false;
                     true
                 } else {
                     false
@@ -479,7 +440,7 @@ impl PropertyGrid {
             }
             MouseEvent::Over(point) => {
                 let hovered = self.fold_button_at(point.x, point.y);
-                let separator = self.separator_at(point.x, point.y);
+                let separator = self.is_on_separator(point.x, point.y);
                 if (hovered != self.hovered_fold_button) || (separator != self.hovered_separator) {
                     self.hovered_fold_button = hovered;
                     self.hovered_separator = separator;
@@ -489,12 +450,12 @@ impl PropertyGrid {
                 }
             }
             MouseEvent::Pressed(ev) => {
-                if let Some(column) = self.separator_at(ev.x, ev.y) {
-                    self.selected_separator = Some(column);
+                if self.is_on_separator(ev.x, ev.y) {
+                    self.resize_mode = true;
                     self.mouse_capture = true;
                     return true;
                 }
-                self.selected_separator = None;
+                self.resize_mode = false;
                 if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
                     if let Row::Group(group_index) = self.rows[pos] {
@@ -506,8 +467,8 @@ impl PropertyGrid {
                 true
             }
             MouseEvent::DoubleClick(ev) => {
-                if let Some(column) = self.separator_at(ev.x, ev.y) {
-                    self.autoresize_column(column);
+                if self.is_on_separator(ev.x, ev.y) {
+                    self.autoresize_name_column();
                     return true;
                 }
                 if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
@@ -522,33 +483,31 @@ impl PropertyGrid {
             }
             MouseEvent::Released(ev) => {
                 if self.mouse_capture {
-                    if let Some(column) = self.selected_separator {
-                        self.set_column_width(column, ev.x - self.column_x(column));
-                    }
-                    self.selected_separator = None;
+                    self.set_name_width(ev.x);
+                    self.resize_mode = false;
                     self.mouse_capture = false;
                 }
                 true
             }
             MouseEvent::Drag(ev) => {
                 if self.mouse_capture {
-                    if let Some(column) = self.selected_separator {
-                        self.set_column_width(column, ev.x - self.column_x(column));
-                    }
+                    self.set_name_width(ev.x);
                 } else if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
                 }
                 true
             }
-            MouseEvent::Wheel(dir) => {
-                match dir {
-                    MouseWheelDirection::Up => self.move_scroll_to(self.top_view.saturating_sub(1)),
-                    MouseWheelDirection::Down => self.move_scroll_to(self.top_view.saturating_add(1)),
-                    MouseWheelDirection::Left => self.scroll_to(self.left_scroll.saturating_sub(1)),
-                    MouseWheelDirection::Right => self.scroll_to(self.left_scroll.saturating_add(1)),
+            MouseEvent::Wheel(dir) => match dir {
+                MouseWheelDirection::Up => {
+                    self.move_scroll_to(self.top_view.saturating_sub(1));
+                    true
                 }
-                true
-            }
+                MouseWheelDirection::Down => {
+                    self.move_scroll_to(self.top_view.saturating_add(1));
+                    true
+                }
+                _ => false,
+            },
         }
     }
 
@@ -624,10 +583,11 @@ impl PropertyGrid {
 
     fn paint_property(&self, entry: &PropertyEntry, y: i32, text: &mut String, surface: &mut Surface, theme: &Theme, attr: Option<CharAttribute>) {
         let width = self.size().width as i32;
-        let l = self.column_x(NAME_COLUMN) + NAME_INDENT;
-        let r = self.separator_x(NAME_COLUMN);
-        if (r >= 0) && (l < width) && (l < r) {
-            surface.set_relative_clip(l.max(0), y, r, y);
+        let separator = self.separator_x();
+        let l = NAME_INDENT;
+        let r = separator;
+        if l < r {
+            surface.set_relative_clip(l, y, r, y);
             surface.set_origin(l, y);
             let name_attr = match attr {
                 Some(a) => a,
@@ -636,10 +596,10 @@ impl PropertyGrid {
             };
             surface.write_string(0, 0, &entry.descriptor.name, name_attr, false);
         }
-        let l = self.column_x(VALUE_COLUMN) + VALUE_INDENT;
-        let r = self.separator_x(VALUE_COLUMN);
-        if (r >= 0) && (l < width) && (l < r) {
-            surface.set_relative_clip(l.max(0), y, r, y);
+        let l = separator + 1 + VALUE_INDENT;
+        let r = if self.flags.contains(Flags::ScrollBars) { width - 1 } else { width };
+        if l < r {
+            surface.set_relative_clip(l, y, r - 1, y);
             surface.set_origin(l, y);
             self.paint_value(entry, text, surface, theme, attr);
         }
@@ -654,23 +614,20 @@ impl PropertyGrid {
             _ => theme.lines.normal,
         };
         let sz = self.size();
-        let bottom = sz.height as i32 - 1;
-        for column in [NAME_COLUMN, VALUE_COLUMN] {
-            let x = self.separator_x(column);
-            if (x < 0) || (x >= sz.width as i32) {
-                continue;
-            }
-            let line_attr = if !self.is_enabled() {
-                attr
-            } else if self.selected_separator == Some(column) {
-                theme.lines.pressed_or_selected
-            } else if self.hovered_separator == Some(column) {
-                theme.lines.hovered
-            } else {
-                attr
-            };
-            surface.draw_vertical_line(x, 0, bottom, LineType::Single, line_attr);
+        let x = self.separator_x();
+        if (x < 0) || (x >= sz.width as i32) {
+            return;
         }
+        let line_attr = if !self.is_enabled() {
+            attr
+        } else if self.resize_mode {
+            theme.lines.pressed_or_selected
+        } else if self.hovered_separator {
+            theme.lines.hovered
+        } else {
+            attr
+        };
+        surface.draw_vertical_line(x, 0, sz.height as i32 - 1, LineType::Single, line_attr);
     }
 
     fn paint_rows(&self, surface: &mut Surface, theme: &Theme, groups: bool) {
@@ -755,7 +712,6 @@ impl OnMouseEvent for PropertyGrid {
 
 impl OnResize for PropertyGrid {
     fn on_resize(&mut self, _old_size: Size, _new_size: Size) {
-        self.scroll_to(self.left_scroll);
         self.update_position(self.pos);
     }
 }
