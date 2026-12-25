@@ -126,6 +126,30 @@ fn check_select_item_from_unselected() {
 }
 
 #[test]
+fn check_mouse_wheel_from_unselected() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial state')   
+        Screen.Assert(0xD3338F888B5B6D69)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('First item selected')   
+        Screen.Assert(0x29C9EBFEA839A513)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('Second item selected')   
+        Screen.Assert(0x4A4D0C1E30FE00E4)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:7");
+        let mut c = ComboBox::new(layout!("x:1,y:1,w:30"), combobox::Flags::None);
+        c.add("option 1");
+        c.add("option 2");
+        c.add("option 3");
+        w.add(c);
+        w
+    }).run().unwrap();
+}
+
+#[test]
 fn check_clear_items_when_closed() {
     #[Window(events=CommandBarEvents,commands:A, internal:true)]
     struct MyWin {

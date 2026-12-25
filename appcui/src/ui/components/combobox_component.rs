@@ -585,11 +585,15 @@ where
             MouseEvent::Wheel(direction) => {
                 match direction {
                     MouseWheelDirection::Up => {
-                        if self.current_index > 0 {
+                        if !self.update_position_from_invalid_index() && self.current_index > 0 {
                             self.update_current_index(self.current_index - 1);
                         }
                     }
-                    MouseWheelDirection::Down => self.update_current_index(self.current_index + 1),
+                    MouseWheelDirection::Down => {
+                        if !self.update_position_from_invalid_index() {
+                            self.update_current_index(self.current_index + 1);
+                        }
+                    }
                     _ => {}
                 }
                 EventProcessStatus::Processed
