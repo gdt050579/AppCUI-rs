@@ -123,6 +123,17 @@ When the dropdown list is expanded the following additional keys can be used:
 | `Ctrl`+`Down` | Scroll the view to bottom. If the new view can not show the current selection, move the selection to the next value so that it would be visible                                           |
 | `Escape`      | Collapses the control. If the DropDownList is already colapsed, this key will not be captured (meaning that one of the DropDownList ancestors will be responsable with treating this key) |
 
+## Mouse association
+
+The following mouse wheel actions are processed by a `DropDownList` control:
+
+| Action       | Purpose                                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Wheel Up`   | Selects the previous item. The selection stops at the first item                                                                       |
+| `Wheel Down` | Selects the next item. The selection stops at the last item, or at `None` if the `AllowNoneSelection` flag was set upon initialization |
+
+The wheel works both when the dropdown list is collapsed and when it is expanded. When it is expanded, the list scrolls so that the selected item stays visible. Without the `AllowNoneSelection` flag, a dropdown list can start with no item selected; in this case the first wheel step (up or down) selects the first item, just like the `Up` and `Down` keys. Wheel left / right are ignored, and nothing happens if the dropdown list has no items. The `on_selection_changed` event is raised once for every wheel step that changes the selected item (so it is not raised when the selection is already at either end of the list).
+
 ## Example
 
 The following example creates a Window with a DropDownList from where we can select a symbol: `♥` or `♠`.

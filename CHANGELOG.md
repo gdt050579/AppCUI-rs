@@ -7,8 +7,13 @@ screenshots and the full notes.
 
 ## [Unreleased]
 
+### Fixed
+- **DropDownList / ComboBox**: when no item is selected yet, the first mouse wheel step now selects the first
+  item, like the `Up` and `Down` keys, instead of jumping to the last one. By @JayChauhan2 in #369 (#367)
+
 ### Documentation
 - ComboBox chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @Lazorisnotgood in #371 (#366)
+- DropDownList chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @JayChauhan2 in #369 (#367)
 
 ## [0.5.17] - 2026-12-25
 

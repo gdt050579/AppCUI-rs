@@ -829,3 +829,258 @@ fn check_item_and_item_mut_methods() {
     
     App::new().size(Size::new(80, 18)).debug_script(script).command_bar().window(MyWin::new).run().unwrap();
 }
+
+#[derive(DropDownListType)]
+enum Shape {
+    Circle,
+    Square,
+    Triangle,
+    Pentagon,
+    Hexagon,
+}
+
+fn shape_window(flags: dropdownlist::Flags, index: Option<u32>) -> Window {
+    let mut w = window!("Title,x:0,y:0,w:56,h:7");
+    let mut db = DropDownList::<Shape>::new(layout!("x:1,y:1,w:50"), flags);
+    db.add(Shape::Circle);
+    db.add(Shape::Square);
+    db.add(Shape::Triangle);
+    db.add(Shape::Pentagon);
+    db.add(Shape::Hexagon);
+    if let Some(index) = index {
+        db.set_index(index);
+    }
+    w.add(db);
+    w
+}
+
+#[test]
+fn check_mouse_wheel_collapsed() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Circle)')   
+        Screen.Assert(0xFF40090C1863E31B)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('Square')   
+        Screen.Assert(0x883869C09F3CF734)
+        Mouse.Scroll(10,2,down,2)
+        Screen.Paint('Pentagon')   
+        Screen.Assert(0x9A6E223BF10DB781)
+        Mouse.Scroll(10,2,up,1)
+        Screen.Paint('Triangle')   
+        Screen.Assert(0xD078923AD0F8CA3B)
+        Mouse.Scroll(10,2,left,1)
+        Mouse.Scroll(10,2,right,1)
+        Screen.Paint('Triangle (left and right are ignored)')   
+        Screen.Assert(0xD078923AD0F8CA3B)
+    ";
+    App::new()
+        .size(Size::new(60, 12))
+        .debug_script(script)
+        .window(|| shape_window(dropdownlist::Flags::None, Some(0)))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_limits() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Triangle)')   
+        Screen.Assert(0xD078923AD0F8CA3B)
+        Mouse.Scroll(10,2,up,10)
+        Screen.Paint('Circle (first item)')   
+        Screen.Assert(0xFF40090C1863E31B)
+        Mouse.Scroll(10,2,up,1)
+        Screen.Paint('Circle (nothing changes)')   
+        Screen.Assert(0xFF40090C1863E31B)
+        Mouse.Scroll(10,2,down,10)
+        Screen.Paint('Hexagon (last item)')   
+        Screen.Assert(0x408CA2D43FA18AA3)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('Hexagon (nothing changes)')   
+        Screen.Assert(0x408CA2D43FA18AA3)
+    ";
+    App::new()
+        .size(Size::new(60, 12))
+        .debug_script(script)
+        .window(|| shape_window(dropdownlist::Flags::None, Some(2)))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_limits_with_none() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Triangle)')   
+        Screen.Assert(0xD078923AD0F8CA3B)
+        Mouse.Scroll(10,2,down,10)
+        Screen.Paint('None (after the last item)')   
+        Screen.Assert(0xC716BFA675C55B4B)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('None (nothing changes)')   
+        Screen.Assert(0xC716BFA675C55B4B)
+        Mouse.Scroll(10,2,up,1)
+        Screen.Paint('Hexagon')   
+        Screen.Assert(0x408CA2D43FA18AA3)
+        Mouse.Scroll(10,2,up,10)
+        Screen.Paint('Circle (first item)')   
+        Screen.Assert(0xFF40090C1863E31B)
+    ";
+    App::new()
+        .size(Size::new(60, 12))
+        .debug_script(script)
+        .window(|| shape_window(dropdownlist::Flags::AllowNoneSelection, Some(2)))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_expanded() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Circle)')   
+        Screen.Assert(0xD7F7E1F48598FE6B)
+        Mouse.Click(30,2,left)
+        Screen.Paint('Expanded ([Circle],Square,Triangle)')   
+        Screen.Assert(0x2048D3ED7289C860)
+        Mouse.Scroll(10,4,down,2)
+        Screen.Paint('Circle,Square,[Triangle]')   
+        Screen.Assert(0x466F308821C35E80)
+        Mouse.Scroll(10,4,down,1)
+        Screen.Paint('List scrolls: Square,Triangle,[Pentagon]')   
+        Screen.Assert(0xBF43671C9777DD5C)
+        Mouse.Scroll(10,4,down,10)
+        Screen.Paint('Triangle,Pentagon,[Hexagon]')   
+        Screen.Assert(0x1E8799EFB5928149)
+        Mouse.Scroll(10,4,up,3)
+        Screen.Paint('List scrolls: [Square],Triangle,Pentagon')   
+        Screen.Assert(0x1C01DBB0DD1BA5D9)
+    ";
+    App::new()
+        .size(Size::new(60, 10))
+        .debug_script(script)
+        .window(|| shape_window(dropdownlist::Flags::None, Some(0)))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_empty() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (empty)')   
+        Screen.Assert(0x2A53E5A0DF2E4049)
+        Mouse.Scroll(10,2,down,3)
+        Mouse.Scroll(10,2,up,3)
+        Screen.Paint('Empty (nothing changes)')   
+        Screen.Assert(0x2A53E5A0DF2E4049)
+    ";
+    App::new()
+        .size(Size::new(60, 12))
+        .debug_script(script)
+        .window(|| {
+            let mut w = window!("Title,x:0,y:0,w:56,h:7");
+            w.add(DropDownList::<Shape>::new(layout!("x:1,y:1,w:50"), dropdownlist::Flags::None));
+            w
+        })
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_down_without_selection() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (no selection)')   
+        Screen.Assert(0x2A53E5A0DF2E4049)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('Circle (first item, same as the Down key)')   
+        Screen.Assert(0xFF40090C1863E31B)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('Square')   
+        Screen.Assert(0x883869C09F3CF734)
+    ";
+    App::new()
+        .size(Size::new(60, 12))
+        .debug_script(script)
+        .window(|| shape_window(dropdownlist::Flags::None, None))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_up_without_selection() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (no selection)')   
+        Screen.Assert(0x2A53E5A0DF2E4049)
+        Mouse.Scroll(10,2,up,1)
+        Screen.Paint('Circle (first item, same as the Up key)')   
+        Screen.Assert(0xFF40090C1863E31B)
+    ";
+    App::new()
+        .size(Size::new(60, 12))
+        .debug_script(script)
+        .window(|| shape_window(dropdownlist::Flags::None, None))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_events() {
+    #[Window(events=DropDownListEvents<Shape>,internal: true)]
+    struct MyWindow {
+        events: u32,
+    }
+    impl MyWindow {
+        fn new() -> Self {
+            let mut w = Self {
+                base: window!("Title,x:0,y:0,w:56,h:7"),
+                events: 0,
+            };
+            let mut db = DropDownList::<Shape>::new(layout!("x:1,y:1,w:50"), dropdownlist::Flags::None);
+            db.add(Shape::Circle);
+            db.add(Shape::Square);
+            db.add(Shape::Triangle);
+            db.add(Shape::Pentagon);
+            db.add(Shape::Hexagon);
+            db.set_index(0);
+            w.add(db);
+            w
+        }
+    }
+    impl DropDownListEvents<Shape> for MyWindow {
+        fn on_selection_changed(&mut self, handle: Handle<DropDownList<Shape>>) -> EventProcessStatus {
+            self.events += 1;
+            let name = self
+                .control(handle)
+                .and_then(|p| p.selected_item())
+                .map(|p| p.name())
+                .unwrap_or("Invalid")
+                .to_string();
+            let title = format!("{name}, events: {}", self.events);
+            self.set_title(&title);
+            EventProcessStatus::Processed
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (title: Title)')   
+        Screen.Assert(0xFF40090C1863E31B)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('Title: Square, events: 1')   
+        Screen.Assert(0x251AED15C5B67A49)
+        Mouse.Scroll(10,2,down,2)
+        Screen.Paint('Title: Pentagon, events: 3')   
+        Screen.Assert(0x4030668D9422F1F)
+        Mouse.Scroll(10,2,down,5)
+        Screen.Paint('Title: Hexagon, events: 4 (no event once the last item is reached)')   
+        Screen.Assert(0x9C3D11CEABC31AF7)
+        Mouse.Scroll(10,2,up,1)
+        Screen.Paint('Title: Pentagon, events: 5')   
+        Screen.Assert(0xA8DA743621AB76A9)
+    ";
+    App::new().size(Size::new(60, 12)).debug_script(script).window(MyWindow::new).run().unwrap();
+}
