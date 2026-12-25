@@ -45,6 +45,7 @@
 //! - [`ListBox`]: Simple list of selectable items
 //! - [`ListView`]: Multi-column list with headers
 //! - [`PathFinder`]: File system navigation control
+//! - [`PropertyGrid`]: Grouped list of an object's properties that the user can edit
 //!
 //! # Menus and Commands
 //!
@@ -140,6 +141,7 @@ pub mod chartlegend;
 pub mod heatmap;
 pub mod vstackedbarchart;
 pub mod hstackedbarchart;
+pub mod propertygrid;
 
 // re-export
 pub use common::ControlBase;
@@ -207,3 +209,4 @@ pub use chartlegend::ChartLegend;
 pub use heatmap::HeatMap;
 pub use vstackedbarchart::VStackedBarChart;
 pub use hstackedbarchart::HStackedBarChart;
+pub use propertygrid::PropertyGrid;

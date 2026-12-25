@@ -71,6 +71,7 @@ pub use super::ui::password::events::PasswordEvents;
 pub use super::ui::pathfinder;
 pub use super::ui::pathfinder::events::PathFinderEvents;
 pub use super::ui::progressbar;
+pub use super::ui::propertygrid;
 pub use super::ui::radiobox;
 pub use super::ui::radiobox::events::RadioBoxEvents;
 pub use super::ui::selector;
