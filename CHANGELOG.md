@@ -7,6 +7,10 @@ screenshots and the full notes.
 
 ## [Unreleased]
 
+### Added
+- **DatePicker**: the mouse wheel changes the date by one day (or moves the highlighted date by one week
+  while the calendar is open), like the `Up` and `Down` keys. By @JayChauhan2 in #372 (#364)
+
 ### Fixed
 - **DropDownList / ComboBox**: when no item is selected yet, the first mouse wheel step now selects the first
   item, like the `Up` and `Down` keys, instead of jumping to the last one. By @JayChauhan2 in #369 (#367)

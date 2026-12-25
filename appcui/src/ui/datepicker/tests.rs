@@ -523,3 +523,198 @@ fn check_expanded_keys(){
         w
     }).run().unwrap();
 }
+
+#[test]
+fn check_mouse_wheel() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('2024, Jun, 13')
+        Screen.Assert(0xA55E04B77573D30)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('2024, Jun, 14')
+        Screen.Assert(0x81E64515AD11CAB3)
+        Mouse.Scroll(8,2,up,3)
+        Screen.Paint('2024, Jun, 17')
+        Screen.Assert(0x8EE85D5A5EA45594)
+        Mouse.Scroll(8,2,down,1)
+        Screen.Paint('2024, Jun, 16')
+        Screen.Assert(0xBD4EED9C164D79E5)
+    ";
+    App::new().size(Size::new(40, 16)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:5");
+        w.add(DatePicker::new("2024-06-13", layout!("x:1,y:1,w:19")));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_month_boundary() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('2024, Jan, 31')
+        Screen.Assert(0xD9CAB347EFBD4EB8)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('2024, Feb, 01')
+        Screen.Assert(0x5170C3A0635C211F)
+        Mouse.Scroll(8,2,down,1)
+        Screen.Paint('2024, Jan, 31')
+        Screen.Assert(0xD9CAB347EFBD4EB8)
+        Mouse.Scroll(8,2,up,29)
+        Screen.Paint('2024, Feb, 29 (leap year)')
+        Screen.Assert(0x765D51CE0BC9F09D)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('2024, Mar, 01')
+        Screen.Assert(0x7E8D87A8614C2A44)
+    ";
+    App::new().size(Size::new(40, 16)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:5");
+        w.add(DatePicker::new("2024-01-31", layout!("x:1,y:1,w:19")));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_year_boundary() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('2024, Dec, 31')
+        Screen.Assert(0xE02700A9ADAB087B)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('2025, Jan, 01')
+        Screen.Assert(0xDF9C6D268FEE9192)
+        Mouse.Scroll(8,2,down,1)
+        Screen.Paint('2024, Dec, 31')
+        Screen.Assert(0xE02700A9ADAB087B)
+    ";
+    App::new().size(Size::new(40, 16)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:5");
+        w.add(DatePicker::new("2024-12-31", layout!("x:1,y:1,w:19")));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_expanded() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Enter)
+        Screen.Paint('expanded, Jun 13 highlighted')
+        Screen.Assert(0x6547B143C6B4D1E)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('Jun 6 highlighted, Jun 13 still selected')
+        Screen.Assert(0x593C8F38A058B75E)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('May 30 highlighted (May is shown)')
+        Screen.Assert(0xFF7A60BE03691FD0)
+        Mouse.Scroll(8,2,down,1)
+        Screen.Paint('Jun 6 highlighted')
+        Screen.Assert(0x593C8F38A058B75E)
+        Mouse.Scroll(8,2,down,3)
+        Screen.Paint('Jun 27 highlighted')
+        Screen.Assert(0xB37DEAD7111BFB4E)
+        Keyboard.Press(Enter)
+        Screen.Paint('collapsed, 2024, Jun, 27')
+        Screen.Assert(0xB336591914C207AF)
+    ";
+    App::new().size(Size::new(40, 16)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:5");
+        w.add(DatePicker::new("2024-06-13", layout!("x:1,y:1,w:19")));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_horizontal_ignored() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(8,2)
+        Screen.Paint('collapsed, 2024, Jun, 13')
+        Screen.Assert(0xA55E04B77573D30)
+        Mouse.Scroll(8,2,left,1)
+        Mouse.Scroll(8,2,right,1)
+        Screen.Paint('nothing changes')
+        Screen.Assert(0xA55E04B77573D30)
+        Keyboard.Press(Enter)
+        Screen.Paint('expanded, Jun 13 highlighted')
+        Screen.Assert(0x6547B143C6B4D1E)
+        Mouse.Scroll(8,2,left,1)
+        Mouse.Scroll(8,2,right,1)
+        Screen.Paint('nothing changes')
+        Screen.Assert(0x6547B143C6B4D1E)
+    ";
+    App::new().size(Size::new(40, 16)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:5");
+        w.add(DatePicker::new("2024-06-13", layout!("x:1,y:1,w:19")));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_events() {
+    #[Window(events = DatePickerEvents, internal = true)]
+    struct MyWindow {
+        events: u32,
+    }
+    impl MyWindow {
+        fn new() -> Self {
+            let mut w = Self {
+                base: window!("Title,x:0,y:0,w:40,h:5"),
+                events: 0,
+            };
+            w.add(DatePicker::new("2024-06-13", layout!("x:1,y:1,w:19")));
+            w
+        }
+    }
+    impl DatePickerEvents for MyWindow {
+        fn on_date_changed(&mut self, _handle: Handle<DatePicker>, date: chrono::prelude::NaiveDate) -> EventProcessStatus {
+            self.events += 1;
+            let title = format!("{date}, events: {}", self.events);
+            self.set_title(&title);
+            EventProcessStatus::Processed
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (title: Title)')
+        Screen.Assert(0xA55E04B77573D30)
+        Mouse.Scroll(8,2,up,1)
+        Screen.Paint('title: 2024-06-14, events: 1')
+        Screen.Assert(0x6C9D35E1C370057C)
+        Mouse.Scroll(8,2,up,3)
+        Screen.Paint('title: 2024-06-17, events: 4')
+        Screen.Assert(0xCF984504C081FEFD)
+        Mouse.Scroll(8,2,down,1)
+        Screen.Paint('title: 2024-06-16, events: 5')
+        Screen.Assert(0x5D6B3160AECFC200)
+        Keyboard.Press(Enter)
+        Mouse.Scroll(8,2,down,2)
+        Screen.Paint('expanded, Jun 30 highlighted, title: 2024-06-16, events: 5')
+        Screen.Assert(0x99D2967256220D96)
+        Keyboard.Press(Enter)
+        Screen.Paint('title: 2024-06-30, events: 6')
+        Screen.Assert(0xA71D67EF9A28682B)
+    ";
+    App::new().size(Size::new(40, 16)).debug_script(script).window(MyWindow::new).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_tooltip() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Up)
+        Mouse.Move(5,2)
+        Screen.Paint('14.06.24, tooltip: 2024, Jun, 14')
+        Screen.Assert(0x2D3D15F676E40884)
+        Mouse.Scroll(5,2,up,2)
+        Screen.Paint('16.06.24, tooltip: 2024, Jun, 16')
+        Screen.Assert(0xC527C87B83268CC4)
+        Mouse.Scroll(5,2,down,1)
+        Screen.Paint('15.06.24, tooltip: 2024, Jun, 15')
+        Screen.Assert(0x80615739A5A1F8AC)
+    ";
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:40,h:5");
+        w.add(DatePicker::new("2024-06-13", layout!("x:1,y:1,w:14")));
+        w
+    }).run().unwrap();
+}
