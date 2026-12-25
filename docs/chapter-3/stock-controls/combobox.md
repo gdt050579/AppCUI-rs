@@ -92,6 +92,17 @@ When the combobox is expanded the following additional keys can be used:
 | `Ctrl`+`Down` | Scroll the view to bottom. If the new view can not show the current selection, move the selection to the next value so that it would be visible                                   |
 | `Escape`      | Collapses the control. If the ComboBox is already colapsed, this key will not be captured (meaning that one of the ComboBox ancestors will be responsable with treating this key) |
 
+## Mouse association
+
+| Mouse | Purpose |
+| --- | --- |
+| `Wheel Up` | Select the previous item, stopping at the first item. |
+| `Wheel Down` | Select the next item, stopping at the last item. |
+
+The wheel works with the ComboBox collapsed or expanded. When expanded, the
+list scrolls to keep the selected item visible. A changed selection raises
+`ComboBoxEvents::on_selection_changed`. Horizontal wheel movement is ignored.
+
 ## Example
 
 The following example creates a Window with a ComboBox that was populated with various animals and their speed. Selecting one animal from the list changes the title of the window to the name of that animal.
