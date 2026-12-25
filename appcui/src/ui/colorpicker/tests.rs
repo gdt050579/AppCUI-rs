@@ -354,3 +354,94 @@ fn check_colorpicker_tooltip() {
         w
     }).run().unwrap();
 }
+
+#[test]
+fn check_mouse_wheel() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial: Red')
+        Screen.Assert(0x3B43EFC5FB5B524F)
+        Mouse.Scroll(6,3,down,1)
+        Screen.Paint('down 1: Pink')
+        Screen.Assert(0x4B29807BA722B2CD)
+        Mouse.Scroll(6,3,down,3)
+        Screen.Paint('down 3: Transparent')
+        Screen.Assert(0x98BA0580387C2773)
+        Mouse.Scroll(6,3,up,1)
+        Screen.Paint('up 1: White')
+        Screen.Assert(0x3C07F15FBB2C8C64)
+    ";
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:30,h:6,x:1,y:1,");
+        w.add(colorpicker!("Red,x:1,y:1,w:15"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_limits() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial: Black, the first color')
+        Screen.Assert(0xCE51B396527CD503)
+        Mouse.Scroll(6,3,up,5)
+        Screen.Paint('still Black')
+        Screen.Assert(0xCE51B396527CD503)
+        Mouse.Scroll(6,3,down,40)
+        Screen.Paint('Transparent, the last color')
+        Screen.Assert(0x98BA0580387C2773)
+        Mouse.Scroll(6,3,down,5)
+        Screen.Paint('still Transparent')
+        Screen.Assert(0x98BA0580387C2773)
+    ";
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:30,h:6,x:1,y:1,");
+        w.add(colorpicker!("Black,x:1,y:1,w:15"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_expanded() {
+    let script = "
+        { screen.visible = false }
+        Keyboard.Press(Enter)
+        Screen.Paint('expanded: Red')
+        Screen.Assert(0x748CEF9D91F4EA36)
+        Mouse.Scroll(6,3,down,1)
+        Screen.Paint('down 1: Black, one row down')
+        Screen.Assert(0x5087EFF19B3B0FCA)
+        Mouse.Scroll(6,3,down,1)
+        Screen.Paint('down 1: DarkRed, one row down again')
+        Screen.Assert(0x98541E9EEF19AF66)
+        Mouse.Scroll(6,3,up,1)
+        Screen.Paint('up 1: Black, one row up')
+        Screen.Assert(0x5087EFF19B3B0FCA)
+        Mouse.Scroll(6,3,up,3)
+        Screen.Paint('up 3: DarkRed, following the grid logic')
+        Screen.Assert(0x98541E9EEF19AF66)
+    ";
+    App::new().size(Size::new(40, 12)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:30,h:10,x:1,y:1,");
+        w.add(colorpicker!("Red,x:1,y:1,w:20"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_horizontal_ignored() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial: Red')
+        Screen.Assert(0x3B43EFC5FB5B524F)
+        Mouse.Scroll(6,3,left,1)
+        Mouse.Scroll(6,3,right,1)
+        Screen.Paint('still Red')
+        Screen.Assert(0x3B43EFC5FB5B524F)
+    ";
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:30,h:6,x:1,y:1,");
+        w.add(colorpicker!("Red,x:1,y:1,w:15"));
+        w
+    }).run().unwrap();
+}

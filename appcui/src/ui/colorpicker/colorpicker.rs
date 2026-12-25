@@ -338,6 +338,24 @@ impl OnMouseEvent for ColorPicker {
                 self.on_default_action();
                 EventProcessStatus::Processed
             }
+            MouseEvent::Wheel(direction) => {
+                let expanded = self.is_expanded();
+                let previous = self.color;
+                match direction {
+                    MouseWheelDirection::Up => {
+                        self.next_color(expanded, if expanded { -COLOR_MATRIX_WIDTH } else { -1 });
+                    }
+                    MouseWheelDirection::Down => {
+                        self.next_color(expanded, if expanded { COLOR_MATRIX_WIDTH } else { 1 });
+                    }
+                    _ => return EventProcessStatus::Ignored,
+                }
+                if self.color != previous {
+                    EventProcessStatus::Processed
+                } else {
+                    EventProcessStatus::Ignored
+                }
+            }
             _ => EventProcessStatus::Ignored,
         }
     }
