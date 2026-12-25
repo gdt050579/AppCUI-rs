@@ -616,6 +616,155 @@ fn check_mouse_wheel() {
 }
 
 #[test]
+fn check_mouse_wheel_collapsed() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Mazda)')   
+        Screen.Assert(0xD93C83FFFEE3151A)
+        Mouse.Scroll(16,1,down,1)
+        Screen.Paint('Mercedes')   
+        Screen.Assert(0xA4B0411487C866F9)
+        Mouse.Scroll(16,1,down,2)
+        Screen.Paint('Ferrari')   
+        Screen.Assert(0xF2AE1F2EED597952)
+        Mouse.Scroll(16,1,up,1)
+        Screen.Paint('Ford')   
+        Screen.Assert(0x4270F3B4F8E591D4)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:36,h:7");
+        w.add(selector!("Cars,value:Mazda,x:1,y:0,w:30"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_collapsed_limits() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Toyota)')   
+        Screen.Assert(0x412BB7B9C2C736F1)
+        Mouse.Scroll(16,1,up,10)
+        Screen.Paint('Dacia (first value)')   
+        Screen.Assert(0x926E77CD0119EF51)
+        Mouse.Scroll(16,1,up,1)
+        Screen.Paint('Dacia (nothing changes)')   
+        Screen.Assert(0x926E77CD0119EF51)
+        Mouse.Scroll(16,1,down,20)
+        Screen.Paint('Renault (last value)')   
+        Screen.Assert(0x8B6FFFC2B832B8E6)
+        Mouse.Scroll(16,1,down,1)
+        Screen.Paint('Renault (nothing changes)')   
+        Screen.Assert(0x8B6FFFC2B832B8E6)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:36,h:7");
+        w.add(selector!("Cars,value:Toyota,x:1,y:0,w:30"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_collapsed_limits_with_none() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (Skoda)')   
+        Screen.Assert(0xD46BF7EA6F08B293)
+        Mouse.Scroll(16,1,down,10)
+        Screen.Paint('None (after the last value)')   
+        Screen.Assert(0x319FB9F5360C9411)
+        Mouse.Scroll(16,1,down,1)
+        Screen.Paint('None (nothing changes)')   
+        Screen.Assert(0x319FB9F5360C9411)
+        Mouse.Scroll(16,1,up,1)
+        Screen.Paint('Renault')   
+        Screen.Assert(0x8B6FFFC2B832B8E6)
+        Mouse.Scroll(16,1,up,20)
+        Screen.Paint('Dacia (first value)')   
+        Screen.Assert(0x926E77CD0119EF51)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:36,h:7");
+        w.add(selector!("Cars,value:Skoda,x:1,y:0,w:30,flags:AllowNoneVariant"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_horizontal_ignored() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(16,1)
+        Screen.Paint('Initial state (Mazda, hovered)')   
+        Screen.Assert(0x65AE7317CC5C489C)
+        Mouse.Scroll(16,1,left,1)
+        Screen.Paint('Mazda (nothing changes)')   
+        Screen.Assert(0x65AE7317CC5C489C)
+        Mouse.Scroll(16,1,right,1)
+        Screen.Paint('Mazda (still nothing changes)')   
+        Screen.Assert(0x65AE7317CC5C489C)
+        Mouse.Click(16,1,left)
+        Mouse.Move(16,4)
+        Screen.Paint('Expanded (Dacia,Toyota,BMW,[Mazda]), hovered over Toyota')   
+        Screen.Assert(0xF30212F7D978771D)
+        Mouse.Scroll(16,4,left,1)
+        Mouse.Scroll(16,4,right,1)
+        Screen.Paint('Expanded (nothing changes)')   
+        Screen.Assert(0xF30212F7D978771D)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(|| {
+        let mut w = window!("Title,x:0,y:0,w:36,h:7");
+        w.add(selector!("Cars,value:Mazda,x:1,y:0,w:30"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_events() {
+    #[Window(events = SelectorEvents<Cars>,internal: true)]
+    struct MyWin {
+        events: u32,
+    }
+    impl MyWin {
+        fn new() -> Self {
+            let mut w = Self {
+                base: window!("x:1,y:1,w:30,h:8,caption:Win"),
+                events: 0,
+            };
+            w.add(selector!("enum:Cars,value:Lamborghini,x:1,y:3,w:20,flags:AllowNoneVariant"));
+            w
+        }
+    }
+    impl SelectorEvents<Cars> for MyWin {
+        fn on_selection_changed(&mut self, _: Handle<Selector<Cars>>, value: Option<Cars>) -> EventProcessStatus {
+            self.events += 1;
+            let name = value.map(|v| v.name()).unwrap_or("None");
+            let title = format!("{name}, events: {}", self.events);
+            self.set_title(&title);
+            EventProcessStatus::Processed
+        }
+    }
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial state (title: Win)')   
+        Screen.Assert(0x50B824B24B390353)
+        Mouse.Scroll(10,5,down,1)
+        Screen.Paint('Title: Skoda, events: 1')   
+        Screen.Assert(0xEFE49BCFBFE5D712)
+        Mouse.Scroll(10,5,down,2)
+        Screen.Paint('Title: None, events: 3')   
+        Screen.Assert(0xF1EFF195CF643ED3)
+        Mouse.Scroll(10,5,down,3)
+        Screen.Paint('Title: None, events: 3 (no event once None is reached)')   
+        Screen.Assert(0xF1EFF195CF643ED3)
+        Mouse.Scroll(10,5,up,1)
+        Screen.Paint('Title: Renault, events: 4')   
+        Screen.Assert(0x3892F68B95E402EF)
+    ";
+    App::new().size(Size::new(40, 10)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
 fn check_description_on_hover() {
     let script = "
         { screen.visible = false }

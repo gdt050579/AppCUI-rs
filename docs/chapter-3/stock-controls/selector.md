@@ -92,6 +92,17 @@ When the selector is expanded the following additional keys can be used:
 | `Ctrl`+`Down` | Scroll the view to bottom. If the new view can not show the current selection, move the selection to the next value so that it would be visible                                   |
 | `Escape`      | Collapses the control. If the Selector is already colapsed, this key will not be captured (meaning that one of the Selector ancestors will be responsable with treating this key) |
 
+## Mouse association
+
+The following mouse wheel actions are processed by a `Selector` control:
+
+| Action       | Purpose                                                                                                                                |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Wheel Up`   | Selects the previous value. The selection stops at the first value                                                                     |
+| `Wheel Down` | Selects the next value. The selection stops at the last value, or at `None` if the `AllowNoneVariant` flag was set upon initialization |
+
+The wheel works both when the selector is collapsed and when it is expanded. When it is expanded, the list scrolls so that the selected value stays visible. Wheel left / right are ignored. The `SelectorEvents::on_selection_changed(...)` event is raised once for every wheel step that changes the value (so it is not raised when the selection is already at either end of the list).
+
 ## Example
 
 The following example creates a Window with a Selector that can chose between 4 animals: a cat, a dog, a horse and a mouse. When an animal is being selected the title of the window changes to reflect this.
