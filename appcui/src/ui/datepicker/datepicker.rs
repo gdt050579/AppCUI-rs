@@ -126,6 +126,31 @@ impl DatePicker {
         }
     }
 
+    fn move_up_or_down(&mut self, up: bool) -> bool {
+        if self.is_expanded() {
+            let date = if up {
+                self.virtual_date.checked_sub_days(Days::new(7))
+            } else {
+                self.virtual_date.checked_add_days(Days::new(7))
+            };
+            if let Some(date) = date {
+                self.virtual_date = date;
+                return true;
+            }
+        } else {
+            let date = if up {
+                self.selected_date.checked_add_days(Days::new(1))
+            } else {
+                self.selected_date.checked_sub_days(Days::new(1))
+            };
+            if let Some(date) = date {
+                self.update_date(date);
+                return true;
+            }
+        }
+        false
+    }
+
     fn jump_to_month(date: NaiveDate, target_month: u32) -> NaiveDate {
         let year = date.year();
         let day = date.day();
@@ -216,6 +241,12 @@ impl DatePicker {
             wdth
         } else {
             self.date_string.len() as u32
+        }
+    }
+
+    fn show_date_tooltip(&self) {
+        if !self.is_expanded() && (self.date_string.len() as i32) > (self.get_printed_chars() as i32) {
+            self.show_tooltip(self.date_string.as_str())
         }
     }
 
@@ -478,9 +509,7 @@ impl OnMouseEvent for DatePicker {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
         match event {
             MouseEvent::Enter => {
-                if !self.is_expanded() && (self.date_string.len() as i32) > (self.get_printed_chars() as i32) {
-                    self.show_tooltip(self.date_string.as_str())
-                }
+                self.show_date_tooltip();
                 EventProcessStatus::Processed
             }
 
@@ -529,6 +558,19 @@ impl OnMouseEvent for DatePicker {
                 }
                 self.on_default_action();
                 EventProcessStatus::Processed
+            }
+            MouseEvent::Wheel(direction) => {
+                let changed = match direction {
+                    MouseWheelDirection::Up => self.move_up_or_down(true),
+                    MouseWheelDirection::Down => self.move_up_or_down(false),
+                    _ => false,
+                };
+                if changed {
+                    self.show_date_tooltip();
+                    EventProcessStatus::Processed
+                } else {
+                    EventProcessStatus::Ignored
+                }
             }
             _ => EventProcessStatus::Ignored,
         }
@@ -619,12 +661,12 @@ impl OnKeyPressed for DatePicker {
                     return EventProcessStatus::Ignored;
                 }
                 key!("Up") => {
-                    self.update_date(self.selected_date + Days::new(1));
+                    self.move_up_or_down(true);
                     return EventProcessStatus::Processed;
                 }
 
                 key!("Down") => {
-                    self.update_date(self.selected_date - Days::new(1));
+                    self.move_up_or_down(false);
                     return EventProcessStatus::Processed;
                 }
 
@@ -673,12 +715,12 @@ impl OnKeyPressed for DatePicker {
                 }
 
                 key!("Up") => {
-                    self.virtual_date = self.virtual_date - Days::new(7);
+                    self.move_up_or_down(true);
                     return EventProcessStatus::Processed;
                 }
 
                 key!("Down") => {
-                    self.virtual_date = self.virtual_date + Days::new(7);
+                    self.move_up_or_down(false);
                     return EventProcessStatus::Processed;
                 }
 

@@ -76,6 +76,17 @@ On both calendar types:
 | Letter (ex. `D`)       | Changes the date's month to the next month starting with that letter.                                                                                          |
 | Shift+Letter (ex. `D`) | Changes the date's month to the previous month starting with that letter. (Working for letters for which there are multiple months starting with it (ex. `A`)) |
 
+## Mouse association
+
+The following mouse wheel actions are processed by a `DatePicker` control (they work the same way as the `Up` and `Down` keys):
+
+| Action       | Unexpanded calendar                   | Expanded calendar                                     |
+| ------------ | ------------------------------------- | ----------------------------------------------------- |
+| `Wheel Up`   | Changes the date to the next day.     | Moves the highlighted date one week back (7 days).    |
+| `Wheel Down` | Changes the date to the previous day. | Moves the highlighted date one week forward (7 days). |
+
+Each wheel step moves the date once, and month and year boundaries are crossed (for example, `Wheel Up` on `2024-01-31` gives `2024-02-01`). On the unexpanded calendar, `DatePickerEvents::on_date_changed(...)` is raised once for every wheel step. On the expanded calendar, the wheel only moves the highlighted date: the date is saved (and the event is raised) when `Enter` is pressed or a day is clicked, just like with the keys. Wheel left / right are ignored.
+
 ## Example
 
 The following example creates a Window with a DatePicker. The window implements the `DatePickerEvents` to intercept DatePicker events.
