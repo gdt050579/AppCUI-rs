@@ -14,6 +14,7 @@ screenshots and the full notes.
 ### Documentation
 - ComboBox chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @Lazorisnotgood in #371 (#366)
 - DropDownList chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @JayChauhan2 in #369 (#367)
+- Selector chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it when the list is closed. By @JayChauhan2 in #370 (#368)
 
 ## [0.5.17] - 2026-12-25
 
