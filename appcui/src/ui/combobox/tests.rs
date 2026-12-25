@@ -653,3 +653,88 @@ fn check_selected_item_and_index() {
     
     App::new().size(Size::new(80, 12)).debug_script(script).command_bar().window(MyWin::new).run().unwrap();
 }
+
+fn run_mouse_wheel_script(script: &str, empty: bool) {
+    App::new().size(Size::new(40, 10)).debug_script(script).window(move || {
+        let mut w = window!("Title,x:0,y:0,w:40,h:7");
+        let mut c = ComboBox::new(layout!("x:1,y:1,w:30"), combobox::Flags::None);
+        if !empty {
+            for item in ["First", "Second", "Third", "Fourth", "Fifth"] {
+                c.add(item);
+            }
+            c.set_index(0);
+        }
+        w.add(c);
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_collapsed() {
+    run_mouse_wheel_script("
+        { screen.visible = false }
+        Screen.Paint('initial')
+        Screen.Assert(0x2577A5ECB65BA01B)
+        Mouse.Scroll(10,2,down,1)
+        Screen.Paint('second')
+        Screen.Assert(0x4FD4FB381823A425)
+        Mouse.Scroll(10,2,down,2)
+        Screen.Paint('fourth')
+        Screen.Assert(0xE0B8D8ED3BF77FA7)
+        Mouse.Scroll(10,2,up,1)
+        Screen.Paint('third')
+        Screen.Assert(0xEB710AB62AB5A0F6)
+    ", false);
+}
+
+#[test]
+fn check_mouse_wheel_limits() {
+    run_mouse_wheel_script("
+        { screen.visible = false }
+        Screen.Paint('initial')
+        Screen.Assert(0x2577A5ECB65BA01B)
+        Mouse.Scroll(10,2,up,10)
+        Screen.Paint('first')
+        Screen.Assert(0x2577A5ECB65BA01B)
+        Mouse.Scroll(10,2,down,10)
+        Screen.Paint('last')
+        Screen.Assert(0x630A455E90E02E68)
+        Mouse.Scroll(10,2,down,10)
+        Screen.Paint('still last')
+        Screen.Assert(0x630A455E90E02E68)
+    ", false);
+}
+
+#[test]
+fn check_mouse_wheel_expanded() {
+    run_mouse_wheel_script("
+        { screen.visible = false }
+        Mouse.Click(10,2,left)
+        Screen.Paint('expanded')
+        Screen.Assert(0x5C05EAF0B3D4E05C)
+        Mouse.Scroll(10,3,down,4)
+        Screen.Paint('scrolled')
+        Screen.Assert(0x793429B46FEA6B9E)
+        Mouse.Scroll(10,3,up,2)
+        Screen.Paint('scrolled back')
+        Screen.Assert(0x4BDD6081A8F0AA94)
+    ", false);
+}
+
+#[test]
+fn check_mouse_wheel_empty() {
+    run_mouse_wheel_script("
+        { screen.visible = false }
+        Screen.Paint('empty')
+        Screen.Assert(0xD3338F888B5B6D69)
+        Mouse.Scroll(10,2,down,3)
+        Screen.Paint('still empty')
+        Screen.Assert(0xD3338F888B5B6D69)
+        Mouse.Click(10,2,left)
+        Screen.Paint('expanded empty')
+        Screen.Assert(0xB34B803556F629E9)
+        Mouse.Scroll(10,3,up,3)
+        Screen.Paint('still expanded empty')
+        Screen.Assert(0xB34B803556F629E9)
+    ", true);
+}

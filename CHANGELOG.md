@@ -7,6 +7,9 @@ screenshots and the full notes.
 
 ## [Unreleased]
 
+### Documentation
+- ComboBox chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @Lazorisnotgood in #371 (#366)
+
 ## [0.5.17] - 2026-12-25
 
 ### Added
