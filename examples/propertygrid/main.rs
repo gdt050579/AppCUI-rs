@@ -135,5 +135,5 @@ impl MyWindow {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    App::main_window(MyWindow::new).title("Property grid").size(Size::new(60, 20)).run()
+    App::main_window(MyWindow::new).title("Property grid").run()
 }

@@ -32,6 +32,7 @@ pub enum PropertyKind {
     Key,
     Size,
     Point,
+    Rectangle,
     Enum(&'static [&'static str]),
     Flags(&'static [&'static str]),
     Custom,
