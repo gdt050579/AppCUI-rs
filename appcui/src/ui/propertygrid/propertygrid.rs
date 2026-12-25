@@ -609,11 +609,7 @@ impl PropertyGrid {
                 x = 2;
             }
             Value::Color(c) => {
-                let symbol = match attr {
-                    Some(a) => Character::with_attributes(SpecialChar::Block100, a),
-                    None => Character::new(SpecialChar::Block100, *c, Color::Transparent, CharFlags::None),
-                };
-                surface.write_char(0, 0, symbol);
+                surface.write_char(0, 0, Character::new(SpecialChar::BlockCentered, *c, Color::Transparent, CharFlags::None));
                 x = 2;
             }
             _ => {}
