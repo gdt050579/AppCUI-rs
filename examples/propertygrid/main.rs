@@ -116,15 +116,15 @@ impl Properties for AnimationMetadata {
     }
 }
 
-#[MainWindow]
-struct MyWindow {
+#[Window()]
+struct PropertiesWindow {
     animation_metadata: AnimationMetadata,
 }
 
-impl MyWindow {
+impl PropertiesWindow {
     fn new() -> Self {
         let mut w = Self {
-            base: MainWindow::new(),
+            base: Window::new("Properties", layout!("a:c,w:50,h:20"), window::Flags::Sizeable),
             animation_metadata: AnimationMetadata::new(),
         };
         let mut grid = PropertyGrid::new(layout!("d:f"), propertygrid::Flags::ScrollBars);
@@ -135,5 +135,5 @@ impl MyWindow {
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    App::main_window(MyWindow::new).title("Property grid").run()
+    App::new().window(PropertiesWindow::new).run()
 }
