@@ -5,6 +5,7 @@ use flat_string::FlatString;
 
 use super::{Flags, Properties, PropertyDescriptor, PropertyKind, PropertyText, Value};
 use crate::prelude::*;
+use crate::utils::GlyphParser;
 use components::{Column, ColumnsHeader, ColumnsHeaderAction, ListScrollBars};
 
 const NAME_COLUMN: u16 = 0;
@@ -107,6 +108,9 @@ impl PropertyGrid {
         if flags.contains(Flags::ScrollBars) {
             status_flags |= StatusFlags::IncreaseBottomMarginOnFocus | StatusFlags::IncreaseRightMarginOnFocus;
         }
+        if flags.contains(Flags::SearchBar) {
+            status_flags |= StatusFlags::IncreaseBottomMarginOnFocus;
+        }
         let mut header = ColumnsHeader::with_capacity(2);
         header.add(Column::new("&Name", 20, TextAlignment::Left));
         header.add(Column::new("Value", 30, TextAlignment::Left));
@@ -119,7 +123,7 @@ impl PropertyGrid {
             entries: Vec::new(),
             rows: Vec::new(),
             header,
-            comp: ListScrollBars::new(flags.contains(Flags::ScrollBars), false),
+            comp: ListScrollBars::new(flags.contains(Flags::ScrollBars), flags.contains(Flags::SearchBar)),
             top_view: 0,
             pos: 0,
             sort_ascendent: true,
@@ -194,15 +198,44 @@ impl PropertyGrid {
 
     fn rebuild_rows(&mut self) {
         self.rows.clear();
+        let search_text = self.comp.search_text();
         let mut index = 0usize;
-        for (group_index, group) in self.groups.iter().enumerate() {
+        for (group_index, group) in self.groups.iter_mut().enumerate() {
             let group_index = group_index as u32;
+            let header_pos = self.rows.len();
+            let mut matched = 0u32;
             self.rows.push(Row::Group(group_index));
             while index < self.entries.len() && self.entries[index].group == group_index {
-                if !group.collapsed {
-                    self.rows.push(Row::Property(index as u32));
+                let name = self.entries[index].descriptor.name.as_str();
+                if search_text.is_empty() || name.index_ignoring_case(search_text).is_some() {
+                    matched += 1;
+                    if !group.collapsed {
+                        self.rows.push(Row::Property(index as u32));
+                    }
                 }
                 index += 1;
+            }
+            if matched == 0 {
+                self.rows.truncate(header_pos);
+            }
+            group.count = matched;
+        }
+    }
+
+    fn filter_items(&mut self) {
+        let current_row = self.rows.get(self.pos).copied();
+        let current_descriptor = self.current_descriptor();
+        self.rebuild_rows();
+        let found = match (current_descriptor, current_row) {
+            (Some(descriptor), _) => self.find_descriptor_row(descriptor),
+            (None, Some(row)) => self.find_row(row),
+            _ => None,
+        };
+        match found {
+            Some(pos) if current_descriptor.is_some() => self.update_position(pos),
+            _ => {
+                let first_property = self.rows.iter().position(|r| matches!(r, Row::Property(_)));
+                self.update_position(first_property.or(found).unwrap_or(0));
             }
         }
     }
@@ -605,9 +638,11 @@ impl OnKeyPressed for PropertyGrid {
             return EventProcessStatus::Processed;
         }
         if self.comp.process_key_pressed(key, character) {
+            self.filter_items();
             return EventProcessStatus::Processed;
         }
         if self.process_key_pressed(key) {
+            self.comp.exit_edit_mode();
             return EventProcessStatus::Processed;
         }
         if action.should_repaint() || self.comp.should_repaint() {

@@ -127,7 +127,7 @@ impl PropertiesWindow {
             base: Window::new("Properties", layout!("a:c,w:50,h:20"), window::Flags::Sizeable),
             animation_metadata: AnimationMetadata::new(),
         };
-        let mut grid = PropertyGrid::new(layout!("d:f"), propertygrid::Flags::ScrollBars);
+        let mut grid = PropertyGrid::new(layout!("d:f"), propertygrid::Flags::ScrollBars | propertygrid::Flags::SearchBar);
         grid.set_object(&w.animation_metadata);
         w.add(grid);
         w
