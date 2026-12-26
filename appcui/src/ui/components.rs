@@ -25,6 +25,7 @@ pub(crate) use self::combobox_component::ComboBoxComponentDataProvider;
 pub(crate) use self::navigator_component::NavigatorComponent;
 pub(crate) use self::navigator_component::NavigatorComponentControlFunctions;
 pub(crate) use self::text_edit_component::TextEditComponent;
+pub(crate) use self::text_edit_component::TextEditFlags;
 pub(crate) use self::symbol::Symbol;
 pub(crate) use self::bar::BarLayout;
 pub(crate) use self::bar::BarDefaults;
