@@ -71,6 +71,8 @@ pub struct PropertyGrid {
     edit: Option<EditSession>,
     pressed_started_edit: Option<Point>,
     pending: Option<(usize, StoredValue)>,
+    selected: Option<&'static PropertyDescriptor>,
+    object_address: usize,
 }
 
 impl PropertyGrid {
@@ -101,6 +103,8 @@ impl PropertyGrid {
             edit: None,
             pressed_started_edit: None,
             pending: None,
+            selected: None,
+            object_address: 0,
         }
     }
 
@@ -111,11 +115,17 @@ impl PropertyGrid {
     pub fn set_object(&mut self, object: &dyn Properties) {
         self.cancel_edit();
         self.clear_pending();
+        let object_address = object as *const dyn Properties as *const () as usize;
+        let object_changed = object_address != self.object_address;
+        self.object_address = object_address;
         let descriptors = object.descriptors();
         if std::ptr::eq(self.descriptors, descriptors) {
             for entry in self.entries.iter_mut() {
                 entry.value.release(&mut self.arena);
                 entry.value = Self::read_value(object, entry.descriptor, &mut self.arena);
+            }
+            if object_changed {
+                self.raise_grid_event(PropertyGridEventTypes::ObjectChanged);
             }
             return;
         }
@@ -133,6 +143,7 @@ impl PropertyGrid {
         self.rebuild_rows();
         self.top_view = 0;
         self.pos = 0;
+        self.raise_grid_event(PropertyGridEventTypes::ObjectChanged);
         self.update_position(0);
     }
 
@@ -150,6 +161,14 @@ impl PropertyGrid {
         self.clear_pending();
         self.set_object(object);
         result
+    }
+
+    fn raise_grid_event(&self, event_type: PropertyGridEventTypes) {
+        self.raise_event(ControlEvent {
+            emitter: self.handle,
+            receiver: self.event_processor,
+            data: ControlEventData::PropertyGrid(EventData { event_type }),
+        });
     }
 
     fn clear_pending(&mut self) {
@@ -336,6 +355,7 @@ impl PropertyGrid {
             self.pos = 0;
             self.top_view = 0;
             self.update_scrollbars();
+            self.notify_selection();
             return;
         }
         let new_pos = new_pos.min(len - 1);
@@ -352,6 +372,22 @@ impl PropertyGrid {
         }
         self.pos = new_pos;
         self.update_scrollbars();
+        self.notify_selection();
+    }
+
+    fn notify_selection(&mut self) {
+        let current = self.current_descriptor();
+        let changed = match (self.selected, current) {
+            (Some(old), Some(new)) => !std::ptr::eq(old, new),
+            (None, None) => false,
+            _ => true,
+        };
+        if changed {
+            self.selected = current;
+            if let Some(descriptor) = current {
+                self.raise_grid_event(PropertyGridEventTypes::PropertySelected(descriptor.id));
+            }
+        }
     }
 
     fn move_scroll_to(&mut self, new_pos: usize) {
@@ -672,15 +708,7 @@ impl PropertyGrid {
         }
         self.clear_pending();
         self.pending = Some((session.entry, session.ctx.value));
-        let emitter = self.handle;
-        let receiver = self.event_processor;
-        self.raise_event(ControlEvent {
-            emitter,
-            receiver,
-            data: ControlEventData::PropertyGrid(EventData {
-                event_type: PropertyGridEventTypes::PropertyChanged(self.entries[session.entry].descriptor.id),
-            }),
-        });
+        self.raise_grid_event(PropertyGridEventTypes::PropertyChanged(self.entries[session.entry].descriptor.id));
         true
     }
 
