@@ -10,6 +10,7 @@ screenshots and the full notes.
 ### Added
 - **DatePicker**: the mouse wheel changes the date by one day (or moves the highlighted date by one week
   while the calendar is open), like the `Up` and `Down` keys. By @JayChauhan2 in #372 (#364)
+- **ColorPicker**: the mouse wheel changes the selected color (one row at a time while the color grid is open). By @minutechreview in #373 (#365)
 
 ### Fixed
 - **DropDownList / ComboBox**: when no item is selected yet, the first mouse wheel step now selects the first

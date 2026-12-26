@@ -78,6 +78,14 @@ impl ColorPicker {
         self.color = color;
     }
 
+    fn refresh_color_tooltip(&self) {
+        if !self.is_expanded() && self.color.name().len() as i32 > ((self.size().width as i32) - 8) {
+            self.show_tooltip(self.color.name());
+        } else {
+            self.hide_tooltip();
+        }
+    }
+
     fn next_color(&mut self, expanded: bool, offset: i32) {
         let mut result = (self.color.as_color_index() as i32) + offset;
         if expanded {
@@ -337,6 +345,42 @@ impl OnMouseEvent for ColorPicker {
                 }
                 self.on_default_action();
                 EventProcessStatus::Processed
+            }
+            MouseEvent::Wheel(direction) => {
+                let expanded = self.is_expanded();
+                let offset = match direction {
+                    MouseWheelDirection::Up => {
+                        if expanded {
+                            -COLOR_MATRIX_WIDTH
+                        } else {
+                            -1
+                        }
+                    }
+                    MouseWheelDirection::Down => {
+                        if expanded {
+                            COLOR_MATRIX_WIDTH
+                        } else {
+                            1
+                        }
+                    }
+                    _ => return EventProcessStatus::Ignored,
+                };
+                // Collapsed pickers clamp at Black and Transparent. next_color still
+                // raises on_color_changed when the clamped color is unchanged, so skip it.
+                if !expanded {
+                    let index = self.color.as_color_index() as i32;
+                    if (index + offset).clamp(0, NUMBER_OF_COLORS) == index {
+                        return EventProcessStatus::Ignored;
+                    }
+                }
+                let previous = self.color;
+                self.next_color(expanded, offset);
+                if self.color != previous {
+                    self.refresh_color_tooltip();
+                    EventProcessStatus::Processed
+                } else {
+                    EventProcessStatus::Ignored
+                }
             }
             _ => EventProcessStatus::Ignored,
         }

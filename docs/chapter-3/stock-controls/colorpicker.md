@@ -49,6 +49,17 @@ The following keys are processed by a ColorPicker control if it has focus:
 | `Up`, `Down`, `Left`, `Right` | Changes the current selected color from the ColorPicker. Using this keys will trigger a call to `ColorPickerEvents::on_color_changed(...)`                                                                                        |
 | `Escape`                      | Only when the ColorPicker is expanded, it collapses the control. If the ColorPicker is already colapsed, this key will not be captured (meaning that one of the ColorPicker ancestors will be responsable with treating this key) |
 
+## Mouse association
+
+The following mouse actions are processed by a `ColorPicker` control:
+
+| Action       | Collapsed                                              | Expanded (color grid open)                          |
+| ------------ | ------------------------------------------------------ | --------------------------------------------------- |
+| `Wheel Up`   | Selects the previous color (same as `Up`)              | Moves one row up in the grid (same as `Up`)         |
+| `Wheel Down` | Selects the next color (same as `Down`)                | Moves one row down in the grid (same as `Down`)     |
+
+Each wheel notch is one step. When collapsed, the selection stops at the first and last color. When expanded, the wheel follows the same grid logic as the `Up` and `Down` keys. Wheel left / right are ignored. A color change triggers a call to `ColorPickerEvents::on_color_changed(...)`, exactly as the keys do.
+
 ## Example
 
 The following example creates a Window with a ColorPicker and a label. Every time the color from the ColorPicker is being changed, the label caption will be modified with the name of the new color.
