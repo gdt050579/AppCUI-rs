@@ -3,7 +3,7 @@ use std::fmt::Write;
 
 use flat_string::FlatString;
 
-use super::{Flags, Properties, PropertyDescriptor, PropertyKind, PropertyText, StoredValue};
+use super::{Arena, Flags, Properties, PropertyDescriptor, PropertyText, PropertyValueBuilder, StoredValue};
 use crate::prelude::*;
 use crate::utils::GlyphParser;
 use components::ListScrollBars;
@@ -38,60 +38,6 @@ fn compare_text(a: &str, b: &str) -> Ordering {
     a.bytes().map(|c| c.to_ascii_lowercase()).cmp(b.bytes().map(|c| c.to_ascii_lowercase()))
 }
 
-fn format_value(kind: PropertyKind, value: &StoredValue, output: &mut String) {
-    output.clear();
-    match value {
-        StoredValue::Bool(v) => output.push_str(if *v { "Yes" } else { "No" }),
-        StoredValue::Integer(v) => {
-            let _ = write!(output, "{}", v);
-        }
-        StoredValue::Float(v) => {
-            let _ = write!(output, "{}", v);
-        }
-        StoredValue::String(v) => output.push_str(v),
-        StoredValue::Char(v) => {
-            let _ = write!(output, "{} | 0x{:04X}", v, *v as u32);
-        }
-        StoredValue::Color(v) => output.push_str(v.name()),
-        StoredValue::Key(v) => {
-            let _ = write!(output, "{}", v);
-        }
-        StoredValue::Size(v) => {
-            let _ = write!(output, "{} x {}", v.width, v.height);
-        }
-        StoredValue::Point(v) => {
-            let _ = write!(output, "{}, {}", v.x, v.y);
-        }
-        StoredValue::Rectangle(v) => {
-            let _ = write!(output, "{}, {} - {} x {}", v.left(), v.top(), v.width(), v.height());
-        }
-        StoredValue::Enum(v) => {
-            if let PropertyKind::Enum(names) = kind {
-                output.push_str(names.get(*v as usize).copied().unwrap_or("?"));
-            } else {
-                let _ = write!(output, "{}", v);
-            }
-        }
-        StoredValue::Flags(v) => {
-            if let PropertyKind::Flags(names) = kind {
-                for (index, name) in names.iter().enumerate().take(64) {
-                    if (*v & (1u64 << index)) != 0 {
-                        if !output.is_empty() {
-                            output.push_str(", ");
-                        }
-                        output.push_str(name);
-                    }
-                }
-                if output.is_empty() {
-                    output.push_str("None");
-                }
-            } else {
-                let _ = write!(output, "0x{:X}", v);
-            }
-        }
-    }
-}
-
 #[CustomControl(overwrite = OnPaint + OnKeyPressed + OnMouseEvent + OnResize, internal = true)]
 pub struct PropertyGrid {
     flags: Flags,
@@ -107,6 +53,7 @@ pub struct PropertyGrid {
     resize_mode: bool,
     mouse_capture: bool,
     hovered_fold_button: Option<usize>,
+    arena: Arena,
 }
 
 impl PropertyGrid {
@@ -133,6 +80,7 @@ impl PropertyGrid {
             resize_mode: false,
             mouse_capture: false,
             hovered_fold_button: None,
+            arena: Arena::default(),
         }
     }
 
@@ -144,27 +92,39 @@ impl PropertyGrid {
         let descriptors = object.descriptors();
         if std::ptr::eq(self.descriptors, descriptors) {
             for entry in self.entries.iter_mut() {
-                entry.value = object.get(entry.descriptor.id);
+                entry.value.release(&mut self.arena);
+                entry.value = Self::read_value(object, entry.descriptor, &mut self.arena);
             }
             return;
         }
         self.descriptors = descriptors;
+        self.arena.reset();
         self.build_groups();
         self.entries.clear();
         self.entries.reserve(descriptors.len());
         for descriptor in descriptors {
             let group = self.group_index(&descriptor.group);
-            self.entries.push(PropertyEntry {
-                descriptor,
-                group,
-                value: object.get(descriptor.id),
-            });
+            let value = Self::read_value(object, descriptor, &mut self.arena);
+            self.entries.push(PropertyEntry { descriptor, group, value });
         }
         self.sort_entries();
         self.rebuild_rows();
         self.top_view = 0;
         self.pos = 0;
         self.update_position(0);
+    }
+
+    fn read_value(object: &dyn Properties, descriptor: &'static PropertyDescriptor, arena: &mut Arena) -> StoredValue {
+        let value = object.get(descriptor.id, PropertyValueBuilder::new(arena)).map(|v| v.value);
+        match value {
+            Some(value) if value.matches(descriptor.kind) => value,
+            Some(value) => {
+                debug_assert!(false, "property '{}' returned a value of a different kind", descriptor.name.as_str());
+                value.release(arena);
+                StoredValue::default_for(descriptor.kind, arena)
+            }
+            None => StoredValue::default_for(descriptor.kind, arena),
+        }
     }
 
     fn build_groups(&mut self) {
@@ -552,37 +512,6 @@ impl PropertyGrid {
         }
     }
 
-    fn paint_value(&self, entry: &PropertyEntry, text: &mut String, surface: &mut Surface, theme: &Theme, attr: Option<CharAttribute>) {
-        let value_attr = match attr {
-            Some(a) => a,
-            None if entry.descriptor.readonly => theme.text.inactive,
-            None => theme.text.highlighted,
-        };
-        let mut x = 0;
-        match &entry.value {
-            Value::Bool(v) => {
-                let symbol = if *v {
-                    Character::with_attributes(SpecialChar::CheckMark, attr.unwrap_or(theme.symbol.checked))
-                } else {
-                    Character::with_attributes('x', attr.unwrap_or(theme.symbol.unchecked))
-                };
-                surface.write_char(0, 0, symbol);
-                x = 2;
-            }
-            Value::Color(c) => {
-                surface.write_char(0, 0, Character::new(SpecialChar::BlockCentered, *c, Color::Transparent, CharFlags::None));
-                x = 2;
-            }
-            _ => {}
-        }
-        format_value(entry.descriptor.kind, &entry.value, text);
-        if let Value::Bool(_) = entry.value {
-            text.insert(0, '(');
-            text.push(')');
-        }
-        surface.write_string(x, 0, text, value_attr, false);
-    }
-
     fn paint_property(&self, entry: &PropertyEntry, y: i32, text: &mut String, surface: &mut Surface, theme: &Theme, attr: Option<CharAttribute>) {
         let width = self.size().width as i32;
         let separator = self.separator_x();
@@ -603,7 +532,7 @@ impl PropertyGrid {
         if l < r {
             surface.set_relative_clip(l, y, r - 1, y);
             surface.set_origin(l, y);
-            self.paint_value(entry, text, surface, theme, attr);
+            entry.value.paint(entry.descriptor, &self.arena, text, surface, theme, attr);
         }
         surface.reset_clip();
         surface.reset_origin();

@@ -1,5 +1,5 @@
 use appcui::prelude::*;
-use appcui::ui::propertygrid::{Properties, PropertyDescriptor, PropertyId, PropertyKind, Value};
+use appcui::ui::propertygrid::{Properties, PropertyDescriptor, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, ValueRef};
 
 const BORDER_TYPES: &[&str] = &["None", "Single", "Double", "Thick"];
 const TEXT_STYLES: &[&str] = &["Bold", "Italic", "Underline"];
@@ -75,41 +75,44 @@ impl Properties for AnimationMetadata {
         ANIMATION_METADATA_PROPERTIES
     }
 
-    fn get(&self, id: PropertyId) -> Value {
-        match id {
-            NAME => Value::String(self.name.clone()),
-            VERSION => Value::String(self.version.clone()),
-            VISIBLE => Value::Bool(self.visible),
-            START_KEY => Value::Key(self.start_key),
-            FRAMES => Value::Integer(self.frames as i64),
-            POSITION => Value::Point(self.position),
-            SIZE => Value::Size(self.size),
-            SCALE => Value::Float(self.scale),
-            FORE_COLOR => Value::Color(self.fore_color),
-            BACK_COLOR => Value::Color(self.back_color),
-            CHARACTER => Value::Char(self.character),
-            BORDER_TYPE => Value::Enum(self.border_type),
-            TEXT_STYLE => Value::Flags(self.text_style),
-            _ => unreachable!(),
-        }
+    fn get<'a>(&self, id: PropertyId, builder: PropertyValueBuilder<'a>) -> Option<PropertyValue<'a>> {
+        Some(match id {
+            NAME => builder.string(&self.name),
+            VERSION => builder.string(&self.version),
+            VISIBLE => builder.bool(self.visible),
+            START_KEY => builder.key(self.start_key),
+            FRAMES => builder.integer(self.frames as i64),
+            POSITION => builder.point(self.position),
+            SIZE => builder.size(self.size),
+            SCALE => builder.float(self.scale),
+            FORE_COLOR => builder.color(self.fore_color),
+            BACK_COLOR => builder.color(self.back_color),
+            CHARACTER => builder.char(self.character),
+            BORDER_TYPE => builder.enum_index(self.border_type),
+            TEXT_STYLE => builder.flags(self.text_style),
+            _ => return None,
+        })
     }
 
-    fn set(&mut self, id: PropertyId, value: Value) -> Result<(), String> {
-        match (id, value) {
-            (NAME, Value::String(v)) => self.name = v,
-            (VISIBLE, Value::Bool(v)) => self.visible = v,
-            (START_KEY, Value::Key(v)) => self.start_key = v,
-            (FRAMES, Value::Integer(v)) if (1..=100).contains(&v) => self.frames = v as i32,
-            (FRAMES, Value::Integer(_)) => return Err(String::from("Frames must be between 1 and 100")),
-            (POSITION, Value::Point(v)) => self.position = v,
-            (SIZE, Value::Size(v)) => self.size = v,
-            (SCALE, Value::Float(v)) if v > 0.0 => self.scale = v,
-            (SCALE, Value::Float(_)) => return Err(String::from("Scale must be greater than 0")),
-            (FORE_COLOR, Value::Color(v)) => self.fore_color = v,
-            (BACK_COLOR, Value::Color(v)) => self.back_color = v,
-            (CHARACTER, Value::Char(v)) => self.character = v,
-            (BORDER_TYPE, Value::Enum(v)) if (v as usize) < BORDER_TYPES.len() => self.border_type = v,
-            (TEXT_STYLE, Value::Flags(v)) => self.text_style = v & ((1 << TEXT_STYLES.len()) - 1),
+    fn set(&mut self, id: PropertyId, value: PropertyValue<'_>) -> Result<(), String> {
+        match (id, value.as_ref()) {
+            (NAME, ValueRef::String(v)) => {
+                self.name.clear();
+                self.name.push_str(v);
+            }
+            (VISIBLE, ValueRef::Bool(v)) => self.visible = v,
+            (START_KEY, ValueRef::Key(v)) => self.start_key = v,
+            (FRAMES, ValueRef::Integer(v)) if (1..=100).contains(&v) => self.frames = v as i32,
+            (FRAMES, ValueRef::Integer(_)) => return Err(String::from("Frames must be between 1 and 100")),
+            (POSITION, ValueRef::Point(v)) => self.position = v,
+            (SIZE, ValueRef::Size(v)) => self.size = v,
+            (SCALE, ValueRef::Float(v)) if v > 0.0 => self.scale = v,
+            (SCALE, ValueRef::Float(_)) => return Err(String::from("Scale must be greater than 0")),
+            (FORE_COLOR, ValueRef::Color(v)) => self.fore_color = v,
+            (BACK_COLOR, ValueRef::Color(v)) => self.back_color = v,
+            (CHARACTER, ValueRef::Char(v)) => self.character = v,
+            (BORDER_TYPE, ValueRef::Enum(v)) if (v as usize) < BORDER_TYPES.len() => self.border_type = v,
+            (TEXT_STYLE, ValueRef::Flags(v)) => self.text_style = v & ((1 << TEXT_STYLES.len()) - 1),
             _ => return Err(String::from("Invalid property or value")),
         }
         Ok(())
