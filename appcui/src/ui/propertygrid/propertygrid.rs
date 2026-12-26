@@ -136,7 +136,7 @@ impl PropertyGrid {
         self.update_position(0);
     }
 
-    pub fn update_value(&mut self, id: PropertyId, object: &mut dyn Properties) -> Result<(), String> {
+    pub fn apply_change(&mut self, id: PropertyId, object: &mut dyn Properties) -> Result<(), String> {
         let Some((entry, value)) = self.pending else {
             return Ok(());
         };
