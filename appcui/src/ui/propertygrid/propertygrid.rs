@@ -321,6 +321,7 @@ impl PropertyGrid {
         let width = width.clamp(min, max);
         let ratio = (width * 1000 + available - 1) / available;
         self.name_ratio = (ratio.clamp(0, u16::MAX as i32) as u16).clamp(MIN_NAME_RATIO, MAX_NAME_RATIO);
+        self.sync_editor_size();
     }
 
     fn autoresize_name_column(&mut self) {
@@ -617,7 +618,10 @@ impl PropertyGrid {
     fn with_session<R>(&mut self, f: impl FnOnce(&mut EditSession, &mut Arena) -> R) -> Option<R> {
         let mut session = self.edit.take()?;
         if let Some(rect) = self.editor_rect(&session) {
-            session.ctx.size = rect.size();
+            if session.ctx.size != rect.size() {
+                session.ctx.size = rect.size();
+                session.editor.resize(rect.size());
+            }
         }
         let result = f(&mut session, &mut self.arena);
         self.edit = Some(session);
@@ -702,7 +706,7 @@ impl PropertyGrid {
         let Some(mut session) = self.edit.take() else {
             return false;
         };
-        if session.editor.validate(&mut session.ctx, &mut self.arena).is_err() {
+        if session.editor.commit(&mut session.ctx, &mut self.arena).is_err() {
             self.edit = Some(session);
             return false;
         }
@@ -713,9 +717,14 @@ impl PropertyGrid {
     }
 
     fn cancel_edit(&mut self) {
-        if let Some(session) = self.edit.take() {
+        if let Some(mut session) = self.edit.take() {
+            session.editor.cancel(&mut session.ctx, &mut self.arena);
             session.ctx.value.release(&mut self.arena);
         }
+    }
+
+    fn sync_editor_size(&mut self) {
+        let _ = self.with_session(|_, _| ());
     }
 
     fn leave_edit(&mut self) {
@@ -946,5 +955,7 @@ impl OnMouseEvent for PropertyGrid {
 impl OnResize for PropertyGrid {
     fn on_resize(&mut self, _old_size: Size, _new_size: Size) {
         self.update_position(self.pos);
+        self.sync_editor_size();
     }
 }
+

@@ -31,10 +31,12 @@ pub(super) struct EditorContext {
 
 pub(super) trait PropertyEditor {
     fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena);
+    fn resize(&mut self, _size: Size) {}
     fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena);
     fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
     fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
-    fn validate(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String>;
+    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String>;
+    fn cancel(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) {}
 }
 
 pub(super) enum Editor {
@@ -55,6 +57,13 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.init(ctx, arena),
             Editor::Text(editor) => editor.init(ctx, arena),
+        }
+    }
+
+    pub(super) fn resize(&mut self, size: Size) {
+        match self {
+            Editor::Bool(editor) => editor.resize(size),
+            Editor::Text(editor) => editor.resize(size),
         }
     }
 
@@ -79,10 +88,17 @@ impl Editor {
         }
     }
 
-    pub(super) fn validate(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
+    pub(super) fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
         match self {
-            Editor::Bool(editor) => editor.validate(ctx, arena),
-            Editor::Text(editor) => editor.validate(ctx, arena),
+            Editor::Bool(editor) => editor.commit(ctx, arena),
+            Editor::Text(editor) => editor.commit(ctx, arena),
+        }
+    }
+
+    pub(super) fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+        match self {
+            Editor::Bool(editor) => editor.cancel(ctx, arena),
+            Editor::Text(editor) => editor.cancel(ctx, arena),
         }
     }
 

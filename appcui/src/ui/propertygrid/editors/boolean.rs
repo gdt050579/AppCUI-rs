@@ -46,7 +46,7 @@ impl PropertyEditor for BoolEditor {
         }
     }
 
-    fn validate(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
         Ok(())
     }
 }
