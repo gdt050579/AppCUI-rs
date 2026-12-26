@@ -1,0 +1,52 @@
+use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use crate::prelude::*;
+
+#[derive(Copy, Clone, Default)]
+pub(in super::super) struct BoolEditor {}
+
+impl BoolEditor {
+    pub(super) fn layout(_: &'static PropertyDescriptor) -> EditorLayout {
+        EditorLayout {
+            min_width: 1,
+            min_height: 1,
+            prefered_hight: 1,
+        }
+    }
+
+    fn toggle(ctx: &mut EditorContext) -> EditResult {
+        if let StoredValue::Bool(value) = &mut ctx.value {
+            *value = !*value;
+            EditResult::Commit
+        } else {
+            EditResult::Cancel
+        }
+    }
+}
+
+impl PropertyEditor for BoolEditor {
+    fn init(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) {}
+
+    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
+        let mut text = String::new();
+        ctx.value.paint(ctx.prop, arena, &mut text, surface, theme, Some(theme.editor.focused));
+    }
+
+    fn on_key_pressed(&mut self, key: Key, _character: char, ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+        match key.value() {
+            key!("Space") | key!("Enter") => Self::toggle(ctx),
+            key!("Escape") => EditResult::Cancel,
+            _ => EditResult::Ignored,
+        }
+    }
+
+    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+        match event {
+            MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) => Self::toggle(ctx),
+            _ => EditResult::Ignored,
+        }
+    }
+
+    fn validate(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+        Ok(())
+    }
+}

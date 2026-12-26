@@ -1,4 +1,4 @@
-use super::{EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor};
+use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor};
 use crate::prelude::*;
 
 #[derive(Copy, Clone, Default)]
@@ -13,20 +13,20 @@ impl TextEditor {
     }
 }
 impl PropertyEditor for TextEditor {
-    fn init(&mut self, ctx: &mut EditorContext) {
+    fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext) {}
+    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {}
 
-    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
         EditResult::Ignored
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
         EditResult::Ignored
     }
 
-    fn validate(&mut self, ctx: &mut EditorContext) -> Result<(), String> {
+    fn validate(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
         Ok(())
     }
 }

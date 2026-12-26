@@ -3,6 +3,7 @@ use std::fmt::Write;
 
 use flat_string::FlatString;
 
+use super::editors::{EditResult, Editor, EditorContext};
 use super::{Arena, Flags, Properties, PropertyDescriptor, PropertyText, PropertyValueBuilder, StoredValue};
 use crate::prelude::*;
 use crate::utils::GlyphParser;
@@ -26,6 +27,18 @@ struct GroupEntry {
     name: PropertyText,
     collapsed: bool,
     count: u32,
+}
+
+#[derive(Copy, Clone)]
+enum EditTrigger {
+    Key(Key, char),
+    Mouse(MouseEvent),
+}
+
+struct EditSession {
+    editor: Editor,
+    ctx: EditorContext,
+    entry: usize,
 }
 
 struct PropertyEntry {
@@ -54,6 +67,8 @@ pub struct PropertyGrid {
     mouse_capture: bool,
     hovered_fold_button: Option<usize>,
     arena: Arena,
+    edit: Option<EditSession>,
+    pressed_started_edit: Option<Point>,
 }
 
 impl PropertyGrid {
@@ -81,6 +96,8 @@ impl PropertyGrid {
             mouse_capture: false,
             hovered_fold_button: None,
             arena: Arena::default(),
+            edit: None,
+            pressed_started_edit: None,
         }
     }
 
@@ -89,6 +106,7 @@ impl PropertyGrid {
     }
 
     pub fn set_object(&mut self, object: &dyn Properties) {
+        self.cancel_edit();
         let descriptors = object.descriptors();
         if std::ptr::eq(self.descriptors, descriptors) {
             for entry in self.entries.iter_mut() {
@@ -182,6 +200,7 @@ impl PropertyGrid {
         let current_row = self.rows.get(self.pos).copied();
         let current_descriptor = self.current_descriptor();
         self.rebuild_rows();
+        self.cancel_edit_if_hidden();
         let found = match (current_descriptor, current_row) {
             (Some(descriptor), _) => self.find_descriptor_row(descriptor),
             (None, Some(row)) => self.find_row(row),
@@ -216,6 +235,7 @@ impl PropertyGrid {
         if let Some(group) = self.groups.get_mut(group_index as usize) {
             group.collapsed = !group.collapsed;
             self.rebuild_rows();
+            self.cancel_edit_if_hidden();
             let new_pos = self.find_row(Row::Group(group_index)).unwrap_or(0);
             self.update_position(new_pos);
         }
@@ -339,7 +359,7 @@ impl PropertyGrid {
         }
     }
 
-    fn process_key_pressed(&mut self, key: Key) -> bool {
+    fn process_key_pressed(&mut self, key: Key, character: char) -> bool {
         match key.value() {
             key!("Up") => self.update_position(self.pos.saturating_sub(1)),
             key!("Down") => self.update_position(self.pos.saturating_add(1)),
@@ -349,9 +369,14 @@ impl PropertyGrid {
             key!("End") => self.update_position(self.rows.len()),
             key!("PageUp") => self.update_position(self.pos.saturating_sub(self.visible_rows())),
             key!("PageDown") => self.update_position(self.pos.saturating_add(self.visible_rows())),
-            key!("Space") | key!("Enter") => match self.rows.get(self.pos) {
-                Some(Row::Group(group_index)) => self.toggle_group(*group_index),
-                _ => return false,
+            key!("Space") | key!("Enter") => match self.rows.get(self.pos).copied() {
+                Some(Row::Group(group_index)) => self.toggle_group(group_index),
+                Some(Row::Property(_)) => {
+                    if !self.start_edit(EditTrigger::Key(key, character)) {
+                        return false;
+                    }
+                }
+                None => return false,
             },
             _ => return false,
         }
@@ -418,14 +443,23 @@ impl PropertyGrid {
                     return true;
                 }
                 self.resize_mode = false;
+                let mut started = false;
                 if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
-                    if let Row::Group(group_index) = self.rows[pos] {
-                        if ev.x == 1 {
-                            self.toggle_group(group_index);
+                    match self.rows[pos] {
+                        Row::Group(group_index) => {
+                            if ev.x == 1 {
+                                self.toggle_group(group_index);
+                            }
+                        }
+                        Row::Property(_) => {
+                            if ev.x > self.separator_x() {
+                                started = self.start_edit(EditTrigger::Mouse(*event));
+                            }
                         }
                     }
                 }
+                self.pressed_started_edit = if started { Some(Point::new(ev.x, ev.y)) } else { None };
                 true
             }
             MouseEvent::DoubleClick(ev) => {
@@ -433,11 +467,19 @@ impl PropertyGrid {
                     self.autoresize_name_column();
                     return true;
                 }
+                let pressed_started_edit = self.pressed_started_edit.take() == Some(Point::new(ev.x, ev.y));
                 if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
-                    if let Row::Group(group_index) = self.rows[pos] {
-                        if ev.x != 1 {
-                            self.toggle_group(group_index);
+                    match self.rows[pos] {
+                        Row::Group(group_index) => {
+                            if ev.x != 1 {
+                                self.toggle_group(group_index);
+                            }
+                        }
+                        Row::Property(_) => {
+                            if !pressed_started_edit && self.edit.is_none() {
+                                self.start_edit(EditTrigger::Mouse(*event));
+                            }
                         }
                     }
                 }
@@ -454,6 +496,7 @@ impl PropertyGrid {
             MouseEvent::Drag(ev) => {
                 if self.mouse_capture {
                     self.set_name_width(ev.x);
+                } else if self.edit.is_some() {
                 } else if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
                 }
@@ -471,6 +514,177 @@ impl PropertyGrid {
                 _ => false,
             },
         }
+    }
+
+    fn editor_rect(&self, session: &EditSession) -> Option<Rect> {
+        let row = self.find_row(Row::Property(session.entry as u32))?;
+        if row < self.top_view {
+            return None;
+        }
+        let y = (row - self.top_view) as i32;
+        let height = self.visible_rows() as i32;
+        if y >= height {
+            return None;
+        }
+        let width = self.size().width as i32;
+        let right = if self.flags.contains(Flags::ScrollBars) { width - 1 } else { width };
+        let layout = session.editor.layout(session.ctx.prop);
+        let min_width = (layout.min_width as i32).max(1);
+        let mut left = self.separator_x() + 1 + VALUE_INDENT;
+        if right - left < min_width {
+            left = (right - min_width).max(0);
+        }
+        let editor_width = (right - left).max(1);
+        let min_height = (layout.min_height as i32).max(1);
+        let preferred_height = (layout.prefered_hight as i32).max(min_height);
+        let available = height - y;
+        let (top, editor_height) = if preferred_height <= available {
+            (y, preferred_height)
+        } else if min_height <= available {
+            (y, available)
+        } else {
+            let h = min_height.min(height);
+            (height - h, h)
+        };
+        Some(Rect::with_point_and_size(
+            Point::new(left, top),
+            Size::new(editor_width as u32, editor_height as u32),
+        ))
+    }
+
+    fn with_session<R>(&mut self, f: impl FnOnce(&mut EditSession, &mut Arena) -> R) -> Option<R> {
+        let mut session = self.edit.take()?;
+        if let Some(rect) = self.editor_rect(&session) {
+            session.ctx.size = rect.size();
+        }
+        let result = f(&mut session, &mut self.arena);
+        self.edit = Some(session);
+        Some(result)
+    }
+
+    fn start_edit(&mut self, trigger: EditTrigger) -> bool {
+        let Some(Row::Property(index)) = self.rows.get(self.pos).copied() else {
+            return false;
+        };
+        let index = index as usize;
+        let descriptor = self.entries[index].descriptor;
+        if descriptor.readonly {
+            return false;
+        }
+        let Some(editor) = Editor::new(descriptor.kind) else {
+            return false;
+        };
+        self.cancel_edit();
+        let value = self.entries[index].value.duplicate(&mut self.arena);
+        let forward = editor.forward_trigger_event();
+        self.edit = Some(EditSession {
+            editor,
+            ctx: EditorContext {
+                prop: descriptor,
+                size: Size::new(1, 1),
+                value,
+            },
+            entry: index,
+        });
+        let _ = self.with_session(|session, arena| session.editor.init(&mut session.ctx, arena));
+        if forward {
+            let result = match trigger {
+                EditTrigger::Key(key, character) => self.editor_key(key, character),
+                EditTrigger::Mouse(event) => self.editor_mouse(&event, true),
+            };
+            self.apply_edit_result(result);
+        }
+        true
+    }
+
+    fn editor_key(&mut self, key: Key, character: char) -> EditResult {
+        self.with_session(|session, arena| session.editor.on_key_pressed(key, character, &mut session.ctx, arena))
+            .unwrap_or(EditResult::Ignored)
+    }
+
+    fn editor_mouse(&mut self, event: &MouseEvent, force: bool) -> EditResult {
+        let Some(rect) = self.edit.as_ref().and_then(|session| self.editor_rect(session)) else {
+            return EditResult::Ignored;
+        };
+        let translate = |data: &MouseEventData| MouseEventData {
+            x: data.x - rect.left(),
+            y: data.y - rect.top(),
+            ..*data
+        };
+        let inside = |data: &MouseEventData| force || rect.contains(Point::new(data.x, data.y));
+        let translated = match event {
+            MouseEvent::Pressed(data) if inside(data) => MouseEvent::Pressed(translate(data)),
+            MouseEvent::DoubleClick(data) if inside(data) => MouseEvent::DoubleClick(translate(data)),
+            MouseEvent::Released(data) => MouseEvent::Released(translate(data)),
+            MouseEvent::Drag(data) => MouseEvent::Drag(translate(data)),
+            MouseEvent::Over(point) if rect.contains(*point) => {
+                MouseEvent::Over(Point::new(point.x - rect.left(), point.y - rect.top()))
+            }
+            _ => return EditResult::Ignored,
+        };
+        self.with_session(|session, arena| session.editor.on_mouse_event(&translated, &mut session.ctx, arena))
+            .unwrap_or(EditResult::Ignored)
+    }
+
+    fn apply_edit_result(&mut self, result: EditResult) {
+        match result {
+            EditResult::Commit => {
+                self.commit_edit();
+            }
+            EditResult::Cancel => self.cancel_edit(),
+            EditResult::Handled | EditResult::Ignored => {}
+        }
+    }
+
+    fn commit_edit(&mut self) -> bool {
+        let Some(mut session) = self.edit.take() else {
+            return false;
+        };
+        if session.editor.validate(&mut session.ctx, &mut self.arena).is_err() {
+            self.edit = Some(session);
+            return false;
+        }
+        let entry = &mut self.entries[session.entry];
+        let old_value = entry.value;
+        entry.value = session.ctx.value;
+        old_value.release(&mut self.arena);
+        true
+    }
+
+    fn cancel_edit(&mut self) {
+        if let Some(session) = self.edit.take() {
+            session.ctx.value.release(&mut self.arena);
+        }
+    }
+
+    fn leave_edit(&mut self) {
+        if !self.commit_edit() {
+            self.cancel_edit();
+        }
+    }
+
+    fn cancel_edit_if_hidden(&mut self) {
+        if let Some(session) = &self.edit {
+            if self.find_row(Row::Property(session.entry as u32)).is_none() {
+                self.cancel_edit();
+            }
+        }
+    }
+
+    fn paint_editor(&self, surface: &mut Surface, theme: &Theme) {
+        let Some(session) = &self.edit else {
+            return;
+        };
+        let Some(rect) = self.editor_rect(session) else {
+            return;
+        };
+        let mut ctx = session.ctx;
+        ctx.size = rect.size();
+        surface.set_relative_clip(rect.left(), rect.top(), rect.right(), rect.bottom());
+        surface.set_origin(rect.left(), rect.top());
+        session.editor.paint(surface, theme, &ctx, &self.arena);
+        surface.reset_clip();
+        surface.reset_origin();
     }
 
     fn paint_group(&self, group: &GroupEntry, y: i32, surface: &mut Surface, theme: &Theme, hovered_fold_button: bool) {
@@ -598,12 +812,29 @@ impl OnPaint for PropertyGrid {
         self.paint_rows(surface, theme, false);
         self.paint_separators(surface, theme);
         self.paint_rows(surface, theme, true);
+        self.paint_editor(surface, theme);
         self.comp.paint(surface, theme, &self.base);
     }
 }
 
 impl OnKeyPressed for PropertyGrid {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
+        if self.edit.is_some() {
+            let result = match self.editor_key(key, character) {
+                EditResult::Ignored => match key.value() {
+                    key!("Enter") => EditResult::Commit,
+                    key!("Escape") => EditResult::Cancel,
+                    _ => EditResult::Ignored,
+                },
+                other => other,
+            };
+            if result == EditResult::Ignored {
+                self.leave_edit();
+            } else {
+                self.apply_edit_result(result);
+                return EventProcessStatus::Processed;
+            }
+        }
         let resize_result = self.process_resize_key(key);
         if resize_result == Some(true) {
             return EventProcessStatus::Processed;
@@ -612,7 +843,7 @@ impl OnKeyPressed for PropertyGrid {
             self.filter_items();
             return EventProcessStatus::Processed;
         }
-        if self.process_key_pressed(key) {
+        if self.process_key_pressed(key, character) {
             self.comp.exit_edit_mode();
             return EventProcessStatus::Processed;
         }
@@ -626,9 +857,19 @@ impl OnKeyPressed for PropertyGrid {
 
 impl OnMouseEvent for PropertyGrid {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
+        if self.edit.is_some() && !self.mouse_capture {
+            let result = self.editor_mouse(event, false);
+            if result != EditResult::Ignored {
+                self.apply_edit_result(result);
+                return EventProcessStatus::Processed;
+            }
+        }
         if !self.mouse_capture && self.comp.process_mouse_event(event) {
             self.update_scroll_pos_from_scrollbars();
             return EventProcessStatus::Processed;
+        }
+        if self.edit.is_some() && matches!(event, MouseEvent::Pressed(_)) {
+            self.leave_edit();
         }
         if self.process_mouse_event(event) {
             return EventProcessStatus::Processed;

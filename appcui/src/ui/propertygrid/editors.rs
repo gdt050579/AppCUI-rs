@@ -1,8 +1,10 @@
+mod boolean;
 mod text;
 
-use super::{PropertyDescriptor, StoredValue};
+use super::{Arena, PropertyDescriptor, PropertyKind, StoredValue};
 use crate::prelude::*;
 
+pub(super) use self::boolean::BoolEditor;
 pub(super) use self::text::TextEditor;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -20,59 +22,81 @@ pub(super) enum EditResult {
     Cancel,
 }
 
+#[derive(Copy, Clone)]
 pub(super) struct EditorContext {
     pub(super) prop: &'static PropertyDescriptor,
     pub(super) size: Size,
     pub(super) value: StoredValue,
-    // TBD: arena should be added as well or a propertyvalue instead of a storedvalue
 }
 
 pub(super) trait PropertyEditor {
-    fn init(&mut self, ctx: &mut EditorContext);
-    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext);
-    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext) -> EditResult;
-    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext) -> EditResult;
-    fn validate(&mut self, ctx: &mut EditorContext) -> Result<(), String>;
+    fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena);
+    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena);
+    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
+    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
+    fn validate(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String>;
 }
 
 pub(super) enum Editor {
+    Bool(BoolEditor),
     Text(TextEditor),
 }
 
 impl Editor {
-    pub(super) fn init(&mut self, ctx: &mut EditorContext) {
-        match self {
-            Editor::Text(editor) => editor.init(ctx),
+    pub(super) fn new(kind: PropertyKind) -> Option<Editor> {
+        match kind {
+            PropertyKind::Bool => Some(Editor::Bool(BoolEditor::default())),
+            PropertyKind::String | PropertyKind::Char | PropertyKind::Integer | PropertyKind::Float => Some(Editor::Text(TextEditor::default())),
+            _ => None,
         }
     }
 
-    pub(super) fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext) {
+    pub(super) fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
         match self {
-            Editor::Text(editor) => editor.paint(surface, theme, ctx),
+            Editor::Bool(editor) => editor.init(ctx, arena),
+            Editor::Text(editor) => editor.init(ctx, arena),
         }
     }
 
-    pub(super) fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext) -> EditResult {
+    pub(super) fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
         match self {
-            Editor::Text(editor) => editor.on_key_pressed(key, character, ctx),
+            Editor::Bool(editor) => editor.paint(surface, theme, ctx, arena),
+            Editor::Text(editor) => editor.paint(surface, theme, ctx, arena),
         }
     }
 
-    pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext) -> EditResult {
+    pub(super) fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
         match self {
-            Editor::Text(editor) => editor.on_mouse_event(event, ctx),
+            Editor::Bool(editor) => editor.on_key_pressed(key, character, ctx, arena),
+            Editor::Text(editor) => editor.on_key_pressed(key, character, ctx, arena),
         }
     }
 
-    pub(super) fn validate(&mut self, ctx: &mut EditorContext) -> Result<(), String> {
+    pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
         match self {
-            Editor::Text(editor) => editor.validate(ctx),
+            Editor::Bool(editor) => editor.on_mouse_event(event, ctx, arena),
+            Editor::Text(editor) => editor.on_mouse_event(event, ctx, arena),
+        }
+    }
+
+    pub(super) fn validate(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
+        match self {
+            Editor::Bool(editor) => editor.validate(ctx, arena),
+            Editor::Text(editor) => editor.validate(ctx, arena),
         }
     }
 
     pub(super) fn layout(&self, prop: &'static PropertyDescriptor) -> EditorLayout {
         match self {
+            Editor::Bool(_) => BoolEditor::layout(prop),
             Editor::Text(_) => TextEditor::layout(prop),
+        }
+    }
+
+    pub(super) const fn forward_trigger_event(&self)->bool {
+        match self {
+            Editor::Bool(_) => true,
+            Editor::Text(_) => false,
         }
     }
 }
