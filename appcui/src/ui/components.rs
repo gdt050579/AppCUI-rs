@@ -14,6 +14,7 @@ mod stackbar;
 pub mod column;
 mod columns_header;
 mod navigator_component;
+mod text_edit_component;
 pub mod listitem;
 
 // pub(crate) use self::scrollbars::VScrollBar;
@@ -23,6 +24,7 @@ pub(crate) use self::combobox_component::ComboBoxComponent;
 pub(crate) use self::combobox_component::ComboBoxComponentDataProvider;
 pub(crate) use self::navigator_component::NavigatorComponent;
 pub(crate) use self::navigator_component::NavigatorComponentControlFunctions;
+pub(crate) use self::text_edit_component::TextEditComponent;
 pub(crate) use self::symbol::Symbol;
 pub(crate) use self::bar::BarLayout;
 pub(crate) use self::bar::BarDefaults;
