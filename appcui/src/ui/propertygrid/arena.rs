@@ -31,6 +31,14 @@ impl Arena {
         self.free.push(index);
     }
 
+    pub(super) fn duplicate(&mut self, index: ArenaIndex) -> ArenaIndex {
+        let new_index = self.alloc();
+        let source = std::mem::take(&mut self.strings[index.index()]);
+        self.strings[new_index.index()].push_str(&source);
+        self.strings[index.index()] = source;
+        new_index
+    }
+
     pub(super) fn reset(&mut self) {
         self.free.clear();
         self.free.extend((0..self.strings.len() as u32).rev().map(ArenaIndex));

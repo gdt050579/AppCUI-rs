@@ -72,6 +72,13 @@ impl StoredValue {
         )
     }
 
+    pub(super) fn duplicate(&self, arena: &mut Arena) -> StoredValue {
+        match self {
+            StoredValue::String(index) => StoredValue::String(arena.duplicate(*index)),
+            other => *other,
+        }
+    }
+
     pub(super) fn release(&self, arena: &mut Arena) {
         if let StoredValue::String(index) = self {
             arena.free(*index);
