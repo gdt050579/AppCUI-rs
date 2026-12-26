@@ -398,7 +398,6 @@ impl AppCUITrait {
                 | AppCUITrait::GenericHeatMapEvents
                 | AppCUITrait::GenericVStackedBarChartEvents
                 | AppCUITrait::GenericHStackedBarChartEvents
-                | AppCUITrait::PropertyGridEvents
         )
     }
     pub(crate) fn new(name: &str) -> Option<AppCUITrait> {

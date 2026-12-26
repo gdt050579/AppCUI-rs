@@ -1,6 +1,3 @@
-//! TODO: connect PropertyGridEvents and EventData in `control_event_wrapper.rs`, `control_base.rs`,
-//! `traits.rs`, `app_desktop.rs`, the prelude and the proc macros.
-
 use super::{PropertyGrid, PropertyId};
 use crate::{system::Handle, ui::common::traits::EventProcessStatus};
 
