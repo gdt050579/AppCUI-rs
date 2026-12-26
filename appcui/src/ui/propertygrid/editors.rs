@@ -1,6 +1,6 @@
 mod text;
 
-use super::{PropertyDescriptor, Value};
+use super::{PropertyDescriptor, StoredValue};
 use crate::prelude::*;
 
 pub(super) use self::text::TextEditor;
@@ -23,7 +23,8 @@ pub(super) enum EditResult {
 pub(super) struct EditorContext {
     pub(super) prop: &'static PropertyDescriptor,
     pub(super) size: Size,
-    pub(super) value: Value,
+    pub(super) value: StoredValue,
+    // TBD: arena should be added as well or a propertyvalue instead of a storedvalue
 }
 
 pub(super) trait PropertyEditor {

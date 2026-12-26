@@ -1,8 +1,5 @@
 use flat_string::FlatString;
-
-use crate::graphics::{Color, Point, Rect, Size};
-use crate::input::Key;
-
+use super::{Arena, StoredValue, PropertyValueBuilder};
 pub type PropertyText = FlatString<22>;
 
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
@@ -56,53 +53,14 @@ impl PropertyDescriptor {
     }
 }
 
-#[derive(Clone, PartialEq, Debug)]
-pub enum Value {
-    Bool(bool),
-    Integer(i64),
-    Float(f64),
-    String(String),
-    Char(char),
-    Color(Color),
-    Key(Key),
-    Size(Size),
-    Point(Point),
-    Rectangle(Rect),
-    Enum(u32),
-    Flags(u64),
-}
-
-impl Value {
-    pub(super) fn copy_from(&mut self, other: &Value, arena: &mut Arena) {
-        match (&mut *self, other) {
-            (Value::String(destination), Value::String(source)) => {
-                destination.clear();
-                destination.push_str(source);
-            }
-            (_, Value::String(source)) => {
-                let mut s = arena.temp_string.take().unwrap_or_default();
-                s.clear();
-                s.push_str(source);
-                *self = Value::String(s);
-            }
-            _ => {
-                if let Value::String(old) = std::mem::replace(self, other.clone()) {
-                    arena.temp_string = Some(old);
-                }
-            }
-        }
-    }
-}
-
-#[derive(Default)]
-pub(super) struct Arena {
-    temp_string: Option<String>,
+pub struct PropertyValue<'a> {
+    pub(super) arena: &'a Arena,
+    pub(super) value: StoredValue,
 }
 
 pub trait Properties {
     fn descriptors(&self) -> &'static [PropertyDescriptor];
 
-    fn get(&self, id: PropertyId) -> Value;
-
-    fn set(&mut self, id: PropertyId, value: Value) -> Result<(), String>;
+    fn get<'a>(&self, id: PropertyId, builder: PropertyValueBuilder<'a>) -> Option<PropertyValue<'a>>;
+    fn set(&mut self, id: PropertyId, value: PropertyValue<'_>) -> Result<(), String>;
 }

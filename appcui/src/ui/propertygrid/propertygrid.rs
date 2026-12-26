@@ -3,7 +3,7 @@ use std::fmt::Write;
 
 use flat_string::FlatString;
 
-use super::{Flags, Properties, PropertyDescriptor, PropertyKind, PropertyText, Value};
+use super::{Flags, Properties, PropertyDescriptor, PropertyKind, PropertyText, StoredValue};
 use crate::prelude::*;
 use crate::utils::GlyphParser;
 use components::ListScrollBars;
@@ -31,48 +31,48 @@ struct GroupEntry {
 struct PropertyEntry {
     descriptor: &'static PropertyDescriptor,
     group: u32,
-    value: Value,
+    value: StoredValue,
 }
 
 fn compare_text(a: &str, b: &str) -> Ordering {
     a.bytes().map(|c| c.to_ascii_lowercase()).cmp(b.bytes().map(|c| c.to_ascii_lowercase()))
 }
 
-fn format_value(kind: PropertyKind, value: &Value, output: &mut String) {
+fn format_value(kind: PropertyKind, value: &StoredValue, output: &mut String) {
     output.clear();
     match value {
-        Value::Bool(v) => output.push_str(if *v { "Yes" } else { "No" }),
-        Value::Integer(v) => {
+        StoredValue::Bool(v) => output.push_str(if *v { "Yes" } else { "No" }),
+        StoredValue::Integer(v) => {
             let _ = write!(output, "{}", v);
         }
-        Value::Float(v) => {
+        StoredValue::Float(v) => {
             let _ = write!(output, "{}", v);
         }
-        Value::String(v) => output.push_str(v),
-        Value::Char(v) => {
+        StoredValue::String(v) => output.push_str(v),
+        StoredValue::Char(v) => {
             let _ = write!(output, "{} | 0x{:04X}", v, *v as u32);
         }
-        Value::Color(v) => output.push_str(v.name()),
-        Value::Key(v) => {
+        StoredValue::Color(v) => output.push_str(v.name()),
+        StoredValue::Key(v) => {
             let _ = write!(output, "{}", v);
         }
-        Value::Size(v) => {
+        StoredValue::Size(v) => {
             let _ = write!(output, "{} x {}", v.width, v.height);
         }
-        Value::Point(v) => {
+        StoredValue::Point(v) => {
             let _ = write!(output, "{}, {}", v.x, v.y);
         }
-        Value::Rectangle(v) => {
+        StoredValue::Rectangle(v) => {
             let _ = write!(output, "{}, {} - {} x {}", v.left(), v.top(), v.width(), v.height());
         }
-        Value::Enum(v) => {
+        StoredValue::Enum(v) => {
             if let PropertyKind::Enum(names) = kind {
                 output.push_str(names.get(*v as usize).copied().unwrap_or("?"));
             } else {
                 let _ = write!(output, "{}", v);
             }
         }
-        Value::Flags(v) => {
+        StoredValue::Flags(v) => {
             if let PropertyKind::Flags(names) = kind {
                 for (index, name) in names.iter().enumerate().take(64) {
                     if (*v & (1u64 << index)) != 0 {
