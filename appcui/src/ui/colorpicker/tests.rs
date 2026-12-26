@@ -366,7 +366,7 @@ fn check_mouse_wheel() {
         Screen.Assert(0x4B29807BA722B2CD)
         Mouse.Scroll(6,3,down,3)
         Screen.Paint('down 3: Transparent')
-        Screen.Assert(0x98BA0580387C2773)
+        Screen.Assert(0x3ED71E528527B2DE)
         Mouse.Scroll(6,3,up,1)
         Screen.Paint('up 1: White')
         Screen.Assert(0x3C07F15FBB2C8C64)
@@ -389,10 +389,10 @@ fn check_mouse_wheel_limits() {
         Screen.Assert(0xCE51B396527CD503)
         Mouse.Scroll(6,3,down,40)
         Screen.Paint('Transparent, the last color')
-        Screen.Assert(0x98BA0580387C2773)
+        Screen.Assert(0x3ED71E528527B2DE)
         Mouse.Scroll(6,3,down,5)
         Screen.Paint('still Transparent')
-        Screen.Assert(0x98BA0580387C2773)
+        Screen.Assert(0x3ED71E528527B2DE)
     ";
     App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
         let mut w = window!("Title,w:30,h:6,x:1,y:1,");
@@ -442,6 +442,100 @@ fn check_mouse_wheel_horizontal_ignored() {
     App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
         let mut w = window!("Title,w:30,h:6,x:1,y:1,");
         w.add(colorpicker!("Red,x:1,y:1,w:15"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_limits_events() {
+    #[Window(events = ColorPickerEvents, internal = true)]
+    struct MyWin {
+        count: u32,
+    }
+
+    impl MyWin {
+        fn new() -> Self {
+            let mut win = MyWin {
+                base: Window::new("Title", layout!("x:1,y:1,w:30,h:10"), window::Flags::None),
+                count: 0,
+            };
+            win.add(colorpicker!("Black,x:1,y:1,w:15"));
+            win
+        }
+    }
+
+    impl ColorPickerEvents for MyWin {
+        fn on_color_changed(&mut self, _handle: Handle<ColorPicker>, _color: Color) -> EventProcessStatus {
+            self.count += 1;
+            let text = format!("events: {}", self.count);
+            self.set_title(&text);
+            EventProcessStatus::Processed
+        }
+    }
+
+    let script = "
+        { screen.visible = false }
+        Mouse.Scroll(6,3,up,5)
+        Screen.Paint('still Black, no event')
+        Screen.Assert(0x92585DE5016FF9F3)
+        Mouse.Scroll(6,3,down,1)
+        Screen.Paint('DarkBlue, one event')
+        Screen.Assert(0xC73690FBCE3EF25)
+        Mouse.Scroll(6,3,down,40)
+        Screen.Paint('Transparent, 16 events in total')
+        Screen.Assert(0xCEAEB3EA3E27AFFA)
+        Mouse.Scroll(6,3,down,5)
+        Screen.Paint('still Transparent, still 16 events')
+        Screen.Assert(0xCEAEB3EA3E27AFFA)
+        Keyboard.Press(Enter)
+        Mouse.Scroll(6,3,down,4)
+        Screen.Paint('expanded, wrapped, 20 events')
+        Screen.Assert(0x81390EDAF42144AC)
+    ";
+    App::new().size(Size::new(40, 12)).debug_script(script).window(MyWin::new).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_tooltip() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(4,3)
+        Screen.Paint('Black, tooltip: Black')
+        Screen.Assert(0x35EE2ACC14B6388)
+        Mouse.Scroll(4,3,down,1)
+        Screen.Paint('DarkBlue, tooltip: DarkBlue')
+        Screen.Assert(0xA0F19CBDFCFE05CA)
+        Mouse.Scroll(4,3,up,1)
+        Screen.Paint('Black, tooltip: Black')
+        Screen.Assert(0x35EE2ACC14B6388)
+        Mouse.Scroll(4,3,up,3)
+        Screen.Paint('still Black, tooltip: Black')
+        Screen.Assert(0x35EE2ACC14B6388)
+    ";
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:30,h:6,x:1,y:1,");
+        w.add(colorpicker!("Black,x:1,y:1,w:7"));
+        w
+    }).run().unwrap();
+}
+
+#[test]
+fn check_mouse_wheel_tooltip_hidden_when_name_fits() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Move(4,3)
+        Screen.Paint('Green, tooltip: Green')
+        Screen.Assert(0xCC082BE236FFFAB6)
+        Mouse.Scroll(4,3,down,1)
+        Screen.Paint('Aqua fits, no tooltip')
+        Screen.Assert(0xFAC60EE584E2AF1D)
+        Mouse.Scroll(4,3,up,1)
+        Screen.Paint('Green, tooltip: Green again')
+        Screen.Assert(0xCC082BE236FFFAB6)
+    ";
+    App::new().size(Size::new(40, 8)).debug_script(script).window(|| {
+        let mut w = window!("Title,w:30,h:6,x:1,y:1,");
+        w.add(colorpicker!("Green,x:1,y:1,w:12"));
         w
     }).run().unwrap();
 }
