@@ -1,4 +1,4 @@
-use super::CharClass;
+use crate::ui::components::CharClass;
 use crate::prelude::*;
 
 #[test]

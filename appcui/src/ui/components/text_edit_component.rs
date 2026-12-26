@@ -2,8 +2,7 @@ use crate::graphics::{CharAttribute, Character, Size, Surface};
 use crate::input::{Key, KeyModifier, MouseEvent};
 use crate::system::RuntimeManager;
 use crate::ui::common::traits::EventProcessStatus;
-use crate::ui::textfield::selection::Selection;
-use crate::ui::textfield::CharClass;
+use super::{CharClass, TextFieldSelection};
 use crate::utils::GlyphParser;
 use appcui_proc_macro::key;
 use EnumBitFlags::EnumBitFlags;
@@ -36,13 +35,13 @@ enum LastAction {
 struct Snapshot {
     text: String,
     cursor_pos: usize,
-    selection: Selection,
+    selection: TextFieldSelection,
 }
 
 pub(crate) struct TextEditComponent {
     text: String,
     cursor: Cursor,
-    selection: Selection,
+    selection: TextFieldSelection,
     size: Size,
     left_margin: u8,
     right_margin: u8,
@@ -67,7 +66,7 @@ impl TextEditComponent {
                 end: 0,
             },
             text,
-            selection: Selection::NONE,
+            selection: TextFieldSelection::NONE,
             size: Size::new(1, 1),
             left_margin: 0,
             right_margin: 0,
@@ -91,7 +90,7 @@ impl TextEditComponent {
         self.undo_stack.clear();
         self.redo_stack.clear();
         self.cursor = Cursor { pos: 0, start: 0, end: 0 };
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.last_action = LastAction::None;
         self.move_cursor_to(self.text.len(), false, true);
     }
@@ -99,7 +98,7 @@ impl TextEditComponent {
     pub(crate) fn take_text(&mut self) -> String {
         self.version = self.version.wrapping_add(1);
         self.cursor = Cursor { pos: 0, start: 0, end: 0 };
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.last_action = LastAction::None;
         self.undo_stack.clear();
         self.redo_stack.clear();
@@ -154,7 +153,7 @@ impl TextEditComponent {
 
     pub(crate) fn select_all(&mut self) {
         self.last_action = LastAction::None;
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.selection.update(0, self.text.len());
         self.move_cursor_to(self.text.len(), true, false);
     }
@@ -197,7 +196,7 @@ impl TextEditComponent {
         if select {
             self.selection.update(current_pos, self.cursor.pos);
         } else {
-            self.selection = Selection::NONE;
+            self.selection = TextFieldSelection::NONE;
         }
     }
 
@@ -358,7 +357,7 @@ impl TextEditComponent {
         self.text.replace_range(self.selection.start..self.selection.end, &s);
         let start = self.selection.start;
         let count = s.count_glyphs();
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.cursor.pos = start;
         self.move_cursor_with(count as i32, true);
         text_changed
@@ -370,7 +369,7 @@ impl TextEditComponent {
         }
         let new_pos = self.selection.start;
         self.text.replace_range(self.selection.start..self.selection.end, "");
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.move_cursor_to(new_pos, false, true);
         true
     }
@@ -425,7 +424,7 @@ impl TextEditComponent {
 
     fn select_word(&mut self, offset: usize) {
         if let Some((start, end)) = self.text.word_range(offset, |c| CharClass::from(c) == CharClass::Word) {
-            self.selection = Selection::NONE;
+            self.selection = TextFieldSelection::NONE;
             self.move_cursor_to(start, false, true);
             self.move_cursor_to(end, true, true);
         }

@@ -1,6 +1,5 @@
 use crate::prelude::*;
-use crate::ui::textfield::selection::Selection;
-use crate::ui::textfield::CharClass;
+use crate::ui::components::{CharClass, TextFieldSelection};
 
 pub(super) const MAX_UNDO_DEPTH: usize = 200;
 
@@ -26,8 +25,8 @@ pub(super) struct UndoEntry {
     pub op: UndoOp,
     pub cursor_before: usize,
     pub cursor_after: usize,
-    pub selection_before: Selection,
-    pub selection_after: Selection,
+    pub selection_before: TextFieldSelection,
+    pub selection_after: TextFieldSelection,
 }
 
 #[derive(Clone, PartialEq)]

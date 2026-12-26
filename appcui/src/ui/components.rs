@@ -15,6 +15,8 @@ pub mod column;
 mod columns_header;
 mod navigator_component;
 mod text_edit_component;
+mod char_class;
+mod textfield_selection;
 pub mod listitem;
 
 // pub(crate) use self::scrollbars::VScrollBar;
@@ -26,6 +28,8 @@ pub(crate) use self::navigator_component::NavigatorComponent;
 pub(crate) use self::navigator_component::NavigatorComponentControlFunctions;
 pub(crate) use self::text_edit_component::TextEditComponent;
 pub(crate) use self::text_edit_component::TextEditFlags;
+pub(crate) use self::char_class::CharClass;
+pub(crate) use self::textfield_selection::TextFieldSelection;
 pub(crate) use self::symbol::Symbol;
 pub(crate) use self::bar::BarLayout;
 pub(crate) use self::bar::BarDefaults;
