@@ -4,7 +4,8 @@ use std::fmt::Write;
 use flat_string::FlatString;
 
 use super::editors::{EditResult, Editor, EditorContext};
-use super::{Arena, Flags, Properties, PropertyDescriptor, PropertyText, PropertyValueBuilder, StoredValue};
+use super::events::{EventData, PropertyGridEventTypes};
+use super::{Arena, Flags, Properties, PropertyDescriptor, PropertyId, PropertyText, PropertyValue, PropertyValueBuilder, StoredValue};
 use crate::prelude::*;
 use crate::utils::GlyphParser;
 use components::ListScrollBars;
@@ -69,6 +70,7 @@ pub struct PropertyGrid {
     arena: Arena,
     edit: Option<EditSession>,
     pressed_started_edit: Option<Point>,
+    pending: Option<(usize, StoredValue)>,
 }
 
 impl PropertyGrid {
@@ -98,6 +100,7 @@ impl PropertyGrid {
             arena: Arena::default(),
             edit: None,
             pressed_started_edit: None,
+            pending: None,
         }
     }
 
@@ -107,6 +110,7 @@ impl PropertyGrid {
 
     pub fn set_object(&mut self, object: &dyn Properties) {
         self.cancel_edit();
+        self.clear_pending();
         let descriptors = object.descriptors();
         if std::ptr::eq(self.descriptors, descriptors) {
             for entry in self.entries.iter_mut() {
@@ -130,6 +134,28 @@ impl PropertyGrid {
         self.top_view = 0;
         self.pos = 0;
         self.update_position(0);
+    }
+
+    pub fn update_value(&mut self, id: PropertyId, object: &mut dyn Properties) -> Result<(), String> {
+        let Some((entry, value)) = self.pending else {
+            return Ok(());
+        };
+        if self.entries[entry].descriptor.id != id {
+            return Ok(());
+        }
+        if !std::ptr::eq(self.descriptors, object.descriptors()) {
+            return Err(String::from("The object is not the one shown by the property grid"));
+        }
+        let result = object.set(id, PropertyValue { arena: &self.arena, value });
+        self.clear_pending();
+        self.set_object(object);
+        result
+    }
+
+    fn clear_pending(&mut self) {
+        if let Some((_, value)) = self.pending.take() {
+            value.release(&mut self.arena);
+        }
     }
 
     fn read_value(object: &dyn Properties, descriptor: &'static PropertyDescriptor, arena: &mut Arena) -> StoredValue {
@@ -644,10 +670,17 @@ impl PropertyGrid {
             self.edit = Some(session);
             return false;
         }
-        let entry = &mut self.entries[session.entry];
-        let old_value = entry.value;
-        entry.value = session.ctx.value;
-        old_value.release(&mut self.arena);
+        self.clear_pending();
+        self.pending = Some((session.entry, session.ctx.value));
+        let emitter = self.handle;
+        let receiver = self.event_processor;
+        self.raise_event(ControlEvent {
+            emitter,
+            receiver,
+            data: ControlEventData::PropertyGrid(EventData {
+                event_type: PropertyGridEventTypes::PropertyChanged(self.entries[session.entry].descriptor.id),
+            }),
+        });
         true
     }
 

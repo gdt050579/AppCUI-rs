@@ -17,11 +17,13 @@ const BACK_COLOR: PropertyId = PropertyId::new(9);
 const CHARACTER: PropertyId = PropertyId::new(10);
 const BORDER_TYPE: PropertyId = PropertyId::new(11);
 const TEXT_STYLE: PropertyId = PropertyId::new(12);
+const LOOPING: PropertyId = PropertyId::new(13);
 
 const ANIMATION_METADATA_PROPERTIES: &[PropertyDescriptor] = &[
     PropertyDescriptor::new(NAME, "General", "Name", PropertyKind::String, false),
     PropertyDescriptor::new(VERSION, "General", "Version", PropertyKind::String, true),
     PropertyDescriptor::new(VISIBLE, "General", "Visible", PropertyKind::Bool, false),
+    PropertyDescriptor::new(LOOPING, "General", "Looping", PropertyKind::Bool, false),
     PropertyDescriptor::new(START_KEY, "General", "Key for start", PropertyKind::Key, false),
     PropertyDescriptor::new(FRAMES, "General", "Frames", PropertyKind::Integer, false),
     PropertyDescriptor::new(POSITION, "Layout", "Position", PropertyKind::Point, false),
@@ -38,6 +40,7 @@ struct AnimationMetadata {
     name: String,
     version: String,
     visible: bool,
+    looping: bool,
     start_key: Key,
     frames: i32,
     position: Point,
@@ -56,6 +59,7 @@ impl AnimationMetadata {
             name: String::from("Dragoș"),
             version: String::from("1.2.3"),
             visible: true,
+            looping: false,
             start_key: Key::new(KeyCode::F1, KeyModifier::None),
             frames: 8,
             position: Point::new(9, 8),
@@ -80,6 +84,7 @@ impl Properties for AnimationMetadata {
             NAME => builder.string(&self.name),
             VERSION => builder.string(&self.version),
             VISIBLE => builder.bool(self.visible),
+            LOOPING => builder.bool(self.looping),
             START_KEY => builder.key(self.start_key),
             FRAMES => builder.integer(self.frames as i64),
             POSITION => builder.point(self.position),
@@ -101,6 +106,7 @@ impl Properties for AnimationMetadata {
                 self.name.push_str(v);
             }
             (VISIBLE, ValueRef::Bool(v)) => self.visible = v,
+            (LOOPING, ValueRef::Bool(v)) => self.looping = v,
             (START_KEY, ValueRef::Key(v)) => self.start_key = v,
             (FRAMES, ValueRef::Integer(v)) if (1..=100).contains(&v) => self.frames = v as i32,
             (FRAMES, ValueRef::Integer(_)) => return Err(String::from("Frames must be between 1 and 100")),
@@ -119,7 +125,7 @@ impl Properties for AnimationMetadata {
     }
 }
 
-#[Window()]
+#[Window(events = PropertyGridEvents)]
 struct PropertiesWindow {
     animation_metadata: AnimationMetadata,
 }
@@ -134,6 +140,16 @@ impl PropertiesWindow {
         grid.set_object(&w.animation_metadata);
         w.add(grid);
         w
+    }
+}
+
+impl PropertyGridEvents for PropertiesWindow {
+    fn on_property_changed(&mut self, handle: Handle<PropertyGrid>, id: PropertyId) -> EventProcessStatus {
+        let result = Window::update_control_with(handle, &mut self.animation_metadata, |grid, object| grid.update_value(id, object));
+        if let Some(Err(message)) = result {
+            dialogs::error("Invalid value", &message);
+        }
+        EventProcessStatus::Processed
     }
 }
 

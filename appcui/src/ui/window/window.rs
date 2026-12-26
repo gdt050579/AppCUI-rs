@@ -987,6 +987,33 @@ impl Window {
             run(control);
         }
     }
+
+    /// Executes a callback over a specific control (if that control handle is valid) and an object
+    /// provided by the caller, and returns the callback's result.
+    ///
+    /// Because this function does not borrow the window, the object can be a field of the window
+    /// (for example `&mut self.data`) while the control is being updated.
+    ///
+    /// Returns `None` if the handle is invalid.
+    ///
+    /// # Example
+    /// ```rust,no_run
+    ///    use appcui::prelude::*;
+    ///    App::new().window(|| {
+    ///        let mut w = window!("Title,a:c,w:20,h:10");
+    ///        let handle_b = w.add(button!("Button,a:C,w:10"));
+    ///        let mut caption = String::from("New text");
+    ///        Window::update_control_with(handle_b, &mut caption, |button, text| button.set_caption(text));
+    ///        w
+    ///    }).run();
+    /// ```
+    pub fn update_control_with<T, O, R>(handle: Handle<T>, object: &mut O, run: impl FnOnce(&mut T, &mut O) -> R) -> Option<R>
+    where
+        T: Control + 'static,
+        O: ?Sized,
+    {
+        RuntimeManager::get().get_control_mut(handle).map(|control| run(control, object))
+    }
 }
 
 impl OnWindowRegistered for Window {
