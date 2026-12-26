@@ -90,7 +90,7 @@ impl Properties for AnimationMetadata {
             CHARACTER => Value::Char(self.character),
             BORDER_TYPE => Value::Enum(self.border_type),
             TEXT_STYLE => Value::Flags(self.text_style),
-            _ => Value::Custom("?".into()),
+            _ => unreachable!(),
         }
     }
 

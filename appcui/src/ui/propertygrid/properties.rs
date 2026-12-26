@@ -1,8 +1,6 @@
-use std::borrow::Cow;
-
 use flat_string::FlatString;
 
-use crate::graphics::{Color, Point, Size};
+use crate::graphics::{Color, Point, Rect, Size};
 use crate::input::Key;
 
 pub type PropertyText = FlatString<22>;
@@ -35,7 +33,6 @@ pub enum PropertyKind {
     Rectangle,
     Enum(&'static [&'static str]),
     Flags(&'static [&'static str]),
-    Custom,
 }
 
 #[derive(Copy, Clone, Debug)]
@@ -70,9 +67,36 @@ pub enum Value {
     Key(Key),
     Size(Size),
     Point(Point),
+    Rectangle(Rect),
     Enum(u32),
     Flags(u64),
-    Custom(Cow<'static, str>),
+}
+
+impl Value {
+    pub(super) fn copy_from(&mut self, other: &Value, arena: &mut Arena) {
+        match (&mut *self, other) {
+            (Value::String(destination), Value::String(source)) => {
+                destination.clear();
+                destination.push_str(source);
+            }
+            (_, Value::String(source)) => {
+                let mut s = arena.temp_string.take().unwrap_or_default();
+                s.clear();
+                s.push_str(source);
+                *self = Value::String(s);
+            }
+            _ => {
+                if let Value::String(old) = std::mem::replace(self, other.clone()) {
+                    arena.temp_string = Some(old);
+                }
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+pub(super) struct Arena {
+    temp_string: Option<String>,
 }
 
 pub trait Properties {

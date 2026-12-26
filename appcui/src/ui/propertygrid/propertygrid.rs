@@ -62,6 +62,9 @@ fn format_value(kind: PropertyKind, value: &Value, output: &mut String) {
         Value::Point(v) => {
             let _ = write!(output, "{}, {}", v.x, v.y);
         }
+        Value::Rectangle(v) => {
+            let _ = write!(output, "{}, {} - {} x {}", v.left(), v.top(), v.width(), v.height());
+        }
         Value::Enum(v) => {
             if let PropertyKind::Enum(names) = kind {
                 output.push_str(names.get(*v as usize).copied().unwrap_or("?"));
@@ -86,7 +89,6 @@ fn format_value(kind: PropertyKind, value: &Value, output: &mut String) {
                 let _ = write!(output, "0x{:X}", v);
             }
         }
-        Value::Custom(v) => output.push_str(v),
     }
 }
 
