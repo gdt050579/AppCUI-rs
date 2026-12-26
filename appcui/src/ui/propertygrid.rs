@@ -1,3 +1,4 @@
+mod arena;
 mod editors;
 pub mod events;
 mod initialization_flags;
