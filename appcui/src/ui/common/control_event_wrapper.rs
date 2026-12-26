@@ -36,6 +36,7 @@ use crate::ui::{
     vstackedbarchart::events::GenericVStackedBarChartEvents,
     hstackedbarchart::events::GenericHStackedBarChartEvents,
     hslider, hslider::events::GenericHSliderEvents, pathfinder, treeview, markdown_composer::events::MarkdownComposerEvents,
+    propertygrid, propertygrid::events::PropertyGridEvents,
 };
 
 #[derive(Copy, Clone)]
@@ -84,6 +85,7 @@ pub(crate) enum ControlEventData {
     HeatMap(heatmap::events::EventData),
     VStackedBarChart(vstackedbarchart::events::EventData),
     HStackedBarChart(hstackedbarchart::events::EventData),
+    PropertyGrid(propertygrid::events::EventData),
 }
 
 pub(crate) struct ControlEvent {
@@ -302,6 +304,7 @@ impl ControlEvent {
                     GenericHStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
                 }
             },
+            ControlEventData::PropertyGrid(data) => PropertyGridEvents::on_property_changed(receiver, self.emitter.cast(), data.id),
         }
     }
 }

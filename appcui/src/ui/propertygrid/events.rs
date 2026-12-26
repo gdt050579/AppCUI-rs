@@ -11,4 +11,6 @@ pub trait PropertyGridEvents {
 }
 
 #[derive(Copy, Clone)]
-pub(crate) struct EventData {}
+pub(crate) struct EventData {
+    pub(crate) id: PropertyId,
+}

@@ -72,6 +72,7 @@ pub(crate) enum AppCUITrait {
     GenericVStackedBarChartEvents = 63,
     GenericHStackedBarChartEvents = 64,
     RatingEvents = 65,
+    PropertyGridEvents = 66,
 }
 
 #[repr(u8)]
@@ -154,6 +155,7 @@ impl AppCUITrait {
             AppCUITrait::GenericVStackedBarChartEvents => "VStackedBarChartEvents",
             AppCUITrait::GenericHStackedBarChartEvents => "HStackedBarChartEvents",
             AppCUITrait::RatingEvents => "RatingEvents",
+            AppCUITrait::PropertyGridEvents => "PropertyGridEvents",
         }
     }
     pub(crate) fn trait_type(&self) -> TraitType {
@@ -227,6 +229,7 @@ impl AppCUITrait {
             AppCUITrait::GenericVStackedBarChartEvents => TraitType::ControlEvent,
             AppCUITrait::GenericHStackedBarChartEvents => TraitType::ControlEvent,
             AppCUITrait::RatingEvents => TraitType::ControlEvent,
+            AppCUITrait::PropertyGridEvents => TraitType::ControlEvent,
         }
     }
     pub(crate) fn basefallback_implementation(&self) -> &'static str {
@@ -300,6 +303,7 @@ impl AppCUITrait {
             AppCUITrait::GenericVStackedBarChartEvents => "",
             AppCUITrait::GenericHStackedBarChartEvents => "",
             AppCUITrait::RatingEvents => "",
+            AppCUITrait::PropertyGridEvents => "",
         }
     }
     pub(crate) fn default_implementation(&self) -> &'static str {
@@ -373,6 +377,7 @@ impl AppCUITrait {
             AppCUITrait::GenericVStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericVStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::GenericHStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericHStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::RatingEvents => "impl$(TEMPLATE_TYPE) RatingEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
+            AppCUITrait::PropertyGridEvents => "impl$(TEMPLATE_TYPE) PropertyGridEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
         }
     }
     pub(crate) fn is_generic(&self) -> bool {
@@ -393,6 +398,7 @@ impl AppCUITrait {
                 | AppCUITrait::GenericHeatMapEvents
                 | AppCUITrait::GenericVStackedBarChartEvents
                 | AppCUITrait::GenericHStackedBarChartEvents
+                | AppCUITrait::PropertyGridEvents
         )
     }
     pub(crate) fn new(name: &str) -> Option<AppCUITrait> {
@@ -455,6 +461,7 @@ impl AppCUITrait {
             "VStackedBarChartEvents" | "VStackedBarChart" => Some(AppCUITrait::GenericVStackedBarChartEvents),
             "HStackedBarChartEvents" | "HStackedBarChart" => Some(AppCUITrait::GenericHStackedBarChartEvents),
             "RatingEvents" | "Rating" => Some(AppCUITrait::RatingEvents),
+            "PropertyGridEvents" | "PropertyGrid" => Some(AppCUITrait::PropertyGridEvents),
             _ => None,
         }
     }
@@ -529,6 +536,7 @@ impl AppCUITrait {
             63 => Some(AppCUITrait::GenericVStackedBarChartEvents),
             64 => Some(AppCUITrait::GenericHStackedBarChartEvents),
             65 => Some(AppCUITrait::RatingEvents),
+            66 => Some(AppCUITrait::PropertyGridEvents),
             _ => None,
         };
         result?;

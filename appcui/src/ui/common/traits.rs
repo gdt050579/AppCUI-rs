@@ -53,6 +53,7 @@ use crate::{
         heatmap::events::GenericHeatMapEvents,
         vstackedbarchart::events::GenericVStackedBarChartEvents,
         hstackedbarchart::events::GenericHStackedBarChartEvents,
+        propertygrid::events::PropertyGridEvents,
     },
 };
 
@@ -279,6 +280,7 @@ pub trait Control:
     + GenericHeatMapEvents
     + GenericVStackedBarChartEvents
     + GenericHStackedBarChartEvents
+    + PropertyGridEvents
 {
 }
 
