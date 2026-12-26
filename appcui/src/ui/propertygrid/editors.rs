@@ -7,8 +7,9 @@ pub(super) use self::text::TextEditor;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub(super) struct EditorLayout {
-    pub(super) min: Size,
-    pub(super) suggested: Size,
+    pub(super) min_width: u8,
+    pub(super) min_height: u8,
+    pub(super) prefered_hight: u8,
 }
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -19,12 +20,18 @@ pub(super) enum EditResult {
     Cancel,
 }
 
+pub(super) struct EditorContext {
+    pub(super) prop: &'static PropertyDescriptor,
+    pub(super) size: Size,
+    pub(super) value: Value,
+}
+
 pub(super) trait PropertyEditor {
-    fn start(&mut self, prop: &'static PropertyDescriptor, value: &mut Value, cell: Size) -> EditorLayout;
-    fn paint(&self, value: &Value, size: Size, surface: &mut Surface, theme: &Theme);
-    fn on_key_pressed(&mut self, key: Key, character: char, value: &mut Value, size: Size) -> EditResult;
-    fn on_mouse_event(&mut self, event: &MouseEvent, value: &mut Value, size: Size) -> EditResult;
-    fn validate(&mut self, value: &mut Value) -> Result<(), String>;
+    fn init(&mut self, ctx: &mut EditorContext);
+    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext);
+    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext) -> EditResult;
+    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext) -> EditResult;
+    fn validate(&mut self, ctx: &mut EditorContext) -> Result<(), String>;
 }
 
 pub(super) enum Editor {
@@ -32,33 +39,39 @@ pub(super) enum Editor {
 }
 
 impl Editor {
-    pub(super) fn start(&mut self, prop: &'static PropertyDescriptor, value: &mut Value, cell: Size) -> EditorLayout {
+    pub(super) fn init(&mut self, ctx: &mut EditorContext) {
         match self {
-            Editor::Text(editor) => editor.start(prop, value, cell),
+            Editor::Text(editor) => editor.init(ctx),
         }
     }
 
-    pub(super) fn paint(&self, value: &Value, size: Size, surface: &mut Surface, theme: &Theme) {
+    pub(super) fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext) {
         match self {
-            Editor::Text(editor) => editor.paint(value, size, surface, theme),
+            Editor::Text(editor) => editor.paint(surface, theme, ctx),
         }
     }
 
-    pub(super) fn on_key_pressed(&mut self, key: Key, character: char, value: &mut Value, size: Size) -> EditResult {
+    pub(super) fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext) -> EditResult {
         match self {
-            Editor::Text(editor) => editor.on_key_pressed(key, character, value, size),
+            Editor::Text(editor) => editor.on_key_pressed(key, character, ctx),
         }
     }
 
-    pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, value: &mut Value, size: Size) -> EditResult {
+    pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext) -> EditResult {
         match self {
-            Editor::Text(editor) => editor.on_mouse_event(event, value, size),
+            Editor::Text(editor) => editor.on_mouse_event(event, ctx),
         }
     }
 
-    pub(super) fn validate(&mut self, value: &mut Value) -> Result<(), String> {
+    pub(super) fn validate(&mut self, ctx: &mut EditorContext) -> Result<(), String> {
         match self {
-            Editor::Text(editor) => editor.validate(value),
+            Editor::Text(editor) => editor.validate(ctx),
+        }
+    }
+
+    pub(super) fn layout(&self, prop: &'static PropertyDescriptor) -> EditorLayout {
+        match self {
+            Editor::Text(_) => TextEditor::layout(prop),
         }
     }
 }
