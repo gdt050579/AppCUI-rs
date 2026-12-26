@@ -304,7 +304,17 @@ impl ControlEvent {
                     GenericHStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
                 }
             },
-            ControlEventData::PropertyGrid(data) => PropertyGridEvents::on_property_changed(receiver, self.emitter.cast(), data.id),
+            ControlEventData::PropertyGrid(data) => match data.event_type {
+                propertygrid::events::PropertyGridEventTypes::PropertyChanged(id) => {
+                    PropertyGridEvents::on_property_changed(receiver, self.emitter.cast(), id)
+                }
+                propertygrid::events::PropertyGridEventTypes::PropertySelected(id) => {
+                    PropertyGridEvents::on_property_selected(receiver, self.emitter.cast(), id)
+                }
+                propertygrid::events::PropertyGridEventTypes::ObjectChanged => {
+                    PropertyGridEvents::on_object_changed(receiver, self.emitter.cast())
+                }
+            },
         }
     }
 }
