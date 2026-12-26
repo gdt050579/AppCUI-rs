@@ -795,10 +795,10 @@ impl PropertyGrid {
         if l < r {
             surface.set_relative_clip(l, y, r, y);
             surface.set_origin(l, y);
-            let name_attr = match attr {
-                Some(a) => a,
-                None if entry.descriptor.readonly => theme.text.inactive,
-                None => theme.text.normal,
+            let name_attr = if !self.is_enabled() || entry.descriptor.readonly {
+                theme.text.inactive
+            } else {
+                attr.unwrap_or(theme.text.normal)
             };
             surface.write_string(0, 0, &entry.descriptor.name, name_attr, false);
         }
@@ -807,7 +807,7 @@ impl PropertyGrid {
         if l < r {
             surface.set_relative_clip(l, y, r - 1, y);
             surface.set_origin(l, y);
-            entry.value.paint(entry.descriptor, &self.arena, text, surface, theme, attr);
+            entry.value.paint(entry.descriptor, &self.arena, text, surface, theme, attr, self.is_enabled());
         }
         surface.reset_clip();
         surface.reset_origin();

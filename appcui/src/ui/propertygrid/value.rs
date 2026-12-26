@@ -164,25 +164,32 @@ impl StoredValue {
         surface: &mut Surface,
         theme: &Theme,
         attr: Option<CharAttribute>,
+        enabled: bool,
     ) {
-        let value_attr = match attr {
-            Some(a) => a,
-            None if prop.readonly => theme.text.inactive,
-            None => theme.text.highlighted,
+        let value_attr = if !enabled || prop.readonly {
+            theme.text.inactive
+        } else {
+            attr.unwrap_or(theme.text.highlighted)
         };
         let mut x = 0;
         match self {
             StoredValue::Bool(v) => {
-                let symbol = if *v {
-                    Character::with_attributes(SpecialChar::CheckMark, attr.unwrap_or(theme.symbol.checked))
+                let (glyph, glyph_attr) = if *v {
+                    (SpecialChar::CheckMark.into(), theme.symbol.checked)
                 } else {
-                    Character::with_attributes('x', attr.unwrap_or(theme.symbol.unchecked))
+                    ('x', theme.symbol.unchecked)
                 };
+                let symbol = Character::with_attributes(glyph, if enabled { glyph_attr } else { theme.text.inactive });
                 surface.write_char(0, 0, symbol);
                 x = 2;
             }
             StoredValue::Color(c) => {
-                surface.write_char(0, 0, Character::new(SpecialChar::BlockCentered, *c, Color::Transparent, CharFlags::None));
+                let symbol = if enabled {
+                    Character::new(SpecialChar::BlockCentered, *c, Color::Transparent, CharFlags::None)
+                } else {
+                    Character::with_attributes(SpecialChar::BlockCentered, theme.text.inactive)
+                };
+                surface.write_char(0, 0, symbol);
                 x = 2;
             }
             _ => {}

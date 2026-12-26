@@ -28,7 +28,7 @@ impl PropertyEditor for BoolEditor {
 
     fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
         let mut text = String::new();
-        ctx.value.paint(ctx.prop, arena, &mut text, surface, theme, Some(theme.editor.focused));
+        ctx.value.paint(ctx.prop, arena, &mut text, surface, theme, Some(theme.editor.focused), true);
     }
 
     fn on_key_pressed(&mut self, key: Key, _character: char, ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
