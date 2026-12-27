@@ -35,6 +35,7 @@ pub(crate) mod password;
 pub(crate) mod pathfinder;
 pub(crate) mod piechart;
 pub(crate) mod progressbar;
+pub(crate) mod propertygrid;
 pub(crate) mod radiobox;
 pub(crate) mod richtextfield;
 pub(crate) mod selector;

@@ -280,3 +280,92 @@ fn check_rating_format() {
     StoredValue::Rating(0).format(PropertyKind::Rating(3), &arena, &mut text);
     assert_eq!(text, "☆ ☆ ☆");
 }
+
+struct MacroObject {
+    name: String,
+    count: u32,
+    visible: bool,
+}
+
+static MACRO_DESCRIPTORS: [PropertyDescriptor; 3] = [
+    PropertyDescriptor::new(PropertyId::new(0), "General", "Name", PropertyKind::String, false),
+    PropertyDescriptor::new(PropertyId::new(1), "General", "Count", PropertyKind::Unsigned(FormatNumber::new(10)), false),
+    PropertyDescriptor::new(PropertyId::new(2), "Look", "Visible", PropertyKind::Bool, false),
+];
+
+impl super::Properties for MacroObject {
+    fn descriptors(&self) -> &'static [PropertyDescriptor] {
+        &MACRO_DESCRIPTORS
+    }
+
+    fn get<'a>(&self, id: PropertyId, builder: PropertyValueBuilder<'a>) -> Option<PropertyValue<'a>> {
+        match id.index() {
+            0 => Some(builder.string(&self.name)),
+            1 => Some(builder.unsigned(self.count)),
+            2 => Some(builder.bool(self.visible)),
+            _ => None,
+        }
+    }
+
+    fn set(&mut self, _id: PropertyId, _value: PropertyValue<'_>) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+fn macro_window(grid: PropertyGrid) -> Window {
+    let mut w = window!("Title,a:c,w:40,h:12");
+    let object = MacroObject {
+        name: String::from("abc"),
+        count: 7,
+        visible: true,
+    };
+    let mut grid = grid;
+    grid.set_object(&object);
+    w.add(grid);
+    w
+}
+
+#[test]
+fn check_create() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial State')
+        Screen.Assert(0x35AEE91064527FA3)
+    ";
+    App::new()
+        .size(Size::new(60, 20))
+        .debug_script(script)
+        .window(|| macro_window(PropertyGrid::new(layout!("d:f"), propertygrid::Flags::ScrollBars | propertygrid::Flags::SearchBar)))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_procmacro() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial State')
+        Screen.Assert(0x35AEE91064527FA3)
+    ";
+    App::new()
+        .size(Size::new(60, 20))
+        .debug_script(script)
+        .window(|| macro_window(propertygrid!("d:f, flags: ScrollBars+SearchBar")))
+        .run()
+        .unwrap();
+}
+
+#[test]
+fn check_procmacro_layout_and_default_flags() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('Initial State')
+        Screen.Assert(0xEF1CC180966FF2F)
+    ";
+    App::new()
+        .size(Size::new(60, 20))
+        .debug_script(script)
+        .window(|| macro_window(propertygrid!("x:1,y:1,w:30,h:6")))
+        .run()
+        .unwrap();
+}

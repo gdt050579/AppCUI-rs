@@ -2631,6 +2631,29 @@ pub fn togglebutton(input: TokenStream) -> TokenStream {
     crate::controls::togglebutton::create(input)
 }
 
+/// Creates a new property grid control. The format is `propertygrid!("attributes")` where the attributes are pairs of key-value , separated by comma, in the format `key=value` or `key:value`.
+/// The following attributes are supported:
+/// * `flags` - the flags of the property grid. The following values are supported:
+///   - **ScrollBars** - shows the scroll bars when the property grid has the focus
+///   - **SearchBar** - shows a search bar that filters the properties by name
+/// * position attributes: `x` and  `y`,
+/// * size attributes: `width` or `w` (alias), `height` or `h` (alias),
+/// * margin attributes: `left` or `l`(alias), `right` or `r`(alias), `top` or `t`(alias), `bottom` or `b`(alias)
+/// * Alignment attributes:
+///   - `align` or `a`(alias) - one of **Left**, **Right**, **Top**, **Bottom**, **Center**, **TopLeft**, **TopRight**, **BottomLeft**, **BottomRight**
+///   - `dock` or `d`(alias) - one of **Left**, **Right**, **Top**, **Bottom**, **Center**, **TopLeft**, **TopRight**, **BottomLeft**, **BottomRight**
+/// * State attributes: `enabled`, `visible`
+///
+/// The object whose properties are shown is set afterwards with `set_object`.
+///
+/// # Example
+///
+/// ```propertygrid!("d:f, flags: ScrollBars+SearchBar")```
+#[proc_macro]
+pub fn propertygrid(input: TokenStream) -> TokenStream {
+    crate::controls::propertygrid::create(input)
+}
+
 /// Creates a new pathfinder control. The format is `pathfinder!("attributes")` where the attributes are pairs of key-value , separated by comma, in the format `key=value` or `key:value`.
 /// If the `value` is a string, use single quotes to delimit the value.
 /// The following attributes are supported:
