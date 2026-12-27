@@ -81,6 +81,7 @@ impl Field {
 pub(in super::super) struct RectangleEditor {
     fields: [Field; 4],
     current: usize,
+    hovered: Option<usize>,
     size: Size,
     panel: Option<Size>,
 }
@@ -112,6 +113,11 @@ impl RectangleEditor {
 
     fn select(&mut self, index: usize) {
         self.current = index.min(LABELS.len() - 1);
+    }
+
+    fn cycle(&mut self, forward: bool) {
+        let count = LABELS.len();
+        self.current = if forward { (self.current + 1) % count } else { (self.current + count - 1) % count };
     }
 
     fn field_at(&self, x: i32, y: i32) -> Option<usize> {
@@ -147,6 +153,7 @@ impl PropertyEditor for RectangleEditor {
             Field::from_value(rect.height() as i64),
         ];
         self.current = 0;
+        self.hovered = None;
         self.size = ctx.size;
     }
 
@@ -179,12 +186,17 @@ impl PropertyEditor for RectangleEditor {
         if !paint_panel_frame(surface, theme, ctx, false, false) {
             return;
         }
-        let normal = theme.menu.text.normal;
         let field_width = panel.width as i32 - FIELD_X - 1;
         for (index, label) in LABELS.iter().enumerate() {
             let y = index as i32;
-            surface.write_string(1, y, label, normal, false);
             let focused = index == self.current;
+            let normal = if !focused && self.hovered == Some(index) {
+                theme.menu.text.hovered
+            } else {
+                theme.menu.text.normal
+            };
+            surface.fill_horizontal_line_with_size(0, y, panel.width, Character::with_attributes(' ', normal));
+            surface.write_string(1, y, label, normal, false);
             let attr = if focused { theme.editor.focused } else { normal };
             self.paint_field(surface, Point::new(FIELD_X - 1, y), field_width + 1, index, attr, focused);
         }
@@ -194,6 +206,8 @@ impl PropertyEditor for RectangleEditor {
         match key.value() {
             key!("Up") => self.select(self.current.saturating_sub(1)),
             key!("Down") => self.select(self.current + 1),
+            key!("Tab") => self.cycle(true),
+            key!("Shift+Tab") => self.cycle(false),
             key!("Back") | key!("Delete") => self.fields[self.current].pop(),
             key!("Enter") => return EditResult::Commit,
             key!("Escape") => return EditResult::Cancel,
@@ -221,9 +235,25 @@ impl PropertyEditor for RectangleEditor {
 
     fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
         match &panel_inner_event(event) {
+            MouseEvent::Over(point) => {
+                self.hovered = self.field_at(point.x, point.y);
+                EditResult::Handled
+            }
+            MouseEvent::Leave => {
+                self.hovered = None;
+                EditResult::Ignored
+            }
             MouseEvent::Pressed(data) | MouseEvent::DoubleClick(data) => {
                 if let Some(index) = self.field_at(data.x, data.y) {
                     self.select(index);
+                }
+                EditResult::Handled
+            }
+            MouseEvent::Wheel(direction) => {
+                match direction {
+                    MouseWheelDirection::Up => self.select(self.current.saturating_sub(1)),
+                    MouseWheelDirection::Down => self.select(self.current + 1),
+                    _ => {}
                 }
                 EditResult::Handled
             }

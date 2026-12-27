@@ -911,6 +911,11 @@ impl PropertyGrid {
         let _ = self.with_session(|_, _| ());
     }
 
+    fn clear_pressed_state(&mut self) {
+        self.pressed_started_edit = None;
+        self.pressed_toggled_none = None;
+    }
+
     fn leave_edit(&mut self) {
         let commit = self.edit.as_ref().is_some_and(|session| session.editor.commit_on_leave());
         if !commit || !self.commit_edit() {
@@ -1118,6 +1123,7 @@ impl OnPaint for PropertyGrid {
 
 impl OnKeyPressed for PropertyGrid {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
+        self.clear_pressed_state();
         if self.edit.is_some() {
             let result = match self.editor_key(key, character) {
                 EditResult::Ignored => match key.value() {
@@ -1156,6 +1162,9 @@ impl OnKeyPressed for PropertyGrid {
 
 impl OnMouseEvent for PropertyGrid {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
+        if matches!(event, MouseEvent::Pressed(_)) {
+            self.clear_pressed_state();
+        }
         if self.edit.is_some() && !self.mouse_capture {
             let result = self.editor_mouse(event, false);
             if result != EditResult::Ignored {
