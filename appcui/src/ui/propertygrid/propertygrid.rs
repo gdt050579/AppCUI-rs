@@ -707,6 +707,8 @@ impl PropertyGrid {
         let available = height - y;
         let (top, editor_height) = if preferred_height <= available {
             (y, preferred_height)
+        } else if preferred_height <= height {
+            (height - preferred_height, preferred_height)
         } else if min_height <= available {
             (y, available)
         } else {
@@ -794,6 +796,11 @@ impl PropertyGrid {
             MouseEvent::Over(point) if rect.contains(*point) => {
                 MouseEvent::Over(Point::new(point.x - rect.left(), point.y - rect.top()))
             }
+            MouseEvent::Over(_) => {
+                let _ = self.with_session(|session, arena| session.editor.on_mouse_event(&MouseEvent::Leave, &mut session.ctx, arena));
+                return EditResult::Ignored;
+            }
+            MouseEvent::Wheel(direction) => MouseEvent::Wheel(*direction),
             _ => return EditResult::Ignored,
         };
         self.with_session(|session, arena| session.editor.on_mouse_event(&translated, &mut session.ctx, arena))

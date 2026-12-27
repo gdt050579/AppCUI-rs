@@ -1,7 +1,9 @@
 use appcui::prelude::*;
 use appcui::ui::propertygrid::{Properties, PropertyDescriptor, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, ValueRef};
 
-const BORDER_TYPES: &[&str] = &["None", "Single", "Double", "Thick"];
+const BORDER_TYPES: &[&str] = &[
+    "None", "Single", "Double", "Thick", "Rounded", "Dashed", "Dotted", "Ascii", "Border", "Window", "Shadow", "Raised", "Sunken",
+];
 const TEXT_STYLES: &[&str] = &["Bold", "Italic", "Underline"];
 
 const NAME: PropertyId = PropertyId::new(0);
