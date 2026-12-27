@@ -20,6 +20,28 @@ pub trait Number: Add<Output = Self> + Sub<Output = Self> + Copy + Clone + Parti
 
     /// Returns `true` if the number is a float, `false` otherwise.
     fn is_float() -> bool;
+
+    /// Returns this value as a `u64`, or `None` if it is negative, has a fractional part,
+    /// or does not fit. Integer types convert exactly.
+    fn as_u64(&self) -> Option<u64> {
+        let value = self.to_f64();
+        if value.fract() == 0.0 && (0.0..18_446_744_073_709_551_616.0).contains(&value) {
+            Some(value as u64)
+        } else {
+            None
+        }
+    }
+
+    /// Returns this value as an `i64`, or `None` if it has a fractional part or does not fit.
+    /// Integer types convert exactly.
+    fn as_i64(&self) -> Option<i64> {
+        let value = self.to_f64();
+        if value.fract() == 0.0 && (-9_223_372_036_854_775_808.0..9_223_372_036_854_775_808.0).contains(&value) {
+            Some(value as i64)
+        } else {
+            None
+        }
+    }
 }
 
 const DECIMAL_FORMAT: FormatNumber = FormatNumber::new(10);
@@ -124,6 +146,12 @@ impl Number for i8 {
     fn is_float() -> bool {
         false
     }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(i64::from(*self))
+    }
 }
 impl Number for i16 {
     fn write_to_string(&self, writer: &mut String, format: impl Into<NumberFormat>) {
@@ -137,6 +165,12 @@ impl Number for i16 {
     }
     fn is_float() -> bool {
         false
+    }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(i64::from(*self))
     }
 }
 impl Number for i32 {
@@ -152,6 +186,12 @@ impl Number for i32 {
     fn is_float() -> bool {
         false
     }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(i64::from(*self))
+    }
 }
 impl Number for i64 {
     fn write_to_string(&self, writer: &mut String, format: impl Into<NumberFormat>) {
@@ -165,6 +205,12 @@ impl Number for i64 {
     }
     fn is_float() -> bool {
         false
+    }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(*self)
     }
 }
 impl Number for i128 {
@@ -180,6 +226,12 @@ impl Number for i128 {
     fn is_float() -> bool {
         false
     }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        i64::try_from(*self).ok()
+    }
 }
 impl Number for u8 {
     fn write_to_string(&self, writer: &mut String, format: impl Into<NumberFormat>) {
@@ -193,6 +245,12 @@ impl Number for u8 {
     }
     fn is_float() -> bool {
         false
+    }
+    fn as_u64(&self) -> Option<u64> {
+        Some(u64::from(*self))
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(i64::from(*self))
     }
 }
 impl Number for u16 {
@@ -208,6 +266,12 @@ impl Number for u16 {
     fn is_float() -> bool {
         false
     }
+    fn as_u64(&self) -> Option<u64> {
+        Some(u64::from(*self))
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(i64::from(*self))
+    }
 }
 impl Number for u32 {
     fn write_to_string(&self, writer: &mut String, format: impl Into<NumberFormat>) {
@@ -221,6 +285,12 @@ impl Number for u32 {
     }
     fn is_float() -> bool {
         false
+    }
+    fn as_u64(&self) -> Option<u64> {
+        Some(u64::from(*self))
+    }
+    fn as_i64(&self) -> Option<i64> {
+        Some(i64::from(*self))
     }
 }
 impl Number for u64 {
@@ -236,6 +306,12 @@ impl Number for u64 {
     fn is_float() -> bool {
         false
     }
+    fn as_u64(&self) -> Option<u64> {
+        Some(*self)
+    }
+    fn as_i64(&self) -> Option<i64> {
+        i64::try_from(*self).ok()
+    }
 }
 impl Number for u128 {
     fn write_to_string(&self, writer: &mut String, format: impl Into<NumberFormat>) {
@@ -249,6 +325,12 @@ impl Number for u128 {
     }
     fn is_float() -> bool {
         false
+    }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        i64::try_from(*self).ok()
     }
 }
 impl Number for usize {
@@ -264,6 +346,12 @@ impl Number for usize {
     fn is_float() -> bool {
         false
     }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        i64::try_from(*self).ok()
+    }
 }
 impl Number for isize {
     fn write_to_string(&self, writer: &mut String, format: impl Into<NumberFormat>) {
@@ -277,6 +365,12 @@ impl Number for isize {
     }
     fn is_float() -> bool {
         false
+    }
+    fn as_u64(&self) -> Option<u64> {
+        u64::try_from(*self).ok()
+    }
+    fn as_i64(&self) -> Option<i64> {
+        i64::try_from(*self).ok()
     }
 }
 impl Number for f32 {
