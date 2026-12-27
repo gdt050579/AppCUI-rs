@@ -20,6 +20,7 @@ impl PropertyId {
 pub enum PropertyKind {
     Bool,
     Integer,
+    Unsigned,
     Float,
     String,
     Char,

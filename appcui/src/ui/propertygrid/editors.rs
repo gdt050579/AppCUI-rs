@@ -48,7 +48,7 @@ impl Editor {
     pub(super) fn new(kind: PropertyKind) -> Option<Editor> {
         match kind {
             PropertyKind::Bool => Some(Editor::Bool(BoolEditor::default())),
-            PropertyKind::String | PropertyKind::Char | PropertyKind::Integer | PropertyKind::Float => Some(Editor::Text(TextEditor::default())),
+            PropertyKind::String | PropertyKind::Char | PropertyKind::Integer | PropertyKind::Unsigned | PropertyKind::Float => Some(Editor::Text(TextEditor::default())),
             _ => None,
         }
     }

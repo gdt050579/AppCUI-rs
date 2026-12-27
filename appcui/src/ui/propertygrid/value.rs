@@ -8,6 +8,7 @@ use crate::prelude::*;
 pub(super) enum StoredValue {
     Bool(bool),
     Integer(i64),
+    Unsigned(u64),
     Float(f64),
     String(ArenaIndex),
     Char(char),
@@ -24,6 +25,7 @@ pub(super) enum StoredValue {
 pub enum ValueRef<'a> {
     Bool(bool),
     Integer(i64),
+    Unsigned(u64),
     Float(f64),
     String(&'a str),
     Char(char),
@@ -41,6 +43,7 @@ impl StoredValue {
         match kind {
             PropertyKind::Bool => StoredValue::Bool(false),
             PropertyKind::Integer => StoredValue::Integer(0),
+            PropertyKind::Unsigned => StoredValue::Unsigned(0),
             PropertyKind::Float => StoredValue::Float(0.0),
             PropertyKind::String => StoredValue::String(arena.alloc()),
             PropertyKind::Char => StoredValue::Char(' '),
@@ -59,6 +62,7 @@ impl StoredValue {
             (self, kind),
             (StoredValue::Bool(_), PropertyKind::Bool)
                 | (StoredValue::Integer(_), PropertyKind::Integer)
+                | (StoredValue::Unsigned(_), PropertyKind::Unsigned)
                 | (StoredValue::Float(_), PropertyKind::Float)
                 | (StoredValue::String(_), PropertyKind::String)
                 | (StoredValue::Char(_), PropertyKind::Char)
@@ -89,6 +93,7 @@ impl StoredValue {
         match *self {
             StoredValue::Bool(v) => ValueRef::Bool(v),
             StoredValue::Integer(v) => ValueRef::Integer(v),
+            StoredValue::Unsigned(v) => ValueRef::Unsigned(v),
             StoredValue::Float(v) => ValueRef::Float(v),
             StoredValue::String(index) => ValueRef::String(arena.string(index)),
             StoredValue::Char(v) => ValueRef::Char(v),
@@ -107,6 +112,9 @@ impl StoredValue {
         match self {
             StoredValue::Bool(v) => output.push_str(if *v { "Yes" } else { "No" }),
             StoredValue::Integer(v) => {
+                let _ = write!(output, "{}", v);
+            }
+            StoredValue::Unsigned(v) => {
                 let _ = write!(output, "{}", v);
             }
             StoredValue::Float(v) => {
@@ -229,6 +237,10 @@ impl<'a> PropertyValueBuilder<'a> {
 
     pub fn integer(self, value: i64) -> PropertyValue<'a> {
         self.build(StoredValue::Integer(value))
+    }
+
+    pub fn unsigned(self, value: u64) -> PropertyValue<'a> {
+        self.build(StoredValue::Unsigned(value))
     }
 
     pub fn float(self, value: f64) -> PropertyValue<'a> {

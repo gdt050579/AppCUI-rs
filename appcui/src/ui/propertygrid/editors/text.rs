@@ -33,6 +33,11 @@ impl TextEditor {
                 .parse::<i64>()
                 .map(StoredValue::Integer)
                 .map_err(|_| format!("'{}' is not a valid integer value", text)),
+            StoredValue::Unsigned(_) => text
+                .trim()
+                .parse::<u64>()
+                .map(StoredValue::Unsigned)
+                .map_err(|_| format!("'{}' is not a valid unsigned integer value", text)),
             StoredValue::Float(_) => text
                 .trim()
                 .parse::<f64>()
