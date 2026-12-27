@@ -46,6 +46,7 @@ pub(crate) struct TextEditComponent {
     left_margin: u8,
     right_margin: u8,
     flags: TextEditFlags,
+    char_filter: Option<fn(char) -> bool>,
     last_action: LastAction,
     drag_started: bool,
     version: u32,
@@ -56,6 +57,23 @@ pub(crate) struct TextEditComponent {
 impl TextEditComponent {
     pub(crate) fn new(text: &str, flags: TextEditFlags) -> Self {
         Self::with_string(String::from(text), flags)
+    }
+
+    pub(crate) fn with_char_filter(mut self, filter: fn(char) -> bool) -> Self {
+        self.char_filter = Some(filter);
+        self
+    }
+
+    pub(crate) fn set_char_filter(&mut self, filter: Option<fn(char) -> bool>) {
+        self.char_filter = filter;
+    }
+
+    #[inline(always)]
+    fn accepts(&self, character: char) -> bool {
+        match self.char_filter {
+            Some(filter) => filter(character),
+            None => true,
+        }
     }
 
     pub(crate) fn with_string(text: String, flags: TextEditFlags) -> Self {
@@ -71,6 +89,7 @@ impl TextEditComponent {
             left_margin: 0,
             right_margin: 0,
             flags,
+            char_filter: None,
             last_action: LastAction::None,
             drag_started: false,
             version: 0,
@@ -320,6 +339,11 @@ impl TextEditComponent {
         if !(had_selection || has_clipboard_text) {
             return false;
         }
+        if let Some(txt) = &clipboard_text {
+            if !txt.chars().all(|c| self.accepts(c)) {
+                return false;
+            }
+        }
         self.push_undo();
         let mut text_was_modified = false;
         if had_selection {
@@ -566,7 +590,7 @@ impl TextEditComponent {
             _ => {}
         }
         if (character as u32) > 0 {
-            if !readonly {
+            if !readonly && self.accepts(character) {
                 self.add_char(character);
                 self.record_change(true, LastAction::AddChar(CharClass::from(character)));
             }

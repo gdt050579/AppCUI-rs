@@ -26,6 +26,15 @@ impl TextEditor {
         }
     }
 
+    fn char_filter(value: StoredValue) -> Option<fn(char) -> bool> {
+        match value {
+            StoredValue::Integer(_) => Some(|c| c.is_ascii_digit() || c == '-'),
+            StoredValue::Unsigned(_) => Some(|c| c.is_ascii_digit()),
+            StoredValue::Float(_) => Some(|c| c.is_ascii_digit() || matches!(c, '-' | '+' | '.' | 'e' | 'E')),
+            _ => None,
+        }
+    }
+
     fn parse(text: &str, value: StoredValue) -> Result<StoredValue, String> {
         match value {
             StoredValue::Integer(_) => text
@@ -81,6 +90,9 @@ impl PropertyEditor for TextEditor {
             }
         };
         self.edit = TextEditComponent::with_string(text, TextEditFlags::IgnoreUpDown).with_margins(1, 1);
+        if let Some(filter) = Self::char_filter(ctx.value) {
+            self.edit.set_char_filter(Some(filter));
+        }
         self.edit.set_size(ctx.size);
         self.edit.select_all();
     }
