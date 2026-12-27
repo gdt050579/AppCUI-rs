@@ -1,5 +1,6 @@
 mod boolean;
 mod char;
+mod color;
 mod enumeration;
 mod flags;
 mod key;
@@ -10,6 +11,7 @@ use crate::prelude::*;
 
 pub(super) use self::boolean::BoolEditor;
 pub(super) use self::char::CharEditor;
+pub(super) use self::color::ColorEditor;
 pub(super) use self::enumeration::EnumEditor;
 pub(super) use self::flags::FlagsEditor;
 pub(super) use self::key::KeyEditor;
@@ -50,6 +52,7 @@ pub(super) trait PropertyEditor {
 pub(super) enum Editor {
     Bool(BoolEditor),
     Char(CharEditor),
+    Color(ColorEditor),
     Enum(EnumEditor),
     Flags(FlagsEditor),
     Key(KeyEditor),
@@ -61,6 +64,7 @@ impl Editor {
         match kind {
             PropertyKind::Bool => Some(Editor::Bool(BoolEditor::default())),
             PropertyKind::Char => Some(Editor::Char(CharEditor::default())),
+            PropertyKind::Color => Some(Editor::Color(ColorEditor::default())),
             PropertyKind::Enum(_) => Some(Editor::Enum(EnumEditor::default())),
             PropertyKind::Flags(_) => Some(Editor::Flags(FlagsEditor::default())),
             PropertyKind::Key => Some(Editor::Key(KeyEditor::default())),
@@ -73,6 +77,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.init(ctx, arena),
             Editor::Char(editor) => editor.init(ctx, arena),
+            Editor::Color(editor) => editor.init(ctx, arena),
             Editor::Enum(editor) => editor.init(ctx, arena),
             Editor::Flags(editor) => editor.init(ctx, arena),
             Editor::Key(editor) => editor.init(ctx, arena),
@@ -84,6 +89,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.resize(size),
             Editor::Char(editor) => editor.resize(size),
+            Editor::Color(editor) => editor.resize(size),
             Editor::Enum(editor) => editor.resize(size),
             Editor::Flags(editor) => editor.resize(size),
             Editor::Key(editor) => editor.resize(size),
@@ -95,6 +101,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Char(editor) => editor.paint(surface, theme, ctx, arena),
+            Editor::Color(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Enum(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Flags(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Key(editor) => editor.paint(surface, theme, ctx, arena),
@@ -106,6 +113,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Char(editor) => editor.on_key_pressed(key, character, ctx, arena),
+            Editor::Color(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Enum(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Flags(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Key(editor) => editor.on_key_pressed(key, character, ctx, arena),
@@ -117,6 +125,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Char(editor) => editor.on_mouse_event(event, ctx, arena),
+            Editor::Color(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Enum(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Flags(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Key(editor) => editor.on_mouse_event(event, ctx, arena),
@@ -128,6 +137,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.commit(ctx, arena),
             Editor::Char(editor) => editor.commit(ctx, arena),
+            Editor::Color(editor) => editor.commit(ctx, arena),
             Editor::Enum(editor) => editor.commit(ctx, arena),
             Editor::Flags(editor) => editor.commit(ctx, arena),
             Editor::Key(editor) => editor.commit(ctx, arena),
@@ -139,6 +149,7 @@ impl Editor {
         match self {
             Editor::Bool(editor) => editor.cancel(ctx, arena),
             Editor::Char(editor) => editor.cancel(ctx, arena),
+            Editor::Color(editor) => editor.cancel(ctx, arena),
             Editor::Enum(editor) => editor.cancel(ctx, arena),
             Editor::Flags(editor) => editor.cancel(ctx, arena),
             Editor::Key(editor) => editor.cancel(ctx, arena),
@@ -150,6 +161,7 @@ impl Editor {
         match self {
             Editor::Bool(_) => BoolEditor::layout(prop),
             Editor::Char(_) => CharEditor::layout(prop),
+            Editor::Color(_) => ColorEditor::layout(prop),
             Editor::Enum(_) => EnumEditor::layout(prop),
             Editor::Flags(_) => FlagsEditor::layout(prop),
             Editor::Key(_) => KeyEditor::layout(prop),
@@ -161,6 +173,7 @@ impl Editor {
         match self {
             Editor::Bool(_) => true,
             Editor::Char(_) => false,
+            Editor::Color(_) => false,
             Editor::Enum(_) => false,
             Editor::Flags(_) => false,
             Editor::Key(_) => false,

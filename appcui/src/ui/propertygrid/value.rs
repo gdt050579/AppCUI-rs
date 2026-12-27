@@ -259,7 +259,12 @@ impl StoredValue {
             StoredValue::Char(v) => {
                 let _ = write!(output, "{} | U+{:04X}", v, *v as u32);
             }
-            StoredValue::Color(v) => output.push_str(v.name()),
+            StoredValue::Color(v) => match v.as_rgb() {
+                Some((r, g, b)) => {
+                    let _ = write!(output, "#{:02X}{:02X}{:02X}", r, g, b);
+                }
+                None => output.push_str(v.name()),
+            },
             StoredValue::None => output.push_str("None"),
             StoredValue::Key(v) => {
                 let _ = write!(output, "{}", v);
