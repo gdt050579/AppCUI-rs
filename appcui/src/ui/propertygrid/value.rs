@@ -123,6 +123,7 @@ impl StoredValue {
             StoredValue::Unsigned(_) => Some(|c| c.is_ascii_hexdigit() || matches!(c, '_' | 'x' | 'X' | 'o' | 'O')),
             StoredValue::Float(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | '-' | '+' | '.' | 'e' | 'E')),
             StoredValue::Size(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | 'x' | 'X' | ',' | ' ')),
+            StoredValue::Point(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | '-' | ',' | ' ')),
             _ => None,
         }
     }
@@ -141,6 +142,9 @@ impl StoredValue {
             StoredValue::Size(_) => Self::parse_size(text)
                 .map(StoredValue::Size)
                 .ok_or_else(|| format!("'{}' is not a valid size (expected width x height)", text)),
+            StoredValue::Point(_) => Self::parse_point(text)
+                .map(StoredValue::Point)
+                .ok_or_else(|| format!("'{}' is not a valid point (expected x, y)", text)),
             StoredValue::Char(_) => {
                 let mut chars = text.chars();
                 match (chars.next(), chars.next()) {
@@ -194,6 +198,13 @@ impl StoredValue {
         let width = u32::try_from(Self::parse_unsigned(&text[..index])?).ok()?;
         let height = u32::try_from(Self::parse_unsigned(&text[index + 1..])?).ok()?;
         Some(Size::new(width, height))
+    }
+
+    fn parse_point(text: &str) -> Option<Point> {
+        let index = text.find(',')?;
+        let x = i32::try_from(Self::parse_integer(&text[..index])?).ok()?;
+        let y = i32::try_from(Self::parse_integer(&text[index + 1..])?).ok()?;
+        Some(Point::new(x, y))
     }
 
     fn parse_integer(text: &str) -> Option<i64> {
