@@ -26,43 +26,6 @@ impl TextEditor {
         }
     }
 
-    fn char_filter(value: StoredValue) -> Option<fn(char) -> bool> {
-        match value {
-            StoredValue::Integer(_) => Some(|c| c.is_ascii_digit() || c == '-'),
-            StoredValue::Unsigned(_) => Some(|c| c.is_ascii_digit()),
-            StoredValue::Float(_) => Some(|c| c.is_ascii_digit() || matches!(c, '-' | '+' | '.' | 'e' | 'E')),
-            _ => None,
-        }
-    }
-
-    fn parse(text: &str, value: StoredValue) -> Result<StoredValue, String> {
-        match value {
-            StoredValue::Integer(_) => text
-                .trim()
-                .parse::<i64>()
-                .map(StoredValue::Integer)
-                .map_err(|_| format!("'{}' is not a valid integer value", text)),
-            StoredValue::Unsigned(_) => text
-                .trim()
-                .parse::<u64>()
-                .map(StoredValue::Unsigned)
-                .map_err(|_| format!("'{}' is not a valid unsigned integer value", text)),
-            StoredValue::Float(_) => text
-                .trim()
-                .parse::<f64>()
-                .map(StoredValue::Float)
-                .map_err(|_| format!("'{}' is not a valid numeric value", text)),
-            StoredValue::Char(_) => {
-                let mut chars = text.chars();
-                match (chars.next(), chars.next()) {
-                    (Some(c), None) => Ok(StoredValue::Char(c)),
-                    _ => Err(format!("'{}' is not a single character", text)),
-                }
-            }
-            other => Ok(other),
-        }
-    }
-
     fn release_text(&mut self, ctx: &EditorContext, arena: &mut Arena) {
         let text = self.edit.take_text();
         if let StoredValue::String(index) = ctx.value {
@@ -82,17 +45,12 @@ impl PropertyEditor for TextEditor {
                 let index = arena.alloc();
                 self.slot = Some(index);
                 let mut text = std::mem::take(arena.string_mut(index));
-                match value {
-                    StoredValue::Char(c) => text.push(c),
-                    _ => value.format(ctx.prop.kind, arena, &mut text),
-                }
+                value.edit_text(ctx.prop.kind, arena, &mut text);
                 text
             }
         };
         self.edit = TextEditComponent::with_string(text, TextEditFlags::IgnoreUpDown).with_margins(1, 1);
-        if let Some(filter) = Self::char_filter(ctx.value) {
-            self.edit.set_char_filter(Some(filter));
-        }
+        self.edit.set_char_filter(ctx.value.input_filter());
         self.edit.set_size(ctx.size);
         self.edit.select_all();
     }
@@ -121,7 +79,7 @@ impl PropertyEditor for TextEditor {
     }
 
     fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
-        let value = Self::parse(self.edit.text(), ctx.value)?;
+        let value = ctx.value.parse(self.edit.text())?;
         self.release_text(ctx, arena);
         ctx.value = value;
         Ok(())

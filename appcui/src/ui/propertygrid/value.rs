@@ -107,6 +107,99 @@ impl StoredValue {
         }
     }
 
+    pub(super) fn edit_text(&self, kind: PropertyKind, arena: &Arena, output: &mut String) {
+        match self {
+            StoredValue::Char(c) => {
+                output.clear();
+                output.push(*c);
+            }
+            _ => self.format(kind, arena, output),
+        }
+    }
+
+    pub(super) fn input_filter(&self) -> Option<fn(char) -> bool> {
+        match self {
+            StoredValue::Integer(_) => Some(|c| c.is_ascii_hexdigit() || matches!(c, '_' | '-' | 'x' | 'X' | 'o' | 'O')),
+            StoredValue::Unsigned(_) => Some(|c| c.is_ascii_hexdigit() || matches!(c, '_' | 'x' | 'X' | 'o' | 'O')),
+            StoredValue::Float(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | '-' | '+' | '.' | 'e' | 'E')),
+            _ => None,
+        }
+    }
+
+    pub(super) fn parse(&self, text: &str) -> Result<StoredValue, String> {
+        match self {
+            StoredValue::Integer(_) => Self::parse_integer(text)
+                .map(StoredValue::Integer)
+                .ok_or_else(|| format!("'{}' is not a valid integer value", text)),
+            StoredValue::Unsigned(_) => Self::parse_unsigned(text)
+                .map(StoredValue::Unsigned)
+                .ok_or_else(|| format!("'{}' is not a valid unsigned integer value", text)),
+            StoredValue::Float(_) => Self::parse_float(text)
+                .map(StoredValue::Float)
+                .ok_or_else(|| format!("'{}' is not a valid numeric value", text)),
+            StoredValue::Char(_) => {
+                let mut chars = text.chars();
+                match (chars.next(), chars.next()) {
+                    (Some(c), None) => Ok(StoredValue::Char(c)),
+                    _ => Err(format!("'{}' is not a single character", text)),
+                }
+            }
+            other => Ok(*other),
+        }
+    }
+
+    fn parse_unsigned(text: &str) -> Option<u64> {
+        let text = text.trim();
+        let (radix, digits) = match text.get(..2) {
+            Some("0x") | Some("0X") => (16, &text[2..]),
+            Some("0b") | Some("0B") => (2, &text[2..]),
+            Some("0o") | Some("0O") => (8, &text[2..]),
+            _ => (10, text),
+        };
+        let mut value: u64 = 0;
+        let mut has_digits = false;
+        for c in digits.chars() {
+            if c == '_' {
+                continue;
+            }
+            let digit = c.to_digit(radix)?;
+            value = value.checked_mul(radix as u64)?.checked_add(digit as u64)?;
+            has_digits = true;
+        }
+        has_digits.then_some(value)
+    }
+
+    fn parse_float(text: &str) -> Option<f64> {
+        let mut buffer = [0u8; 256];
+        let mut len = 0;
+        for &b in text.trim().as_bytes() {
+            if b == b'_' {
+                continue;
+            }
+            if !b.is_ascii() || len == buffer.len() {
+                return None;
+            }
+            buffer[len] = b;
+            len += 1;
+        }
+        std::str::from_utf8(&buffer[..len]).ok()?.parse::<f64>().ok()
+    }
+
+    fn parse_integer(text: &str) -> Option<i64> {
+        let text = text.trim();
+        match text.strip_prefix('-') {
+            Some(rest) => {
+                let magnitude = Self::parse_unsigned(rest)?;
+                if magnitude == i64::MIN.unsigned_abs() {
+                    Some(i64::MIN)
+                } else {
+                    i64::try_from(magnitude).ok().map(|v| -v)
+                }
+            }
+            None => i64::try_from(Self::parse_unsigned(text)?).ok(),
+        }
+    }
+
     pub(super) fn format(&self, kind: PropertyKind, arena: &Arena, output: &mut String) {
         output.clear();
         match self {
