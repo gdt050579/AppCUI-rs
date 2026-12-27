@@ -1,10 +1,12 @@
 mod boolean;
+mod key;
 mod text;
 
 use super::{Arena, PropertyDescriptor, PropertyKind, StoredValue};
 use crate::prelude::*;
 
 pub(super) use self::boolean::BoolEditor;
+pub(super) use self::key::KeyEditor;
 pub(super) use self::text::TextEditor;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
@@ -41,6 +43,7 @@ pub(super) trait PropertyEditor {
 
 pub(super) enum Editor {
     Bool(BoolEditor),
+    Key(KeyEditor),
     Text(TextEditor),
 }
 
@@ -48,6 +51,7 @@ impl Editor {
     pub(super) fn new(kind: PropertyKind) -> Option<Editor> {
         match kind {
             PropertyKind::Bool => Some(Editor::Bool(BoolEditor::default())),
+            PropertyKind::Key => Some(Editor::Key(KeyEditor::default())),
             PropertyKind::String | PropertyKind::Char | PropertyKind::Integer(_) | PropertyKind::Unsigned(_) | PropertyKind::Float(_) | PropertyKind::Size | PropertyKind::Point => Some(Editor::Text(TextEditor::default())),
             _ => None,
         }
@@ -56,6 +60,7 @@ impl Editor {
     pub(super) fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
         match self {
             Editor::Bool(editor) => editor.init(ctx, arena),
+            Editor::Key(editor) => editor.init(ctx, arena),
             Editor::Text(editor) => editor.init(ctx, arena),
         }
     }
@@ -63,6 +68,7 @@ impl Editor {
     pub(super) fn resize(&mut self, size: Size) {
         match self {
             Editor::Bool(editor) => editor.resize(size),
+            Editor::Key(editor) => editor.resize(size),
             Editor::Text(editor) => editor.resize(size),
         }
     }
@@ -70,6 +76,7 @@ impl Editor {
     pub(super) fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
         match self {
             Editor::Bool(editor) => editor.paint(surface, theme, ctx, arena),
+            Editor::Key(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Text(editor) => editor.paint(surface, theme, ctx, arena),
         }
     }
@@ -77,6 +84,7 @@ impl Editor {
     pub(super) fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
         match self {
             Editor::Bool(editor) => editor.on_key_pressed(key, character, ctx, arena),
+            Editor::Key(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Text(editor) => editor.on_key_pressed(key, character, ctx, arena),
         }
     }
@@ -84,6 +92,7 @@ impl Editor {
     pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
         match self {
             Editor::Bool(editor) => editor.on_mouse_event(event, ctx, arena),
+            Editor::Key(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Text(editor) => editor.on_mouse_event(event, ctx, arena),
         }
     }
@@ -91,6 +100,7 @@ impl Editor {
     pub(super) fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
         match self {
             Editor::Bool(editor) => editor.commit(ctx, arena),
+            Editor::Key(editor) => editor.commit(ctx, arena),
             Editor::Text(editor) => editor.commit(ctx, arena),
         }
     }
@@ -98,6 +108,7 @@ impl Editor {
     pub(super) fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
         match self {
             Editor::Bool(editor) => editor.cancel(ctx, arena),
+            Editor::Key(editor) => editor.cancel(ctx, arena),
             Editor::Text(editor) => editor.cancel(ctx, arena),
         }
     }
@@ -105,6 +116,7 @@ impl Editor {
     pub(super) fn layout(&self, prop: &'static PropertyDescriptor) -> EditorLayout {
         match self {
             Editor::Bool(_) => BoolEditor::layout(prop),
+            Editor::Key(_) => KeyEditor::layout(prop),
             Editor::Text(_) => TextEditor::layout(prop),
         }
     }
@@ -112,6 +124,7 @@ impl Editor {
     pub(super) const fn forward_trigger_event(&self)->bool {
         match self {
             Editor::Bool(_) => true,
+            Editor::Key(_) => false,
             Editor::Text(_) => false,
         }
     }
