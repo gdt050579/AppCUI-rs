@@ -2030,3 +2030,78 @@ fn check_handle_manager_invalid_operations() {
     assert_eq!(m.element(0), None);
     assert_eq!(m.element_mut(0), None);
 }
+
+#[test]
+fn check_format_number_signed_minimum() {
+    let mut buf: [u8; 128] = [0; 128];
+    const F: FormatNumber = FormatNumber::new(10).group(3, b',');
+    assert_eq!(F.write_number(i64::MIN, &mut buf), Some("-9,223,372,036,854,775,808"));
+    assert_eq!(F.write_number(i32::MIN, &mut buf), Some("-2,147,483,648"));
+    assert_eq!(F.write_number(i16::MIN, &mut buf), Some("-32,768"));
+    assert_eq!(F.write_number(i128::MIN, &mut buf), Some("-170,141,183,460,469,231,731,687,303,715,884,105,728"));
+    const H: FormatNumber = FormatNumber::new(16).prefix("0x");
+    assert_eq!(H.write_number(i64::MIN, &mut buf), Some("-0x8000000000000000"));
+    assert_eq!(FormatNumber::new(10).decimals(2).write_fraction(i64::MIN, 1i64, &mut buf), Some("-9223372036854775808.00"));
+}
+
+#[test]
+fn check_format_number_float_special_values() {
+    let mut buf: [u8; 128] = [0; 128];
+    const F: FormatNumber = FormatNumber::new(10).decimals(2);
+    assert_eq!(F.write_float(f64::NAN, &mut buf), Some("NaN"));
+    assert_eq!(F.write_float(f64::INFINITY, &mut buf), Some("inf"));
+    assert_eq!(F.write_float(f64::NEG_INFINITY, &mut buf), Some("-inf"));
+    const M: FormatNumber = FormatNumber::new(10).decimals(2).prefix("$").suffix(" USD");
+    assert_eq!(M.write_float(f64::NEG_INFINITY, &mut buf), Some("-$inf USD"));
+}
+
+#[test]
+fn check_format_number_float_large_values() {
+    let mut buf: [u8; 512] = [0; 512];
+    const F: FormatNumber = FormatNumber::new(10).decimals(2);
+    assert_eq!(F.write_float(1e20, &mut buf), Some("100000000000000000000.00"));
+    assert_eq!(F.write_float(-1e25, &mut buf), Some("-10000000000000000000000000.00"));
+    const G: FormatNumber = FormatNumber::new(10).group(3, b',');
+    assert_eq!(G.write_float(1e20, &mut buf), Some("100,000,000,000,000,000,000"));
+    let text = FormatNumber::new(10).write_float(f64::MAX, &mut buf).unwrap();
+    assert_eq!(text.len(), 309);
+    assert!(text.starts_with("17976931348623157"));
+    let mut small: [u8; 8] = [0; 8];
+    assert_eq!(F.write_float(1e20, &mut small), None);
+}
+
+#[test]
+fn check_format_number_float_precision() {
+    let mut buf: [u8; 64] = [0; 64];
+    const F2: FormatNumber = FormatNumber::new(10).decimals(2);
+    assert_eq!(F2.write_float(0.29, &mut buf), Some("0.29"));
+    assert_eq!(F2.write_float(-0.29, &mut buf), Some("-0.29"));
+    assert_eq!(F2.write_float(123456.78, &mut buf), Some("123456.78"));
+    assert_eq!(F2.write_float(1234567.89, &mut buf), Some("1234567.89"));
+    assert_eq!(F2.write_float(12345678901.23, &mut buf), Some("12345678901.23"));
+    assert_eq!(F2.write_float(1.999, &mut buf), Some("1.99"));
+    assert_eq!(F2.write_float(0.07, &mut buf), Some("0.07"));
+    assert_eq!(F2.write_float(5e-324, &mut buf), Some("0.00"));
+    const F1: FormatNumber = FormatNumber::new(10).decimals(1);
+    assert_eq!(F1.write_float(-20.4, &mut buf), Some("-20.4"));
+    assert_eq!(F1.write_float(98.6, &mut buf), Some("98.6"));
+    const F8: FormatNumber = FormatNumber::new(10).decimals(8);
+    assert_eq!(F8.write_float(0.1, &mut buf), Some("0.10000000"));
+    assert_eq!(F8.write_float(1.0 / 3.0, &mut buf), Some("0.33333333"));
+    const F0: FormatNumber = FormatNumber::new(10).decimals(0);
+    assert_eq!(F0.write_float(0.9999, &mut buf), Some("0"));
+    assert_eq!(F0.write_float(-0.5, &mut buf), Some("-0"));
+}
+
+#[test]
+fn check_format_number_float_grouping_and_padding() {
+    let mut buf: [u8; 64] = [0; 64];
+    const G: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2);
+    assert_eq!(G.write_float(1234567.891, &mut buf), Some("1,234,567.89"));
+    assert_eq!(G.write_float(-999.999, &mut buf), Some("-999.99"));
+    assert_eq!(G.write_float(1000.0, &mut buf), Some("1,000.00"));
+    const R: FormatNumber = FormatNumber::new(10).representation_digits(5).decimals(1);
+    assert_eq!(R.write_float(12.34, &mut buf), Some("00012.3"));
+    const P: FormatNumber = FormatNumber::new(10).fill(10, b' ').decimals(2);
+    assert_eq!(P.write_float(3.5, &mut buf), Some("      3.50"));
+}

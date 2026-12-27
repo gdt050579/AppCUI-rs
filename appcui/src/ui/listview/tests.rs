@@ -4038,7 +4038,7 @@ fn check_temperature_formater_renderer() {
     let script = "
         { screen.visible = false }
         Screen.Paint('1. Initial state')
-        Screen.Assert(0xD28567B414CAD555)
+        Screen.Assert(0x723DFA813EF69CBA)
     ";
     App::new().size(Size::new(80, 12)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
@@ -4653,7 +4653,7 @@ fn check_currency_formater_renderer() {
     let script = "
         { screen.visible = false }
         Screen.Paint('1. Initial state')
-        Screen.Assert(0x88CAA81438278221)
+        Screen.Assert(0x53F2372C22E1AE56)
     ";
     App::new().size(Size::new(80, 12)).debug_script(script).window(|| {
         let mut w = window!("Test,d:f,flags: Sizeable");
