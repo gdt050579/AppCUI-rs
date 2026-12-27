@@ -19,6 +19,7 @@ pub(super) enum StoredValue {
     Rectangle(Rect),
     Enum(u32),
     Flags(u64),
+    None,
 }
 
 #[derive(Copy, Clone, PartialEq, Debug)]
@@ -36,6 +37,7 @@ pub enum ValueRef<'a> {
     Rectangle(Rect),
     Enum(u32),
     Flags(u64),
+    None,
 }
 
 impl StoredValue {
@@ -104,6 +106,7 @@ impl StoredValue {
             StoredValue::Rectangle(v) => ValueRef::Rectangle(v),
             StoredValue::Enum(v) => ValueRef::Enum(v),
             StoredValue::Flags(v) => ValueRef::Flags(v),
+            StoredValue::None => ValueRef::None,
         }
     }
 
@@ -257,6 +260,7 @@ impl StoredValue {
                 let _ = write!(output, "{} | 0x{:04X}", v, *v as u32);
             }
             StoredValue::Color(v) => output.push_str(v.name()),
+            StoredValue::None => output.push_str("None"),
             StoredValue::Key(v) => {
                 let _ = write!(output, "{}", v);
             }
@@ -306,7 +310,7 @@ impl StoredValue {
         attr: Option<CharAttribute>,
         enabled: bool,
     ) {
-        let value_attr = if !enabled || prop.readonly {
+        let value_attr = if !enabled || prop.readonly || matches!(self, StoredValue::None) {
             theme.text.inactive
         } else {
             attr.unwrap_or(theme.text.highlighted)

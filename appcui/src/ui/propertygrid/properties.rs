@@ -41,6 +41,7 @@ pub struct PropertyDescriptor {
     pub name: PropertyText,
     pub kind: PropertyKind,
     pub readonly: bool,
+    pub optional: bool,
 }
 
 impl PropertyDescriptor {
@@ -51,7 +52,13 @@ impl PropertyDescriptor {
             name: PropertyText::from_str(name),
             kind,
             readonly,
+            optional: false,
         }
+    }
+
+    pub const fn optional(mut self) -> Self {
+        self.optional = true;
+        self
     }
 }
 

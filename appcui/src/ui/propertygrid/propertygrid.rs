@@ -15,6 +15,7 @@ const MIN_NAME_WIDTH: i32 = 4;
 const MIN_VALUE_WIDTH: i32 = 7;
 const DEFAULT_NAME_RATIO: u16 = 500;
 const MIN_NAME_RATIO: u16 = 100;
+const NONE_ICON_WIDTH: i32 = 3;
 const MAX_NAME_RATIO: u16 = 900;
 
 #[derive(Copy, Clone, PartialEq, Eq)]
@@ -33,6 +34,7 @@ struct GroupEntry {
 enum EditTrigger {
     Key(Key, char),
     Mouse(MouseEvent),
+    Toggle,
 }
 
 struct EditSession {
@@ -63,12 +65,14 @@ pub struct PropertyGrid {
     pos: usize,
     name_ratio: u16,
     hovered_separator: bool,
+    hovered_none_icon: Option<usize>,
     resize_mode: bool,
     mouse_capture: bool,
     hovered_fold_button: Option<usize>,
     arena: Arena,
     edit: Option<EditSession>,
     pressed_started_edit: Option<Point>,
+    pressed_toggled_none: Option<Point>,
     pending: Option<(usize, StoredValue)>,
     selected: Option<&'static PropertyDescriptor>,
     object_address: usize,
@@ -95,12 +99,14 @@ impl PropertyGrid {
             pos: 0,
             name_ratio: DEFAULT_NAME_RATIO,
             hovered_separator: false,
+            hovered_none_icon: None,
             resize_mode: false,
             mouse_capture: false,
             hovered_fold_button: None,
             arena: Arena::default(),
             edit: None,
             pressed_started_edit: None,
+            pressed_toggled_none: None,
             pending: None,
             selected: None,
             object_address: 0,
@@ -170,6 +176,84 @@ impl PropertyGrid {
         });
     }
 
+    fn propose_value(&mut self, entry: usize, value: StoredValue) {
+        self.clear_pending();
+        self.pending = Some((entry, value));
+        self.raise_grid_event(PropertyGridEventTypes::PropertyChanged(self.entries[entry].descriptor.id));
+    }
+
+    fn set_none(&mut self, entry: usize) -> bool {
+        let descriptor = self.entries[entry].descriptor;
+        if !descriptor.optional || descriptor.readonly || !self.is_enabled() {
+            return false;
+        }
+        self.cancel_edit();
+        if !matches!(self.entries[entry].value, StoredValue::None) {
+            self.propose_value(entry, StoredValue::None);
+        }
+        true
+    }
+
+    fn toggle_none(&mut self, entry: usize) -> bool {
+        let descriptor = self.entries[entry].descriptor;
+        if !descriptor.optional || descriptor.readonly || !self.is_enabled() {
+            return false;
+        }
+        if self.edit.as_ref().is_some_and(|session| session.entry == entry) {
+            self.cancel_edit();
+            return true;
+        }
+        self.cancel_edit();
+        if !matches!(self.entries[entry].value, StoredValue::None) {
+            self.propose_value(entry, StoredValue::None);
+            return true;
+        }
+        let selected = self.rows.get(self.pos).copied() == Some(Row::Property(entry as u32));
+        let edits_in_place = Editor::new(descriptor.kind).is_some_and(|editor| !editor.forward_trigger_event());
+        if selected && edits_in_place && self.start_edit(EditTrigger::Toggle) {
+            return true;
+        }
+        let value = StoredValue::default_for(descriptor.kind, &mut self.arena);
+        self.propose_value(entry, value);
+        true
+    }
+
+    fn value_right(&self) -> i32 {
+        let width = self.size().width as i32;
+        if self.flags.contains(Flags::ScrollBars) {
+            width - 1
+        } else {
+            width
+        }
+    }
+
+    fn none_icon_left(&self) -> Option<i32> {
+        let left = self.value_right() - NONE_ICON_WIDTH;
+        if left > self.separator_x() + 1 {
+            Some(left)
+        } else {
+            None
+        }
+    }
+
+    fn is_on_none_icon(&self, entry: usize, x: i32) -> bool {
+        if !self.entries[entry].descriptor.optional {
+            return false;
+        }
+        match self.none_icon_left() {
+            Some(left) => x >= left && x < left + NONE_ICON_WIDTH,
+            None => false,
+        }
+    }
+
+    fn none_icon_at(&self, x: i32, y: i32) -> Option<usize> {
+        let pos = self.mouse_pos_to_index(x, y)?;
+        match self.rows[pos] {
+            Row::Property(index) if self.is_on_none_icon(index as usize, x) => Some(index as usize),
+            _ => None,
+        }
+    }
+
     fn clear_pending(&mut self) {
         if let Some((_, value)) = self.pending.take() {
             value.release(&mut self.arena);
@@ -179,6 +263,8 @@ impl PropertyGrid {
     fn read_value(object: &dyn Properties, descriptor: &'static PropertyDescriptor, arena: &mut Arena) -> StoredValue {
         let value = object.get(descriptor.id, PropertyValueBuilder::new(arena)).map(|v| v.value);
         match value {
+            None if descriptor.optional => StoredValue::None,
+            Some(StoredValue::None) if descriptor.optional => StoredValue::None,
             Some(value) if value.matches(descriptor.kind) => value,
             Some(value) => {
                 debug_assert!(false, "property '{}' returned a value of a different kind", descriptor.name.as_str());
@@ -431,6 +517,10 @@ impl PropertyGrid {
             key!("End") => self.update_position(self.rows.len()),
             key!("PageUp") => self.update_position(self.pos.saturating_sub(self.visible_rows())),
             key!("PageDown") => self.update_position(self.pos.saturating_add(self.visible_rows())),
+            key!("Delete") => match self.rows.get(self.pos).copied() {
+                Some(Row::Property(index)) => return self.set_none(index as usize),
+                _ => return false,
+            },
             key!("Space") | key!("Enter") => match self.rows.get(self.pos).copied() {
                 Some(Row::Group(group_index)) => self.toggle_group(group_index),
                 Some(Row::Property(_)) => {
@@ -479,9 +569,10 @@ impl PropertyGrid {
     fn process_mouse_event(&mut self, event: &MouseEvent) -> bool {
         match event {
             MouseEvent::Enter | MouseEvent::Leave => {
-                if self.hovered_fold_button.is_some() || self.hovered_separator {
+                if self.hovered_fold_button.is_some() || self.hovered_separator || self.hovered_none_icon.is_some() {
                     self.hovered_fold_button = None;
                     self.hovered_separator = false;
+                    self.hovered_none_icon = None;
                     true
                 } else {
                     false
@@ -490,9 +581,11 @@ impl PropertyGrid {
             MouseEvent::Over(point) => {
                 let hovered = self.fold_button_at(point.x, point.y);
                 let separator = self.is_on_separator(point.x, point.y);
-                if (hovered != self.hovered_fold_button) || (separator != self.hovered_separator) {
+                let none_icon = self.none_icon_at(point.x, point.y);
+                if (hovered != self.hovered_fold_button) || (separator != self.hovered_separator) || (none_icon != self.hovered_none_icon) {
                     self.hovered_fold_button = hovered;
                     self.hovered_separator = separator;
+                    self.hovered_none_icon = none_icon;
                     true
                 } else {
                     false
@@ -506,6 +599,7 @@ impl PropertyGrid {
                 }
                 self.resize_mode = false;
                 let mut started = false;
+                let mut toggled = false;
                 if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
                     match self.rows[pos] {
@@ -514,14 +608,17 @@ impl PropertyGrid {
                                 self.toggle_group(group_index);
                             }
                         }
-                        Row::Property(_) => {
-                            if ev.x > self.separator_x() {
+                        Row::Property(index) => {
+                            if self.is_on_none_icon(index as usize, ev.x) {
+                                toggled = self.toggle_none(index as usize);
+                            } else if ev.x > self.separator_x() {
                                 started = self.start_edit(EditTrigger::Mouse(*event));
                             }
                         }
                     }
                 }
                 self.pressed_started_edit = if started { Some(Point::new(ev.x, ev.y)) } else { None };
+                self.pressed_toggled_none = if toggled { Some(Point::new(ev.x, ev.y)) } else { None };
                 true
             }
             MouseEvent::DoubleClick(ev) => {
@@ -530,12 +627,18 @@ impl PropertyGrid {
                     return true;
                 }
                 let pressed_started_edit = self.pressed_started_edit.take() == Some(Point::new(ev.x, ev.y));
+                let pressed_toggled_none = self.pressed_toggled_none.take() == Some(Point::new(ev.x, ev.y));
                 if let Some(pos) = self.mouse_pos_to_index(ev.x, ev.y) {
                     self.update_position(pos);
                     match self.rows[pos] {
                         Row::Group(group_index) => {
                             if ev.x != 1 {
                                 self.toggle_group(group_index);
+                            }
+                        }
+                        Row::Property(index) if self.is_on_none_icon(index as usize, ev.x) => {
+                            if !pressed_toggled_none {
+                                self.toggle_none(index as usize);
                             }
                         }
                         Row::Property(_) => {
@@ -588,7 +691,10 @@ impl PropertyGrid {
         if y >= height {
             return None;
         }
-        let right = self.size().width as i32;
+        let right = match (session.ctx.prop.optional, self.none_icon_left()) {
+            (true, Some(left)) => left,
+            _ => self.size().width as i32,
+        };
         let layout = session.editor.layout(session.ctx.prop);
         let min_width = (layout.min_width as i32).max(1);
         let mut left = self.separator_x() + 1;
@@ -639,7 +745,10 @@ impl PropertyGrid {
             return false;
         };
         self.cancel_edit();
-        let value = self.entries[index].value.duplicate(&mut self.arena);
+        let value = match self.entries[index].value {
+            StoredValue::None => StoredValue::default_for(descriptor.kind, &mut self.arena),
+            other => other.duplicate(&mut self.arena),
+        };
         let forward = editor.forward_trigger_event();
         self.edit = Some(EditSession {
             editor,
@@ -655,6 +764,7 @@ impl PropertyGrid {
             let result = match trigger {
                 EditTrigger::Key(key, character) => self.editor_key(key, character),
                 EditTrigger::Mouse(event) => self.editor_mouse(&event, true),
+                EditTrigger::Toggle => EditResult::Handled,
             };
             self.apply_edit_result(result);
         }
@@ -795,7 +905,6 @@ impl PropertyGrid {
     }
 
     fn paint_property(&self, entry: &PropertyEntry, y: i32, text: &mut String, surface: &mut Surface, theme: &Theme, attr: Option<CharAttribute>) {
-        let width = self.size().width as i32;
         let separator = self.separator_x();
         let l = NAME_INDENT;
         let r = separator;
@@ -810,11 +919,41 @@ impl PropertyGrid {
             surface.write_string(0, 0, &entry.descriptor.name, name_attr, false);
         }
         let l = separator + 1;
-        let r = if self.flags.contains(Flags::ScrollBars) { width - 1 } else { width };
+        let icon = if entry.descriptor.optional { self.none_icon_left() } else { None };
+        let r = icon.unwrap_or(self.value_right());
         if l < r {
             surface.set_relative_clip(l, y, r - 1, y);
             surface.set_origin(l, y);
             entry.value.paint(entry.descriptor, &self.arena, text, surface, theme, attr, self.is_enabled());
+        }
+        surface.reset_clip();
+        surface.reset_origin();
+        self.paint_none_icon(entry, y, surface, theme);
+    }
+
+    fn is_none_icon_hovered(&self, entry: &PropertyEntry) -> bool {
+        self.is_enabled()
+            && !entry.descriptor.readonly
+            && self.hovered_none_icon.is_some_and(|index| std::ptr::eq(&self.entries[index], entry))
+    }
+
+    fn paint_none_icon(&self, entry: &PropertyEntry, y: i32, surface: &mut Surface, theme: &Theme) {
+        if !entry.descriptor.optional {
+            return;
+        }
+        let Some(icon) = self.none_icon_left() else {
+            return;
+        };
+        let is_none = matches!(entry.value, StoredValue::None);
+        let glyph = if is_none { SpecialChar::CircleEmpty } else { SpecialChar::CircleFilled };
+        if self.is_none_icon_hovered(entry) {
+            let hover_attr = theme.button.regular.text.hovered;
+            surface.fill_horizontal_line_with_size(icon, y, NONE_ICON_WIDTH as u32, Character::with_attributes(' ', hover_attr));
+            surface.write_char(icon + 1, y, Character::with_attributes(glyph, hover_attr));
+        } else {
+            let editable = self.is_enabled() && !entry.descriptor.readonly;
+            let icon_attr = if editable && !is_none { theme.symbol.checked } else { theme.text.inactive };
+            surface.write_char(icon + 1, y, Character::with_attributes(glyph, icon_attr));
         }
         surface.reset_clip();
         surface.reset_origin();
@@ -870,6 +1009,12 @@ impl PropertyGrid {
             }
             if is_enabled && has_focus && pos == self.pos && (groups == matches!(row, Row::Group(_))) {
                 surface.fill_horizontal_line_with_size(0, y, width, Character::with_attributes(0, theme.list_current_item.focus));
+                if let Row::Property(index) = row {
+                    let entry = &self.entries[index as usize];
+                    if self.is_none_icon_hovered(entry) {
+                        self.paint_none_icon(entry, y, surface, theme);
+                    }
+                }
             }
         }
     }
@@ -936,8 +1081,10 @@ impl OnMouseEvent for PropertyGrid {
             self.update_scroll_pos_from_scrollbars();
             return EventProcessStatus::Processed;
         }
-        if self.edit.is_some() && matches!(event, MouseEvent::Pressed(_)) {
-            self.leave_edit();
+        if let (Some(session), MouseEvent::Pressed(ev)) = (&self.edit, event) {
+            if self.none_icon_at(ev.x, ev.y) != Some(session.entry) {
+                self.leave_edit();
+            }
         }
         if self.process_mouse_event(event) {
             return EventProcessStatus::Processed;
