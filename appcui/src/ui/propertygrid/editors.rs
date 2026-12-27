@@ -1,6 +1,7 @@
 mod boolean;
 mod char;
 mod enumeration;
+mod flags;
 mod key;
 mod text;
 
@@ -10,6 +11,7 @@ use crate::prelude::*;
 pub(super) use self::boolean::BoolEditor;
 pub(super) use self::char::CharEditor;
 pub(super) use self::enumeration::EnumEditor;
+pub(super) use self::flags::FlagsEditor;
 pub(super) use self::key::KeyEditor;
 pub(super) use self::text::TextEditor;
 
@@ -49,6 +51,7 @@ pub(super) enum Editor {
     Bool(BoolEditor),
     Char(CharEditor),
     Enum(EnumEditor),
+    Flags(FlagsEditor),
     Key(KeyEditor),
     Text(TextEditor),
 }
@@ -59,6 +62,7 @@ impl Editor {
             PropertyKind::Bool => Some(Editor::Bool(BoolEditor::default())),
             PropertyKind::Char => Some(Editor::Char(CharEditor::default())),
             PropertyKind::Enum(_) => Some(Editor::Enum(EnumEditor::default())),
+            PropertyKind::Flags(_) => Some(Editor::Flags(FlagsEditor::default())),
             PropertyKind::Key => Some(Editor::Key(KeyEditor::default())),
             PropertyKind::String | PropertyKind::Integer(_) | PropertyKind::Unsigned(_) | PropertyKind::Float(_) | PropertyKind::Size | PropertyKind::Point => Some(Editor::Text(TextEditor::default())),
             _ => None,
@@ -70,6 +74,7 @@ impl Editor {
             Editor::Bool(editor) => editor.init(ctx, arena),
             Editor::Char(editor) => editor.init(ctx, arena),
             Editor::Enum(editor) => editor.init(ctx, arena),
+            Editor::Flags(editor) => editor.init(ctx, arena),
             Editor::Key(editor) => editor.init(ctx, arena),
             Editor::Text(editor) => editor.init(ctx, arena),
         }
@@ -80,6 +85,7 @@ impl Editor {
             Editor::Bool(editor) => editor.resize(size),
             Editor::Char(editor) => editor.resize(size),
             Editor::Enum(editor) => editor.resize(size),
+            Editor::Flags(editor) => editor.resize(size),
             Editor::Key(editor) => editor.resize(size),
             Editor::Text(editor) => editor.resize(size),
         }
@@ -90,6 +96,7 @@ impl Editor {
             Editor::Bool(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Char(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Enum(editor) => editor.paint(surface, theme, ctx, arena),
+            Editor::Flags(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Key(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Text(editor) => editor.paint(surface, theme, ctx, arena),
         }
@@ -100,6 +107,7 @@ impl Editor {
             Editor::Bool(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Char(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Enum(editor) => editor.on_key_pressed(key, character, ctx, arena),
+            Editor::Flags(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Key(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Text(editor) => editor.on_key_pressed(key, character, ctx, arena),
         }
@@ -110,6 +118,7 @@ impl Editor {
             Editor::Bool(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Char(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Enum(editor) => editor.on_mouse_event(event, ctx, arena),
+            Editor::Flags(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Key(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Text(editor) => editor.on_mouse_event(event, ctx, arena),
         }
@@ -120,6 +129,7 @@ impl Editor {
             Editor::Bool(editor) => editor.commit(ctx, arena),
             Editor::Char(editor) => editor.commit(ctx, arena),
             Editor::Enum(editor) => editor.commit(ctx, arena),
+            Editor::Flags(editor) => editor.commit(ctx, arena),
             Editor::Key(editor) => editor.commit(ctx, arena),
             Editor::Text(editor) => editor.commit(ctx, arena),
         }
@@ -130,6 +140,7 @@ impl Editor {
             Editor::Bool(editor) => editor.cancel(ctx, arena),
             Editor::Char(editor) => editor.cancel(ctx, arena),
             Editor::Enum(editor) => editor.cancel(ctx, arena),
+            Editor::Flags(editor) => editor.cancel(ctx, arena),
             Editor::Key(editor) => editor.cancel(ctx, arena),
             Editor::Text(editor) => editor.cancel(ctx, arena),
         }
@@ -140,6 +151,7 @@ impl Editor {
             Editor::Bool(_) => BoolEditor::layout(prop),
             Editor::Char(_) => CharEditor::layout(prop),
             Editor::Enum(_) => EnumEditor::layout(prop),
+            Editor::Flags(_) => FlagsEditor::layout(prop),
             Editor::Key(_) => KeyEditor::layout(prop),
             Editor::Text(_) => TextEditor::layout(prop),
         }
@@ -150,6 +162,7 @@ impl Editor {
             Editor::Bool(_) => true,
             Editor::Char(_) => false,
             Editor::Enum(_) => false,
+            Editor::Flags(_) => false,
             Editor::Key(_) => false,
             Editor::Text(_) => false,
         }
