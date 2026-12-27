@@ -11,7 +11,6 @@ use crate::utils::GlyphParser;
 use components::ListScrollBars;
 
 const NAME_INDENT: i32 = 2;
-const VALUE_INDENT: i32 = 1;
 const MIN_NAME_WIDTH: i32 = 4;
 const MIN_VALUE_WIDTH: i32 = 7;
 const DEFAULT_NAME_RATIO: u16 = 500;
@@ -589,11 +588,10 @@ impl PropertyGrid {
         if y >= height {
             return None;
         }
-        let width = self.size().width as i32;
-        let right = if self.flags.contains(Flags::ScrollBars) { width - 1 } else { width };
+        let right = self.size().width as i32;
         let layout = session.editor.layout(session.ctx.prop);
         let min_width = (layout.min_width as i32).max(1);
-        let mut left = self.separator_x() + 1 + VALUE_INDENT;
+        let mut left = self.separator_x() + 1;
         if right - left < min_width {
             left = (right - min_width).max(0);
         }
@@ -811,7 +809,7 @@ impl PropertyGrid {
             };
             surface.write_string(0, 0, &entry.descriptor.name, name_attr, false);
         }
-        let l = separator + 1 + VALUE_INDENT;
+        let l = separator + 1;
         let r = if self.flags.contains(Flags::ScrollBars) { width - 1 } else { width };
         if l < r {
             surface.set_relative_clip(l, y, r - 1, y);

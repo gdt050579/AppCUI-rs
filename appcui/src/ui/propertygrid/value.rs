@@ -171,7 +171,8 @@ impl StoredValue {
         } else {
             attr.unwrap_or(theme.text.highlighted)
         };
-        let mut x = 0;
+        surface.write_char(0, 0, Character::with_attributes(' ', value_attr));
+        let mut x = 1;
         match self {
             StoredValue::Bool(v) => {
                 let (glyph, glyph_attr) = if *v {
@@ -180,8 +181,8 @@ impl StoredValue {
                     ('x', theme.symbol.unchecked)
                 };
                 let symbol = Character::with_attributes(glyph, if enabled { glyph_attr } else { theme.text.inactive });
-                surface.write_char(0, 0, symbol);
-                x = 2;
+                surface.write_char(x, 0, symbol);
+                x += 2;
             }
             StoredValue::Color(c) => {
                 let symbol = if enabled {
@@ -189,8 +190,8 @@ impl StoredValue {
                 } else {
                     Character::with_attributes(SpecialChar::BlockCentered, theme.text.inactive)
                 };
-                surface.write_char(0, 0, symbol);
-                x = 2;
+                surface.write_char(x, 0, symbol);
+                x += 2;
             }
             _ => {}
         }

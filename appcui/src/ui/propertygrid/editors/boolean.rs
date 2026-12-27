@@ -28,6 +28,7 @@ impl PropertyEditor for BoolEditor {
 
     fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
         let mut text = String::new();
+        surface.clear(Character::with_attributes(' ', theme.editor.focused));
         ctx.value.paint(ctx.prop, arena, &mut text, surface, theme, Some(theme.editor.focused), true);
     }
 

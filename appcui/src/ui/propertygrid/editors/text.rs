@@ -75,7 +75,7 @@ impl PropertyEditor for TextEditor {
                 text
             }
         };
-        self.edit = TextEditComponent::with_string(text, TextEditFlags::IgnoreUpDown).with_margins(0, 1);
+        self.edit = TextEditComponent::with_string(text, TextEditFlags::IgnoreUpDown).with_margins(1, 1);
         self.edit.set_size(ctx.size);
         self.edit.select_all();
     }
