@@ -42,9 +42,9 @@ impl StoredValue {
     pub(super) fn default_for(kind: PropertyKind, arena: &mut Arena) -> Self {
         match kind {
             PropertyKind::Bool => StoredValue::Bool(false),
-            PropertyKind::Integer => StoredValue::Integer(0),
-            PropertyKind::Unsigned => StoredValue::Unsigned(0),
-            PropertyKind::Float => StoredValue::Float(0.0),
+            PropertyKind::Integer(_) => StoredValue::Integer(0),
+            PropertyKind::Unsigned(_) => StoredValue::Unsigned(0),
+            PropertyKind::Float(_) => StoredValue::Float(0.0),
             PropertyKind::String => StoredValue::String(arena.alloc()),
             PropertyKind::Char => StoredValue::Char(' '),
             PropertyKind::Color => StoredValue::Color(Color::Black),
@@ -61,9 +61,9 @@ impl StoredValue {
         matches!(
             (self, kind),
             (StoredValue::Bool(_), PropertyKind::Bool)
-                | (StoredValue::Integer(_), PropertyKind::Integer)
-                | (StoredValue::Unsigned(_), PropertyKind::Unsigned)
-                | (StoredValue::Float(_), PropertyKind::Float)
+                | (StoredValue::Integer(_), PropertyKind::Integer(_))
+                | (StoredValue::Unsigned(_), PropertyKind::Unsigned(_))
+                | (StoredValue::Float(_), PropertyKind::Float(_))
                 | (StoredValue::String(_), PropertyKind::String)
                 | (StoredValue::Char(_), PropertyKind::Char)
                 | (StoredValue::Color(_), PropertyKind::Color)
@@ -108,10 +108,17 @@ impl StoredValue {
     }
 
     pub(super) fn edit_text(&self, kind: PropertyKind, arena: &Arena, output: &mut String) {
+        output.clear();
         match self {
-            StoredValue::Char(c) => {
-                output.clear();
-                output.push(*c);
+            StoredValue::Char(c) => output.push(*c),
+            StoredValue::Integer(v) => {
+                let _ = write!(output, "{}", v);
+            }
+            StoredValue::Unsigned(v) => {
+                let _ = write!(output, "{}", v);
+            }
+            StoredValue::Float(v) => {
+                let _ = write!(output, "{}", v);
             }
             _ => self.format(kind, arena, output),
         }
@@ -222,18 +229,28 @@ impl StoredValue {
         }
     }
 
+    fn number_format(kind: PropertyKind) -> FormatNumber {
+        match kind {
+            PropertyKind::Integer(format) | PropertyKind::Unsigned(format) | PropertyKind::Float(format) => format,
+            _ => FormatNumber::new(10),
+        }
+    }
+
     pub(super) fn format(&self, kind: PropertyKind, arena: &Arena, output: &mut String) {
         output.clear();
         match self {
             StoredValue::Bool(v) => output.push_str(if *v { "Yes" } else { "No" }),
             StoredValue::Integer(v) => {
-                let _ = write!(output, "{}", v);
+                let mut buffer = [0u8; 256];
+                output.push_str(Self::number_format(kind).write_number(*v, &mut buffer).unwrap_or("?"));
             }
             StoredValue::Unsigned(v) => {
-                let _ = write!(output, "{}", v);
+                let mut buffer = [0u8; 256];
+                output.push_str(Self::number_format(kind).write_number(*v, &mut buffer).unwrap_or("?"));
             }
             StoredValue::Float(v) => {
-                let _ = write!(output, "{}", v);
+                let mut buffer = [0u8; 256];
+                output.push_str(Self::number_format(kind).write_float(*v, &mut buffer).unwrap_or("?"));
             }
             StoredValue::String(index) => output.push_str(arena.string(*index)),
             StoredValue::Char(v) => {

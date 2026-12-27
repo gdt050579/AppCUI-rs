@@ -1,5 +1,6 @@
 use flat_string::FlatString;
 use super::{Arena, StoredValue, PropertyValueBuilder};
+use crate::utils::FormatNumber;
 pub type PropertyText = FlatString<22>;
 
 #[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
@@ -19,9 +20,9 @@ impl PropertyId {
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub enum PropertyKind {
     Bool,
-    Integer,
-    Unsigned,
-    Float,
+    Integer(FormatNumber),
+    Unsigned(FormatNumber),
+    Float(FormatNumber),
     String,
     Char,
     Color,
