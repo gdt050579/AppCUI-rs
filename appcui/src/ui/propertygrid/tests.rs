@@ -1,7 +1,7 @@
 #[allow(unused_imports)]
 use crate::prelude::*;
 
-use super::StoredValue;
+use super::{Arena, PropertyDescriptor, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, StoredValue};
 
 #[test]
 fn check_parse_unsigned_decimal() {
@@ -173,4 +173,71 @@ fn check_parse_dispatch_errors() {
     assert!(StoredValue::Point(Point::default()).parse("4").is_err());
     assert!(StoredValue::Char(' ').parse("").is_err());
     assert!(StoredValue::Char(' ').parse("ab").is_err());
+}
+
+static PLAIN: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "G", "Plain", PropertyKind::Integer(FormatNumber::new(10)), false);
+static OPTIONAL: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(1), "G", "Optional", PropertyKind::Integer(FormatNumber::new(10)), false).optional();
+
+fn built(descriptor: &'static PropertyDescriptor, f: impl FnOnce(PropertyValueBuilder<'_>) -> PropertyValue<'_>) -> StoredValue {
+    let mut arena = Arena::default();
+    f(PropertyValueBuilder::new(&mut arena, descriptor)).value
+}
+
+#[test]
+fn check_builder_numbers_accept_any_width() {
+    assert_eq!(built(&PLAIN, |b| b.unsigned(200u8)), StoredValue::Unsigned(200));
+    assert_eq!(built(&PLAIN, |b| b.unsigned(8u32)), StoredValue::Unsigned(8));
+    assert_eq!(built(&PLAIN, |b| b.unsigned(u64::MAX)), StoredValue::Unsigned(u64::MAX));
+    assert_eq!(built(&PLAIN, |b| b.unsigned(42usize)), StoredValue::Unsigned(42));
+    assert_eq!(built(&PLAIN, |b| b.integer(-5i8)), StoredValue::Integer(-5));
+    assert_eq!(built(&PLAIN, |b| b.integer(7u16)), StoredValue::Integer(7));
+    assert_eq!(built(&PLAIN, |b| b.integer(i64::MIN)), StoredValue::Integer(i64::MIN));
+    assert_eq!(built(&PLAIN, |b| b.float(1.5f32)), StoredValue::Float(1.5));
+    assert_eq!(built(&PLAIN, |b| b.float(3u8)), StoredValue::Float(3.0));
+}
+
+#[test]
+fn check_builder_optional_values() {
+    assert_eq!(built(&OPTIONAL, |b| b.optional_unsigned(Some(9u16))), StoredValue::Unsigned(9));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_unsigned(None::<u32>)), StoredValue::None);
+    assert_eq!(built(&OPTIONAL, |b| b.optional_integer(Some(-3i32))), StoredValue::Integer(-3));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_float(None::<f64>)), StoredValue::None);
+    assert_eq!(built(&OPTIONAL, |b| b.optional_bool(Some(true))), StoredValue::Bool(true));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_key(None)), StoredValue::None);
+    assert_eq!(built(&OPTIONAL, |b| b.optional_size(Some(Size::new(4, 3)))), StoredValue::Size(Size::new(4, 3)));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_point(None)), StoredValue::None);
+    assert_eq!(built(&OPTIONAL, |b| b.optional_char(Some('Q'))), StoredValue::Char('Q'));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_enum_index(Some(2))), StoredValue::Enum(2));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_flags(None)), StoredValue::None);
+    assert_eq!(built(&OPTIONAL, |b| b.optional_color(Some(Color::Red))), StoredValue::Color(Color::Red));
+    assert_eq!(built(&OPTIONAL, |b| b.optional_rectangle(None)), StoredValue::None);
+}
+
+#[test]
+fn check_builder_optional_string() {
+    let mut arena = Arena::default();
+    let value = PropertyValueBuilder::new(&mut arena, &OPTIONAL).optional_string(Some("abc")).value;
+    match value {
+        StoredValue::String(index) => assert_eq!(arena.string(index), "abc"),
+        _ => panic!("expected a string"),
+    }
+    assert_eq!(built(&OPTIONAL, |b| b.optional_string(None)), StoredValue::None);
+}
+
+#[test]
+#[should_panic(expected = "is not optional")]
+fn check_builder_optional_on_plain_property_is_reported() {
+    built(&PLAIN, |b| b.optional_key(Some(Key::default())));
+}
+
+#[test]
+#[should_panic(expected = "does not fit in an u64")]
+fn check_builder_negative_unsigned_is_reported() {
+    built(&PLAIN, |b| b.unsigned(-4i32));
+}
+
+#[test]
+#[should_panic(expected = "does not fit in an i64")]
+fn check_builder_fractional_integer_is_reported() {
+    built(&PLAIN, |b| b.integer(2.5f64));
 }

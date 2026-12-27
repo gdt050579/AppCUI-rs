@@ -261,10 +261,10 @@ impl PropertyGrid {
     }
 
     fn read_value(object: &dyn Properties, descriptor: &'static PropertyDescriptor, arena: &mut Arena) -> StoredValue {
-        let value = object.get(descriptor.id, PropertyValueBuilder::new(arena)).map(|v| v.value);
+        let value = object.get(descriptor.id, PropertyValueBuilder::new(arena, descriptor)).map(|v| v.value);
         match value {
-            None if descriptor.optional => StoredValue::None,
-            Some(StoredValue::None) if descriptor.optional => StoredValue::None,
+            None | Some(StoredValue::None) if descriptor.optional => StoredValue::None,
+            Some(StoredValue::None) => StoredValue::default_for(descriptor.kind, arena),
             Some(value) if value.matches(descriptor.kind) => value,
             Some(value) => {
                 debug_assert!(false, "property '{}' returned a value of a different kind", descriptor.name.as_str());

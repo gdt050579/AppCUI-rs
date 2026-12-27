@@ -356,31 +356,52 @@ impl<'a> PropertyValue<'a> {
 
 pub struct PropertyValueBuilder<'a> {
     arena: &'a mut Arena,
+    descriptor: &'static PropertyDescriptor,
 }
 
 impl<'a> PropertyValueBuilder<'a> {
-    pub(super) fn new(arena: &'a mut Arena) -> Self {
-        Self { arena }
+    pub(super) fn new(arena: &'a mut Arena, descriptor: &'static PropertyDescriptor) -> Self {
+        Self { arena, descriptor }
     }
 
     fn build(self, value: StoredValue) -> PropertyValue<'a> {
         PropertyValue { arena: self.arena, value }
     }
 
+    fn check_optional(&self) {
+        debug_assert!(
+            self.descriptor.optional,
+            "property '{}' is not optional: mark its descriptor with .optional() or use a builder method without the optional_ prefix",
+            self.descriptor.name.as_str()
+        );
+    }
+
+    fn none(self) -> PropertyValue<'a> {
+        self.build(StoredValue::None)
+    }
+
     pub fn bool(self, value: bool) -> PropertyValue<'a> {
         self.build(StoredValue::Bool(value))
     }
 
-    pub fn integer(self, value: i64) -> PropertyValue<'a> {
+    pub fn integer(self, value: impl Number) -> PropertyValue<'a> {
+        let value = value.as_i64().unwrap_or_else(|| {
+            debug_assert!(false, "property '{}': value does not fit in an i64", self.descriptor.name.as_str());
+            value.to_f64() as i64
+        });
         self.build(StoredValue::Integer(value))
     }
 
-    pub fn unsigned(self, value: u64) -> PropertyValue<'a> {
+    pub fn unsigned(self, value: impl Number) -> PropertyValue<'a> {
+        let value = value.as_u64().unwrap_or_else(|| {
+            debug_assert!(false, "property '{}': value does not fit in an u64", self.descriptor.name.as_str());
+            value.to_f64() as u64
+        });
         self.build(StoredValue::Unsigned(value))
     }
 
-    pub fn float(self, value: f64) -> PropertyValue<'a> {
-        self.build(StoredValue::Float(value))
+    pub fn float(self, value: impl Number) -> PropertyValue<'a> {
+        self.build(StoredValue::Float(value.to_f64()))
     }
 
     pub fn string(self, value: &str) -> PropertyValue<'a> {
@@ -419,5 +440,109 @@ impl<'a> PropertyValueBuilder<'a> {
 
     pub fn flags(self, value: u64) -> PropertyValue<'a> {
         self.build(StoredValue::Flags(value))
+    }
+
+    pub fn optional_bool(self, value: Option<bool>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.bool(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_integer(self, value: Option<impl Number>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.integer(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_unsigned(self, value: Option<impl Number>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.unsigned(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_float(self, value: Option<impl Number>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.float(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_string(self, value: Option<&str>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.string(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_char(self, value: Option<char>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.char(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_color(self, value: Option<Color>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.color(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_key(self, value: Option<Key>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.key(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_size(self, value: Option<Size>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.size(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_point(self, value: Option<Point>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.point(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_rectangle(self, value: Option<Rect>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.rectangle(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_enum_index(self, value: Option<u32>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.enum_index(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn optional_flags(self, value: Option<u64>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.flags(value),
+            None => self.none(),
+        }
     }
 }
