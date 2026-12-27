@@ -7,9 +7,20 @@ screenshots and the full notes.
 
 ## [Unreleased]
 
+### Changed
+- **FormatNumber** is faster: integers are about 2x faster with digit grouping and up to 7x faster in
+  hex, octal and binary. Floats with a fixed number of decimals are about as fast as before. This speeds up
+  every ListView, TreeView and chart column that uses a numeric, currency, size or temperature format.
+
 ### Fixed
 - **DropDownList / ComboBox**: when no item is selected yet, the first mouse wheel step now selects the first
   item, like the `Up` and `Down` keys, instead of jumping to the last one. By @JayChauhan2 in #369 (#367)
+- **FormatNumber**: floats with decimals no longer lose a digit to floating-point error. For example,
+  `0.29` with 2 decimals was shown as `0.28`, and `-20.4°C` as `-20.3°C`. Values are still truncated, not
+  rounded (`1.999` with 2 decimals is `1.99`).
+- **FormatNumber**: the smallest value of a signed type, such as `i64::MIN`, no longer panics in debug builds.
+- **FormatNumber**: `NaN` and infinite floats are shown as `NaN`, `inf` and `-inf` instead of `0` or
+  `18446744073709551615`, and floats larger than `u64::MAX` keep all their digits instead of being capped.
 
 ### Documentation
 - ComboBox chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @Lazorisnotgood in #371 (#366)
