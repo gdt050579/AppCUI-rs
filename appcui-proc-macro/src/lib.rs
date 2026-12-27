@@ -779,6 +779,38 @@ pub fn listitem_derive(input: TokenStream) -> TokenStream {
     crate::derives::listitem::derive(input)
 }
 
+/// Automatically implements the `PropertyEnum` trait for an enum, so that a field of that enum type can be shown and edited in a `PropertyGrid` as an enumeration.
+///
+/// The enum can only have variants without fields. Each variant can have an optional `#[Property(...)]` attribute:
+///
+/// | Parameter | Type   | Required | Default      | Description                                  |
+/// | --------- | ------ | -------- | ------------ | -------------------------------------------- |
+/// | `name`    | String | No       | Variant name | The name displayed in the property grid      |
+///
+/// # Generated Implementation
+///
+/// * `NAMES` constant - the display names of the variants, in declaration order
+/// * `to_index(&self) -> u32` - the position of the variant in the declaration order
+/// * `from_index(index: u32) -> Option<Self>` - the variant at that position, or `None` if the index is out of range
+///
+/// # Example
+///
+/// ```no_compile
+/// use appcui::prelude::*;
+///
+/// #[derive(PropertyEnum, Copy, Clone, PartialEq, Eq)]
+/// enum BorderType {
+///     None,
+///     #[Property(name: "Single line")]
+///     Single,
+///     Double,
+/// }
+/// ```
+#[proc_macro_derive(PropertyEnum, attributes(Property))]
+pub fn propertyenum_derive(input: TokenStream) -> TokenStream {
+    crate::derives::propertyenum::derive(input)
+}
+
 /// Automatically implements the `EnumSelector` trait for an enum, enabling it to be used with controls like Selector.
 ///
 /// This derive macro should be used in combination with `#[VariantInfo(...)]` attributes on enum variants to

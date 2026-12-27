@@ -9,7 +9,7 @@ mod propertygrid;
 mod tests;
 
 pub use self::initialization_flags::Flags;
-pub use self::properties::{Properties, PropertyDescriptor, PropertyId, PropertyKind, PropertyText, PropertyValue};
+pub use self::properties::{Properties, PropertyDescriptor, PropertyEnum, PropertyId, PropertyKind, PropertyText, PropertyValue};
 pub use self::propertygrid::PropertyGrid;
 pub use self::value::{ValueRef, PropertyValueBuilder};
 use self::value::StoredValue;

@@ -44,6 +44,12 @@ impl PropertyKind {
     }
 }
 
+pub trait PropertyEnum: Copy {
+    const NAMES: &'static [&'static str];
+    fn to_index(&self) -> u32;
+    fn from_index(index: u32) -> Option<Self>;
+}
+
 #[derive(Copy, Clone, Debug)]
 pub struct PropertyDescriptor {
     pub id: PropertyId,

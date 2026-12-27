@@ -369,3 +369,46 @@ fn check_procmacro_layout_and_default_flags() {
         .run()
         .unwrap();
 }
+
+#[derive(PropertyEnum, Copy, Clone, PartialEq, Eq, Debug)]
+enum DerivedBorder {
+    None,
+    #[Property(name: "Single line")]
+    Single,
+    #[Property(name = "Double line")]
+    Double,
+    Thick,
+}
+
+#[test]
+fn check_derive_property_enum_names() {
+    assert_eq!(<DerivedBorder as super::PropertyEnum>::NAMES, &["None", "Single line", "Double line", "Thick"]);
+}
+
+#[test]
+fn check_derive_property_enum_to_index() {
+    use super::PropertyEnum;
+    assert_eq!(DerivedBorder::None.to_index(), 0);
+    assert_eq!(DerivedBorder::Single.to_index(), 1);
+    assert_eq!(DerivedBorder::Double.to_index(), 2);
+    assert_eq!(DerivedBorder::Thick.to_index(), 3);
+}
+
+#[test]
+fn check_derive_property_enum_from_index() {
+    use super::PropertyEnum;
+    assert_eq!(DerivedBorder::from_index(0), Some(DerivedBorder::None));
+    assert_eq!(DerivedBorder::from_index(1), Some(DerivedBorder::Single));
+    assert_eq!(DerivedBorder::from_index(3), Some(DerivedBorder::Thick));
+    assert_eq!(DerivedBorder::from_index(4), None);
+    assert_eq!(DerivedBorder::from_index(u32::MAX), None);
+}
+
+#[test]
+fn check_derive_property_enum_in_descriptor() {
+    static D: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "G", "Border", PropertyKind::Enum(<DerivedBorder as super::PropertyEnum>::NAMES), false);
+    let arena = Arena::default();
+    let mut text = String::new();
+    StoredValue::Enum(1).format(D.kind, &arena, &mut text);
+    assert_eq!(text, "Single line");
+}
