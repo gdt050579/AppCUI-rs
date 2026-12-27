@@ -908,7 +908,8 @@ impl PropertyGrid {
     }
 
     fn leave_edit(&mut self) {
-        if !self.commit_edit() {
+        let commit = self.edit.as_ref().is_some_and(|session| session.editor.commit_on_leave());
+        if !commit || !self.commit_edit() {
             self.cancel_edit();
         }
     }

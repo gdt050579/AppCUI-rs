@@ -20,6 +20,7 @@ const CHARACTER: PropertyId = PropertyId::new(10);
 const BORDER_TYPE: PropertyId = PropertyId::new(11);
 const TEXT_STYLE: PropertyId = PropertyId::new(12);
 const LOOPING: PropertyId = PropertyId::new(13);
+const BOUNDS: PropertyId = PropertyId::new(14);
 
 const ANIMATION_METADATA_PROPERTIES: &[PropertyDescriptor] = &[
     PropertyDescriptor::new(NAME, "General", "Name", PropertyKind::String, false),
@@ -30,6 +31,7 @@ const ANIMATION_METADATA_PROPERTIES: &[PropertyDescriptor] = &[
     PropertyDescriptor::new(FRAMES, "General", "Frames", PropertyKind::Unsigned(FormatNumber::new(10)), false),
     PropertyDescriptor::new(POSITION, "Layout", "Position", PropertyKind::Point, false),
     PropertyDescriptor::new(SIZE, "Layout", "Size", PropertyKind::Size, false),
+    PropertyDescriptor::new(BOUNDS, "Layout", "Bounds", PropertyKind::Rectangle, false),
     PropertyDescriptor::new(SCALE, "Layout", "Scale", PropertyKind::Float(FormatNumber::new(10).decimals(2)), false),
     PropertyDescriptor::new(FORE_COLOR, "Look & Feel", "Fore color", PropertyKind::Color, false),
     PropertyDescriptor::new(BACK_COLOR, "Look & Feel", "Back color", PropertyKind::Color, false),
@@ -47,6 +49,7 @@ struct AnimationMetadata {
     frames: u32,
     position: Point,
     size: Size,
+    bounds: Rect,
     scale: f64,
     fore_color: Color,
     back_color: Color,
@@ -66,6 +69,7 @@ impl AnimationMetadata {
             frames: 8,
             position: Point::new(9, 8),
             size: Size::new(15, 5),
+            bounds: Rect::with_point_and_size(Point::new(-2, 3), Size::new(40, 10)),
             scale: 1.5,
             fore_color: Color::Red,
             back_color: Color::Black,
@@ -91,6 +95,7 @@ impl Properties for AnimationMetadata {
             FRAMES => builder.unsigned(self.frames),
             POSITION => builder.point(self.position),
             SIZE => builder.size(self.size),
+            BOUNDS => builder.rectangle(self.bounds),
             SCALE => builder.float(self.scale),
             FORE_COLOR => builder.color(self.fore_color),
             BACK_COLOR => builder.color(self.back_color),
@@ -115,6 +120,7 @@ impl Properties for AnimationMetadata {
             (FRAMES, ValueRef::Unsigned(_)) => return Err(String::from("Frames must be between 1 and 100")),
             (POSITION, ValueRef::Point(v)) => self.position = v,
             (SIZE, ValueRef::Size(v)) => self.size = v,
+            (BOUNDS, ValueRef::Rectangle(v)) => self.bounds = v,
             (SCALE, ValueRef::Float(v)) if v > 0.0 => self.scale = v,
             (SCALE, ValueRef::Float(_)) => return Err(String::from("Scale must be greater than 0")),
             (FORE_COLOR, ValueRef::Color(v)) => self.fore_color = v,

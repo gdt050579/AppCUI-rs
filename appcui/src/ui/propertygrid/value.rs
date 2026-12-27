@@ -123,6 +123,9 @@ impl StoredValue {
             StoredValue::Float(v) => {
                 let _ = write!(output, "{}", v);
             }
+            StoredValue::Point(v) => {
+                let _ = write!(output, "{}, {}", v.x, v.y);
+            }
             _ => self.format(kind, arena, output),
         }
     }
@@ -133,7 +136,7 @@ impl StoredValue {
             StoredValue::Unsigned(_) => Some(|c| c.is_ascii_hexdigit() || matches!(c, '_' | 'x' | 'X' | 'o' | 'O')),
             StoredValue::Float(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | '-' | '+' | '.' | 'e' | 'E')),
             StoredValue::Size(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | 'x' | 'X' | ',' | ' ')),
-            StoredValue::Point(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | '-' | ',' | ' ')),
+            StoredValue::Point(_) => Some(|c| c.is_ascii_digit() || matches!(c, '_' | '-' | ',' | ' ' | '(' | ')')),
             _ => None,
         }
     }
@@ -211,6 +214,11 @@ impl StoredValue {
     }
 
     pub(super) fn parse_point(text: &str) -> Option<Point> {
+        let text = text.trim();
+        let text = match text.strip_prefix('(') {
+            Some(rest) => rest.strip_suffix(')')?,
+            None => text,
+        };
         let index = text.find(',')?;
         let x = i32::try_from(Self::parse_integer(&text[..index])?).ok()?;
         let y = i32::try_from(Self::parse_integer(&text[index + 1..])?).ok()?;
@@ -273,10 +281,10 @@ impl StoredValue {
                 let _ = write!(output, "{} x {}", v.width, v.height);
             }
             StoredValue::Point(v) => {
-                let _ = write!(output, "{}, {}", v.x, v.y);
+                let _ = write!(output, "({}, {})", v.x, v.y);
             }
             StoredValue::Rectangle(v) => {
-                let _ = write!(output, "{}, {} - {} x {}", v.left(), v.top(), v.width(), v.height());
+                let _ = write!(output, "({}, {}) : {} x {}", v.left(), v.top(), v.width(), v.height());
             }
             StoredValue::Enum(v) => {
                 if let PropertyKind::Enum(names) = kind {

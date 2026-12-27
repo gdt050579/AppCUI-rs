@@ -134,6 +134,8 @@ fn check_parse_point_valid() {
     assert_eq!(StoredValue::parse_point("1_000,0"), Some(Point::new(1000, 0)));
     assert_eq!(StoredValue::parse_point("0,0"), Some(Point::new(0, 0)));
     assert_eq!(StoredValue::parse_point("2147483647,-2147483648"), Some(Point::new(i32::MAX, i32::MIN)));
+    assert_eq!(StoredValue::parse_point("(3, 5)"), Some(Point::new(3, 5)));
+    assert_eq!(StoredValue::parse_point(" ( -1 , 2 ) "), Some(Point::new(-1, 2)));
 }
 
 #[test]
@@ -148,6 +150,9 @@ fn check_parse_point_invalid() {
     assert_eq!(StoredValue::parse_point("--1,2"), None);
     assert_eq!(StoredValue::parse_point("2147483648,0"), None);
     assert_eq!(StoredValue::parse_point("0,-2147483649"), None);
+    assert_eq!(StoredValue::parse_point("(3, 5"), None);
+    assert_eq!(StoredValue::parse_point("3, 5)"), None);
+    assert_eq!(StoredValue::parse_point("((3, 5))"), None);
 }
 
 #[test]
