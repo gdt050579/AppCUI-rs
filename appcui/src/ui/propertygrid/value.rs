@@ -257,7 +257,7 @@ impl StoredValue {
             }
             StoredValue::String(index) => output.push_str(arena.string(*index)),
             StoredValue::Char(v) => {
-                let _ = write!(output, "{} | 0x{:04X}", v, *v as u32);
+                let _ = write!(output, "{} | U+{:04X}", v, *v as u32);
             }
             StoredValue::Color(v) => output.push_str(v.name()),
             StoredValue::None => output.push_str("None"),
