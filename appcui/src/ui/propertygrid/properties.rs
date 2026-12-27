@@ -32,6 +32,16 @@ pub enum PropertyKind {
     Rectangle,
     Enum(&'static [&'static str]),
     Flags(&'static [&'static str]),
+    Rating(u8),
+}
+
+impl PropertyKind {
+    pub(super) fn rating_max(&self) -> u8 {
+        match self {
+            PropertyKind::Rating(max) => (*max).clamp(1, 10),
+            _ => 10,
+        }
+    }
 }
 
 #[derive(Copy, Clone, Debug)]

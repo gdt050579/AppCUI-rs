@@ -19,6 +19,7 @@ pub(super) enum StoredValue {
     Rectangle(Rect),
     Enum(u32),
     Flags(u64),
+    Rating(u8),
     None,
 }
 
@@ -37,6 +38,7 @@ pub enum ValueRef<'a> {
     Rectangle(Rect),
     Enum(u32),
     Flags(u64),
+    Rating(u8),
     None,
 }
 
@@ -56,6 +58,7 @@ impl StoredValue {
             PropertyKind::Rectangle => StoredValue::Rectangle(Rect::default()),
             PropertyKind::Enum(_) => StoredValue::Enum(0),
             PropertyKind::Flags(_) => StoredValue::Flags(0),
+            PropertyKind::Rating(_) => StoredValue::Rating(0),
         }
     }
 
@@ -75,6 +78,7 @@ impl StoredValue {
                 | (StoredValue::Rectangle(_), PropertyKind::Rectangle)
                 | (StoredValue::Enum(_), PropertyKind::Enum(_))
                 | (StoredValue::Flags(_), PropertyKind::Flags(_))
+                | (StoredValue::Rating(_), PropertyKind::Rating(_))
         )
     }
 
@@ -106,6 +110,7 @@ impl StoredValue {
             StoredValue::Rectangle(v) => ValueRef::Rectangle(v),
             StoredValue::Enum(v) => ValueRef::Enum(v),
             StoredValue::Flags(v) => ValueRef::Flags(v),
+            StoredValue::Rating(v) => ValueRef::Rating(v),
             StoredValue::None => ValueRef::None,
         }
     }
@@ -310,6 +315,16 @@ impl StoredValue {
                     let _ = write!(output, "0x{:X}", v);
                 }
             }
+            StoredValue::Rating(v) => Self::write_stars(*v, kind.rating_max(), output),
+        }
+    }
+
+    pub(super) fn write_stars(value: u8, max: u8, output: &mut String) {
+        for index in 0..max {
+            if index > 0 {
+                output.push(' ');
+            }
+            output.push(if index < value { '★' } else { '☆' });
         }
     }
 
@@ -555,6 +570,20 @@ impl<'a> PropertyValueBuilder<'a> {
         self.check_optional();
         match value {
             Some(value) => self.flags(value),
+            None => self.none(),
+        }
+    }
+
+    pub fn rating(self, value: u8) -> PropertyValue<'a> {
+        let max = self.descriptor.kind.rating_max();
+        debug_assert!(value <= max, "property '{}': rating {} is greater than {}", self.descriptor.name.as_str(), value, max);
+        self.build(StoredValue::Rating(value.min(max)))
+    }
+
+    pub fn optional_rating(self, value: Option<u8>) -> PropertyValue<'a> {
+        self.check_optional();
+        match value {
+            Some(value) => self.rating(value),
             None => self.none(),
         }
     }

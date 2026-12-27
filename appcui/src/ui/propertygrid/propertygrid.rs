@@ -215,7 +215,7 @@ impl PropertyGrid {
             return true;
         }
         let selected = self.rows.get(self.pos).copied() == Some(Row::Property(entry as u32));
-        let edits_in_place = Editor::new(descriptor.kind).is_some_and(|editor| !editor.forward_trigger_event());
+        let edits_in_place = Editor::new(descriptor.kind).is_some_and(|editor| !editor.forward_key_trigger());
         if selected && edits_in_place && self.start_edit(EditTrigger::Toggle) {
             return true;
         }
@@ -774,7 +774,11 @@ impl PropertyGrid {
             StoredValue::None => StoredValue::default_for(descriptor.kind, &mut self.arena),
             other => other.duplicate(&mut self.arena),
         };
-        let forward = editor.forward_trigger_event();
+        let forward = match trigger {
+            EditTrigger::Key(..) => editor.forward_key_trigger(),
+            EditTrigger::Mouse(_) => editor.forward_mouse_trigger(),
+            EditTrigger::Toggle => false,
+        };
         self.edit = Some(EditSession {
             editor,
             ctx: EditorContext {

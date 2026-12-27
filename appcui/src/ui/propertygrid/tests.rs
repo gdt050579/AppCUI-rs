@@ -246,3 +246,37 @@ fn check_builder_negative_unsigned_is_reported() {
 fn check_builder_fractional_integer_is_reported() {
     built(&PLAIN, |b| b.integer(2.5f64));
 }
+
+static RATING: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(2), "G", "Rating", PropertyKind::Rating(5), false).optional();
+
+#[test]
+fn check_builder_rating() {
+    assert_eq!(built(&RATING, |b| b.rating(3)), StoredValue::Rating(3));
+    assert_eq!(built(&RATING, |b| b.rating(0)), StoredValue::Rating(0));
+    assert_eq!(built(&RATING, |b| b.rating(5)), StoredValue::Rating(5));
+    assert_eq!(built(&RATING, |b| b.optional_rating(Some(2))), StoredValue::Rating(2));
+    assert_eq!(built(&RATING, |b| b.optional_rating(None)), StoredValue::None);
+}
+
+#[test]
+#[should_panic(expected = "is greater than 5")]
+fn check_builder_rating_over_max_is_reported() {
+    built(&RATING, |b| b.rating(6));
+}
+
+#[test]
+fn check_rating_max_is_clamped() {
+    assert_eq!(PropertyKind::Rating(0).rating_max(), 1);
+    assert_eq!(PropertyKind::Rating(7).rating_max(), 7);
+    assert_eq!(PropertyKind::Rating(20).rating_max(), 10);
+}
+
+#[test]
+fn check_rating_format() {
+    let arena = Arena::default();
+    let mut text = String::new();
+    StoredValue::Rating(2).format(PropertyKind::Rating(5), &arena, &mut text);
+    assert_eq!(text, "★ ★ ☆ ☆ ☆");
+    StoredValue::Rating(0).format(PropertyKind::Rating(3), &arena, &mut text);
+    assert_eq!(text, "☆ ☆ ☆");
+}

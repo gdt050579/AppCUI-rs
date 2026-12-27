@@ -21,12 +21,14 @@ const BORDER_TYPE: PropertyId = PropertyId::new(11);
 const TEXT_STYLE: PropertyId = PropertyId::new(12);
 const LOOPING: PropertyId = PropertyId::new(13);
 const BOUNDS: PropertyId = PropertyId::new(14);
+const QUALITY: PropertyId = PropertyId::new(15);
 
 const ANIMATION_METADATA_PROPERTIES: &[PropertyDescriptor] = &[
     PropertyDescriptor::new(NAME, "General", "Name", PropertyKind::String, false),
     PropertyDescriptor::new(VERSION, "General", "Version", PropertyKind::String, true),
     PropertyDescriptor::new(VISIBLE, "General", "Visible", PropertyKind::Bool, false),
     PropertyDescriptor::new(LOOPING, "General", "Looping", PropertyKind::Bool, false),
+    PropertyDescriptor::new(QUALITY, "General", "Quality", PropertyKind::Rating(5), false),
     PropertyDescriptor::new(START_KEY, "General", "Key for start", PropertyKind::Key, false).optional(),
     PropertyDescriptor::new(FRAMES, "General", "Frames", PropertyKind::Unsigned(FormatNumber::new(10)), false),
     PropertyDescriptor::new(POSITION, "Layout", "Position", PropertyKind::Point, false),
@@ -45,6 +47,7 @@ struct AnimationMetadata {
     version: String,
     visible: bool,
     looping: bool,
+    quality: u8,
     start_key: Option<Key>,
     frames: u32,
     position: Point,
@@ -65,6 +68,7 @@ impl AnimationMetadata {
             version: String::from("1.2.3"),
             visible: true,
             looping: false,
+            quality: 3,
             start_key: Some(Key::new(KeyCode::F1, KeyModifier::None)),
             frames: 8,
             position: Point::new(9, 8),
@@ -91,6 +95,7 @@ impl Properties for AnimationMetadata {
             VERSION => builder.string(&self.version),
             VISIBLE => builder.bool(self.visible),
             LOOPING => builder.bool(self.looping),
+            QUALITY => builder.rating(self.quality),
             START_KEY => builder.optional_key(self.start_key),
             FRAMES => builder.unsigned(self.frames),
             POSITION => builder.point(self.position),
@@ -114,6 +119,7 @@ impl Properties for AnimationMetadata {
             }
             (VISIBLE, ValueRef::Bool(v)) => self.visible = v,
             (LOOPING, ValueRef::Bool(v)) => self.looping = v,
+            (QUALITY, ValueRef::Rating(v)) => self.quality = v,
             (START_KEY, ValueRef::Key(v)) => self.start_key = Some(v),
             (START_KEY, ValueRef::None) => self.start_key = None,
             (FRAMES, ValueRef::Unsigned(v)) if (1..=100).contains(&v) => self.frames = v as u32,
