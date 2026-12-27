@@ -59,7 +59,7 @@ fn compare_text(a: &str, b: &str) -> Ordering {
     a.bytes().map(|c| c.to_ascii_lowercase()).cmp(b.bytes().map(|c| c.to_ascii_lowercase()))
 }
 
-#[CustomControl(overwrite = OnPaint + OnKeyPressed + OnMouseEvent + OnResize, internal = true)]
+#[CustomControl(overwrite = OnPaint + OnKeyPressed + OnMouseEvent + OnResize + OnFocus, internal = true)]
 pub struct PropertyGrid {
     flags: Flags,
     descriptors: &'static [PropertyDescriptor],
@@ -124,13 +124,16 @@ impl PropertyGrid {
     }
 
     pub fn set_object(&mut self, object: &dyn Properties) {
-        self.cancel_edit();
         self.clear_pending();
         let object_address = object as *const dyn Properties as *const () as usize;
         let object_changed = object_address != self.object_address;
         self.object_address = object_address;
         let descriptors = object.descriptors();
-        if std::ptr::eq(self.descriptors, descriptors) {
+        let same_descriptors = std::ptr::eq(self.descriptors, descriptors);
+        if object_changed || !same_descriptors {
+            self.cancel_edit();
+        }
+        if same_descriptors {
             for entry in self.entries.iter_mut() {
                 entry.value.release(&mut self.arena);
                 entry.value = Self::read_value(object, entry.descriptor, &mut self.arena);
@@ -439,6 +442,7 @@ impl PropertyGrid {
 
     fn update_scroll_pos_from_scrollbars(&mut self) {
         self.top_view = (self.comp.vertical_index() as usize).min(self.rows.len());
+        self.leave_edit_if_scrolled_out();
     }
 
     fn update_position(&mut self, new_pos: usize) {
@@ -489,6 +493,7 @@ impl PropertyGrid {
         let max_value = self.rows.len().saturating_sub(self.visible_rows());
         self.top_view = new_pos.min(max_value);
         self.update_scrollbars();
+        self.leave_edit_if_scrolled_out();
     }
 
     fn process_resize_key(&mut self, key: Key) -> Option<bool> {
@@ -923,6 +928,17 @@ impl PropertyGrid {
         }
     }
 
+    fn leave_edit_if_scrolled_out(&mut self) {
+        if let Some(session) = &self.edit {
+            let visible = self
+                .find_row(Row::Property(session.entry as u32))
+                .is_some_and(|row| row >= self.top_view && row < self.top_view + self.visible_rows());
+            if !visible {
+                self.leave_edit();
+            }
+        }
+    }
+
     fn cancel_edit_if_hidden(&mut self) {
         if let Some(session) = &self.edit {
             if self.find_row(Row::Property(session.entry as u32)).is_none() {
@@ -1189,6 +1205,15 @@ impl OnMouseEvent for PropertyGrid {
         } else {
             EventProcessStatus::Ignored
         }
+    }
+}
+
+impl OnFocus for PropertyGrid {
+    fn on_lose_focus(&mut self) {
+        self.clear_pressed_state();
+        self.resize_mode = false;
+        self.mouse_capture = false;
+        self.leave_edit();
     }
 }
 
