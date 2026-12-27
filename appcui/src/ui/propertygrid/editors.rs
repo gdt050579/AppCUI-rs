@@ -37,6 +37,7 @@ pub(super) struct EditorContext {
     pub(super) prop: &'static PropertyDescriptor,
     pub(super) size: Size,
     pub(super) value: StoredValue,
+    pub(super) panel: Option<Rect>,
 }
 
 pub(super) trait PropertyEditor {
@@ -47,6 +48,47 @@ pub(super) trait PropertyEditor {
     fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
     fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String>;
     fn cancel(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) {}
+    fn set_panel(&mut self, _size: Option<Size>) {}
+    fn paint_panel(&self, _surface: &mut Surface, _theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {}
+    fn on_panel_mouse_event(&mut self, _event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+        EditResult::Ignored
+    }
+}
+
+pub(super) fn paint_panel_frame(surface: &mut Surface, theme: &Theme, ctx: &EditorContext, scroll_up: bool, scroll_down: bool) -> bool {
+    let Some(panel) = ctx.panel else {
+        return false;
+    };
+    let attr = theme.menu.text.normal;
+    let width = panel.width() as i32;
+    let height = panel.height() as i32;
+    surface.clear(Character::with_attributes(' ', attr));
+    surface.draw_rect(Rect::with_size(0, 0, panel.width() as u16, panel.height() as u16), LineType::Single, attr);
+    if scroll_up {
+        surface.write_char(width - 1, 1, Character::with_attributes(SpecialChar::TriangleUp, theme.menu.symbol.normal));
+    }
+    if scroll_down {
+        surface.write_char(width - 1, height - 2, Character::with_attributes(SpecialChar::TriangleDown, theme.menu.symbol.normal));
+    }
+    surface.set_relative_clip(panel.left() + 1, panel.top() + 1, panel.right() - 1, panel.bottom() - 1);
+    surface.set_origin(panel.left() + 1, panel.top() + 1);
+    true
+}
+
+pub(super) fn panel_inner_size(size: Option<Size>) -> Option<Size> {
+    size.map(|size| Size::new(size.width.saturating_sub(2), size.height.saturating_sub(2)))
+}
+
+pub(super) fn panel_inner_event(event: &MouseEvent) -> MouseEvent {
+    let inner = |data: &MouseEventData| MouseEventData { x: data.x - 1, y: data.y - 1, ..*data };
+    match event {
+        MouseEvent::Over(point) => MouseEvent::Over(Point::new(point.x - 1, point.y - 1)),
+        MouseEvent::Pressed(data) => MouseEvent::Pressed(inner(data)),
+        MouseEvent::Released(data) => MouseEvent::Released(inner(data)),
+        MouseEvent::DoubleClick(data) => MouseEvent::DoubleClick(inner(data)),
+        MouseEvent::Drag(data) => MouseEvent::Drag(inner(data)),
+        other => *other,
+    }
 }
 
 pub(super) enum Editor {
@@ -154,6 +196,42 @@ impl Editor {
             Editor::Flags(editor) => editor.cancel(ctx, arena),
             Editor::Key(editor) => editor.cancel(ctx, arena),
             Editor::Text(editor) => editor.cancel(ctx, arena),
+        }
+    }
+
+    pub(super) fn set_panel(&mut self, size: Option<Size>) {
+        match self {
+            Editor::Bool(editor) => editor.set_panel(size),
+            Editor::Char(editor) => editor.set_panel(size),
+            Editor::Color(editor) => editor.set_panel(size),
+            Editor::Enum(editor) => editor.set_panel(size),
+            Editor::Flags(editor) => editor.set_panel(size),
+            Editor::Key(editor) => editor.set_panel(size),
+            Editor::Text(editor) => editor.set_panel(size),
+        }
+    }
+
+    pub(super) fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
+        match self {
+            Editor::Bool(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Char(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Color(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Enum(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Flags(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Key(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Text(editor) => editor.paint_panel(surface, theme, ctx, arena),
+        }
+    }
+
+    pub(super) fn on_panel_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
+        match self {
+            Editor::Bool(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Char(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Color(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Enum(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Flags(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Key(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Text(editor) => editor.on_panel_mouse_event(event, ctx, arena),
         }
     }
 

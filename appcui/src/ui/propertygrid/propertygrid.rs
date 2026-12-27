@@ -43,6 +43,12 @@ struct EditSession {
     entry: usize,
 }
 
+#[derive(Copy, Clone)]
+struct EditorPlacement {
+    header: Option<Rect>,
+    panel: Option<Rect>,
+}
+
 struct PropertyEntry {
     descriptor: &'static PropertyDescriptor,
     group: u32,
@@ -687,8 +693,7 @@ impl PropertyGrid {
             return None;
         }
         let y = (row - self.top_view) as i32;
-        let height = self.visible_rows() as i32;
-        if y >= height {
+        if y >= self.visible_rows() as i32 {
             return None;
         }
         let right = match (session.ctx.prop.optional, self.none_icon_left()) {
@@ -696,37 +701,55 @@ impl PropertyGrid {
             _ => self.size().width as i32,
         };
         let layout = session.editor.layout(session.ctx.prop);
-        let min_width = (layout.min_width as i32).max(1);
+        let min_width = if layout.prefered_hight > 1 { 1 } else { (layout.min_width as i32).max(1) };
         let mut left = self.separator_x() + 1;
         if right - left < min_width {
             left = (right - min_width).max(0);
         }
-        let editor_width = (right - left).max(1);
-        let min_height = (layout.min_height as i32).max(1);
-        let preferred_height = (layout.prefered_hight as i32).max(min_height);
-        let available = height - y;
-        let (top, editor_height) = if preferred_height <= available {
-            (y, preferred_height)
-        } else if preferred_height <= height {
-            (height - preferred_height, preferred_height)
-        } else if min_height <= available {
-            (y, available)
+        Some(Rect::with_point_and_size(Point::new(left, y), Size::new((right - left).max(1) as u32, 1)))
+    }
+
+    fn editor_placement(&self, session: &EditSession) -> Option<EditorPlacement> {
+        let header = self.editor_rect(session)?;
+        let layout = session.editor.layout(session.ctx.prop);
+        let none = EditorPlacement { header: Some(header), panel: None };
+        if layout.prefered_hight <= 1 {
+            return Some(none);
+        }
+        let y = header.top();
+        let height = self.visible_rows() as i32;
+        let width = self.size().width as i32;
+        let panel_width = (layout.min_width as i32).max(header.width() as i32).min(width);
+        let panel_height = (layout.prefered_hight as i32).min(height);
+        if panel_height < layout.min_height as i32 {
+            return Some(none);
+        }
+        let left = header.left().min(width - panel_width).max(0);
+        let (top, covers_header) = if panel_height < height - y {
+            (y + 1, false)
+        } else if panel_height <= y {
+            (y - panel_height, false)
         } else {
-            let h = min_height.min(height);
-            (height - h, h)
+            (y.min(height - panel_height), true)
         };
-        Some(Rect::with_point_and_size(
-            Point::new(left, top),
-            Size::new(editor_width as u32, editor_height as u32),
-        ))
+        Some(EditorPlacement {
+            header: if covers_header { None } else { Some(header) },
+            panel: Some(Rect::with_point_and_size(Point::new(left, top), Size::new(panel_width as u32, panel_height as u32))),
+        })
     }
 
     fn with_session<R>(&mut self, f: impl FnOnce(&mut EditSession, &mut Arena) -> R) -> Option<R> {
         let mut session = self.edit.take()?;
-        if let Some(rect) = self.editor_rect(&session) {
-            if session.ctx.size != rect.size() {
-                session.ctx.size = rect.size();
-                session.editor.resize(rect.size());
+        if let Some(placement) = self.editor_placement(&session) {
+            if let Some(rect) = placement.header {
+                if session.ctx.size != rect.size() {
+                    session.ctx.size = rect.size();
+                    session.editor.resize(rect.size());
+                }
+            }
+            if session.ctx.panel != placement.panel {
+                session.ctx.panel = placement.panel;
+                session.editor.set_panel(placement.panel.map(|rect| rect.size()));
             }
         }
         let result = f(&mut session, &mut self.arena);
@@ -758,6 +781,7 @@ impl PropertyGrid {
                 prop: descriptor,
                 size: Size::new(1, 1),
                 value,
+                panel: None,
             },
             entry: index,
         });
@@ -778,8 +802,49 @@ impl PropertyGrid {
             .unwrap_or(EditResult::Ignored)
     }
 
+    fn editor_panel_mouse(&mut self, event: &MouseEvent) -> EditResult {
+        self.with_session(|session, arena| session.editor.on_panel_mouse_event(event, &mut session.ctx, arena))
+            .unwrap_or(EditResult::Ignored)
+    }
+
     fn editor_mouse(&mut self, event: &MouseEvent, force: bool) -> EditResult {
-        let Some(rect) = self.edit.as_ref().and_then(|session| self.editor_rect(session)) else {
+        let Some(placement) = self.edit.as_ref().and_then(|session| self.editor_placement(session)) else {
+            return EditResult::Ignored;
+        };
+        if let Some(panel) = placement.panel {
+            let translate = |data: &MouseEventData| MouseEventData {
+                x: data.x - panel.left(),
+                y: data.y - panel.top(),
+                ..*data
+            };
+            let result = match event {
+                MouseEvent::Pressed(data) | MouseEvent::DoubleClick(data) if panel.contains(Point::new(data.x, data.y)) => {
+                    let translated = match event {
+                        MouseEvent::Pressed(_) => MouseEvent::Pressed(translate(data)),
+                        _ => MouseEvent::DoubleClick(translate(data)),
+                    };
+                    let result = self.editor_panel_mouse(&translated);
+                    return if result == EditResult::Ignored { EditResult::Handled } else { result };
+                }
+                MouseEvent::Over(point) if panel.contains(*point) => {
+                    let translated = MouseEvent::Over(Point::new(point.x - panel.left(), point.y - panel.top()));
+                    let result = self.editor_panel_mouse(&translated);
+                    return if result == EditResult::Ignored { EditResult::Handled } else { result };
+                }
+                MouseEvent::Over(_) => {
+                    let _ = self.editor_panel_mouse(&MouseEvent::Leave);
+                    EditResult::Ignored
+                }
+                MouseEvent::Released(data) => self.editor_panel_mouse(&MouseEvent::Released(translate(data))),
+                MouseEvent::Drag(data) => self.editor_panel_mouse(&MouseEvent::Drag(translate(data))),
+                MouseEvent::Wheel(direction) => self.editor_panel_mouse(&MouseEvent::Wheel(*direction)),
+                _ => EditResult::Ignored,
+            };
+            if result != EditResult::Ignored {
+                return result;
+            }
+        }
+        let Some(rect) = placement.header else {
             return EditResult::Ignored;
         };
         let translate = |data: &MouseEventData| MouseEventData {
@@ -860,16 +925,25 @@ impl PropertyGrid {
         let Some(session) = &self.edit else {
             return;
         };
-        let Some(rect) = self.editor_rect(session) else {
+        let Some(placement) = self.editor_placement(session) else {
             return;
         };
-        let mut ctx = session.ctx;
-        ctx.size = rect.size();
-        surface.set_relative_clip(rect.left(), rect.top(), rect.right(), rect.bottom());
-        surface.set_origin(rect.left(), rect.top());
-        session.editor.paint(surface, theme, &ctx, &self.arena);
-        surface.reset_clip();
-        surface.reset_origin();
+        if let Some(rect) = placement.header {
+            let mut ctx = session.ctx;
+            ctx.size = rect.size();
+            surface.set_relative_clip(rect.left(), rect.top(), rect.right(), rect.bottom());
+            surface.set_origin(rect.left(), rect.top());
+            session.editor.paint(surface, theme, &ctx, &self.arena);
+            surface.reset_clip();
+            surface.reset_origin();
+        }
+        if let Some(panel) = placement.panel {
+            surface.set_relative_clip(panel.left(), panel.top(), panel.right(), panel.bottom());
+            surface.set_origin(panel.left(), panel.top());
+            session.editor.paint_panel(surface, theme, &session.ctx, &self.arena);
+            surface.reset_clip();
+            surface.reset_origin();
+        }
     }
 
     fn paint_group(&self, group: &GroupEntry, y: i32, surface: &mut Surface, theme: &Theme, hovered_fold_button: bool) {

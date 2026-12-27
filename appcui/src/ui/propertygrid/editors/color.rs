@@ -1,4 +1,4 @@
-use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{panel_inner_event, panel_inner_size, paint_panel_frame, Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 const RGB_SUPPORTED: bool = cfg!(feature = "TRUE_COLORS");
@@ -45,6 +45,7 @@ pub(in super::super) struct ColorEditor {
     transparent: bool,
     focus: Focus,
     size: Size,
+    panel: Option<Size>,
     hovered: Option<Hover>,
     pressed_transparent: bool,
     dragging: Option<u8>,
@@ -53,14 +54,18 @@ pub(in super::super) struct ColorEditor {
 impl ColorEditor {
     pub(super) fn layout(_: &'static PropertyDescriptor) -> EditorLayout {
         EditorLayout {
-            min_width: if RGB_SUPPORTED { 25 } else { 17 },
-            min_height: 1,
-            prefered_hight: PANEL_HEIGHT as u8,
+            min_width: if RGB_SUPPORTED { 27 } else { 19 },
+            min_height: PANEL_HEIGHT as u8 + 2,
+            prefered_hight: PANEL_HEIGHT as u8 + 2,
         }
     }
 
     fn is_panel(&self) -> bool {
-        self.size.height >= PANEL_HEIGHT
+        self.panel.is_some()
+    }
+
+    fn area(&self) -> Size {
+        self.panel.unwrap_or(self.size)
     }
 
     fn palette_color(index: u8) -> Color {
@@ -68,7 +73,7 @@ impl ColorEditor {
     }
 
     fn rgb_tab_x(&self) -> i32 {
-        self.size.width as i32 - 1 - RGB_LABEL.len() as i32
+        self.area().width as i32 - 1 - RGB_LABEL.len() as i32
     }
 
     fn palette_tab_x(&self) -> i32 {
@@ -76,7 +81,7 @@ impl ColorEditor {
     }
 
     fn bar_width(&self) -> i32 {
-        (self.size.width as i32 - BAR_X - 4).max(1)
+        (self.area().width as i32 - BAR_X - 4).max(1)
     }
 
     fn color(&self) -> Color {
@@ -207,7 +212,7 @@ impl ColorEditor {
     }
 
     fn paint_rgb(&self, surface: &mut Surface, theme: &Theme) {
-        let width = self.size.width;
+        let width = self.area().width;
         let bar_width = self.bar_width();
         for channel in 0..3u8 {
             let y = channel as i32;
@@ -447,12 +452,19 @@ impl PropertyEditor for ColorEditor {
         self.size = size;
     }
 
+    fn set_panel(&mut self, size: Option<Size>) {
+        self.panel = panel_inner_size(size);
+        self.dragging = None;
+    }
+
     fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
-        if !self.is_panel() {
-            self.paint_selector(surface, theme);
+        self.paint_selector(surface, theme);
+    }
+
+    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &Arena) {
+        if !self.is_panel() || !paint_panel_frame(surface, theme, ctx, false, false) {
             return;
         }
-        surface.clear(Character::with_attributes(' ', theme.menu.text.normal));
         match self.page {
             Page::Palette => self.paint_palette(surface),
             Page::Rgb => self.paint_rgb(surface, theme),
@@ -485,10 +497,11 @@ impl PropertyEditor for ColorEditor {
         EditResult::Handled
     }
 
+    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+        self.panel_mouse(&panel_inner_event(event))
+    }
+
     fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
-        if self.is_panel() {
-            return self.panel_mouse(event);
-        }
         match event {
             MouseEvent::Pressed(data) => {
                 self.step_selector(data.x != 0);
