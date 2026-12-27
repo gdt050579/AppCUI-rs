@@ -1,2 +1,176 @@
 #[allow(unused_imports)]
 use crate::prelude::*;
+
+use super::StoredValue;
+
+#[test]
+fn check_parse_unsigned_decimal() {
+    assert_eq!(StoredValue::parse_unsigned("0"), Some(0));
+    assert_eq!(StoredValue::parse_unsigned("255"), Some(255));
+    assert_eq!(StoredValue::parse_unsigned("  42  "), Some(42));
+    assert_eq!(StoredValue::parse_unsigned("1_000_000"), Some(1_000_000));
+    assert_eq!(StoredValue::parse_unsigned("18446744073709551615"), Some(u64::MAX));
+}
+
+#[test]
+fn check_parse_unsigned_prefixes() {
+    assert_eq!(StoredValue::parse_unsigned("0xFF"), Some(255));
+    assert_eq!(StoredValue::parse_unsigned("0Xff_ff"), Some(0xFFFF));
+    assert_eq!(StoredValue::parse_unsigned("0b1100"), Some(12));
+    assert_eq!(StoredValue::parse_unsigned("0B1_0000"), Some(16));
+    assert_eq!(StoredValue::parse_unsigned("0o17"), Some(15));
+    assert_eq!(StoredValue::parse_unsigned("0O777"), Some(511));
+    assert_eq!(StoredValue::parse_unsigned("0xFFFFFFFFFFFFFFFF"), Some(u64::MAX));
+}
+
+#[test]
+fn check_parse_unsigned_invalid() {
+    assert_eq!(StoredValue::parse_unsigned(""), None);
+    assert_eq!(StoredValue::parse_unsigned("   "), None);
+    assert_eq!(StoredValue::parse_unsigned("_"), None);
+    assert_eq!(StoredValue::parse_unsigned("-1"), None);
+    assert_eq!(StoredValue::parse_unsigned("12a"), None);
+    assert_eq!(StoredValue::parse_unsigned("1 2"), None);
+    assert_eq!(StoredValue::parse_unsigned("0x"), None);
+    assert_eq!(StoredValue::parse_unsigned("0xFG"), None);
+    assert_eq!(StoredValue::parse_unsigned("0b102"), None);
+    assert_eq!(StoredValue::parse_unsigned("0o8"), None);
+    assert_eq!(StoredValue::parse_unsigned("18446744073709551616"), None);
+    assert_eq!(StoredValue::parse_unsigned("0x10000000000000000"), None);
+}
+
+#[test]
+fn check_parse_integer_valid() {
+    assert_eq!(StoredValue::parse_integer("0"), Some(0));
+    assert_eq!(StoredValue::parse_integer("42"), Some(42));
+    assert_eq!(StoredValue::parse_integer("-42"), Some(-42));
+    assert_eq!(StoredValue::parse_integer(" -7 "), Some(-7));
+    assert_eq!(StoredValue::parse_integer("1_2"), Some(12));
+    assert_eq!(StoredValue::parse_integer("-1_000"), Some(-1000));
+    assert_eq!(StoredValue::parse_integer("0x10"), Some(16));
+    assert_eq!(StoredValue::parse_integer("-0x10"), Some(-16));
+    assert_eq!(StoredValue::parse_integer("-0b101"), Some(-5));
+    assert_eq!(StoredValue::parse_integer("9223372036854775807"), Some(i64::MAX));
+    assert_eq!(StoredValue::parse_integer("-9223372036854775808"), Some(i64::MIN));
+}
+
+#[test]
+fn check_parse_integer_invalid() {
+    assert_eq!(StoredValue::parse_integer(""), None);
+    assert_eq!(StoredValue::parse_integer("-"), None);
+    assert_eq!(StoredValue::parse_integer("--1"), None);
+    assert_eq!(StoredValue::parse_integer("+1"), None);
+    assert_eq!(StoredValue::parse_integer("1-"), None);
+    assert_eq!(StoredValue::parse_integer("12a"), None);
+    assert_eq!(StoredValue::parse_integer("9223372036854775808"), None);
+    assert_eq!(StoredValue::parse_integer("-9223372036854775809"), None);
+}
+
+#[test]
+fn check_parse_float_valid() {
+    assert_eq!(StoredValue::parse_float("0"), Some(0.0));
+    assert_eq!(StoredValue::parse_float("3.5"), Some(3.5));
+    assert_eq!(StoredValue::parse_float("-0.25"), Some(-0.25));
+    assert_eq!(StoredValue::parse_float("+2"), Some(2.0));
+    assert_eq!(StoredValue::parse_float("2.5e1"), Some(25.0));
+    assert_eq!(StoredValue::parse_float("1E-2"), Some(0.01));
+    assert_eq!(StoredValue::parse_float(" 1_000.5 "), Some(1000.5));
+    assert_eq!(StoredValue::parse_float(".5"), Some(0.5));
+    assert_eq!(StoredValue::parse_float("5."), Some(5.0));
+}
+
+#[test]
+fn check_parse_float_invalid() {
+    assert_eq!(StoredValue::parse_float(""), None);
+    assert_eq!(StoredValue::parse_float("_"), None);
+    assert_eq!(StoredValue::parse_float("."), None);
+    assert_eq!(StoredValue::parse_float("1e"), None);
+    assert_eq!(StoredValue::parse_float("1.2.3"), None);
+    assert_eq!(StoredValue::parse_float("abc"), None);
+    assert_eq!(StoredValue::parse_float("1é"), None);
+    assert_eq!(StoredValue::parse_float(&"1".repeat(300)), None);
+}
+
+#[test]
+fn check_parse_float_buffer_limit() {
+    let digits = "1".repeat(256);
+    assert!(StoredValue::parse_float(&digits).is_some());
+    let digits = "1".repeat(257);
+    assert_eq!(StoredValue::parse_float(&digits), None);
+    let with_underscores = "1_".repeat(256);
+    assert!(StoredValue::parse_float(&with_underscores).is_some());
+}
+
+#[test]
+fn check_parse_size_valid() {
+    assert_eq!(StoredValue::parse_size("40 x 20"), Some(Size::new(40, 20)));
+    assert_eq!(StoredValue::parse_size("40x20"), Some(Size::new(40, 20)));
+    assert_eq!(StoredValue::parse_size("40X20"), Some(Size::new(40, 20)));
+    assert_eq!(StoredValue::parse_size("40,20"), Some(Size::new(40, 20)));
+    assert_eq!(StoredValue::parse_size(" 40 , 20 "), Some(Size::new(40, 20)));
+    assert_eq!(StoredValue::parse_size("1_920x1_080"), Some(Size::new(1920, 1080)));
+    assert_eq!(StoredValue::parse_size("0x0"), Some(Size::new(0, 0)));
+    assert_eq!(StoredValue::parse_size("4294967295x1"), Some(Size::new(u32::MAX, 1)));
+}
+
+#[test]
+fn check_parse_size_invalid() {
+    assert_eq!(StoredValue::parse_size(""), None);
+    assert_eq!(StoredValue::parse_size("40"), None);
+    assert_eq!(StoredValue::parse_size("40x"), None);
+    assert_eq!(StoredValue::parse_size("x20"), None);
+    assert_eq!(StoredValue::parse_size("40 20"), None);
+    assert_eq!(StoredValue::parse_size("1x2x3"), None);
+    assert_eq!(StoredValue::parse_size("-1x2"), None);
+    assert_eq!(StoredValue::parse_size("4294967296x1"), None);
+    assert_eq!(StoredValue::parse_size("1x4294967296"), None);
+}
+
+#[test]
+fn check_parse_point_valid() {
+    assert_eq!(StoredValue::parse_point("3, 5"), Some(Point::new(3, 5)));
+    assert_eq!(StoredValue::parse_point("-3,5"), Some(Point::new(-3, 5)));
+    assert_eq!(StoredValue::parse_point(" -10 , -20 "), Some(Point::new(-10, -20)));
+    assert_eq!(StoredValue::parse_point("1_000,0"), Some(Point::new(1000, 0)));
+    assert_eq!(StoredValue::parse_point("0,0"), Some(Point::new(0, 0)));
+    assert_eq!(StoredValue::parse_point("2147483647,-2147483648"), Some(Point::new(i32::MAX, i32::MIN)));
+}
+
+#[test]
+fn check_parse_point_invalid() {
+    assert_eq!(StoredValue::parse_point(""), None);
+    assert_eq!(StoredValue::parse_point("3"), None);
+    assert_eq!(StoredValue::parse_point("3,"), None);
+    assert_eq!(StoredValue::parse_point(",5"), None);
+    assert_eq!(StoredValue::parse_point("3 5"), None);
+    assert_eq!(StoredValue::parse_point("3x5"), None);
+    assert_eq!(StoredValue::parse_point("1,2,3"), None);
+    assert_eq!(StoredValue::parse_point("--1,2"), None);
+    assert_eq!(StoredValue::parse_point("2147483648,0"), None);
+    assert_eq!(StoredValue::parse_point("0,-2147483649"), None);
+}
+
+#[test]
+fn check_parse_dispatch() {
+    assert_eq!(StoredValue::Unsigned(0).parse("0xFF"), Ok(StoredValue::Unsigned(255)));
+    assert_eq!(StoredValue::Integer(0).parse("-5"), Ok(StoredValue::Integer(-5)));
+    assert_eq!(StoredValue::Float(0.0).parse("1.5"), Ok(StoredValue::Float(1.5)));
+    assert_eq!(StoredValue::Size(Size::default()).parse("4x3"), Ok(StoredValue::Size(Size::new(4, 3))));
+    assert_eq!(
+        StoredValue::Point(Point::default()).parse("-1,2"),
+        Ok(StoredValue::Point(Point::new(-1, 2)))
+    );
+    assert_eq!(StoredValue::Char(' ').parse("Q"), Ok(StoredValue::Char('Q')));
+    assert_eq!(StoredValue::Bool(true).parse("anything"), Ok(StoredValue::Bool(true)));
+}
+
+#[test]
+fn check_parse_dispatch_errors() {
+    assert!(StoredValue::Unsigned(0).parse("-1").is_err());
+    assert!(StoredValue::Integer(0).parse("1.5").is_err());
+    assert!(StoredValue::Float(0.0).parse("1e").is_err());
+    assert!(StoredValue::Size(Size::default()).parse("4").is_err());
+    assert!(StoredValue::Point(Point::default()).parse("4").is_err());
+    assert!(StoredValue::Char(' ').parse("").is_err());
+    assert!(StoredValue::Char(' ').parse("ab").is_err());
+}

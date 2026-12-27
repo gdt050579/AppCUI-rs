@@ -156,7 +156,7 @@ impl StoredValue {
         }
     }
 
-    fn parse_unsigned(text: &str) -> Option<u64> {
+    pub(super) fn parse_unsigned(text: &str) -> Option<u64> {
         let text = text.trim();
         let (radix, digits) = match text.get(..2) {
             Some("0x") | Some("0X") => (16, &text[2..]),
@@ -177,7 +177,7 @@ impl StoredValue {
         has_digits.then_some(value)
     }
 
-    fn parse_float(text: &str) -> Option<f64> {
+    pub(super) fn parse_float(text: &str) -> Option<f64> {
         let mut buffer = [0u8; 256];
         let mut len = 0;
         for &b in text.trim().as_bytes() {
@@ -193,21 +193,21 @@ impl StoredValue {
         std::str::from_utf8(&buffer[..len]).ok()?.parse::<f64>().ok()
     }
 
-    fn parse_size(text: &str) -> Option<Size> {
+    pub(super) fn parse_size(text: &str) -> Option<Size> {
         let index = text.find(['x', 'X', ','])?;
         let width = u32::try_from(Self::parse_unsigned(&text[..index])?).ok()?;
         let height = u32::try_from(Self::parse_unsigned(&text[index + 1..])?).ok()?;
         Some(Size::new(width, height))
     }
 
-    fn parse_point(text: &str) -> Option<Point> {
+    pub(super) fn parse_point(text: &str) -> Option<Point> {
         let index = text.find(',')?;
         let x = i32::try_from(Self::parse_integer(&text[..index])?).ok()?;
         let y = i32::try_from(Self::parse_integer(&text[index + 1..])?).ok()?;
         Some(Point::new(x, y))
     }
 
-    fn parse_integer(text: &str) -> Option<i64> {
+    pub(super) fn parse_integer(text: &str) -> Option<i64> {
         let text = text.trim();
         match text.strip_prefix('-') {
             Some(rest) => {
