@@ -60,6 +60,19 @@ fn compare_text(a: &str, b: &str) -> Ordering {
 }
 
 #[CustomControl(overwrite = OnPaint + OnKeyPressed + OnMouseEvent + OnResize + OnFocus, internal = true)]
+/// A control that shows the properties of an object as name / value rows and lets the user edit them.
+///
+/// The properties are read through the [`Properties`] trait and shown sorted by name, inside
+/// collapsible groups sorted by name. Each value is edited in place with an editor that matches
+/// its [`PropertyKind`](super::PropertyKind); editors that need more room (lists, the color
+/// palette, the rectangle fields, custom text) open a panel below, above or over the row.
+///
+/// The grid does not keep a reference to the object. When the user changes a value, the grid
+/// raises [`on_property_changed`](super::events::PropertyGridEvents::on_property_changed) and the
+/// handler calls [`apply_change`](Self::apply_change) with the object, which stores the value
+/// through [`Properties::set`].
+///
+/// See the [module documentation](super) for a complete example.
 pub struct PropertyGrid {
     flags: Flags,
     descriptors: &'static [PropertyDescriptor],
@@ -86,6 +99,15 @@ pub struct PropertyGrid {
 }
 
 impl PropertyGrid {
+    /// Creates an empty property grid. Use [`set_object`](Self::set_object) to show the
+    /// properties of an object.
+    ///
+    /// # Example
+    /// ```rust, no_run
+    /// use appcui::prelude::*;
+    ///
+    /// let grid = PropertyGrid::new(layout!("d:f"), propertygrid::Flags::ScrollBars | propertygrid::Flags::SearchBar);
+    /// ```
     pub fn new(layout: Layout, flags: Flags) -> Self {
         let mut status_flags = StatusFlags::Visible | StatusFlags::Enabled | StatusFlags::AcceptInput;
         if flags.contains(Flags::ScrollBars) {
@@ -121,10 +143,20 @@ impl PropertyGrid {
         }
     }
 
+    /// The initialization flags of the property grid.
     pub fn flags(&self) -> Flags {
         self.flags
     }
 
+    /// Shows the properties of `object`, replacing what the grid showed before.
+    ///
+    /// Any edit in progress is cancelled, an unapplied change is dropped and the error message is
+    /// cleared. If `object` has the same descriptors as the previous one, the current row, the
+    /// scroll position and the collapsed groups are kept; otherwise the first row becomes the
+    /// current one. Raises [`on_object_changed`](super::events::PropertyGridEvents::on_object_changed).
+    ///
+    /// Use [`refresh`](Self::refresh) or [`update_property`](Self::update_property) instead when
+    /// the same object only changed some of its values.
     pub fn set_object(&mut self, object: &dyn Properties) {
         self.clear_pending();
         self.cancel_edit();
@@ -153,6 +185,10 @@ impl PropertyGrid {
         self.update_position(0);
     }
 
+    /// Reads again all the values of `object`, which must be the object the grid shows (one with
+    /// the same descriptors). An edit in progress and the error message are kept.
+    ///
+    /// Returns `false` (and changes nothing) if `object` has other descriptors.
     pub fn refresh(&mut self, object: &dyn Properties) -> bool {
         if !std::ptr::eq(self.descriptors, object.descriptors()) {
             return false;
@@ -168,6 +204,18 @@ impl PropertyGrid {
         }
     }
 
+    /// Reads again the value of one property of `object`, for example after the program changed
+    /// it. `object` must have the same descriptors as the object the grid shows.
+    ///
+    /// If the property is being edited, its value is not changed (the edit wins). Returns `false`
+    /// if `object` has other descriptors or has no property with this `id`.
+    ///
+    /// # Example
+    /// ```rust, ignore
+    /// // a field `position` of a structure with #[derive(Properties)] has the id Self::POSITION
+    /// self.settings.position = new_position;
+    /// let _ = Window::update_control_with(grid, &self.settings, |g, s| g.update_property(Settings::POSITION, s));
+    /// ```
     pub fn update_property(&mut self, id: PropertyId, object: &dyn Properties) -> bool {
         if !std::ptr::eq(self.descriptors, object.descriptors()) {
             return false;
@@ -184,6 +232,18 @@ impl PropertyGrid {
         true
     }
 
+    /// Stores the change the user made to the property `id` into `object`, by calling
+    /// [`Properties::set`]. Call it from
+    /// [`on_property_changed`](super::events::PropertyGridEvents::on_property_changed).
+    ///
+    /// After `set`, all the values are read again from `object` (as with [`refresh`](Self::refresh)),
+    /// so values computed from the changed one are updated too. If `set` returns an error, the
+    /// message is shown in the value column and
+    /// [`on_property_update_error`](super::events::PropertyGridEvents::on_property_update_error)
+    /// is raised.
+    ///
+    /// Returns `Ok(())` without doing anything if there is no pending change for `id`, and an
+    /// error if `object` is not the object the grid shows (it has other descriptors).
     pub fn apply_change(&mut self, id: PropertyId, object: &mut dyn Properties) -> Result<(), String> {
         let Some((entry, value)) = self.pending else {
             return Ok(());

@@ -23,22 +23,56 @@ pub(super) enum StoredValue {
     None,
 }
 
+/// A read-only view of a [`PropertyValue`], returned by [`PropertyValue::as_ref`].
+///
+/// The variant matches the [`PropertyKind`] of the property (`String`, `Password` and `Custom`
+/// all use `ValueRef::String`). An optional property that has no value is `ValueRef::None`.
+///
+/// # Example
+/// ```rust
+/// use appcui::prelude::*;
+/// use appcui::ui::propertygrid::{PropertyValue, ValueRef};
+///
+/// fn as_text(value: &PropertyValue<'_>) -> String {
+///     match value.as_ref() {
+///         ValueRef::String(text) => String::from(text),
+///         ValueRef::Unsigned(v) => v.to_string(),
+///         ValueRef::None => String::from("(none)"),
+///         _ => String::new(),
+///     }
+/// }
+/// ```
 #[derive(Copy, Clone, PartialEq, Debug)]
 pub enum ValueRef<'a> {
+    /// The value of a [`PropertyKind::Bool`] property.
     Bool(bool),
+    /// The value of a [`PropertyKind::Integer`] property.
     Integer(i64),
+    /// The value of a [`PropertyKind::Unsigned`] property.
     Unsigned(u64),
+    /// The value of a [`PropertyKind::Float`] property.
     Float(f64),
+    /// The text of a [`PropertyKind::String`], [`PropertyKind::Password`] or [`PropertyKind::Custom`] property.
     String(&'a str),
+    /// The value of a [`PropertyKind::Char`] property.
     Char(char),
+    /// The value of a [`PropertyKind::Color`] property.
     Color(Color),
+    /// The value of a [`PropertyKind::Key`] property.
     Key(Key),
+    /// The value of a [`PropertyKind::Size`] property.
     Size(Size),
+    /// The value of a [`PropertyKind::Point`] property.
     Point(Point),
+    /// The value of a [`PropertyKind::Rectangle`] property.
     Rectangle(Rect),
+    /// The index of the selected name of a [`PropertyKind::Enum`] property.
     Enum(u32),
+    /// The selected names of a [`PropertyKind::Flags`] property: bit `i` means the name at index `i`.
     Flags(u64),
+    /// The score of a [`PropertyKind::Rating`] property.
     Rating(u8),
+    /// An optional property that has no value.
     None,
 }
 
@@ -418,11 +452,33 @@ impl StoredValue {
 }
 
 impl<'a> PropertyValue<'a> {
+    /// Returns a view of the value, to be matched in [`Properties::set`](super::Properties::set).
     pub fn as_ref(&self) -> ValueRef<'a> {
         self.value.as_ref(self.arena)
     }
 }
 
+/// Builds the [`PropertyValue`] returned by [`Properties::get`](super::Properties::get).
+///
+/// The grid creates one builder for each call to `get`. Use the method that matches the
+/// [`PropertyKind`] of the property, or the `optional_*` method for an optional property
+/// (one whose descriptor uses [`PropertyDescriptor::optional`]).
+///
+/// In debug builds the builder panics when it is used in a way that does not match the
+/// descriptor: an `optional_*` method on a property that is not optional, a number that does
+/// not fit in `i64` / `u64`, or a rating greater than its maximum.
+///
+/// # Example
+/// ```rust, ignore
+/// fn get<'a>(&self, id: PropertyId, builder: PropertyValueBuilder<'a>) -> Option<PropertyValue<'a>> {
+///     match id {
+///         NAME => Some(builder.string(&self.name)),
+///         WIDTH => Some(builder.unsigned(self.width)),
+///         COLOR => Some(builder.optional_color(self.color)),
+///         _ => None,
+///     }
+/// }
+/// ```
 pub struct PropertyValueBuilder<'a> {
     arena: &'a mut Arena,
     descriptor: &'static PropertyDescriptor,
@@ -449,10 +505,12 @@ impl<'a> PropertyValueBuilder<'a> {
         self.build(StoredValue::None)
     }
 
+    /// A value for a [`PropertyKind::Bool`] property.
     pub fn bool(self, value: bool) -> PropertyValue<'a> {
         self.build(StoredValue::Bool(value))
     }
 
+    /// A value for a [`PropertyKind::Integer`] property. Any number type is accepted.
     pub fn integer(self, value: impl Number) -> PropertyValue<'a> {
         let value = value.as_i64().unwrap_or_else(|| {
             debug_assert!(false, "property '{}': value does not fit in an i64", self.descriptor.name.as_str());
@@ -461,6 +519,7 @@ impl<'a> PropertyValueBuilder<'a> {
         self.build(StoredValue::Integer(value))
     }
 
+    /// A value for a [`PropertyKind::Unsigned`] property. Any number type is accepted.
     pub fn unsigned(self, value: impl Number) -> PropertyValue<'a> {
         let value = value.as_u64().unwrap_or_else(|| {
             debug_assert!(false, "property '{}': value does not fit in an u64", self.descriptor.name.as_str());
@@ -469,48 +528,62 @@ impl<'a> PropertyValueBuilder<'a> {
         self.build(StoredValue::Unsigned(value))
     }
 
+    /// A value for a [`PropertyKind::Float`] property. Any number type is accepted.
     pub fn float(self, value: impl Number) -> PropertyValue<'a> {
         self.build(StoredValue::Float(value.to_f64()))
     }
 
+    /// A value for a [`PropertyKind::String`], [`PropertyKind::Password`] or
+    /// [`PropertyKind::Custom`] property. The text is copied.
     pub fn string(self, value: &str) -> PropertyValue<'a> {
         let index = self.arena.alloc();
         self.arena.string_mut(index).push_str(value);
         self.build(StoredValue::String(index))
     }
 
+    /// A value for a [`PropertyKind::Char`] property.
     pub fn char(self, value: char) -> PropertyValue<'a> {
         self.build(StoredValue::Char(value))
     }
 
+    /// A value for a [`PropertyKind::Color`] property.
     pub fn color(self, value: Color) -> PropertyValue<'a> {
         self.build(StoredValue::Color(value))
     }
 
+    /// A value for a [`PropertyKind::Key`] property.
     pub fn key(self, value: Key) -> PropertyValue<'a> {
         self.build(StoredValue::Key(value))
     }
 
+    /// A value for a [`PropertyKind::Size`] property.
     pub fn size(self, value: Size) -> PropertyValue<'a> {
         self.build(StoredValue::Size(value))
     }
 
+    /// A value for a [`PropertyKind::Point`] property.
     pub fn point(self, value: Point) -> PropertyValue<'a> {
         self.build(StoredValue::Point(value))
     }
 
+    /// A value for a [`PropertyKind::Rectangle`] property.
     pub fn rectangle(self, value: Rect) -> PropertyValue<'a> {
         self.build(StoredValue::Rectangle(value))
     }
 
+    /// A value for a [`PropertyKind::Enum`] property: the index of the selected name
+    /// (for a [`PropertyEnum`](super::PropertyEnum) type, `value.to_index()`).
     pub fn enum_index(self, value: u32) -> PropertyValue<'a> {
         self.build(StoredValue::Enum(value))
     }
 
+    /// A value for a [`PropertyKind::Flags`] property: bit `i` selects the name at index `i`
+    /// (for a [`PropertyFlags`](super::PropertyFlags) type, `value.to_u64()`).
     pub fn flags(self, value: u64) -> PropertyValue<'a> {
         self.build(StoredValue::Flags(value))
     }
 
+    /// Like [`bool`](Self::bool), for an optional property: `None` means the property has no value.
     pub fn optional_bool(self, value: Option<bool>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -519,6 +592,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`integer`](Self::integer), for an optional property: `None` means the property has no value.
     pub fn optional_integer(self, value: Option<impl Number>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -527,6 +601,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`unsigned`](Self::unsigned), for an optional property: `None` means the property has no value.
     pub fn optional_unsigned(self, value: Option<impl Number>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -535,6 +610,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`float`](Self::float), for an optional property: `None` means the property has no value.
     pub fn optional_float(self, value: Option<impl Number>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -543,6 +619,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`string`](Self::string), for an optional property: `None` means the property has no value.
     pub fn optional_string(self, value: Option<&str>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -551,6 +628,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`char`](Self::char), for an optional property: `None` means the property has no value.
     pub fn optional_char(self, value: Option<char>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -559,6 +637,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`color`](Self::color), for an optional property: `None` means the property has no value.
     pub fn optional_color(self, value: Option<Color>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -567,6 +646,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`key`](Self::key), for an optional property: `None` means the property has no value.
     pub fn optional_key(self, value: Option<Key>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -575,6 +655,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`size`](Self::size), for an optional property: `None` means the property has no value.
     pub fn optional_size(self, value: Option<Size>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -583,6 +664,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`point`](Self::point), for an optional property: `None` means the property has no value.
     pub fn optional_point(self, value: Option<Point>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -591,6 +673,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`rectangle`](Self::rectangle), for an optional property: `None` means the property has no value.
     pub fn optional_rectangle(self, value: Option<Rect>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -599,6 +682,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`enum_index`](Self::enum_index), for an optional property: `None` means the property has no value.
     pub fn optional_enum_index(self, value: Option<u32>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -607,6 +691,7 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// Like [`flags`](Self::flags), for an optional property: `None` means the property has no value.
     pub fn optional_flags(self, value: Option<u64>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
@@ -615,12 +700,15 @@ impl<'a> PropertyValueBuilder<'a> {
         }
     }
 
+    /// A value for a [`PropertyKind::Rating`] property. A value above the maximum is clamped
+    /// to it (and panics in debug builds).
     pub fn rating(self, value: u8) -> PropertyValue<'a> {
         let max = self.descriptor.kind.rating_max();
         debug_assert!(value <= max, "property '{}': rating {} is greater than {}", self.descriptor.name.as_str(), value, max);
         self.build(StoredValue::Rating(value.min(max)))
     }
 
+    /// Like [`rating`](Self::rating), for an optional property: `None` means the property has no value.
     pub fn optional_rating(self, value: Option<u8>) -> PropertyValue<'a> {
         self.check_optional();
         match value {
