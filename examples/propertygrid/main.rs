@@ -1,64 +1,73 @@
 use appcui::prelude::*;
-use appcui::ui::propertygrid::{Properties, PropertyDescriptor, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, ValueRef};
+use appcui::ui::propertygrid::{PropertyFlags, PropertyId};
 
-const BORDER_TYPES: &[&str] = &[
-    "None", "Single", "Double", "Thick", "Rounded", "Dashed", "Dotted", "Ascii", "Border", "Window", "Shadow", "Raised", "Sunken",
-];
-const TEXT_STYLES: &[&str] = &["Bold", "Italic", "Underline"];
+#[derive(PropertyEnum, Copy, Clone, PartialEq, Eq)]
+enum BorderType {
+    None,
+    Single,
+    Double,
+    Thick,
+    Rounded,
+    Dashed,
+    Dotted,
+    Ascii,
+    Border,
+    Window,
+    Shadow,
+    Raised,
+    Sunken,
+}
 
-const NAME: PropertyId = PropertyId::new(0);
-const VERSION: PropertyId = PropertyId::new(1);
-const VISIBLE: PropertyId = PropertyId::new(2);
-const START_KEY: PropertyId = PropertyId::new(3);
-const FRAMES: PropertyId = PropertyId::new(4);
-const POSITION: PropertyId = PropertyId::new(5);
-const SIZE: PropertyId = PropertyId::new(6);
-const SCALE: PropertyId = PropertyId::new(7);
-const FORE_COLOR: PropertyId = PropertyId::new(8);
-const BACK_COLOR: PropertyId = PropertyId::new(9);
-const CHARACTER: PropertyId = PropertyId::new(10);
-const BORDER_TYPE: PropertyId = PropertyId::new(11);
-const TEXT_STYLE: PropertyId = PropertyId::new(12);
-const LOOPING: PropertyId = PropertyId::new(13);
-const BOUNDS: PropertyId = PropertyId::new(14);
-const QUALITY: PropertyId = PropertyId::new(15);
+#[derive(Copy, Clone, PartialEq, Eq)]
+struct TextStyle(u64);
 
-const ANIMATION_METADATA_PROPERTIES: &[PropertyDescriptor] = &[
-    PropertyDescriptor::new(NAME, "General", "Name", PropertyKind::String, false),
-    PropertyDescriptor::new(VERSION, "General", "Version", PropertyKind::String, true),
-    PropertyDescriptor::new(VISIBLE, "General", "Visible", PropertyKind::Bool, false),
-    PropertyDescriptor::new(LOOPING, "General", "Looping", PropertyKind::Bool, false),
-    PropertyDescriptor::new(QUALITY, "General", "Quality", PropertyKind::Rating(5), false),
-    PropertyDescriptor::new(START_KEY, "General", "Key for start", PropertyKind::Key, false).optional(),
-    PropertyDescriptor::new(FRAMES, "General", "Frames", PropertyKind::Unsigned { format: FormatNumber::new(10), min: 1, max: 100 }, false),
-    PropertyDescriptor::new(POSITION, "Layout", "Position", PropertyKind::Point, false),
-    PropertyDescriptor::new(SIZE, "Layout", "Size", PropertyKind::Size, false),
-    PropertyDescriptor::new(BOUNDS, "Layout", "Bounds", PropertyKind::Rectangle, false),
-    PropertyDescriptor::new(SCALE, "Layout", "Scale", PropertyKind::Float { format: FormatNumber::new(10).decimals(2), min: f64::NEG_INFINITY, max: f64::INFINITY }, false),
-    PropertyDescriptor::new(FORE_COLOR, "Look & Feel", "Fore color", PropertyKind::Color, false),
-    PropertyDescriptor::new(BACK_COLOR, "Look & Feel", "Back color", PropertyKind::Color, false),
-    PropertyDescriptor::new(CHARACTER, "Look & Feel", "Character", PropertyKind::Char, false),
-    PropertyDescriptor::new(BORDER_TYPE, "Look & Feel", "Border type", PropertyKind::Enum(BORDER_TYPES), false),
-    PropertyDescriptor::new(TEXT_STYLE, "Look & Feel", "Text style", PropertyKind::Flags(TEXT_STYLES), false),
-];
+impl PropertyFlags for TextStyle {
+    const NAMES: &'static [&'static str] = &["Bold", "Italic", "Underline"];
 
+    fn to_u64(&self) -> u64 {
+        self.0
+    }
+
+    fn from_u64(value: u64) -> Self {
+        TextStyle(value & 0b111)
+    }
+}
+
+#[derive(Properties)]
+#[Property(name: "Area", group: "Layout", type: unsigned, get: area)]
 struct AnimationMetadata {
+    #[Property]
     name: String,
+    #[Property(readonly)]
     version: String,
+    #[Property]
     visible: bool,
+    #[Property]
     looping: bool,
+    #[Property(type: rating(5))]
     quality: u8,
+    #[Property(name: "Key for start")]
     start_key: Option<Key>,
+    #[Property(min: 1, max: 100)]
     frames: u32,
+    #[Property(group: "Layout")]
     position: Point,
+    #[Property(group: "Layout")]
     size: Size,
+    #[Property(group: "Layout")]
     bounds: Rect,
+    #[Property(group: "Layout", format(decimals: 2), set: set_scale)]
     scale: f64,
+    #[Property(name: "Fore color", group: "Look & Feel")]
     fore_color: Color,
+    #[Property(name: "Back color", group: "Look & Feel")]
     back_color: Color,
+    #[Property(group: "Look & Feel")]
     character: char,
-    border_type: u32,
-    text_style: u64,
+    #[Property(name: "Border type", group: "Look & Feel", type: enum)]
+    border_type: BorderType,
+    #[Property(name: "Text style", group: "Look & Feel", type: flags)]
+    text_style: TextStyle,
 }
 
 impl AnimationMetadata {
@@ -78,63 +87,20 @@ impl AnimationMetadata {
             fore_color: Color::Red,
             back_color: Color::Black,
             character: 'X',
-            border_type: 1,
-            text_style: 1,
+            border_type: BorderType::Single,
+            text_style: TextStyle(1),
         }
     }
-}
 
-impl Properties for AnimationMetadata {
-    fn descriptors(&self) -> &'static [PropertyDescriptor] {
-        ANIMATION_METADATA_PROPERTIES
+    fn area(&self) -> u32 {
+        self.size.width * self.size.height
     }
 
-    fn get<'a>(&self, id: PropertyId, builder: PropertyValueBuilder<'a>) -> Option<PropertyValue<'a>> {
-        Some(match id {
-            NAME => builder.string(&self.name),
-            VERSION => builder.string(&self.version),
-            VISIBLE => builder.bool(self.visible),
-            LOOPING => builder.bool(self.looping),
-            QUALITY => builder.rating(self.quality),
-            START_KEY => builder.optional_key(self.start_key),
-            FRAMES => builder.unsigned(self.frames),
-            POSITION => builder.point(self.position),
-            SIZE => builder.size(self.size),
-            BOUNDS => builder.rectangle(self.bounds),
-            SCALE => builder.float(self.scale),
-            FORE_COLOR => builder.color(self.fore_color),
-            BACK_COLOR => builder.color(self.back_color),
-            CHARACTER => builder.char(self.character),
-            BORDER_TYPE => builder.enum_index(self.border_type),
-            TEXT_STYLE => builder.flags(self.text_style),
-            _ => return None,
-        })
-    }
-
-    fn set(&mut self, id: PropertyId, value: PropertyValue<'_>) -> Result<(), String> {
-        match (id, value.as_ref()) {
-            (NAME, ValueRef::String(v)) => {
-                self.name.clear();
-                self.name.push_str(v);
-            }
-            (VISIBLE, ValueRef::Bool(v)) => self.visible = v,
-            (LOOPING, ValueRef::Bool(v)) => self.looping = v,
-            (QUALITY, ValueRef::Rating(v)) => self.quality = v,
-            (START_KEY, ValueRef::Key(v)) => self.start_key = Some(v),
-            (START_KEY, ValueRef::None) => self.start_key = None,
-            (FRAMES, ValueRef::Unsigned(v)) => self.frames = v as u32,
-            (POSITION, ValueRef::Point(v)) => self.position = v,
-            (SIZE, ValueRef::Size(v)) => self.size = v,
-            (BOUNDS, ValueRef::Rectangle(v)) => self.bounds = v,
-            (SCALE, ValueRef::Float(v)) if v > 0.0 => self.scale = v,
-            (SCALE, ValueRef::Float(_)) => return Err(String::from("Scale must be greater than 0")),
-            (FORE_COLOR, ValueRef::Color(v)) => self.fore_color = v,
-            (BACK_COLOR, ValueRef::Color(v)) => self.back_color = v,
-            (CHARACTER, ValueRef::Char(v)) => self.character = v,
-            (BORDER_TYPE, ValueRef::Enum(v)) if (v as usize) < BORDER_TYPES.len() => self.border_type = v,
-            (TEXT_STYLE, ValueRef::Flags(v)) => self.text_style = v & ((1 << TEXT_STYLES.len()) - 1),
-            _ => return Err(String::from("Invalid property or value")),
+    fn set_scale(&mut self, value: f64) -> Result<(), String> {
+        if value <= 0.0 {
+            return Err(String::from("Scale must be greater than 0"));
         }
+        self.scale = value;
         Ok(())
     }
 }

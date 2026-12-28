@@ -50,6 +50,28 @@ pub trait PropertyEnum: Copy {
     fn from_index(index: u32) -> Option<Self>;
 }
 
+pub trait PropertyFlags: Copy {
+    const NAMES: &'static [&'static str];
+    fn to_u64(&self) -> u64;
+    fn from_u64(value: u64) -> Self;
+}
+
+pub trait PropertySetResult {
+    fn into_result(self) -> Result<(), String>;
+}
+
+impl PropertySetResult for () {
+    fn into_result(self) -> Result<(), String> {
+        Ok(())
+    }
+}
+
+impl PropertySetResult for Result<(), String> {
+    fn into_result(self) -> Result<(), String> {
+        self
+    }
+}
+
 #[derive(Copy, Clone, Debug)]
 pub struct PropertyDescriptor {
     pub id: PropertyId,

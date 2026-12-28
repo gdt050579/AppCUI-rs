@@ -478,3 +478,245 @@ fn check_default_value_is_inside_range() {
     assert_eq!(StoredValue::default_for(PropertyKind::Float { format, min: -4.0, max: -1.5 }, &mut arena), StoredValue::Float(-1.5));
     assert_eq!(StoredValue::default_for(PropertyKind::Unsigned { format, min: 0, max: u64::MAX }, &mut arena), StoredValue::Unsigned(0));
 }
+
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+struct DerivedStyle(u8);
+
+impl super::PropertyFlags for DerivedStyle {
+    const NAMES: &'static [&'static str] = &["Bold", "Italic", "Underline"];
+    fn to_u64(&self) -> u64 {
+        self.0 as u64
+    }
+    fn from_u64(value: u64) -> Self {
+        DerivedStyle((value & 7) as u8)
+    }
+}
+
+#[derive(Properties)]
+#[Property(name: "Area", group: "Layout", type: unsigned, get: area)]
+#[Property(name: "Border kind", group: "Look", type: enum(DerivedBorder), get: border_kind, set: set_border_kind)]
+struct Derived {
+    #[Property(group: "General")]
+    name: String,
+    #[Property(readonly)]
+    version: String,
+    #[Property]
+    visible: bool,
+    #[Property(name: "Key for start")]
+    start_key: Option<Key>,
+    #[Property(group: "Layout", min: 1, max: 100)]
+    frames: u32,
+    #[Property(group: "Layout", min: -10)]
+    offset: i8,
+    #[Property(group: "Layout", format(decimals: 2), set: set_scale)]
+    scale: f64,
+    #[Property(group: "Layout")]
+    width: u16,
+    #[Property(group: "Layout")]
+    height: u16,
+    #[Property(group: "Look")]
+    fore: Color,
+    #[Property(group: "Look")]
+    symbol: char,
+    #[Property(group: "Look", type: enum)]
+    border: DerivedBorder,
+    #[Property(group: "Look", type: flags)]
+    style: DerivedStyle,
+    #[Property(group: "Look", type: rating(5))]
+    quality: u8,
+    #[Property(group: "Look", type: enum)]
+    second_border: Option<DerivedBorder>,
+    #[Property(group: "Layout")]
+    position: Point,
+    #[Property(group: "Layout")]
+    size: Size,
+    #[Property(group: "Layout")]
+    bounds: Rect,
+    #[Property(group: "General")]
+    note: Option<String>,
+    #[Property(group: "General", format(base: 16, prefix: "0x"))]
+    mask: u32,
+    cache: Vec<u8>,
+}
+
+impl Derived {
+    fn new() -> Self {
+        Self {
+            name: String::from("abc"),
+            version: String::from("1.0"),
+            visible: true,
+            start_key: None,
+            frames: 8,
+            offset: -2,
+            scale: 1.5,
+            width: 4,
+            height: 5,
+            fore: Color::Red,
+            symbol: 'X',
+            border: DerivedBorder::Single,
+            style: DerivedStyle(1),
+            quality: 3,
+            second_border: None,
+            position: Point::new(1, 2),
+            size: Size::new(3, 4),
+            bounds: Rect::with_point_and_size(Point::new(0, 0), Size::new(2, 2)),
+            note: None,
+            mask: 255,
+            cache: Vec::new(),
+        }
+    }
+    fn area(&self) -> u32 {
+        self.width as u32 * self.height as u32
+    }
+    fn set_scale(&mut self, value: f64) -> Result<(), String> {
+        if value <= 0.0 {
+            return Err(String::from("Scale must be greater than 0"));
+        }
+        self.scale = value;
+        Ok(())
+    }
+    fn border_kind(&self) -> DerivedBorder {
+        self.border
+    }
+    fn set_border_kind(&mut self, value: DerivedBorder) {
+        self.border = value;
+    }
+}
+
+fn derived_get(object: &Derived, id: PropertyId) -> StoredValue {
+    let descriptor = object.descriptors().iter().find(|d| d.id == id).unwrap();
+    let mut arena = Arena::default();
+    let value = object.get(id, PropertyValueBuilder::new(&mut arena, descriptor)).unwrap().value;
+    match value {
+        StoredValue::String(_) => {
+            let mut text = String::new();
+            value.format(descriptor.kind, &arena, &mut text);
+            StoredValue::Char(text.chars().next().unwrap_or(' '))
+        }
+        other => other,
+    }
+}
+
+fn derived_set(object: &mut Derived, id: PropertyId, value: StoredValue) -> Result<(), String> {
+    let arena = Arena::default();
+    object.set(id, PropertyValue { arena: &arena, value })
+}
+
+fn derived_set_text(object: &mut Derived, id: PropertyId, text: &str) -> Result<(), String> {
+    let mut arena = Arena::default();
+    let descriptor = object.descriptors().iter().find(|d| d.id == id).unwrap();
+    let value = PropertyValueBuilder::new(&mut arena, descriptor).string(text).value;
+    object.set(id, PropertyValue { arena: &arena, value })
+}
+
+use super::Properties as _;
+
+#[test]
+fn check_derive_properties_descriptors() {
+    let object = Derived::new();
+    let d = object.descriptors();
+    assert_eq!(d.len(), 22);
+    assert_eq!(Derived::NAME, PropertyId::new(0));
+    assert_eq!(Derived::MASK, PropertyId::new(19));
+    assert_eq!(Derived::AREA, PropertyId::new(20));
+    assert_eq!(Derived::BORDER_KIND, PropertyId::new(21));
+    assert_eq!(d[0].name.as_str(), "Name");
+    assert_eq!(d[0].group.as_str(), "General");
+    assert_eq!(d[2].group.as_str(), "General");
+    assert_eq!(d[3].name.as_str(), "Key for start");
+    assert!(d[3].optional);
+    assert!(!d[0].optional);
+    assert!(d[1].readonly);
+    assert!(d[20].readonly);
+    assert!(!d[21].readonly);
+    assert_eq!(d[4].kind, PropertyKind::Unsigned { format: FormatNumber::new(10), min: 1, max: 100 });
+    assert_eq!(d[5].kind, PropertyKind::Integer { format: FormatNumber::new(10), min: -10, max: i8::MAX as i64 });
+    assert_eq!(d[6].kind, PropertyKind::Float { format: FormatNumber::new(10).decimals(2), min: f64::NEG_INFINITY, max: f64::INFINITY });
+    assert_eq!(d[7].kind, PropertyKind::Unsigned { format: FormatNumber::new(10), min: 0, max: u16::MAX as u64 });
+    assert_eq!(d[11].kind, PropertyKind::Enum(&["None", "Single line", "Double line", "Thick"]));
+    assert_eq!(d[12].kind, PropertyKind::Flags(&["Bold", "Italic", "Underline"]));
+    assert_eq!(d[13].kind, PropertyKind::Rating(5));
+    assert!(d[14].optional);
+    assert_eq!(d[17].kind, PropertyKind::Rectangle);
+    assert_eq!(d[19].kind, PropertyKind::Unsigned { format: FormatNumber::new(16).prefix("0x"), min: 0, max: u32::MAX as u64 });
+    assert_eq!(d[20].kind, PropertyKind::Unsigned { format: FormatNumber::new(10), min: 0, max: u64::MAX });
+}
+
+#[test]
+fn check_derive_properties_get() {
+    let object = Derived::new();
+    assert_eq!(derived_get(&object, Derived::NAME), StoredValue::Char('a'));
+    assert_eq!(derived_get(&object, Derived::VISIBLE), StoredValue::Bool(true));
+    assert_eq!(derived_get(&object, Derived::START_KEY), StoredValue::None);
+    assert_eq!(derived_get(&object, Derived::FRAMES), StoredValue::Unsigned(8));
+    assert_eq!(derived_get(&object, Derived::OFFSET), StoredValue::Integer(-2));
+    assert_eq!(derived_get(&object, Derived::SCALE), StoredValue::Float(1.5));
+    assert_eq!(derived_get(&object, Derived::FORE), StoredValue::Color(Color::Red));
+    assert_eq!(derived_get(&object, Derived::SYMBOL), StoredValue::Char('X'));
+    assert_eq!(derived_get(&object, Derived::BORDER), StoredValue::Enum(1));
+    assert_eq!(derived_get(&object, Derived::STYLE), StoredValue::Flags(1));
+    assert_eq!(derived_get(&object, Derived::QUALITY), StoredValue::Rating(3));
+    assert_eq!(derived_get(&object, Derived::SECOND_BORDER), StoredValue::None);
+    assert_eq!(derived_get(&object, Derived::POSITION), StoredValue::Point(Point::new(1, 2)));
+    assert_eq!(derived_get(&object, Derived::NOTE), StoredValue::None);
+    assert_eq!(derived_get(&object, Derived::AREA), StoredValue::Unsigned(20));
+    assert_eq!(derived_get(&object, Derived::BORDER_KIND), StoredValue::Enum(1));
+    let mut arena = Arena::default();
+    assert!(object.get(PropertyId::new(99), PropertyValueBuilder::new(&mut arena, &object.descriptors()[0])).is_none());
+}
+
+#[test]
+fn check_derive_properties_set() {
+    let mut object = Derived::new();
+    assert!(derived_set_text(&mut object, Derived::NAME, "xyz").is_ok());
+    assert_eq!(object.name, "xyz");
+    assert!(derived_set(&mut object, Derived::VISIBLE, StoredValue::Bool(false)).is_ok());
+    assert!(!object.visible);
+    let key = Key::new(KeyCode::F2, KeyModifier::None);
+    assert!(derived_set(&mut object, Derived::START_KEY, StoredValue::Key(key)).is_ok());
+    assert_eq!(object.start_key, Some(key));
+    assert!(derived_set(&mut object, Derived::START_KEY, StoredValue::None).is_ok());
+    assert_eq!(object.start_key, None);
+    assert!(derived_set(&mut object, Derived::FRAMES, StoredValue::Unsigned(42)).is_ok());
+    assert_eq!(object.frames, 42);
+    assert!(derived_set(&mut object, Derived::OFFSET, StoredValue::Integer(-7)).is_ok());
+    assert_eq!(object.offset, -7);
+    assert!(derived_set(&mut object, Derived::SCALE, StoredValue::Float(2.5)).is_ok());
+    assert_eq!(object.scale, 2.5);
+    assert!(derived_set(&mut object, Derived::BORDER, StoredValue::Enum(3)).is_ok());
+    assert_eq!(object.border, DerivedBorder::Thick);
+    assert!(derived_set(&mut object, Derived::STYLE, StoredValue::Flags(6)).is_ok());
+    assert_eq!(object.style, DerivedStyle(6));
+    assert!(derived_set(&mut object, Derived::QUALITY, StoredValue::Rating(5)).is_ok());
+    assert_eq!(object.quality, 5);
+    assert!(derived_set(&mut object, Derived::SECOND_BORDER, StoredValue::Enum(2)).is_ok());
+    assert_eq!(object.second_border, Some(DerivedBorder::Double));
+    assert!(derived_set_text(&mut object, Derived::NOTE, "hello").is_ok());
+    assert_eq!(object.note.as_deref(), Some("hello"));
+    assert!(derived_set_text(&mut object, Derived::NOTE, "bye").is_ok());
+    assert_eq!(object.note.as_deref(), Some("bye"));
+    assert!(derived_set(&mut object, Derived::NOTE, StoredValue::None).is_ok());
+    assert_eq!(object.note, None);
+    assert!(derived_set(&mut object, Derived::BORDER_KIND, StoredValue::Enum(0)).is_ok());
+    assert_eq!(object.border, DerivedBorder::None);
+    assert!(derived_set(&mut object, Derived::BOUNDS, StoredValue::Rectangle(Rect::with_point_and_size(Point::new(1, 1), Size::new(3, 3)))).is_ok());
+    assert_eq!(object.bounds.width(), 3);
+    assert!(object.cache.is_empty());
+}
+
+#[test]
+fn check_derive_properties_set_errors() {
+    let mut object = Derived::new();
+    assert_eq!(derived_set_text(&mut object, Derived::VERSION, "2.0"), Err(String::from("Version is read-only")));
+    assert_eq!(object.version, "1.0");
+    assert_eq!(derived_set(&mut object, Derived::AREA, StoredValue::Unsigned(1)), Err(String::from("Area is read-only")));
+    assert_eq!(derived_set(&mut object, Derived::OFFSET, StoredValue::Integer(1000)), Err(String::from("Offset: value out of range")));
+    assert_eq!(object.offset, -2);
+    assert_eq!(derived_set(&mut object, Derived::WIDTH, StoredValue::Unsigned(70000)), Err(String::from("Width: value out of range")));
+    assert_eq!(derived_set(&mut object, Derived::BORDER, StoredValue::Enum(9)), Err(String::from("Border: invalid value")));
+    assert_eq!(derived_set(&mut object, Derived::SCALE, StoredValue::Float(-1.0)), Err(String::from("Scale must be greater than 0")));
+    assert_eq!(object.scale, 1.5);
+    assert_eq!(derived_set(&mut object, Derived::FRAMES, StoredValue::Bool(true)), Err(String::from("Frames: unexpected value")));
+    assert_eq!(derived_set(&mut object, Derived::VISIBLE, StoredValue::None), Err(String::from("Visible: unexpected value")));
+    assert_eq!(derived_set(&mut object, PropertyId::new(99), StoredValue::None), Err(String::from("Unknown property")));
+}

@@ -81,6 +81,7 @@ pub(crate) struct Structure {
     pub(crate) name: String,
     pub(crate) _generics: String,
     pub(crate) fields: Vec<StructureField>,
+    pub(crate) attributes: Vec<HashMap<String, String>>,
 }
 impl Structure {
     fn parse_one_attribute(tokens: &[TokenTree], start: usize, prefix: &str, attr: &mut HashMap<String, String>) -> Result<usize, String> {
@@ -110,8 +111,21 @@ impl Structure {
                 if index >= tokens.len() {
                     return Err("Unexpected end of token stream (expecting a valid attribute value)".to_string());
                 }
-                attr.insert(key, Self::token_to_string(&tokens[index]));
+                let mut value = Self::token_to_string(&tokens[index]);
+                if let (TokenTree::Punct(punct), Some(TokenTree::Literal(literal))) = (&tokens[index], tokens.get(index + 1)) {
+                    if punct.as_char() == '-' {
+                        value = format!("-{literal}");
+                        index += 1;
+                    }
+                }
                 index += 1;
+                if let Some(TokenTree::Group(group)) = tokens.get(index) {
+                    if group.delimiter() == proc_macro::Delimiter::Parenthesis {
+                        attr.insert(format!("{key}.args"), group.stream().to_string());
+                        index += 1;
+                    }
+                }
+                attr.insert(key, value);
             }
             TokenType::Comma => {
                 attr.insert(key, String::new());
@@ -188,7 +202,15 @@ impl Structure {
         }
         Ok(start + 2)
     }
-    fn skip_visibility(tokens: &[TokenTree], start: usize) -> Result<usize, String> {
+    fn is_property_attribute(tokens: &[TokenTree], start: usize) -> bool {
+        if let Some(TokenTree::Group(group)) = tokens.get(start + 1) {
+            if let Some(TokenTree::Ident(ident)) = group.stream().into_iter().next() {
+                return ident.to_string() == "Property";
+            }
+        }
+        false
+    }
+        fn skip_visibility(tokens: &[TokenTree], start: usize) -> Result<usize, String> {
         if start >= tokens.len() {
             return Err(format!(
                 "Unexpected end of token stream (provided index: {}, tokens size: {}",
@@ -430,6 +452,7 @@ impl Structure {
         let v: Vec<_> = ast.clone().into_iter().collect();
 
         let mut index = 0;
+        let mut attributes = Vec::new();
         loop {
             if index >= v.len() {
                 return Err("Unexpected end of token stream (expecting a stuct definition: `struct <Name> {...}`".to_string());
@@ -438,7 +461,13 @@ impl Structure {
             let token_type = TokenType::from(token);
             match token_type {
                 TokenType::Attribute => {
-                    index = Self::parse_attributes(&v, index, None)?;
+                    if Self::is_property_attribute(&v, index) {
+                        let mut attribute = HashMap::new();
+                        index = Self::parse_attributes(&v, index, Some(&mut attribute))?;
+                        attributes.push(attribute);
+                    } else {
+                        index = Self::parse_attributes(&v, index, None)?;
+                    }
                 }
                 TokenType::Vizibility => {
                     index = Self::skip_visibility(&v, index)?;
@@ -476,6 +505,11 @@ impl Structure {
         let content = Self::group_to_stream(&v[index])?;
         let fields = Self::parse_fileds(content)?;
 
-        Ok(Self { name, _generics: generics, fields })
+        Ok(Self {
+            name,
+            _generics: generics,
+            fields,
+            attributes,
+        })
     }
 }

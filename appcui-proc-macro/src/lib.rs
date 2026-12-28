@@ -779,6 +779,58 @@ pub fn listitem_derive(input: TokenStream) -> TokenStream {
     crate::derives::listitem::derive(input)
 }
 
+/// Automatically implements the `Properties` trait for a structure, so that it can be shown and edited in a `PropertyGrid`.
+///
+/// Every field that has a `#[Property(...)]` attribute becomes a property. Fields without it are ignored.
+/// Properties that are not stored in a field (computed properties) are declared with `#[Property(...)]` attributes on the structure itself.
+///
+/// | Parameter  | Field    | Structure | Description |
+/// | ---------- | -------- | --------- | ----------- |
+/// | `name`     | optional | required  | The name shown in the grid (default: the field name, e.g. `start_key` becomes "Start key") |
+/// | `group`    | optional | optional  | The group of the property (default: "General") |
+/// | `type`     | optional | required  | One of `bool`, `string`, `integer`, `unsigned`, `float`, `char`, `color`, `key`, `size`, `point`, `rect`, `rating(n)`, `enum` and `flags` |
+/// | `readonly` | optional | optional  | The value can not be changed from the grid |
+/// | `format`   | optional | optional  | How a number is displayed: `format(base: 16, group: 4, separator: '_', fill: 8, fill_char: '0', digits: 4, decimals: 2, prefix: "0x", suffix: " px")` |
+/// | `min`      | optional | optional  | The smallest accepted value (default: the minimum of the field type) |
+/// | `max`      | optional | optional  | The largest accepted value (default: the maximum of the field type) |
+/// | `get`      | optional | required  | A method `fn(&self) -> T` that provides the value |
+/// | `set`      | optional | optional  | A method `fn(&mut self, value: T)` that stores the value; it returns `()` or `Result<(), String>` |
+///
+/// The property type is worked out from the field type for `bool`, `String`, the integer and float types, `char`, `Color`, `Key`, `Size`, `Point` and `Rect`.
+/// An `Option<T>` field is an optional property. Other field types need a `type` parameter: `enum` for a type that implements `PropertyEnum`
+/// and `flags` for a type that implements `PropertyFlags`. On the structure, these two take the type as an argument: `type: enum(BorderType)`.
+///
+/// For every property, a constant with its `PropertyId` is added to the structure (`start_key` becomes `START_KEY`, "Area" becomes `AREA`).
+///
+/// # Example
+///
+/// ```no_compile
+/// use appcui::prelude::*;
+///
+/// #[derive(Properties)]
+/// #[Property(name: "Area", group: "Layout", type: unsigned, get: area)]
+/// struct Shape {
+///     #[Property(group: "General")]
+///     name: String,
+///     #[Property(group: "Layout", min: 1, max: 100)]
+///     width: u32,
+///     #[Property(group: "Layout", min: 1, max: 100)]
+///     height: u32,
+///     #[Property(group: "Look", type: enum)]
+///     border: BorderType,
+/// }
+///
+/// impl Shape {
+///     fn area(&self) -> u32 {
+///         self.width * self.height
+///     }
+/// }
+/// ```
+#[proc_macro_derive(Properties, attributes(Property))]
+pub fn properties_derive(input: TokenStream) -> TokenStream {
+    crate::derives::properties::derive(input)
+}
+
 /// Automatically implements the `PropertyEnum` trait for an enum, so that a field of that enum type can be shown and edited in a `PropertyGrid` as an enumeration.
 ///
 /// The enum can only have variants without fields. Each variant can have an optional `#[Property(...)]` attribute:
