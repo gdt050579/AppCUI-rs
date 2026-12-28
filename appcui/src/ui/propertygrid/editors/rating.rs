@@ -19,6 +19,9 @@ impl RatingEditor {
     }
 
     fn set_from_mouse(&mut self, x: i32) -> EditResult {
+        if x < 0 {
+            return EditResult::Handled;
+        }
         let x = x - STARS_X;
         if x < 0 {
             self.value = 0;
