@@ -166,6 +166,22 @@ impl PropertyGrid {
         self.update_position(0);
     }
 
+    pub fn update_property(&mut self, id: PropertyId, object: &dyn Properties) -> bool {
+        if !std::ptr::eq(self.descriptors, object.descriptors()) {
+            return false;
+        }
+        let Some(index) = self.entries.iter().position(|entry| entry.descriptor.id == id) else {
+            return false;
+        };
+        if self.edit.as_ref().is_some_and(|session| session.entry == index) {
+            return true;
+        }
+        let entry = &mut self.entries[index];
+        entry.value.release(&mut self.arena);
+        entry.value = Self::read_value(object, entry.descriptor, &mut self.arena);
+        true
+    }
+
     pub fn apply_change(&mut self, id: PropertyId, object: &mut dyn Properties) -> Result<(), String> {
         let Some((entry, value)) = self.pending else {
             return Ok(());

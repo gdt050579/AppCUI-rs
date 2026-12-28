@@ -852,3 +852,75 @@ fn check_derive_custom() {
     assert_eq!(custom_set(&mut object, WithCustom::P, "4, a, 6"), Err(String::from("'a' is not a number")));
     assert_eq!(object.p, Point3D { x: 4, y: 5, z: -6 });
 }
+
+#[derive(Properties)]
+struct Other {
+    #[Property]
+    x: i32,
+}
+
+#[derive(Properties)]
+struct Moving {
+    #[Property]
+    x: i32,
+    #[Property]
+    y: i32,
+}
+
+#[Window(events = ButtonEvents, internal = true)]
+struct MovingWindow {
+    object: Moving,
+    other: Other,
+    grid: Handle<PropertyGrid>,
+}
+
+impl MovingWindow {
+    fn new() -> Self {
+        let mut w = Self {
+            base: window!("Moving,a:c,w:40,h:10"),
+            object: Moving { x: 1, y: 2 },
+            other: Other { x: 100 },
+            grid: Handle::None,
+        };
+        let mut grid = propertygrid!("l:0,t:0,r:0,b:2");
+        grid.set_object(&w.object);
+        w.grid = w.add(grid);
+        w.add(button!("Move,l:0,b:0,w:10,type:flat"));
+        w
+    }
+}
+
+impl ButtonEvents for MovingWindow {
+    fn on_pressed(&mut self, _: Handle<Button>) -> EventProcessStatus {
+        self.object.x += 10;
+        self.object.y += 10;
+        let grid = self.grid;
+        let unknown = PropertyId::new(99);
+        let (updated, wrong_object, wrong_id) = {
+            let object = &self.object as *const Moving;
+            let other = &self.other as *const Other;
+            let g = self.control_mut(grid).unwrap();
+            let updated = g.update_property(Moving::X, unsafe { &*object });
+            let wrong_object = g.update_property(Moving::X, unsafe { &*other });
+            let wrong_id = g.update_property(unknown, unsafe { &*object });
+            (updated, wrong_object, wrong_id)
+        };
+        assert!(updated);
+        assert!(!wrong_object);
+        assert!(!wrong_id);
+        EventProcessStatus::Processed
+    }
+}
+
+#[test]
+fn check_update_property() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial: x = 1, y = 2')
+        Screen.Assert(0x17CBDD8B8AA9A1AA)
+        Mouse.Click(15,13,left)
+        Screen.Paint('after move: x = 11 (updated), y = 2 (not updated)')
+        Screen.Assert(0xE1A3CF56D6A6E718)
+    ";
+    App::new().size(Size::new(60, 20)).debug_script(script).window(MovingWindow::new).run().unwrap();
+}
