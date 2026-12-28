@@ -83,7 +83,6 @@ pub struct PropertyGrid {
     error: String,
     error_id: Option<PropertyId>,
     selected: Option<&'static PropertyDescriptor>,
-    object_address: usize,
 }
 
 impl PropertyGrid {
@@ -119,7 +118,6 @@ impl PropertyGrid {
             error: String::new(),
             error_id: None,
             selected: None,
-            object_address: 0,
         }
     }
 
@@ -129,23 +127,12 @@ impl PropertyGrid {
 
     pub fn set_object(&mut self, object: &dyn Properties) {
         self.clear_pending();
-        let object_address = object as *const dyn Properties as *const () as usize;
-        let object_changed = object_address != self.object_address;
-        self.object_address = object_address;
+        self.cancel_edit();
+        self.clear_error();
         let descriptors = object.descriptors();
-        let same_descriptors = std::ptr::eq(self.descriptors, descriptors);
-        if object_changed || !same_descriptors {
-            self.cancel_edit();
-            self.clear_error();
-        }
-        if same_descriptors {
-            for entry in self.entries.iter_mut() {
-                entry.value.release(&mut self.arena);
-                entry.value = Self::read_value(object, entry.descriptor, &mut self.arena);
-            }
-            if object_changed {
-                self.raise_grid_event(PropertyGridEventTypes::ObjectChanged);
-            }
+        if std::ptr::eq(self.descriptors, descriptors) {
+            self.read_all(object);
+            self.raise_grid_event(PropertyGridEventTypes::ObjectChanged);
             return;
         }
         self.descriptors = descriptors;
@@ -164,6 +151,21 @@ impl PropertyGrid {
         self.pos = 0;
         self.raise_grid_event(PropertyGridEventTypes::ObjectChanged);
         self.update_position(0);
+    }
+
+    pub fn refresh(&mut self, object: &dyn Properties) -> bool {
+        if !std::ptr::eq(self.descriptors, object.descriptors()) {
+            return false;
+        }
+        self.read_all(object);
+        true
+    }
+
+    fn read_all(&mut self, object: &dyn Properties) {
+        for entry in self.entries.iter_mut() {
+            entry.value.release(&mut self.arena);
+            entry.value = Self::read_value(object, entry.descriptor, &mut self.arena);
+        }
     }
 
     pub fn update_property(&mut self, id: PropertyId, object: &dyn Properties) -> bool {
@@ -194,7 +196,7 @@ impl PropertyGrid {
         }
         let result = object.set(id, PropertyValue { arena: &self.arena, value });
         self.clear_pending();
-        self.set_object(object);
+        self.refresh(object);
         if let Err(message) = &result {
             self.set_error(id, message);
         }

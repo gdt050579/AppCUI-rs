@@ -924,3 +924,63 @@ fn check_update_property() {
     ";
     App::new().size(Size::new(60, 20)).debug_script(script).window(MovingWindow::new).run().unwrap();
 }
+
+#[Window(events = ButtonEvents + PropertyGridEvents, internal = true)]
+struct RefreshWindow {
+    object: Moving,
+    other: Other,
+    grid: Handle<PropertyGrid>,
+    object_changed: u32,
+}
+
+impl RefreshWindow {
+    fn new() -> Self {
+        let mut w = Self {
+            base: window!("Refresh,a:c,w:40,h:10"),
+            object: Moving { x: 1, y: 2 },
+            other: Other { x: 100 },
+            grid: Handle::None,
+            object_changed: 0,
+        };
+        let mut grid = propertygrid!("l:0,t:0,r:0,b:2");
+        grid.set_object(&w.object);
+        w.grid = w.add(grid);
+        w.add(button!("Move,l:0,b:0,w:10,type:flat"));
+        w
+    }
+}
+
+impl PropertyGridEvents for RefreshWindow {
+    fn on_object_changed(&mut self, _handle: Handle<PropertyGrid>) -> EventProcessStatus {
+        self.object_changed += 1;
+        EventProcessStatus::Processed
+    }
+}
+
+impl ButtonEvents for RefreshWindow {
+    fn on_pressed(&mut self, _: Handle<Button>) -> EventProcessStatus {
+        assert_eq!(self.object_changed, 0);
+        self.object.x += 10;
+        self.object.y += 10;
+        let grid = self.grid;
+        let object = &self.object as *const Moving;
+        let other = &self.other as *const Other;
+        let g = self.control_mut(grid).unwrap();
+        assert!(g.refresh(unsafe { &*object }));
+        assert!(!g.refresh(unsafe { &*other }));
+        EventProcessStatus::Processed
+    }
+}
+
+#[test]
+fn check_refresh() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('initial: x = 1, y = 2')
+        Screen.Assert(0x8A8ED57336128F28)
+        Mouse.Click(15,13,left)
+        Screen.Paint('after move: x = 11, y = 12 (both refreshed)')
+        Screen.Assert(0x9747A02D6458BB4C)
+    ";
+    App::new().size(Size::new(60, 20)).debug_script(script).window(RefreshWindow::new).run().unwrap();
+}
