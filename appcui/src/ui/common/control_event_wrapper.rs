@@ -314,6 +314,14 @@ impl ControlEvent {
                 propertygrid::events::PropertyGridEventTypes::ObjectChanged => {
                     PropertyGridEvents::on_object_changed(receiver, self.emitter.cast())
                 }
+                propertygrid::events::PropertyGridEventTypes::PropertyError(id) => {
+                    let h: Handle<propertygrid::PropertyGrid> = self.emitter.cast();
+                    if let Some(grid) = RuntimeManager::get().get_control(h) {
+                        PropertyGridEvents::on_property_update_error(receiver, self.emitter.cast(), id, grid.error())
+                    } else {
+                        EventProcessStatus::Ignored
+                    }
+                }
             },
         }
     }

@@ -121,10 +121,12 @@ impl PropertiesWindow {
 
 impl PropertyGridEvents for PropertiesWindow {
     fn on_property_changed(&mut self, handle: Handle<PropertyGrid>, id: PropertyId) -> EventProcessStatus {
-        let result = Window::update_control_with(handle, &mut self.animation_metadata, |grid, object| grid.apply_change(id, object));
-        if let Some(Err(message)) = result {
-            dialogs::error("Invalid value", &message);
-        }
+        let _ = Window::update_control_with(handle, &mut self.animation_metadata, |grid, object| grid.apply_change(id, object));
+        EventProcessStatus::Processed
+    }
+
+    fn on_property_update_error(&mut self, _handle: Handle<PropertyGrid>, _id: PropertyId, error: &str) -> EventProcessStatus {
+        dialogs::error("Invalid value", error);
         EventProcessStatus::Processed
     }
 }

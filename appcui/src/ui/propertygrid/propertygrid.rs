@@ -80,6 +80,8 @@ pub struct PropertyGrid {
     pressed_started_edit: Option<Point>,
     pressed_toggled_none: Option<Point>,
     pending: Option<(usize, StoredValue)>,
+    error: String,
+    error_id: Option<PropertyId>,
     selected: Option<&'static PropertyDescriptor>,
     object_address: usize,
 }
@@ -114,6 +116,8 @@ impl PropertyGrid {
             pressed_started_edit: None,
             pressed_toggled_none: None,
             pending: None,
+            error: String::new(),
+            error_id: None,
             selected: None,
             object_address: 0,
         }
@@ -132,6 +136,7 @@ impl PropertyGrid {
         let same_descriptors = std::ptr::eq(self.descriptors, descriptors);
         if object_changed || !same_descriptors {
             self.cancel_edit();
+            self.clear_error();
         }
         if same_descriptors {
             for entry in self.entries.iter_mut() {
@@ -174,7 +179,25 @@ impl PropertyGrid {
         let result = object.set(id, PropertyValue { arena: &self.arena, value });
         self.clear_pending();
         self.set_object(object);
+        if let Err(message) = &result {
+            self.set_error(id, message);
+        }
         result
+    }
+
+    pub(crate) fn error(&self) -> &str {
+        &self.error
+    }
+
+    fn set_error(&mut self, id: PropertyId, message: &str) {
+        self.error.clear();
+        self.error.push_str(message);
+        self.error_id = Some(id);
+        self.raise_grid_event(PropertyGridEventTypes::PropertyError(id));
+    }
+
+    fn clear_error(&mut self) {
+        self.error_id = None;
     }
 
     fn raise_grid_event(&self, event_type: PropertyGridEventTypes) {
@@ -895,9 +918,11 @@ impl PropertyGrid {
         let Some(mut session) = self.edit.take() else {
             return false;
         };
-        if session.editor.commit(&mut session.ctx, &mut self.arena).is_err() {
-            self.edit = Some(session);
-            return false;
+        if let Err(message) = session.editor.commit(&mut session.ctx, &mut self.arena) {
+            session.editor.cancel(&mut session.ctx, &mut self.arena);
+            session.ctx.value.release(&mut self.arena);
+            self.set_error(self.entries[session.entry].descriptor.id, &message);
+            return true;
         }
         self.clear_pending();
         self.pending = Some((session.entry, session.ctx.value));
@@ -1031,7 +1056,11 @@ impl PropertyGrid {
         if l < r {
             surface.set_relative_clip(l, y, r - 1, y);
             surface.set_origin(l, y);
-            entry.value.paint(entry.descriptor, &self.arena, text, surface, theme, attr, self.is_enabled());
+            if self.error_id == Some(entry.descriptor.id) {
+                surface.write_string(1, 0, &self.error, theme.text.error, false);
+            } else {
+                entry.value.paint(entry.descriptor, &self.arena, text, surface, theme, attr, self.is_enabled());
+            }
         }
         surface.reset_clip();
         surface.reset_origin();
@@ -1140,6 +1169,7 @@ impl OnPaint for PropertyGrid {
 impl OnKeyPressed for PropertyGrid {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
         self.clear_pressed_state();
+        self.clear_error();
         if self.edit.is_some() {
             let result = match self.editor_key(key, character) {
                 EditResult::Ignored => match key.value() {
@@ -1180,6 +1210,7 @@ impl OnMouseEvent for PropertyGrid {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
         if matches!(event, MouseEvent::Pressed(_)) {
             self.clear_pressed_state();
+            self.clear_error();
         }
         if self.edit.is_some() && !self.mouse_capture {
             let result = self.editor_mouse(event, false);
