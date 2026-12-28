@@ -12,6 +12,7 @@ impl PropertyId {
     }
 
     #[inline(always)]
+    #[cfg(test)]
     pub(super) fn index(&self) -> usize {
         self.0 as usize
     }

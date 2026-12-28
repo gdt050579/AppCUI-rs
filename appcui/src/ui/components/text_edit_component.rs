@@ -58,11 +58,11 @@ impl TextEditComponent {
     pub(crate) fn new(text: &str, flags: TextEditFlags) -> Self {
         Self::with_string(String::from(text), flags)
     }
-
-    pub(crate) fn with_char_filter(mut self, filter: fn(char) -> bool) -> Self {
-        self.char_filter = Some(filter);
-        self
-    }
+ 
+    // pub(crate) fn with_char_filter(mut self, filter: fn(char) -> bool) -> Self {
+    //     self.char_filter = Some(filter);
+    //     self
+    // }
 
     pub(crate) fn set_char_filter(&mut self, filter: Option<fn(char) -> bool>) {
         self.char_filter = filter;
@@ -134,18 +134,18 @@ impl TextEditComponent {
         self.flags.contains(TextEditFlags::Readonly)
     }
 
-    pub(crate) fn set_readonly(&mut self, readonly: bool) {
-        if readonly {
-            self.flags |= TextEditFlags::Readonly;
-        } else {
-            self.flags.remove(TextEditFlags::Readonly);
-        }
-    }
+    // pub(crate) fn set_readonly(&mut self, readonly: bool) {
+    //     if readonly {
+    //         self.flags |= TextEditFlags::Readonly;
+    //     } else {
+    //         self.flags.remove(TextEditFlags::Readonly);
+    //     }
+    // }
 
-    #[inline(always)]
-    pub(crate) fn size(&self) -> Size {
-        self.size
-    }
+    // #[inline(always)]
+    // pub(crate) fn size(&self) -> Size {
+    //     self.size
+    // }
 
     pub(crate) fn with_margins(mut self, left: u8, right: u8) -> Self {
         self.left_margin = left;
