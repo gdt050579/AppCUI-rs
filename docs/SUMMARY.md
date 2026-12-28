@@ -104,6 +104,7 @@
         - [PathFinder](chapter-3/stock-controls/pathfinder.md)
         - [PieChart](chapter-3/stock-controls/piechart.md)
         - [ProgressBar](chapter-3/stock-controls/progressbar.md)
+        - [PropertyGrid](chapter-3/stock-controls/propertygrid.md)
         - [RadioBox](chapter-3/stock-controls/radiobox.md)
         - [Rating](chapter-3/stock-controls/rating.md)
         - [RichTextField](chapter-3/stock-controls/richtextfield.md)
@@ -131,6 +132,8 @@
         - [ListItem](chapter-3/object-traits/listitem.md)
         - [EnumSelector](chapter-3/object-traits/enumselector.md)
         - [DropDownListType](chapter-3/object-traits/dropdownlisttype.md)
+        - [Properties](chapter-3/object-traits/properties.md)
+        - [PropertyEnum and PropertyFlags](chapter-3/object-traits/propertyenum.md)
 
 - [Desktop](chapter-4/desktop.md)
     - [Custom desktops](chapter-4/custom_desktop.md)
