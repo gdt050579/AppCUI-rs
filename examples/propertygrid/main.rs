@@ -26,6 +26,13 @@ enum TextStyle {
     Underline = 4,
 }
 
+#[derive(Copy, Clone, PartialEq, Eq)]
+struct Point3D {
+    x: i32,
+    y: i32,
+    z: i32,
+}
+
 #[derive(Properties)]
 #[Property(name: "Area", group: "Layout", type: unsigned, get: area)]
 struct AnimationMetadata {
@@ -35,8 +42,8 @@ struct AnimationMetadata {
     version: String,
     #[Property(type: password)]
     password: String,
-    #[Property(type: custom)]
-    description: String,
+    #[Property(group: "Layout", type: custom, get: origin_text, set: set_origin_text)]
+    origin: Point3D,
     #[Property]
     visible: bool,
     #[Property]
@@ -73,7 +80,7 @@ impl AnimationMetadata {
             name: String::from("Dragoș"),
             version: String::from("1.2.3"),
             password: String::from("secret"),
-            description: String::from("A short animation used to test the property grid with a longer text"),
+            origin: Point3D { x: 10, y: -5, z: 3 },
             visible: true,
             looping: false,
             quality: 3,
@@ -93,6 +100,24 @@ impl AnimationMetadata {
 
     fn area(&self) -> u32 {
         self.size.width * self.size.height
+    }
+
+    fn origin_text(&self) -> String {
+        format!("{}, {}, {}", self.origin.x, self.origin.y, self.origin.z)
+    }
+
+    fn set_origin_text(&mut self, text: &str) -> Result<(), String> {
+        let parts: Vec<&str> = text.split(',').map(|part| part.trim()).collect();
+        if parts.len() != 3 {
+            return Err(String::from("Origin must be: x, y, z"));
+        }
+        let parse = |part: &str| part.parse::<i32>().map_err(|_| format!("'{part}' is not a valid number"));
+        self.origin = Point3D {
+            x: parse(parts[0])?,
+            y: parse(parts[1])?,
+            z: parse(parts[2])?,
+        };
+        Ok(())
     }
 
     fn set_scale(&mut self, value: f64) -> Result<(), String> {
