@@ -1,6 +1,7 @@
 mod boolean;
 mod char;
 mod color;
+mod custom;
 mod enumeration;
 mod flags;
 mod key;
@@ -15,6 +16,7 @@ use crate::prelude::*;
 pub(super) use self::boolean::BoolEditor;
 pub(super) use self::char::CharEditor;
 pub(super) use self::color::ColorEditor;
+pub(super) use self::custom::CustomEditor;
 pub(super) use self::enumeration::EnumEditor;
 pub(super) use self::flags::FlagsEditor;
 pub(super) use self::key::KeyEditor;
@@ -104,6 +106,7 @@ pub(super) enum Editor {
     Bool(BoolEditor),
     Char(CharEditor),
     Color(ColorEditor),
+    Custom(CustomEditor),
     Enum(EnumEditor),
     Flags(FlagsEditor),
     Key(KeyEditor),
@@ -123,6 +126,7 @@ impl Editor {
             PropertyKind::Flags(_) => Some(Editor::Flags(FlagsEditor::default())),
             PropertyKind::Key => Some(Editor::Key(KeyEditor::default())),
             PropertyKind::Password => Some(Editor::Password(PasswordEditor::default())),
+            PropertyKind::Custom => Some(Editor::Custom(CustomEditor::default())),
             PropertyKind::Rating(_) => Some(Editor::Rating(RatingEditor::default())),
             PropertyKind::Rectangle => Some(Editor::Rectangle(RectangleEditor::default())),
             PropertyKind::String | PropertyKind::Integer { .. } | PropertyKind::Unsigned { .. } | PropertyKind::Float { .. } | PropertyKind::Size | PropertyKind::Point => Some(Editor::Text(TextEditor::default())),
@@ -137,6 +141,7 @@ impl Editor {
             Editor::Enum(editor) => editor.init(ctx, arena),
             Editor::Flags(editor) => editor.init(ctx, arena),
             Editor::Key(editor) => editor.init(ctx, arena),
+            Editor::Custom(editor) => editor.init(ctx, arena),
             Editor::Password(editor) => editor.init(ctx, arena),
             Editor::Rating(editor) => editor.init(ctx, arena),
             Editor::Rectangle(editor) => editor.init(ctx, arena),
@@ -152,6 +157,7 @@ impl Editor {
             Editor::Enum(editor) => editor.resize(size),
             Editor::Flags(editor) => editor.resize(size),
             Editor::Key(editor) => editor.resize(size),
+            Editor::Custom(editor) => editor.resize(size),
             Editor::Password(editor) => editor.resize(size),
             Editor::Rating(editor) => editor.resize(size),
             Editor::Rectangle(editor) => editor.resize(size),
@@ -167,6 +173,7 @@ impl Editor {
             Editor::Enum(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Flags(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Key(editor) => editor.paint(surface, theme, ctx, arena),
+            Editor::Custom(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Password(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Rating(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Rectangle(editor) => editor.paint(surface, theme, ctx, arena),
@@ -182,6 +189,7 @@ impl Editor {
             Editor::Enum(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Flags(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Key(editor) => editor.on_key_pressed(key, character, ctx, arena),
+            Editor::Custom(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Password(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Rating(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Rectangle(editor) => editor.on_key_pressed(key, character, ctx, arena),
@@ -197,6 +205,7 @@ impl Editor {
             Editor::Enum(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Flags(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Key(editor) => editor.on_mouse_event(event, ctx, arena),
+            Editor::Custom(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Password(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Rating(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Rectangle(editor) => editor.on_mouse_event(event, ctx, arena),
@@ -212,6 +221,7 @@ impl Editor {
             Editor::Enum(editor) => editor.commit(ctx, arena),
             Editor::Flags(editor) => editor.commit(ctx, arena),
             Editor::Key(editor) => editor.commit(ctx, arena),
+            Editor::Custom(editor) => editor.commit(ctx, arena),
             Editor::Password(editor) => editor.commit(ctx, arena),
             Editor::Rating(editor) => editor.commit(ctx, arena),
             Editor::Rectangle(editor) => editor.commit(ctx, arena),
@@ -227,6 +237,7 @@ impl Editor {
             Editor::Enum(editor) => editor.cancel(ctx, arena),
             Editor::Flags(editor) => editor.cancel(ctx, arena),
             Editor::Key(editor) => editor.cancel(ctx, arena),
+            Editor::Custom(editor) => editor.cancel(ctx, arena),
             Editor::Password(editor) => editor.cancel(ctx, arena),
             Editor::Rating(editor) => editor.cancel(ctx, arena),
             Editor::Rectangle(editor) => editor.cancel(ctx, arena),
@@ -242,6 +253,7 @@ impl Editor {
             Editor::Enum(editor) => editor.set_panel(size),
             Editor::Flags(editor) => editor.set_panel(size),
             Editor::Key(editor) => editor.set_panel(size),
+            Editor::Custom(editor) => editor.set_panel(size),
             Editor::Password(editor) => editor.set_panel(size),
             Editor::Rating(editor) => editor.set_panel(size),
             Editor::Rectangle(editor) => editor.set_panel(size),
@@ -257,6 +269,7 @@ impl Editor {
             Editor::Enum(editor) => editor.paint_panel(surface, theme, ctx, arena),
             Editor::Flags(editor) => editor.paint_panel(surface, theme, ctx, arena),
             Editor::Key(editor) => editor.paint_panel(surface, theme, ctx, arena),
+            Editor::Custom(editor) => editor.paint_panel(surface, theme, ctx, arena),
             Editor::Password(editor) => editor.paint_panel(surface, theme, ctx, arena),
             Editor::Rating(editor) => editor.paint_panel(surface, theme, ctx, arena),
             Editor::Rectangle(editor) => editor.paint_panel(surface, theme, ctx, arena),
@@ -272,6 +285,7 @@ impl Editor {
             Editor::Enum(editor) => editor.on_panel_mouse_event(event, ctx, arena),
             Editor::Flags(editor) => editor.on_panel_mouse_event(event, ctx, arena),
             Editor::Key(editor) => editor.on_panel_mouse_event(event, ctx, arena),
+            Editor::Custom(editor) => editor.on_panel_mouse_event(event, ctx, arena),
             Editor::Password(editor) => editor.on_panel_mouse_event(event, ctx, arena),
             Editor::Rating(editor) => editor.on_panel_mouse_event(event, ctx, arena),
             Editor::Rectangle(editor) => editor.on_panel_mouse_event(event, ctx, arena),
@@ -287,6 +301,7 @@ impl Editor {
             Editor::Enum(_) => EnumEditor::layout(prop),
             Editor::Flags(_) => FlagsEditor::layout(prop),
             Editor::Key(_) => KeyEditor::layout(prop),
+            Editor::Custom(_) => CustomEditor::layout(prop),
             Editor::Password(_) => PasswordEditor::layout(prop),
             Editor::Rating(_) => RatingEditor::layout(prop),
             Editor::Rectangle(_) => RectangleEditor::layout(prop),
@@ -302,6 +317,7 @@ impl Editor {
             Editor::Enum(editor) => editor.commit_on_leave(),
             Editor::Flags(editor) => editor.commit_on_leave(),
             Editor::Key(editor) => editor.commit_on_leave(),
+            Editor::Custom(editor) => editor.commit_on_leave(),
             Editor::Password(editor) => editor.commit_on_leave(),
             Editor::Rating(editor) => editor.commit_on_leave(),
             Editor::Rectangle(editor) => editor.commit_on_leave(),

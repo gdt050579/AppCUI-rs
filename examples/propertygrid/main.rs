@@ -35,6 +35,8 @@ struct AnimationMetadata {
     version: String,
     #[Property(type: password)]
     password: String,
+    #[Property(type: custom)]
+    description: String,
     #[Property]
     visible: bool,
     #[Property]
@@ -71,6 +73,7 @@ impl AnimationMetadata {
             name: String::from("Dragoș"),
             version: String::from("1.2.3"),
             password: String::from("secret"),
+            description: String::from("A short animation used to test the property grid with a longer text"),
             visible: true,
             looping: false,
             quality: 3,

@@ -25,6 +25,7 @@ pub enum PropertyKind {
     Float { format: FormatNumber, min: f64, max: f64 },
     String,
     Password,
+    Custom,
     Char,
     Color,
     Key,

@@ -76,7 +76,7 @@ impl StoredValue {
             PropertyKind::Integer { min, max, .. } => StoredValue::Integer(0.clamp(min, max.max(min))),
             PropertyKind::Unsigned { min, max, .. } => StoredValue::Unsigned(0.clamp(min, max.max(min))),
             PropertyKind::Float { min, max, .. } => StoredValue::Float(if min > 0.0 { min } else if max < 0.0 { max } else { 0.0 }),
-            PropertyKind::String | PropertyKind::Password => StoredValue::String(arena.alloc()),
+            PropertyKind::String | PropertyKind::Password | PropertyKind::Custom => StoredValue::String(arena.alloc()),
             PropertyKind::Char => StoredValue::Char(' '),
             PropertyKind::Color => StoredValue::Color(Color::Black),
             PropertyKind::Key => StoredValue::Key(Key::default()),
@@ -98,6 +98,7 @@ impl StoredValue {
                 | (StoredValue::Float(_), PropertyKind::Float { .. })
                 | (StoredValue::String(_), PropertyKind::String)
                 | (StoredValue::String(_), PropertyKind::Password)
+                | (StoredValue::String(_), PropertyKind::Custom)
                 | (StoredValue::Char(_), PropertyKind::Char)
                 | (StoredValue::Color(_), PropertyKind::Color)
                 | (StoredValue::Key(_), PropertyKind::Key)

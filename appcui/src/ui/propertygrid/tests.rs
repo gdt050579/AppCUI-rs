@@ -774,3 +774,81 @@ fn check_derived_password_reads_text() {
     let value = object.get(Derived::SECRET, PropertyValueBuilder::new(&mut arena, descriptor)).unwrap();
     assert_eq!(value.as_ref(), super::ValueRef::String("hidden"));
 }
+
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+struct Point3D {
+    x: i32,
+    y: i32,
+    z: i32,
+}
+
+#[derive(Properties)]
+struct WithCustom {
+    #[Property(type: custom)]
+    notes: String,
+    #[Property(name: "P", type: custom, get: p_text, set: set_p_text)]
+    p: Point3D,
+}
+
+impl WithCustom {
+    fn p_text(&self) -> String {
+        format!("{}, {}, {}", self.p.x, self.p.y, self.p.z)
+    }
+
+    fn set_p_text(&mut self, text: &str) -> Result<(), String> {
+        let parts: Vec<&str> = text.split(',').map(|s| s.trim()).collect();
+        if parts.len() != 3 {
+            return Err(String::from("P must be x, y, z"));
+        }
+        let parse = |s: &str| s.parse::<i32>().map_err(|_| format!("'{s}' is not a number"));
+        self.p = Point3D {
+            x: parse(parts[0])?,
+            y: parse(parts[1])?,
+            z: parse(parts[2])?,
+        };
+        Ok(())
+    }
+}
+
+fn custom_set(object: &mut WithCustom, id: PropertyId, text: &str) -> Result<(), String> {
+    let mut arena = Arena::default();
+    let descriptor = object.descriptors().iter().find(|d| d.id == id).unwrap();
+    let value = PropertyValueBuilder::new(&mut arena, descriptor).string(text).value;
+    object.set(id, PropertyValue { arena: &arena, value })
+}
+
+#[test]
+fn check_custom_kind_value() {
+    let mut arena = Arena::default();
+    let value = StoredValue::default_for(PropertyKind::Custom, &mut arena);
+    assert!(matches!(value, StoredValue::String(_)));
+    assert!(value.matches(PropertyKind::Custom));
+    if let StoredValue::String(index) = value {
+        arena.string_mut(index).push_str("free text");
+    }
+    let mut text = String::new();
+    value.format(PropertyKind::Custom, &arena, &mut text);
+    assert_eq!(text, "free text");
+}
+
+#[test]
+fn check_derive_custom() {
+    let mut object = WithCustom {
+        notes: String::from("hello"),
+        p: Point3D { x: 1, y: -2, z: 3 },
+    };
+    let d = object.descriptors();
+    assert_eq!(d[0].kind, PropertyKind::Custom);
+    assert_eq!(d[1].kind, PropertyKind::Custom);
+    assert_eq!(d[1].name.as_str(), "P");
+    let mut arena = Arena::default();
+    let value = object.get(WithCustom::P, PropertyValueBuilder::new(&mut arena, &d[1])).unwrap();
+    assert_eq!(value.as_ref(), super::ValueRef::String("1, -2, 3"));
+    assert!(custom_set(&mut object, WithCustom::NOTES, "a much longer note").is_ok());
+    assert_eq!(object.notes, "a much longer note");
+    assert!(custom_set(&mut object, WithCustom::P, "4, 5, -6").is_ok());
+    assert_eq!(object.p, Point3D { x: 4, y: 5, z: -6 });
+    assert_eq!(custom_set(&mut object, WithCustom::P, "4, 5"), Err(String::from("P must be x, y, z")));
+    assert_eq!(custom_set(&mut object, WithCustom::P, "4, a, 6"), Err(String::from("'a' is not a number")));
+    assert_eq!(object.p, Point3D { x: 4, y: 5, z: -6 });
+}
