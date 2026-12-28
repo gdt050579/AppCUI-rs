@@ -1,5 +1,5 @@
 use appcui::prelude::*;
-use appcui::ui::propertygrid::{PropertyFlags, PropertyId};
+use appcui::ui::propertygrid::PropertyId;
 use EnumBitFlags::*;
 
 #[derive(PropertyEnum, Copy, Clone, PartialEq, Eq)]
