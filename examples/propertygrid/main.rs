@@ -1,5 +1,6 @@
 use appcui::prelude::*;
 use appcui::ui::propertygrid::{PropertyFlags, PropertyId};
+use EnumBitFlags::*;
 
 #[derive(PropertyEnum, Copy, Clone, PartialEq, Eq)]
 enum BorderType {
@@ -18,22 +19,11 @@ enum BorderType {
     Sunken,
 }
 
-#[derive(Copy, Clone, PartialEq, Eq)]
-struct TextStyle(u64);
-
-impl PropertyFlags for TextStyle {
-    const NAMES: &'static [&'static str] = &["Bold", "Italic", "Underline"];
-
-    fn to_u64(&self) -> u64 {
-        self.0
-    }
-
-    fn from_u64(value: u64) -> Option<Self> {
-        if value > 0b111 {
-            return None;
-        }
-        Some(TextStyle(value))
-    }
+#[EnumBitFlags(bits = 8, property_flags = true)]
+enum TextStyle {
+    Bold = 1,
+    Italic = 2,
+    Underline = 4,
 }
 
 #[derive(Properties)]
@@ -91,7 +81,7 @@ impl AnimationMetadata {
             back_color: Color::Black,
             character: 'X',
             border_type: BorderType::Single,
-            text_style: TextStyle(1),
+            text_style: TextStyle::Bold,
         }
     }
 
