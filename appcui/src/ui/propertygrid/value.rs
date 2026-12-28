@@ -76,7 +76,7 @@ impl StoredValue {
             PropertyKind::Integer { min, max, .. } => StoredValue::Integer(0.clamp(min, max.max(min))),
             PropertyKind::Unsigned { min, max, .. } => StoredValue::Unsigned(0.clamp(min, max.max(min))),
             PropertyKind::Float { min, max, .. } => StoredValue::Float(if min > 0.0 { min } else if max < 0.0 { max } else { 0.0 }),
-            PropertyKind::String => StoredValue::String(arena.alloc()),
+            PropertyKind::String | PropertyKind::Password => StoredValue::String(arena.alloc()),
             PropertyKind::Char => StoredValue::Char(' '),
             PropertyKind::Color => StoredValue::Color(Color::Black),
             PropertyKind::Key => StoredValue::Key(Key::default()),
@@ -97,6 +97,7 @@ impl StoredValue {
                 | (StoredValue::Unsigned(_), PropertyKind::Unsigned { .. })
                 | (StoredValue::Float(_), PropertyKind::Float { .. })
                 | (StoredValue::String(_), PropertyKind::String)
+                | (StoredValue::String(_), PropertyKind::Password)
                 | (StoredValue::Char(_), PropertyKind::Char)
                 | (StoredValue::Color(_), PropertyKind::Color)
                 | (StoredValue::Key(_), PropertyKind::Key)
@@ -295,7 +296,13 @@ impl StoredValue {
                 let mut buffer = [0u8; 256];
                 output.push_str(Self::number_format(kind).write_float(*v, &mut buffer).unwrap_or("?"));
             }
-            StoredValue::String(index) => output.push_str(arena.string(*index)),
+            StoredValue::String(index) => {
+                if kind == PropertyKind::Password {
+                    Self::write_mask(arena.string(*index), output);
+                } else {
+                    output.push_str(arena.string(*index));
+                }
+            }
             StoredValue::Char(v) => {
                 let _ = write!(output, "{} | U+{:04X}", v, *v as u32);
             }
@@ -343,6 +350,12 @@ impl StoredValue {
                 }
             }
             StoredValue::Rating(v) => Self::write_stars(*v, kind.rating_max(), output),
+        }
+    }
+
+    pub(super) fn write_mask(text: &str, output: &mut String) {
+        for _ in text.chars() {
+            output.push('*');
         }
     }
 

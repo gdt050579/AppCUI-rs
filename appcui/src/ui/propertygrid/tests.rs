@@ -539,6 +539,10 @@ struct Derived {
     note: Option<String>,
     #[Property(group: "General", format(base: 16, prefix: "0x"))]
     mask: u32,
+    #[Property(group: "General", type: password)]
+    secret: String,
+    #[Property(group: "General", type: password)]
+    pin: Option<String>,
     cache: Vec<u8>,
 }
 
@@ -565,6 +569,8 @@ impl Derived {
             bounds: Rect::with_point_and_size(Point::new(0, 0), Size::new(2, 2)),
             note: None,
             mask: 255,
+            secret: String::from("hidden"),
+            pin: None,
             cache: Vec::new(),
         }
     }
@@ -618,11 +624,13 @@ use super::Properties as _;
 fn check_derive_properties_descriptors() {
     let object = Derived::new();
     let d = object.descriptors();
-    assert_eq!(d.len(), 22);
+    assert_eq!(d.len(), 24);
     assert_eq!(Derived::NAME, PropertyId::new(0));
     assert_eq!(Derived::MASK, PropertyId::new(19));
-    assert_eq!(Derived::AREA, PropertyId::new(20));
-    assert_eq!(Derived::BORDER_KIND, PropertyId::new(21));
+    assert_eq!(Derived::SECRET, PropertyId::new(20));
+    assert_eq!(Derived::PIN, PropertyId::new(21));
+    assert_eq!(Derived::AREA, PropertyId::new(22));
+    assert_eq!(Derived::BORDER_KIND, PropertyId::new(23));
     assert_eq!(d[0].name.as_str(), "Name");
     assert_eq!(d[0].group.as_str(), "General");
     assert_eq!(d[2].group.as_str(), "General");
@@ -630,8 +638,11 @@ fn check_derive_properties_descriptors() {
     assert!(d[3].optional);
     assert!(!d[0].optional);
     assert!(d[1].readonly);
-    assert!(d[20].readonly);
-    assert!(!d[21].readonly);
+    assert!(d[22].readonly);
+    assert!(!d[23].readonly);
+    assert_eq!(d[20].kind, PropertyKind::Password);
+    assert_eq!(d[21].kind, PropertyKind::Password);
+    assert!(d[21].optional);
     assert_eq!(d[4].kind, PropertyKind::Unsigned { format: FormatNumber::new(10), min: 1, max: 100 });
     assert_eq!(d[5].kind, PropertyKind::Integer { format: FormatNumber::new(10), min: -10, max: i8::MAX as i64 });
     assert_eq!(d[6].kind, PropertyKind::Float { format: FormatNumber::new(10).decimals(2), min: f64::NEG_INFINITY, max: f64::INFINITY });
@@ -642,7 +653,7 @@ fn check_derive_properties_descriptors() {
     assert!(d[14].optional);
     assert_eq!(d[17].kind, PropertyKind::Rectangle);
     assert_eq!(d[19].kind, PropertyKind::Unsigned { format: FormatNumber::new(16).prefix("0x"), min: 0, max: u32::MAX as u64 });
-    assert_eq!(d[20].kind, PropertyKind::Unsigned { format: FormatNumber::new(10), min: 0, max: u64::MAX });
+    assert_eq!(d[22].kind, PropertyKind::Unsigned { format: FormatNumber::new(10), min: 0, max: u64::MAX });
 }
 
 #[test]
@@ -700,6 +711,12 @@ fn check_derive_properties_set() {
     assert_eq!(object.note.as_deref(), Some("bye"));
     assert!(derived_set(&mut object, Derived::NOTE, StoredValue::None).is_ok());
     assert_eq!(object.note, None);
+    assert!(derived_set_text(&mut object, Derived::SECRET, "new secret").is_ok());
+    assert_eq!(object.secret, "new secret");
+    assert!(derived_set_text(&mut object, Derived::PIN, "1234").is_ok());
+    assert_eq!(object.pin.as_deref(), Some("1234"));
+    assert!(derived_set(&mut object, Derived::PIN, StoredValue::None).is_ok());
+    assert_eq!(object.pin, None);
     assert!(derived_set(&mut object, Derived::BORDER_KIND, StoredValue::Enum(0)).is_ok());
     assert_eq!(object.border, DerivedBorder::None);
     assert!(derived_set(&mut object, Derived::BOUNDS, StoredValue::Rectangle(Rect::with_point_and_size(Point::new(1, 1), Size::new(3, 3)))).is_ok());
@@ -724,4 +741,36 @@ fn check_derive_properties_set_errors() {
     assert_eq!(derived_set(&mut object, Derived::FRAMES, StoredValue::Bool(true)), Err(String::from("Frames: unexpected value")));
     assert_eq!(derived_set(&mut object, Derived::VISIBLE, StoredValue::None), Err(String::from("Visible: unexpected value")));
     assert_eq!(derived_set(&mut object, PropertyId::new(99), StoredValue::None), Err(String::from("Unknown property")));
+}
+
+#[test]
+fn check_password_is_masked() {
+    let mut arena = Arena::default();
+    let index = arena.alloc();
+    arena.string_mut(index).push_str("pa\u{219}word");
+    let mut text = String::new();
+    StoredValue::String(index).format(PropertyKind::Password, &arena, &mut text);
+    assert_eq!(text, "*******");
+    StoredValue::String(index).format(PropertyKind::String, &arena, &mut text);
+    assert_eq!(text, "pa\u{219}word");
+    let empty = arena.alloc();
+    StoredValue::String(empty).format(PropertyKind::Password, &arena, &mut text);
+    assert_eq!(text, "");
+}
+
+#[test]
+fn check_password_default_and_kind_match() {
+    let mut arena = Arena::default();
+    let value = StoredValue::default_for(PropertyKind::Password, &mut arena);
+    assert!(matches!(value, StoredValue::String(_)));
+    assert!(value.matches(PropertyKind::Password));
+}
+
+#[test]
+fn check_derived_password_reads_text() {
+    let object = Derived::new();
+    let descriptor = &object.descriptors()[20];
+    let mut arena = Arena::default();
+    let value = object.get(Derived::SECRET, PropertyValueBuilder::new(&mut arena, descriptor)).unwrap();
+    assert_eq!(value.as_ref(), super::ValueRef::String("hidden"));
 }

@@ -33,6 +33,8 @@ struct AnimationMetadata {
     name: String,
     #[Property(readonly)]
     version: String,
+    #[Property(type: password)]
+    password: String,
     #[Property]
     visible: bool,
     #[Property]
@@ -68,6 +70,7 @@ impl AnimationMetadata {
         Self {
             name: String::from("Dragoș"),
             version: String::from("1.2.3"),
+            password: String::from("secret"),
             visible: true,
             looping: false,
             quality: 3,

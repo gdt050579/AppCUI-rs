@@ -788,7 +788,7 @@ pub fn listitem_derive(input: TokenStream) -> TokenStream {
 /// | ---------- | -------- | --------- | ----------- |
 /// | `name`     | optional | required  | The name shown in the grid (default: the field name, e.g. `start_key` becomes "Start key") |
 /// | `group`    | optional | optional  | The group of the property (default: "General") |
-/// | `type`     | optional | required  | One of `bool`, `string`, `integer`, `unsigned`, `float`, `char`, `color`, `key`, `size`, `point`, `rect`, `rating(n)`, `enum` and `flags` |
+/// | `type`     | optional | required  | One of `bool`, `string`, `password`, `integer`, `unsigned`, `float`, `char`, `color`, `key`, `size`, `point`, `rect`, `rating(n)`, `enum` and `flags` |
 /// | `readonly` | optional | optional  | The value can not be changed from the grid |
 /// | `format`   | optional | optional  | How a number is displayed: `format(base: 16, group: 4, separator: '_', fill: 8, fill_char: '0', digits: 4, decimals: 2, prefix: "0x", suffix: " px")` |
 /// | `min`      | optional | optional  | The smallest accepted value (default: the minimum of the field type) |

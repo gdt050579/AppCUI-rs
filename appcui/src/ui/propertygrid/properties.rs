@@ -24,6 +24,7 @@ pub enum PropertyKind {
     Unsigned { format: FormatNumber, min: u64, max: u64 },
     Float { format: FormatNumber, min: f64, max: f64 },
     String,
+    Password,
     Char,
     Color,
     Key,

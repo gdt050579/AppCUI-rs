@@ -9,6 +9,7 @@ const PREFIX: &str = "Property";
 enum Kind {
     Bool,
     String,
+    Password,
     Integer,
     Unsigned,
     Float,
@@ -27,10 +28,14 @@ impl Kind {
     fn is_number(&self) -> bool {
         matches!(self, Kind::Integer | Kind::Unsigned | Kind::Float)
     }
+    fn is_text(&self) -> bool {
+        matches!(self, Kind::String | Kind::Password)
+    }
     fn label(&self) -> &'static str {
         match self {
             Kind::Bool => "bool",
             Kind::String => "string",
+            Kind::Password => "password",
             Kind::Integer => "integer",
             Kind::Unsigned => "unsigned",
             Kind::Float => "float",
@@ -48,7 +53,7 @@ impl Kind {
     fn value_variant(&self) -> &'static str {
         match self {
             Kind::Bool => "Bool",
-            Kind::String => "String",
+            Kind::String | Kind::Password => "String",
             Kind::Integer => "Integer",
             Kind::Unsigned => "Unsigned",
             Kind::Float => "Float",
@@ -66,7 +71,7 @@ impl Kind {
     fn builder_method(&self) -> &'static str {
         match self {
             Kind::Bool => "bool",
-            Kind::String => "string",
+            Kind::String | Kind::Password => "string",
             Kind::Integer => "integer",
             Kind::Unsigned => "unsigned",
             Kind::Float => "float",
@@ -173,6 +178,7 @@ impl KnownType {
     fn accepts(&self, kind: &Kind) -> bool {
         match kind {
             Kind::Rating(_) => self.kind == KnownKind::Unsigned,
+            Kind::Password => self.kind == KnownKind::String,
             Kind::Enum(_) | Kind::Flags(_) => false,
             _ => self.default_kind() == *kind,
         }
@@ -307,6 +313,7 @@ fn parse_kind(attributes: &HashMap<String, String>, inner_type: Option<&str>, ow
     Some(match value.as_str() {
         "bool" => no_args(Kind::Bool),
         "string" => no_args(Kind::String),
+        "password" => no_args(Kind::Password),
         "integer" => no_args(Kind::Integer),
         "unsigned" => no_args(Kind::Unsigned),
         "float" => no_args(Kind::Float),
@@ -326,7 +333,7 @@ fn parse_kind(attributes: &HashMap<String, String>, inner_type: Option<&str>, ow
         "enum" => Kind::Enum(type_argument("enum")),
         "flags" => Kind::Flags(type_argument("flags")),
         other => panic!(
-            "Unknown type '{}' for {}. Available types are: bool, string, integer, unsigned, float, char, color, key, size, point, rect, rating(n), enum and flags.",
+            "Unknown type '{}' for {}. Available types are: bool, string, password, integer, unsigned, float, char, color, key, size, point, rect, rating(n), enum and flags.",
             other, owner
         ),
     })
@@ -558,6 +565,7 @@ fn kind_expr(p: &Property) -> String {
     match &p.kind {
         Kind::Bool => "propertygrid::PropertyKind::Bool".to_string(),
         Kind::String => "propertygrid::PropertyKind::String".to_string(),
+        Kind::Password => "propertygrid::PropertyKind::Password".to_string(),
         Kind::Char => "propertygrid::PropertyKind::Char".to_string(),
         Kind::Color => "propertygrid::PropertyKind::Color".to_string(),
         Kind::Key => "propertygrid::PropertyKind::Key".to_string(),
@@ -582,7 +590,7 @@ fn get_expr(p: &Property) -> String {
     let method = p.kind.builder_method();
     if p.optional {
         let value = match &p.kind {
-            Kind::String => format!("{source}.as_deref()"),
+            Kind::String | Kind::Password => format!("{source}.as_deref()"),
             Kind::Enum(_) => format!("{source}.map(|v| propertygrid::PropertyEnum::to_index(&v))"),
             Kind::Flags(_) => format!("{source}.map(|v| propertygrid::PropertyFlags::to_u64(&v))"),
             Kind::Rating(_) => format!("{source}.map(|v| ::core::convert::TryFrom::try_from(v).unwrap_or(u8::MAX))"),
@@ -591,7 +599,7 @@ fn get_expr(p: &Property) -> String {
         format!("builder.optional_{method}({value})")
     } else {
         let value = match &p.kind {
-            Kind::String => format!("::core::convert::AsRef::<str>::as_ref(&{source})"),
+            Kind::String | Kind::Password => format!("::core::convert::AsRef::<str>::as_ref(&{source})"),
             Kind::Enum(_) => format!("propertygrid::PropertyEnum::to_index(&{source})"),
             Kind::Flags(_) => format!("propertygrid::PropertyFlags::to_u64(&{source})"),
             Kind::Rating(_) => format!("::core::convert::TryFrom::try_from({source}).unwrap_or(u8::MAX)"),
@@ -631,8 +639,8 @@ fn set_arm(p: &Property) -> String {
         }
         (None, Source::Field(field)) => {
             let store = match (&p.kind, p.optional) {
-                (Kind::String, false) => format!("{{ self.{field}.clear(); self.{field}.push_str(v); Ok(()) }}"),
-                (Kind::String, true) => format!(
+                (kind, false) if kind.is_text() => format!("{{ self.{field}.clear(); self.{field}.push_str(v); Ok(()) }}"),
+                (kind, true) if kind.is_text() => format!(
                     "{{ match &mut self.{field} {{ Some(s) => {{ s.clear(); s.push_str(v); }} None => self.{field} = Some(String::from(v)), }} Ok(()) }}"
                 ),
                 (_, false) => format!("{{ self.{field} = {convert}; Ok(()) }}"),
