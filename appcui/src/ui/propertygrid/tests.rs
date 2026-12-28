@@ -1,6 +1,7 @@
 #[allow(unused_imports)]
 use crate::prelude::*;
 
+use super::editors::{ColorEditor, EditorContext, PropertyEditor};
 use super::{Arena, PropertyDescriptor, PropertyFlags, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, StoredValue, ValueRef};
 use super::Flags as GridFlags;
 
@@ -2673,4 +2674,35 @@ fn check_disabled_grid() {
         Screen.Assert(0x37E8F29E0773A345)
     ";
     App::new().size(Size::new(50, 8)).debug_script(script).window(DisabledWindow::new).run().unwrap();
+}
+
+static RGB_COLOR: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "G", "Color", PropertyKind::Color, false);
+
+fn panel_row(surface: &Surface, y: i32, width: i32) -> String {
+    (0..width).map(|x| surface.char(x, y).map(|c| c.code).unwrap_or('?')).collect()
+}
+
+#[test]
+fn check_color_editor_paints_rgb_page() {
+    if !cfg!(feature = "TRUE_COLORS") {
+        return;
+    }
+    let mut arena = Arena::default();
+    let mut ctx = EditorContext {
+        prop: &RGB_COLOR,
+        size: Size::new(25, 1),
+        value: StoredValue::Color(Color::from_rgb(10, 200, 30)),
+        panel: Some(Rect::with_size(0, 0, 27, 7)),
+    };
+    let mut editor = ColorEditor::default();
+    editor.set_panel(Some(Size::new(27, 7)));
+    editor.init(&mut ctx, &mut arena);
+    let mut surface = Surface::new(27, 7);
+    editor.paint_panel(&mut surface, &Theme::new(Themes::Default), &ctx, &arena);
+    let rows: Vec<String> = (0..5).map(|y| panel_row(&surface, y, 25)).collect();
+    assert!(rows[0].starts_with(" R ") && rows[0].ends_with(" 0A "), "{}", rows[0]);
+    assert!(rows[1].starts_with(" G ") && rows[1].ends_with(" C8 "), "{}", rows[1]);
+    assert!(rows[2].starts_with(" B ") && rows[2].ends_with(" 1E "), "{}", rows[2]);
+    assert!(rows[3].contains("#0AC81E"), "{}", rows[3]);
+    assert!(rows[4].contains("PAL|RGB"), "{}", rows[4]);
 }
