@@ -487,8 +487,11 @@ impl super::PropertyFlags for DerivedStyle {
     fn to_u64(&self) -> u64 {
         self.0 as u64
     }
-    fn from_u64(value: u64) -> Self {
-        DerivedStyle((value & 7) as u8)
+    fn from_u64(value: u64) -> Option<Self> {
+        if value & 1 != 0 && value & 2 != 0 {
+            return None;
+        }
+        Some(DerivedStyle((value & 7) as u8))
     }
 }
 
@@ -714,6 +717,8 @@ fn check_derive_properties_set_errors() {
     assert_eq!(object.offset, -2);
     assert_eq!(derived_set(&mut object, Derived::WIDTH, StoredValue::Unsigned(70000)), Err(String::from("Width: value out of range")));
     assert_eq!(derived_set(&mut object, Derived::BORDER, StoredValue::Enum(9)), Err(String::from("Border: invalid value")));
+    assert_eq!(derived_set(&mut object, Derived::STYLE, StoredValue::Flags(3)), Err(String::from("Style: invalid combination")));
+    assert_eq!(object.style, DerivedStyle(1));
     assert_eq!(derived_set(&mut object, Derived::SCALE, StoredValue::Float(-1.0)), Err(String::from("Scale must be greater than 0")));
     assert_eq!(object.scale, 1.5);
     assert_eq!(derived_set(&mut object, Derived::FRAMES, StoredValue::Bool(true)), Err(String::from("Frames: unexpected value")));

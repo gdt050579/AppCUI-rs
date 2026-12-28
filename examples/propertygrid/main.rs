@@ -28,8 +28,11 @@ impl PropertyFlags for TextStyle {
         self.0
     }
 
-    fn from_u64(value: u64) -> Self {
-        TextStyle(value & 0b111)
+    fn from_u64(value: u64) -> Option<Self> {
+        if value > 0b111 {
+            return None;
+        }
+        Some(TextStyle(value))
     }
 }
 

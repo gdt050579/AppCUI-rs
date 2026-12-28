@@ -53,7 +53,7 @@ pub trait PropertyEnum: Copy {
 pub trait PropertyFlags: Copy {
     const NAMES: &'static [&'static str];
     fn to_u64(&self) -> u64;
-    fn from_u64(value: u64) -> Self;
+    fn from_u64(value: u64) -> Option<Self>;
 }
 
 pub trait PropertySetResult {

@@ -609,7 +609,7 @@ fn convert_expr(p: &Property) -> String {
         }
         Kind::Float => "v as _".to_string(),
         Kind::Enum(_) => format!("propertygrid::PropertyEnum::from_index(v).ok_or_else(|| String::from(\"{name}: invalid value\"))?"),
-        Kind::Flags(_) => "propertygrid::PropertyFlags::from_u64(v)".to_string(),
+        Kind::Flags(_) => format!("propertygrid::PropertyFlags::from_u64(v).ok_or_else(|| String::from(\"{name}: invalid combination\"))?"),
         _ => "v".to_string(),
     }
 }
