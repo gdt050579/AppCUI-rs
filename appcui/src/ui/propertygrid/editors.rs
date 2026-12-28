@@ -121,7 +121,7 @@ impl Editor {
             PropertyKind::Key => Some(Editor::Key(KeyEditor::default())),
             PropertyKind::Rating(_) => Some(Editor::Rating(RatingEditor::default())),
             PropertyKind::Rectangle => Some(Editor::Rectangle(RectangleEditor::default())),
-            PropertyKind::String | PropertyKind::Integer(_) | PropertyKind::Unsigned(_) | PropertyKind::Float(_) | PropertyKind::Size | PropertyKind::Point => Some(Editor::Text(TextEditor::default())),
+            PropertyKind::String | PropertyKind::Integer { .. } | PropertyKind::Unsigned { .. } | PropertyKind::Float { .. } | PropertyKind::Size | PropertyKind::Point => Some(Editor::Text(TextEditor::default())),
         }
     }
 

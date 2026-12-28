@@ -43,12 +43,39 @@ pub enum ValueRef<'a> {
 }
 
 impl StoredValue {
+    pub(super) fn check_range(&self, kind: PropertyKind, name: &str) -> Result<(), String> {
+        match (self, kind) {
+            (StoredValue::Integer(v), PropertyKind::Integer { min, max, .. }) => Self::range_result(*v < min || *v > max, name, min, max, i64::MIN, i64::MAX),
+            (StoredValue::Unsigned(v), PropertyKind::Unsigned { min, max, .. }) => Self::range_result(*v < min || *v > max, name, min, max, u64::MIN, u64::MAX),
+            (StoredValue::Float(v), PropertyKind::Float { min, max, .. }) => {
+                if v.is_nan() {
+                    return Err(format!("{} must be a number", name));
+                }
+                Self::range_result(*v < min || *v > max, name, min, max, f64::NEG_INFINITY, f64::INFINITY)
+            }
+            _ => Ok(()),
+        }
+    }
+
+    fn range_result<T: PartialEq + std::fmt::Display>(outside: bool, name: &str, min: T, max: T, lowest: T, highest: T) -> Result<(), String> {
+        if !outside {
+            return Ok(());
+        }
+        if max == highest {
+            Err(format!("{} must be at least {}", name, min))
+        } else if min == lowest {
+            Err(format!("{} must be at most {}", name, max))
+        } else {
+            Err(format!("{} must be between {} and {}", name, min, max))
+        }
+    }
+
     pub(super) fn default_for(kind: PropertyKind, arena: &mut Arena) -> Self {
         match kind {
             PropertyKind::Bool => StoredValue::Bool(false),
-            PropertyKind::Integer(_) => StoredValue::Integer(0),
-            PropertyKind::Unsigned(_) => StoredValue::Unsigned(0),
-            PropertyKind::Float(_) => StoredValue::Float(0.0),
+            PropertyKind::Integer { min, max, .. } => StoredValue::Integer(0.clamp(min, max.max(min))),
+            PropertyKind::Unsigned { min, max, .. } => StoredValue::Unsigned(0.clamp(min, max.max(min))),
+            PropertyKind::Float { min, max, .. } => StoredValue::Float(if min > 0.0 { min } else if max < 0.0 { max } else { 0.0 }),
             PropertyKind::String => StoredValue::String(arena.alloc()),
             PropertyKind::Char => StoredValue::Char(' '),
             PropertyKind::Color => StoredValue::Color(Color::Black),
@@ -66,9 +93,9 @@ impl StoredValue {
         matches!(
             (self, kind),
             (StoredValue::Bool(_), PropertyKind::Bool)
-                | (StoredValue::Integer(_), PropertyKind::Integer(_))
-                | (StoredValue::Unsigned(_), PropertyKind::Unsigned(_))
-                | (StoredValue::Float(_), PropertyKind::Float(_))
+                | (StoredValue::Integer(_), PropertyKind::Integer { .. })
+                | (StoredValue::Unsigned(_), PropertyKind::Unsigned { .. })
+                | (StoredValue::Float(_), PropertyKind::Float { .. })
                 | (StoredValue::String(_), PropertyKind::String)
                 | (StoredValue::Char(_), PropertyKind::Char)
                 | (StoredValue::Color(_), PropertyKind::Color)
@@ -247,7 +274,7 @@ impl StoredValue {
 
     fn number_format(kind: PropertyKind) -> FormatNumber {
         match kind {
-            PropertyKind::Integer(format) | PropertyKind::Unsigned(format) | PropertyKind::Float(format) => format,
+            PropertyKind::Integer { format, .. } | PropertyKind::Unsigned { format, .. } | PropertyKind::Float { format, .. } => format,
             _ => FormatNumber::new(10),
         }
     }

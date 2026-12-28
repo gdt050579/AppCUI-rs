@@ -17,12 +17,12 @@ impl PropertyId {
     }
 }
 
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[derive(Copy, Clone, PartialEq, Debug)]
 pub enum PropertyKind {
     Bool,
-    Integer(FormatNumber),
-    Unsigned(FormatNumber),
-    Float(FormatNumber),
+    Integer { format: FormatNumber, min: i64, max: i64 },
+    Unsigned { format: FormatNumber, min: u64, max: u64 },
+    Float { format: FormatNumber, min: f64, max: f64 },
     String,
     Char,
     Color,

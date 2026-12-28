@@ -80,6 +80,7 @@ impl PropertyEditor for TextEditor {
 
     fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
         let value = ctx.value.parse(self.edit.text())?;
+        value.check_range(ctx.prop.kind, ctx.prop.name.as_str())?;
         self.release_text(ctx, arena);
         ctx.value = value;
         Ok(())

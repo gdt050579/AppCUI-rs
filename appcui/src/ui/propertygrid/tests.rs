@@ -180,8 +180,8 @@ fn check_parse_dispatch_errors() {
     assert!(StoredValue::Char(' ').parse("ab").is_err());
 }
 
-static PLAIN: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "G", "Plain", PropertyKind::Integer(FormatNumber::new(10)), false);
-static OPTIONAL: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(1), "G", "Optional", PropertyKind::Integer(FormatNumber::new(10)), false).optional();
+static PLAIN: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "G", "Plain", PropertyKind::Integer { format: FormatNumber::new(10), min: i64::MIN, max: i64::MAX }, false);
+static OPTIONAL: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(1), "G", "Optional", PropertyKind::Integer { format: FormatNumber::new(10), min: i64::MIN, max: i64::MAX }, false).optional();
 
 fn built(descriptor: &'static PropertyDescriptor, f: impl FnOnce(PropertyValueBuilder<'_>) -> PropertyValue<'_>) -> StoredValue {
     let mut arena = Arena::default();
@@ -289,7 +289,7 @@ struct MacroObject {
 
 static MACRO_DESCRIPTORS: [PropertyDescriptor; 3] = [
     PropertyDescriptor::new(PropertyId::new(0), "General", "Name", PropertyKind::String, false),
-    PropertyDescriptor::new(PropertyId::new(1), "General", "Count", PropertyKind::Unsigned(FormatNumber::new(10)), false),
+    PropertyDescriptor::new(PropertyId::new(1), "General", "Count", PropertyKind::Unsigned { format: FormatNumber::new(10), min: 0, max: u64::MAX }, false),
     PropertyDescriptor::new(PropertyId::new(2), "Look", "Visible", PropertyKind::Bool, false),
 ];
 
@@ -411,4 +411,70 @@ fn check_derive_property_enum_in_descriptor() {
     let mut text = String::new();
     StoredValue::Enum(1).format(D.kind, &arena, &mut text);
     assert_eq!(text, "Single line");
+}
+
+#[test]
+fn check_range_full_range_accepts_everything() {
+    let format = FormatNumber::new(10);
+    assert!(StoredValue::Integer(i64::MIN).check_range(PropertyKind::Integer { format, min: i64::MIN, max: i64::MAX }, "X").is_ok());
+    assert!(StoredValue::Integer(i64::MAX).check_range(PropertyKind::Integer { format, min: i64::MIN, max: i64::MAX }, "X").is_ok());
+    assert!(StoredValue::Unsigned(u64::MAX).check_range(PropertyKind::Unsigned { format, min: 0, max: u64::MAX }, "X").is_ok());
+    assert!(StoredValue::Float(f64::INFINITY).check_range(PropertyKind::Float { format, min: f64::NEG_INFINITY, max: f64::INFINITY }, "X").is_ok());
+    assert!(StoredValue::Float(-1e300).check_range(PropertyKind::Float { format, min: f64::NEG_INFINITY, max: f64::INFINITY }, "X").is_ok());
+}
+
+#[test]
+fn check_range_limits() {
+    let format = FormatNumber::new(10);
+    let frames = PropertyKind::Unsigned { format, min: 1, max: 100 };
+    assert!(StoredValue::Unsigned(1).check_range(frames, "Frames").is_ok());
+    assert!(StoredValue::Unsigned(100).check_range(frames, "Frames").is_ok());
+    assert_eq!(StoredValue::Unsigned(0).check_range(frames, "Frames"), Err(String::from("Frames must be between 1 and 100")));
+    assert_eq!(StoredValue::Unsigned(101).check_range(frames, "Frames"), Err(String::from("Frames must be between 1 and 100")));
+    let delta = PropertyKind::Integer { format, min: -10, max: 10 };
+    assert!(StoredValue::Integer(-10).check_range(delta, "Delta").is_ok());
+    assert_eq!(StoredValue::Integer(-11).check_range(delta, "Delta"), Err(String::from("Delta must be between -10 and 10")));
+    let scale = PropertyKind::Float { format, min: 0.5, max: 2.0 };
+    assert!(StoredValue::Float(0.5).check_range(scale, "Scale").is_ok());
+    assert_eq!(StoredValue::Float(2.5).check_range(scale, "Scale"), Err(String::from("Scale must be between 0.5 and 2")));
+}
+
+#[test]
+fn check_range_one_sided_messages() {
+    let format = FormatNumber::new(10);
+    assert_eq!(
+        StoredValue::Unsigned(0).check_range(PropertyKind::Unsigned { format, min: 1, max: u64::MAX }, "Count"),
+        Err(String::from("Count must be at least 1"))
+    );
+    assert_eq!(
+        StoredValue::Integer(200).check_range(PropertyKind::Integer { format, min: i64::MIN, max: 100 }, "Offset"),
+        Err(String::from("Offset must be at most 100"))
+    );
+    assert_eq!(
+        StoredValue::Float(-1.0).check_range(PropertyKind::Float { format, min: 0.0, max: f64::INFINITY }, "Size"),
+        Err(String::from("Size must be at least 0"))
+    );
+}
+
+#[test]
+fn check_range_rejects_nan() {
+    let format = FormatNumber::new(10);
+    assert_eq!(StoredValue::Float(f64::NAN).check_range(PropertyKind::Float { format, min: f64::NEG_INFINITY, max: f64::INFINITY }, "Scale"), Err(String::from("Scale must be a number")));
+}
+
+#[test]
+fn check_range_ignores_other_kinds() {
+    assert!(StoredValue::Bool(true).check_range(PropertyKind::Bool, "B").is_ok());
+}
+
+#[test]
+fn check_default_value_is_inside_range() {
+    let format = FormatNumber::new(10);
+    let mut arena = Arena::default();
+    assert_eq!(StoredValue::default_for(PropertyKind::Unsigned { format, min: 5, max: 10 }, &mut arena), StoredValue::Unsigned(5));
+    assert_eq!(StoredValue::default_for(PropertyKind::Integer { format, min: -10, max: -3 }, &mut arena), StoredValue::Integer(-3));
+    assert_eq!(StoredValue::default_for(PropertyKind::Integer { format, min: -3, max: 3 }, &mut arena), StoredValue::Integer(0));
+    assert_eq!(StoredValue::default_for(PropertyKind::Float { format, min: 1.5, max: 4.0 }, &mut arena), StoredValue::Float(1.5));
+    assert_eq!(StoredValue::default_for(PropertyKind::Float { format, min: -4.0, max: -1.5 }, &mut arena), StoredValue::Float(-1.5));
+    assert_eq!(StoredValue::default_for(PropertyKind::Unsigned { format, min: 0, max: u64::MAX }, &mut arena), StoredValue::Unsigned(0));
 }
