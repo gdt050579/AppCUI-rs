@@ -3,9 +3,9 @@ use super::Flags;
 use super::undo::{LastAction, UndoEntry, UndoOp, MAX_UNDO_DEPTH};
 use crate::prelude::*;
 use crate::ui::common::{ControlEvent, ControlEventData};
-use crate::ui::textfield::selection::Selection;
+use crate::ui::components::TextFieldSelection;
 use crate::ui::textfield::events::{EventData, TextFieldEventsType};
-use crate::ui::textfield::CharClass;
+use crate::ui::components::CharClass;
 
 
 struct Cursor {
@@ -40,7 +40,7 @@ pub struct RichTextField {
     text_cache: String,
     parser: Option<fn(&mut AttributeText, &Theme)>,
     cursor: Cursor,
-    selection: Selection,
+    selection: TextFieldSelection,
     drag_started: bool,
     flags: Flags,
     undo_stack: Vec<UndoEntry>,
@@ -71,7 +71,7 @@ impl RichTextField {
             text_cache: String::new(),
             parser,
             cursor: Cursor { pos: 0, start: 0, end: 0 },
-            selection: Selection::NONE,
+            selection: TextFieldSelection::NONE,
             drag_started: false,
             flags,
             undo_stack: Vec::new(),
@@ -110,7 +110,7 @@ impl RichTextField {
         self.chars.clear();
         self.chars
             .extend(text.chars().filter(|c| !is_variation_selector(*c)).map(default_character));
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.cursor = Cursor { pos: 0, start: 0, end: 0 };
         self.move_cursor_to(self.chars.len(), false, true);
         self.sync_after_mutation();
@@ -187,7 +187,7 @@ impl RichTextField {
         if select {
             self.selection.update(current_pos, self.cursor.pos);
         } else {
-            self.selection = Selection::NONE;
+            self.selection = TextFieldSelection::NONE;
         }
     }
 
@@ -294,7 +294,7 @@ impl RichTextField {
                         cursor_before: self.cursor.pos,
                         cursor_after: self.cursor.pos + count,
                         selection_before: self.selection,
-                        selection_after: Selection::NONE,
+                        selection_after: TextFieldSelection::NONE,
                     };
                     self.push_undo(entry);
                     self.last_action = LastAction::Other;
@@ -356,13 +356,13 @@ impl RichTextField {
             cursor_before: self.cursor.pos,
             cursor_after: self.selection.start + new_chars.len(),
             selection_before: self.selection,
-            selection_after: Selection::NONE,
+            selection_after: TextFieldSelection::NONE,
         };
         self.push_undo(entry);
         self.last_action = LastAction::Other;
         let start = self.selection.start;
         self.chars.splice(self.selection.start..self.selection.end, new_chars);
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.cursor.pos = start;
         let count = new_str.chars().count() as i32;
         self.move_cursor_with(count, true);
@@ -373,7 +373,7 @@ impl RichTextField {
     }
 
     fn select_all(&mut self) {
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.selection.update(0, self.chars.len());
         self.move_cursor_to(self.chars.len(), true, false);
     }
@@ -391,13 +391,13 @@ impl RichTextField {
             cursor_before: self.cursor.pos,
             cursor_after: self.selection.start,
             selection_before: self.selection,
-            selection_after: Selection::NONE,
+            selection_after: TextFieldSelection::NONE,
         };
         self.push_undo(entry);
         self.last_action = LastAction::Other;
         let new_pos = self.selection.start;
         self.chars.drain(self.selection.start..self.selection.end);
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.move_cursor_to(new_pos, false, true);
         self.sync_after_mutation();
         true
@@ -420,7 +420,7 @@ impl RichTextField {
                 cursor_before: self.cursor.pos,
                 cursor_after: self.cursor.pos,
                 selection_before: self.selection,
-                selection_after: Selection::NONE,
+                selection_after: TextFieldSelection::NONE,
             };
             self.push_undo(entry);
             self.last_action = LastAction::Delete;
@@ -449,7 +449,7 @@ impl RichTextField {
                 cursor_before: self.cursor.pos,
                 cursor_after: self.cursor.pos - 1,
                 selection_before: self.selection,
-                selection_after: Selection::NONE,
+                selection_after: TextFieldSelection::NONE,
             };
             self.push_undo(entry);
             self.last_action = LastAction::Delete;
@@ -478,7 +478,7 @@ impl RichTextField {
                 if let UndoOp::Insert { chars: inserted, .. } = &mut last.op {
                     inserted.push(default_character(character));
                     last.cursor_after = self.cursor.pos + 1;
-                    last.selection_after = Selection::NONE;
+                    last.selection_after = TextFieldSelection::NONE;
                 }
             }
         } else {
@@ -490,7 +490,7 @@ impl RichTextField {
                 cursor_before: self.cursor.pos,
                 cursor_after: self.cursor.pos + 1,
                 selection_before: self.selection,
-                selection_after: Selection::NONE,
+                selection_after: TextFieldSelection::NONE,
             };
             self.push_undo(entry);
         }
@@ -517,7 +517,7 @@ impl RichTextField {
         while end < self.chars.len() && CharClass::from(self.chars[end].code) == CharClass::Word {
             end += 1;
         }
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.move_cursor_to(start, false, true);
         self.move_cursor_to(end, true, true);
     }
@@ -575,7 +575,7 @@ impl RichTextField {
         }
     }
 
-    fn restore_state(&mut self, cursor_pos: usize, selection: Selection) {
+    fn restore_state(&mut self, cursor_pos: usize, selection: TextFieldSelection) {
         self.cursor.pos = cursor_pos.min(self.chars.len());
         self.selection = selection;
         self.update_scroll_view(true);

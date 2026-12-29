@@ -2,7 +2,7 @@ use common::{ControlEvent, ControlEventData};
 use pathfinder::events::EventData;
 use std::path::PathBuf;
 
-use crate::prelude::textfield::selection::Selection;
+use super::TextFieldSelection;
 use crate::prelude::*;
 use crate::utils::glyphs::GlyphParser;
 use std::marker::PhantomData;
@@ -104,7 +104,7 @@ where
     width: u32,
     input_path: String,
     backup_path: String,
-    selection: Selection,
+    selection: TextFieldSelection,
     drag_started: bool,
     out_of_focus_surface: Surface,
 
@@ -158,7 +158,7 @@ where
             cursor: 0,
             start: 0,
             end: 0,
-            selection: Selection::NONE,
+            selection: TextFieldSelection::NONE,
             drag_started: false,
             out_of_focus_surface: Surface::new(1, 1),
             is_readonly: readonly,
@@ -250,7 +250,7 @@ where
         if select {
             self.selection.update(current_pos, self.cursor);
         } else {
-            self.selection = Selection::NONE;
+            self.selection = TextFieldSelection::NONE;
         }
     }
 
@@ -262,7 +262,7 @@ where
         if !self.selection.is_empty() {
             let new_pos = self.selection.start;
             self.input_path.replace_range(self.selection.start..self.selection.end, "");
-            self.selection = Selection::NONE;
+            self.selection = TextFieldSelection::NONE;
             self.move_cursor_to(new_pos, false, true);
         }
     }
@@ -607,7 +607,7 @@ where
     }
 
     fn select_all(&mut self) {
-        self.selection = Selection::NONE;
+        self.selection = TextFieldSelection::NONE;
         self.move_cursor_to(0, false, true);
         self.move_cursor_to(self.input_path.len(), true, true);
     }

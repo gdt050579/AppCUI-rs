@@ -36,6 +36,7 @@ use crate::ui::{
     vstackedbarchart::events::GenericVStackedBarChartEvents,
     hstackedbarchart::events::GenericHStackedBarChartEvents,
     hslider, hslider::events::GenericHSliderEvents, pathfinder, treeview, markdown_composer::events::MarkdownComposerEvents,
+    propertygrid, propertygrid::events::PropertyGridEvents,
 };
 
 #[derive(Copy, Clone)]
@@ -84,6 +85,7 @@ pub(crate) enum ControlEventData {
     HeatMap(heatmap::events::EventData),
     VStackedBarChart(vstackedbarchart::events::EventData),
     HStackedBarChart(hstackedbarchart::events::EventData),
+    PropertyGrid(propertygrid::events::EventData),
 }
 
 pub(crate) struct ControlEvent {
@@ -300,6 +302,25 @@ impl ControlEvent {
                 }
                 hstackedbarchart::events::EventType::CellSelected { stack_index, cell_index } => {
                     GenericHStackedBarChartEvents::on_cell_selected(receiver, self.emitter.cast(), data.type_id, stack_index, cell_index)
+                }
+            },
+            ControlEventData::PropertyGrid(data) => match data.event_type {
+                propertygrid::events::PropertyGridEventTypes::PropertyChanged(id) => {
+                    PropertyGridEvents::on_property_changed(receiver, self.emitter.cast(), id)
+                }
+                propertygrid::events::PropertyGridEventTypes::PropertySelected(id) => {
+                    PropertyGridEvents::on_property_selected(receiver, self.emitter.cast(), id)
+                }
+                propertygrid::events::PropertyGridEventTypes::ObjectChanged => {
+                    PropertyGridEvents::on_object_changed(receiver, self.emitter.cast())
+                }
+                propertygrid::events::PropertyGridEventTypes::PropertyError(id) => {
+                    let h: Handle<propertygrid::PropertyGrid> = self.emitter.cast();
+                    if let Some(grid) = RuntimeManager::get().get_control(h) {
+                        PropertyGridEvents::on_property_update_error(receiver, self.emitter.cast(), id, grid.error())
+                    } else {
+                        EventProcessStatus::Ignored
+                    }
                 }
             },
         }

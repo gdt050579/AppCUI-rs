@@ -29,7 +29,7 @@ use std::ops::{Add, Div, DivAssign, Mul, Rem, Sub};
 ///
 /// const PRICE: FormatNumber = FormatNumber::new(10).group(3, b',').decimals(2).prefix("$");
 /// ```
-#[derive(Copy, Clone    )]
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub struct FormatNumber {
     base: u8, // 2, 8, 10, 16
     group_size: u8,
@@ -257,71 +257,101 @@ impl FormatNumber {
         buffer[pos..offset].copy_from_slice(value.as_bytes());
         Some(pos)
     }
-    fn write_integer_number<T: FormatableInteger>(&self, mut value: T, offset: usize, buffer: &mut [u8]) -> Option<usize> {
-        if (offset > buffer.len()) || (offset == 0) {
+    fn write_digits(&self, digits: &[u8], offset: usize, buffer: &mut [u8]) -> Option<usize> {
+        if offset > buffer.len() {
             return None;
         }
-        let mut pos = offset - 1;
-        let mut digits = 0u8;
-
-        let base: T = T::from(self.base);
-        loop {
-            let v = T::digit(value, base);
-            value /= base;
-            if v < 10 {
-                buffer[pos] = v + 48u8;
-            } else {
-                buffer[pos] = v + 55u8;
-            }
-            digits += 1;
-            if value == 0.into() {
-                break;
-            }
-            if pos == 0 {
-                return None;
-            }
-            pos -= 1;
-            if self.group_size > 0 && digits.is_multiple_of(self.group_size) {
-                buffer[pos] = self.separator_char;
-                if pos == 0 {
-                    return None;
-                }
-                pos -= 1;
-            }
-        }
-        if digits < self.representation_digits {
-            if pos == 0 {
-                return None;
-            }
-            pos -= 1;
-            if self.group_size > 0 && digits.is_multiple_of(self.group_size) {
-                buffer[pos] = self.separator_char;
-                if pos == 0 {
-                    return None;
-                }
-                pos -= 1;
-            }
-            loop {
-                buffer[pos] = b'0';
-                digits += 1;
-                if digits == self.representation_digits {
-                    break;
-                }
-                if pos == 0 {
-                    return None;
-                }
-                pos -= 1;
-
-                if self.group_size > 0 && digits.is_multiple_of(self.group_size) {
+        let mut pos = offset;
+        let mut count = 0u32;
+        let mut in_group = 0u8;
+        for &digit in digits.iter().rev() {
+            if self.group_size > 0 {
+                if in_group == self.group_size {
+                    pos = pos.checked_sub(1)?;
                     buffer[pos] = self.separator_char;
-                    if pos == 0 {
-                        return None;
-                    }
-                    pos -= 1;
+                    in_group = 0;
                 }
+                in_group += 1;
             }
+            pos = pos.checked_sub(1)?;
+            buffer[pos] = digit;
+            count += 1;
+        }
+        self.write_padding(count, in_group, pos, buffer)
+    }
+    fn write_padding(&self, mut count: u32, mut in_group: u8, offset: usize, buffer: &mut [u8]) -> Option<usize> {
+        let mut pos = offset;
+        while count < self.representation_digits as u32 {
+            if self.group_size > 0 {
+                if in_group == self.group_size {
+                    pos = pos.checked_sub(1)?;
+                    buffer[pos] = self.separator_char;
+                    in_group = 0;
+                }
+                in_group += 1;
+            }
+            pos = pos.checked_sub(1)?;
+            buffer[pos] = b'0';
+            count += 1;
         }
         Some(pos)
+    }
+    fn write_u64(&self, value: u64, offset: usize, buffer: &mut [u8]) -> Option<usize> {
+        if offset > buffer.len() {
+            return None;
+        }
+        let (shift, mask) = match self.base {
+            16 => (4, 15),
+            8 => (3, 7),
+            2 => (1, 1),
+            _ => (0, 0),
+        };
+        let mut pos = offset;
+        let mut count = 0u32;
+        let mut in_group = 0u8;
+        let mut value = value;
+        loop {
+            let digit = if shift == 0 {
+                let digit = (value % 10) as u8;
+                value /= 10;
+                digit
+            } else {
+                let digit = (value & mask) as u8;
+                value >>= shift;
+                digit
+            };
+            if self.group_size > 0 {
+                if in_group == self.group_size {
+                    pos = pos.checked_sub(1)?;
+                    buffer[pos] = self.separator_char;
+                    in_group = 0;
+                }
+                in_group += 1;
+            }
+            pos = pos.checked_sub(1)?;
+            buffer[pos] = if digit < 10 { digit + b'0' } else { digit + 55 };
+            count += 1;
+            if value == 0 {
+                break;
+            }
+        }
+        self.write_padding(count, in_group, pos, buffer)
+    }
+    fn write_integer_number(&self, value: u128, offset: usize, buffer: &mut [u8]) -> Option<usize> {
+        if value <= u64::MAX as u128 {
+            return self.write_u64(value as u64, offset, buffer);
+        }
+        let mut digits = [0u8; 128];
+        let mut pos = digits.len();
+        let base = self.base as u128;
+        let mut value = value;
+        while value > 0 {
+            let digit = (value % base) as u8;
+            value /= base;
+            pos -= 1;
+            digits[pos] = if digit < 10 { digit + b'0' } else { digit + 55 };
+        }
+        self.write_digits(&digits[pos..], offset, buffer)
     }
     fn write_fill_char(&self, offset: usize, buffer: &mut [u8]) -> Option<usize> {
         if offset >= buffer.len() {
@@ -384,31 +414,105 @@ impl FormatNumber {
         Some(pos)
     }
 
+    fn write_float_decimals(&self, digits: &[u8], offset: usize, buffer: &mut [u8]) -> Option<usize> {
+        if offset > buffer.len() {
+            return None;
+        }
+        let count = self.number_of_decimals as usize;
+        if count == 0 {
+            return Some(offset);
+        }
+        if count + 1 > offset {
+            return None;
+        }
+        let mut pos = offset;
+        for index in (0..count).rev() {
+            pos -= 1;
+            buffer[pos] = digits.get(index).copied().unwrap_or(b'0');
+        }
+        pos -= 1;
+        buffer[pos] = b'.';
+        Some(pos)
+    }
+
+    fn write_float_fast(&self, value: f64, offset: usize, buffer: &mut [u8]) -> Option<Option<usize>> {
+        const POWERS: [u64; 9] = [1, 10, 100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000, 100_000_000];
+        let decimals = self.number_of_decimals as usize;
+        let power = POWERS[decimals];
+        let factor = power as f64;
+        let scaled = value * factor;
+        if scaled >= 1_125_899_906_842_624.0 {
+            return None;
+        }
+        let candidate = scaled.round();
+        let scaled = if candidate / factor == value {
+            candidate as u64
+        } else if scaled.fract() != 0.0 {
+            scaled as u64
+        } else {
+            return None;
+        };
+        let mut pos = offset;
+        if decimals > 0 {
+            if decimals + 1 > pos || pos > buffer.len() {
+                return Some(None);
+            }
+            let mut fraction = scaled % power;
+            for _ in 0..decimals {
+                pos -= 1;
+                buffer[pos] = (fraction % 10) as u8 + b'0';
+                fraction /= 10;
+            }
+            pos -= 1;
+            buffer[pos] = b'.';
+        }
+        let integer = scaled / power;
+        Some(if self.base == 10 {
+            self.write_u64(integer, pos, buffer)
+        } else {
+            self.write_u64(value.trunc() as u64, pos, buffer)
+        })
+    }
+
+    fn write_float_exact(&self, value: f64, offset: usize, buffer: &mut [u8]) -> Option<usize> {
+        let mut text = [0u8; 512];
+        let written = {
+            use std::io::Write;
+            let mut cursor = &mut text[..];
+            write!(cursor, "{}", value).ok()?;
+            512 - cursor.len()
+        };
+        let repr = &text[..written];
+        let (int_digits, frac_digits) = match repr.iter().position(|&b| b == b'.') {
+            Some(index) => (&repr[..index], &repr[index + 1..]),
+            None => (repr, &repr[..0]),
+        };
+        let pos = self.write_float_decimals(frac_digits, offset, buffer)?;
+        if self.base == 10 {
+            self.write_digits(int_digits, pos, buffer)
+        } else {
+            self.write_integer_number(value.trunc() as u128, pos, buffer)
+        }
+    }
+
     pub(crate) fn write_float<'a>(&self, value: f64, output_buffer: &'a mut [u8]) -> Option<&'a str> {
         let len = output_buffer.len();
         if len == 0 {
             return None;
         }
-        let negative = value.is_sign_negative();
-        let int_part = value.trunc().abs() as u64;
-        let decimans = if self.number_of_decimals == 0 {
-            0
-        } else {
-            let factor = match self.number_of_decimals {
-                1 => 10f64,
-                2 => 100f64,
-                3 => 1000f64,
-                4 => 10000f64,
-                5 => 100000f64,
-                6 => 1000000f64,
-                7 => 10000000f64,
-                _ => 100000000f64,
-            };
-            (value.fract().abs() * factor) as u64
-        };
         let pos = self.write_str(self.suffix, len, output_buffer)?;
-        let pos = self.write_decimals(decimans, pos, output_buffer)?;
-        let pos = self.write_integer_number(int_part, pos, output_buffer)?;
+        let (negative, pos) = if value.is_nan() {
+            (false, self.write_str("NaN", pos, output_buffer)?)
+        } else if value.is_infinite() {
+            (value < 0.0, self.write_str("inf", pos, output_buffer)?)
+        } else {
+            let abs = value.abs();
+            let pos = match self.write_float_fast(abs, pos, output_buffer) {
+                Some(result) => result?,
+                None => self.write_float_exact(abs, pos, output_buffer)?,
+            };
+            (value.is_sign_negative(), pos)
+        };
         let mut pos = self.write_str(self.prefix, pos, output_buffer)?;
         if negative {
             if pos == 0 {
@@ -427,9 +531,8 @@ impl FormatNumber {
             return None;
         }
         let negative = value.is_negative();
-        let value = value.abs_value();
         let pos = self.write_str(self.suffix, len, output_buffer)?;
-        let pos = self.write_integer_number(value, pos, output_buffer)?;
+        let pos = self.write_integer_number(value.magnitude(), pos, output_buffer)?;
         let mut pos = self.write_str(self.prefix, pos, output_buffer)?;
         if negative {
             if pos == 0 {
@@ -465,10 +568,9 @@ impl FormatNumber {
             (reminder * factor) / devider
         };
         let negative = value.is_negative() != devider.is_negative();
-        let value = int_part.abs_value();
         let pos = self.write_str(self.suffix, len, output_buffer)?;
         let pos = self.write_decimals(decimans, pos, output_buffer)?;
-        let pos = self.write_integer_number(value, pos, output_buffer)?;
+        let pos = self.write_integer_number(int_part.magnitude(), pos, output_buffer)?;
         let mut pos = self.write_str(self.prefix, pos, output_buffer)?;
         if negative {
             if pos == 0 {
@@ -485,9 +587,8 @@ impl FormatNumber {
 pub(crate) trait FormatableInteger:
     Copy + Add + PartialOrd + Ord + PartialEq + Eq + DivAssign + Rem + Div<Output = Self> + Mul<Output = Self> + Sub<Output = Self> + From<u8>
 {
-    fn abs_value(self) -> Self;
+    fn magnitude(self) -> u128;
     fn is_negative(self) -> bool;
-    fn digit(value: Self, divider: Self) -> u8;
     fn into_u64(self) -> u64;
 }
 
@@ -495,16 +596,12 @@ macro_rules! IMPL_FOR_UNSIGNED {
     ($t: ty) => {
         impl FormatableInteger for $t {
             #[inline(always)]
-            fn abs_value(self) -> Self {
-                self
+            fn magnitude(self) -> u128 {
+                self as u128
             }
             #[inline(always)]
             fn is_negative(self) -> bool {
                 false
-            }
-            #[inline(always)]
-            fn digit(value: Self, divider: Self) -> u8 {
-                (value % divider) as u8
             }
             #[inline(always)]
             fn into_u64(self) -> u64 {
@@ -518,28 +615,16 @@ macro_rules! IMPL_FOR_SIGNED {
     ($t: ty) => {
         impl FormatableInteger for $t {
             #[inline(always)]
-            fn abs_value(self) -> Self {
-                if self < 0 {
-                    -self
-                } else {
-                    self
-                }
+            fn magnitude(self) -> u128 {
+                self.unsigned_abs() as u128
             }
             #[inline(always)]
             fn is_negative(self) -> bool {
                 self < 0
             }
             #[inline(always)]
-            fn digit(value: Self, divider: Self) -> u8 {
-                (value % divider) as u8
-            }
-            #[inline(always)]
             fn into_u64(self) -> u64 {
-                if self < 0 {
-                    -self as u64
-                } else {
-                    self as u64
-                }
+                self.unsigned_abs() as u64
             }
         }
     };

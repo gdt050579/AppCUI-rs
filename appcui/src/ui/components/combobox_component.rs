@@ -183,12 +183,7 @@ where
         for i in 1..=self.count {
             let poz = (self.current_index + i) % self.count;
             if let Some(name) = data.name(poz) {
-                if name
-                    .chars()
-                    .next()
-                    .map(|c| c.eq_ignore_ascii_case(&to_find))
-                    .unwrap_or(false)
-                {
+                if name.chars().next().map(|c| c.eq_ignore_ascii_case(&to_find)).unwrap_or(false) {
                     return poz;
                 }
             }
@@ -589,10 +584,8 @@ where
                             self.update_current_index(self.current_index - 1);
                         }
                     }
-                    MouseWheelDirection::Down => {
-                        if !self.update_position_from_invalid_index() {
-                            self.update_current_index(self.current_index + 1);
-                        }
+                    MouseWheelDirection::Down if !self.update_position_from_invalid_index() => {
+                        self.update_current_index(self.current_index + 1);
                     }
                     _ => {}
                 }

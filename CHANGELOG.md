@@ -5,7 +5,63 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Unreleased]
+## [0.5.18] - 2026-12-29
+
+### Added
+- **PropertyGrid** control: shows the properties of an object as name / value rows, sorted by name
+  and organized in collapsible groups, and lets the user edit them in place (#208). Supports:
+  - 16 property kinds: `Bool`, `Integer`, `Unsigned`, `Float`, `String`, `Password`, `Custom`,
+    `Char`, `Color`, `Key`, `Size`, `Point`, `Rectangle`, `Enum`, `Flags` and `Rating` (up to 10
+    stars);
+  - an editor for each kind: a text field (with a character filter) for strings, numbers, sizes and
+    points; a list for enumerations; check boxes for flags; a palette (and, with `TRUE_COLORS`, an
+    RGB page) for colors; four fields for rectangles; a 7-row text panel for custom properties; a
+    two-part character / code editor for characters; and key capture for keys. Editors that need more
+    room open a panel below the row, above it, or over it, and fall back to editing on the row;
+  - number formats per property (base, digit grouping, padding, decimals, prefix and suffix) and
+    `min` / `max` limits. Integers can be typed in decimal, `0x`, `0b` or `0o`, with `_` between
+    digits;
+  - optional properties (`None` toggle on the row, `Delete` clears the value) and read-only
+    properties;
+  - the `ScrollBars` and `SearchBar` flags (the search bar filters the properties by name);
+  - resizing the name column with the mouse or `Ctrl+Left` / `Ctrl+Right`, and double click on the
+    separator to fit the longest name;
+  - error reporting: a rejected value (out of range, or an error returned by the object) is shown in
+    the value column until the next key or mouse press;
+  - the `PropertyGridEvents` event trait: `on_property_changed`, `on_property_selected`,
+    `on_object_changed` and `on_property_update_error`;
+  - `set_object`, `refresh`, `update_property` and `apply_change`, so the object stays owned by the
+    window and the grid only reads it through the `Properties` trait.
+  Created with `PropertyGrid::new` or `propertygrid!`.
+- `Properties` trait (with `PropertyDescriptor`, `PropertyId`, `PropertyKind`, `PropertyValue`,
+  `PropertyValueBuilder` and `ValueRef`) that describes an object shown in a `PropertyGrid`, and the
+  `PropertyEnum` and `PropertyFlags` traits for enums and bit-flag types shown as lists of names.
+- `#[derive(Properties)]` proc-macro: every field with a `#[Property(...)]` attribute becomes a property.
+  The attribute accepts `name`, `group`, `type`, `readonly`, `format(...)`, `min`, `max`, `get` and
+  `set` (a setter can return `()` or `Result<(), String>`). The type is worked out from the field type
+  when possible, `Option<T>` fields are optional properties, properties computed by a method are
+  declared on the structure, and a `PropertyId` constant is added for each property.
+- `#[derive(PropertyEnum)]` proc-macro for enums with no fields, with `#[Property(name: ...)]` to rename
+  a variant.
+- `propertygrid!` proc-macro (`appcui_proc_macro` 0.3.18), together with the `PropertyGridEvents`
+  event trait wiring for windows, modal windows and the main window.
+- `Window::update_control_with(handle, &mut object, |control, object| ...)`: runs a callback over a
+  control and an object given by the caller (for example a field of the window), and returns the
+  result of the callback.
+- `Number::as_u64()` and `Number::as_i64()`: convert a number to `u64` / `i64`, or return `None` if it is
+  negative (for `as_u64`), has a fractional part, or does not fit.
+- new example: `propertygrid`, a bouncing ball whose settings (position, size, speed, colors,
+  characters, border, rating, a login and a stop switch) are edited in a property grid while it moves.
+
+### Changed
+- `EnumBitFlags` dependency bumped to 1.1 (its `property_flags = true` option implements
+  `PropertyFlags`).
+- `appcui_proc_macro` bumped to 0.3.18.
+- **FormatNumber** is faster: integers are about 2x faster with digit grouping and up to 7x faster in
+  hex, octal and binary. Floats with a fixed number of decimals are about as fast as before. This speeds up
+  every ListView, TreeView and chart column that uses a numeric, currency, size or temperature format.
+- **TextField** now uses an internal text editing component (shared with the PropertyGrid editors).
+  Its behavior is the same.
 
 ### Added
 - **DatePicker**: the mouse wheel changes the date by one day (or moves the highlighted date by one week
@@ -15,8 +71,21 @@ screenshots and the full notes.
 ### Fixed
 - **DropDownList / ComboBox**: when no item is selected yet, the first mouse wheel step now selects the first
   item, like the `Up` and `Down` keys, instead of jumping to the last one. By @JayChauhan2 in #369 (#367)
+- **FormatNumber**: floats with decimals no longer lose a digit to floating-point error. For example,
+  `0.29` with 2 decimals was shown as `0.28`, and `-20.4°C` as `-20.3°C`. Values are still truncated, not
+  rounded (`1.999` with 2 decimals is `1.99`).
+- **FormatNumber**: the smallest value of a signed type, such as `i64::MIN`, no longer panics in debug builds.
+- **FormatNumber**: `NaN` and infinite floats are shown as `NaN`, `inf` and `-inf` instead of `0` or
+  `18446744073709551615`, and floats larger than `u64::MAX` keep all their digits instead of being capped.
 
 ### Documentation
+- new PropertyGrid chapter, with a screenshot, and new Object Traits chapters for `Properties` (with
+  `#[derive(Properties)]`) and for `PropertyEnum` / `PropertyFlags`.
+- rustdoc for every public item of `ui::propertygrid`.
+- README and the stock controls list include the PropertyGrid, and the Property Grid item on the
+  roadmap is checked.
+- the gallery has a PropertyGrid animation, and its "Lists, Trees and Graphs" section is renamed to
+  "Data viewers & Management".
 - ComboBox chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @Lazorisnotgood in #371 (#366)
 - DropDownList chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it. By @JayChauhan2 in #369 (#367)
 - Selector chapter has a new "Mouse association" section that describes the mouse wheel, and new unit tests cover it when the list is closed. By @JayChauhan2 in #370 (#368)
@@ -635,6 +704,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.18]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.18
 [0.5.17]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.17
 [0.5.16]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.16
 [0.5.15]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.15

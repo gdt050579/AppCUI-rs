@@ -18,6 +18,7 @@
 //! * Markdown
 //! * Panel
 //! * ProgressBar
+//! * PropertyGrid
 //! * RadioButton
 //! * Tab
 //! * TextBox

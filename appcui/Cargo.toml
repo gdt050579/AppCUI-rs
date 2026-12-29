@@ -15,12 +15,12 @@ categories = ["gui", "command-line-interface", "command-line-utilities"]
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-EnumBitFlags = "1.0.11"
+EnumBitFlags = "1.1"
 flat_string = "1.1.0"
 tcif = { version = "0.1.0", optional = true }
 chrono = {version = "0.4.45", features = ["wasmbind"]}
-appcui_proc_macro = "0.3.17"
-# appcui_proc_macro = { path = "../appcui-proc-macro" }
+# appcui_proc_macro = "0.3.17"
+appcui_proc_macro = { path = "../appcui-proc-macro" }
 
 [lib]
 crate-type = ["cdylib", "rlib"]

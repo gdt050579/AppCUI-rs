@@ -124,6 +124,7 @@ pub fn CustomControl(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::PropertyGridEvents, TraitImplementation::DefaultNonOverwritable);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -242,6 +243,7 @@ pub fn CustomContainer(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::PropertyGridEvents, TraitImplementation::DefaultNonOverwritable);
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
 
@@ -345,6 +347,7 @@ pub fn Window(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::PropertyGridEvents, TraitImplementation::Default);
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::Default);
 
@@ -459,6 +462,7 @@ pub fn ModalWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::PropertyGridEvents, TraitImplementation::Default);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -566,6 +570,7 @@ pub fn MainWindow(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::Default);
     config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::Default);
+    config.set(AppCUITrait::PropertyGridEvents, TraitImplementation::Default);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::Default);
@@ -670,6 +675,7 @@ pub fn Desktop(args: TokenStream, input: TokenStream) -> TokenStream {
     config.set(AppCUITrait::GenericHeatMapEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericVStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
     config.set(AppCUITrait::GenericHStackedBarChartEvents, TraitImplementation::DefaultNonOverwritable);
+    config.set(AppCUITrait::PropertyGridEvents, TraitImplementation::DefaultNonOverwritable);
 
     // custom events
     config.set(AppCUITrait::CustomEvents, TraitImplementation::DefaultNonOverwritable);
@@ -771,6 +777,90 @@ pub fn Desktop(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_derive(ListItem, attributes(Column))]
 pub fn listitem_derive(input: TokenStream) -> TokenStream {
     crate::derives::listitem::derive(input)
+}
+
+/// Automatically implements the `Properties` trait for a structure, so that it can be shown and edited in a `PropertyGrid`.
+///
+/// Every field that has a `#[Property(...)]` attribute becomes a property. Fields without it are ignored.
+/// Properties that are not stored in a field (computed properties) are declared with `#[Property(...)]` attributes on the structure itself.
+///
+/// | Parameter  | Field    | Structure | Description |
+/// | ---------- | -------- | --------- | ----------- |
+/// | `name`     | optional | required  | The name shown in the grid (default: the field name, e.g. `start_key` becomes "Start key") |
+/// | `group`    | optional | optional  | The group of the property (default: "General") |
+/// | `type`     | optional | required  | One of `bool`, `string`, `password`, `custom`, `integer`, `unsigned`, `float`, `char`, `color`, `key`, `size`, `point`, `rect`, `rating(n)`, `enum` and `flags` |
+/// | `readonly` | optional | optional  | The value can not be changed from the grid |
+/// | `format`   | optional | optional  | How a number is displayed: `format(base: 16, group: 4, separator: '_', fill: 8, fill_char: '0', digits: 4, decimals: 2, prefix: "0x", suffix: " px")` |
+/// | `min`      | optional | optional  | The smallest accepted value (default: the minimum of the field type) |
+/// | `max`      | optional | optional  | The largest accepted value (default: the maximum of the field type) |
+/// | `get`      | optional | required  | A method `fn(&self) -> T` that provides the value |
+/// | `set`      | optional | optional  | A method `fn(&mut self, value: T)` that stores the value; it returns `()` or `Result<(), String>` |
+///
+/// The property type is worked out from the field type for `bool`, `String`, the integer and float types, `char`, `Color`, `Key`, `Size`, `Point` and `Rect`.
+/// An `Option<T>` field is an optional property. Other field types need a `type` parameter: `enum` for a type that implements `PropertyEnum`
+/// and `flags` for a type that implements `PropertyFlags`. On the structure, these two take the type as an argument: `type: enum(BorderType)`.
+///
+/// For every property, a constant with its `PropertyId` is added to the structure (`start_key` becomes `START_KEY`, "Area" becomes `AREA`).
+///
+/// # Example
+///
+/// ```no_compile
+/// use appcui::prelude::*;
+///
+/// #[derive(Properties)]
+/// #[Property(name: "Area", group: "Layout", type: unsigned, get: area)]
+/// struct Shape {
+///     #[Property(group: "General")]
+///     name: String,
+///     #[Property(group: "Layout", min: 1, max: 100)]
+///     width: u32,
+///     #[Property(group: "Layout", min: 1, max: 100)]
+///     height: u32,
+///     #[Property(group: "Look", type: enum)]
+///     border: BorderType,
+/// }
+///
+/// impl Shape {
+///     fn area(&self) -> u32 {
+///         self.width * self.height
+///     }
+/// }
+/// ```
+#[proc_macro_derive(Properties, attributes(Property))]
+pub fn properties_derive(input: TokenStream) -> TokenStream {
+    crate::derives::properties::derive(input)
+}
+
+/// Automatically implements the `PropertyEnum` trait for an enum, so that a field of that enum type can be shown and edited in a `PropertyGrid` as an enumeration.
+///
+/// The enum can only have variants without fields. Each variant can have an optional `#[Property(...)]` attribute:
+///
+/// | Parameter | Type   | Required | Default      | Description                                  |
+/// | --------- | ------ | -------- | ------------ | -------------------------------------------- |
+/// | `name`    | String | No       | Variant name | The name displayed in the property grid      |
+///
+/// # Generated Implementation
+///
+/// * `NAMES` constant - the display names of the variants, in declaration order
+/// * `to_index(&self) -> u32` - the position of the variant in the declaration order
+/// * `from_index(index: u32) -> Option<Self>` - the variant at that position, or `None` if the index is out of range
+///
+/// # Example
+///
+/// ```no_compile
+/// use appcui::prelude::*;
+///
+/// #[derive(PropertyEnum, Copy, Clone, PartialEq, Eq)]
+/// enum BorderType {
+///     None,
+///     #[Property(name: "Single line")]
+///     Single,
+///     Double,
+/// }
+/// ```
+#[proc_macro_derive(PropertyEnum, attributes(Property))]
+pub fn propertyenum_derive(input: TokenStream) -> TokenStream {
+    crate::derives::propertyenum::derive(input)
 }
 
 /// Automatically implements the `EnumSelector` trait for an enum, enabling it to be used with controls like Selector.
@@ -2623,6 +2713,29 @@ pub fn listview(input: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn togglebutton(input: TokenStream) -> TokenStream {
     crate::controls::togglebutton::create(input)
+}
+
+/// Creates a new property grid control. The format is `propertygrid!("attributes")` where the attributes are pairs of key-value , separated by comma, in the format `key=value` or `key:value`.
+/// The following attributes are supported:
+/// * `flags` - the flags of the property grid. The following values are supported:
+///   - **ScrollBars** - shows the scroll bars when the property grid has the focus
+///   - **SearchBar** - shows a search bar that filters the properties by name
+/// * position attributes: `x` and  `y`,
+/// * size attributes: `width` or `w` (alias), `height` or `h` (alias),
+/// * margin attributes: `left` or `l`(alias), `right` or `r`(alias), `top` or `t`(alias), `bottom` or `b`(alias)
+/// * Alignment attributes:
+///   - `align` or `a`(alias) - one of **Left**, **Right**, **Top**, **Bottom**, **Center**, **TopLeft**, **TopRight**, **BottomLeft**, **BottomRight**
+///   - `dock` or `d`(alias) - one of **Left**, **Right**, **Top**, **Bottom**, **Center**, **TopLeft**, **TopRight**, **BottomLeft**, **BottomRight**
+/// * State attributes: `enabled`, `visible`
+///
+/// The object whose properties are shown is set afterwards with `set_object`.
+///
+/// # Example
+///
+/// ```propertygrid!("d:f, flags: ScrollBars+SearchBar")```
+#[proc_macro]
+pub fn propertygrid(input: TokenStream) -> TokenStream {
+    crate::controls::propertygrid::create(input)
 }
 
 /// Creates a new pathfinder control. The format is `pathfinder!("attributes")` where the attributes are pairs of key-value , separated by comma, in the format `key=value` or `key:value`.

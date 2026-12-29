@@ -140,6 +140,7 @@ impl TimerEvents for MainWindow {}
 impl MarkdownEvents for MainWindow {}
 impl AccordionEvents for MainWindow {}
 impl TabEvents for MainWindow {}
+impl PropertyGridEvents for MainWindow {}
 
 // events routed to base window
 impl OnFocus for MainWindow {

@@ -11,6 +11,7 @@ flat_string = "1.0.0"
 chrono = "0.4.38"
 rand = "0.8.5"
 tempfile = "3.0"
+EnumBitFlags = "1.1"
 
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
@@ -524,6 +525,10 @@ path = "linechart_editor/main.rs"
 [[example]]
 name = "chartlegend"
 path = "chartlegend/main.rs"
+
+[[example]]
+name = "propertygrid"
+path = "propertygrid/main.rs"
 
 [[example]]
 name = "usagechart"

@@ -188,6 +188,7 @@ impl<T> TimerEvents for ModalWindow<T> {}
 impl<T> MarkdownEvents for ModalWindow<T> {}
 impl<T> AccordionEvents for ModalWindow<T> {}
 impl<T> TabEvents for ModalWindow<T> {}
+impl<T> PropertyGridEvents for ModalWindow<T> {}
 
 // events routed to base window
 impl<T> OnFocus for ModalWindow<T> {

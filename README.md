@@ -63,7 +63,7 @@ AppCUI-rs is a fast, cross-platform Rust library for building modern, text-based
 
 
 ## ✨ Features
-- [x] multiple out-of-the-box controls (buttons, labels, text boxes, check boxes, radio buttons, list views, tree views, buffer view, hexview, progress bar, graph view, bar charts, stacked bar charts, pie charts, line charts, sparklines, usage charts, heatmaps, combo boxes, date/time pickers, color pickers, tabs, accordions, rating, etc.).
+- [x] multiple out-of-the-box controls (buttons, labels, text boxes, check boxes, radio buttons, list views, tree views, buffer view, hexview, progress bar, graph view, bar charts, stacked bar charts, pie charts, line charts, sparklines, usage charts, heatmaps, combo boxes, date/time pickers, color pickers, tabs, accordions, rating, property grid, etc.).
 - [x] powerful layout system that allows you to position controls using absolute coordinates, relative coordinates, docking, alignment, anchors, or pivot positioning (see more [here](https://gdt050579.github.io/AppCUI-rs/chapter-3/layout.html)) 
 - [x] menus and toolbars
 - [x] multi-platform support (Windows via the console API and virtual terminal, Linux and macOS via termios, with optional ncurses and crossterm backends)
@@ -128,6 +128,7 @@ AppCUI-rs ships with a rich set of controls and widgets for building terminal us
 - **Markdown** — rendered Markdown content
 - **GraphView** — nodes-and-edges graph rendering
 - **ImageViewer** — display images
+- **PropertyGrid** — edit properties of an object
 
 ### Charts - Plot numeric series.
 - **VBarChart** — vertical bar chart for a numeric series (scale, axes, and per-bar appearance)
@@ -381,7 +382,7 @@ AppCUI-rs is fast. You can see the benchmarks [here](https://gdt050579.github.io
 - [ ] Editor support (syntax highlighting, code folding, etc.)
 - [x] Rich Text support (rich text editing, formatting, etc.)
 - [ ] Sixel support for terminal graphics
-- [ ] Property Grid control
+- [x] Property Grid control
 
 ## 🤝 Contributing
 

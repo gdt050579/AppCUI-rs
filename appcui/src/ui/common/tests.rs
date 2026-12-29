@@ -563,3 +563,37 @@ fn check_mouse_wheel_sent_to_locked_control() {
     // once the button is released, the wheel goes again to the control under the cursor
     assert_eq!(*log_b.lock().unwrap(), vec!["Wheel(Down)"]);
 }
+
+#[test]
+fn check_number_as_u64() {
+    assert_eq!(200u8.as_u64(), Some(200));
+    assert_eq!(u64::MAX.as_u64(), Some(u64::MAX));
+    assert_eq!(u128::MAX.as_u64(), None);
+    assert_eq!((u64::MAX as u128).as_u64(), Some(u64::MAX));
+    assert_eq!(usize::MAX.as_u64(), Some(usize::MAX as u64));
+    assert_eq!(5i32.as_u64(), Some(5));
+    assert_eq!((-1i32).as_u64(), None);
+    assert_eq!(i64::MIN.as_u64(), None);
+    assert_eq!(3.0f64.as_u64(), Some(3));
+    assert_eq!(3.5f64.as_u64(), None);
+    assert_eq!((-3.0f32).as_u64(), None);
+    assert_eq!(f64::NAN.as_u64(), None);
+    assert_eq!(f64::INFINITY.as_u64(), None);
+    assert_eq!(1e20f64.as_u64(), None);
+}
+
+#[test]
+fn check_number_as_i64() {
+    assert_eq!((-128i8).as_i64(), Some(-128));
+    assert_eq!(i64::MIN.as_i64(), Some(i64::MIN));
+    assert_eq!(i128::MIN.as_i64(), None);
+    assert_eq!((i64::MAX as i128).as_i64(), Some(i64::MAX));
+    assert_eq!(u32::MAX.as_i64(), Some(u32::MAX as i64));
+    assert_eq!(u64::MAX.as_i64(), None);
+    assert_eq!((i64::MAX as u64).as_i64(), Some(i64::MAX));
+    assert_eq!(isize::MIN.as_i64(), Some(isize::MIN as i64));
+    assert_eq!((-7.0f64).as_i64(), Some(-7));
+    assert_eq!(0.25f32.as_i64(), None);
+    assert_eq!(f64::NEG_INFINITY.as_i64(), None);
+    assert_eq!(1e19f64.as_i64(), None);
+}
