@@ -39,8 +39,8 @@ impl VirtualListComponent {
         self.ensure_current_visible();
     }
 
-    pub(crate) fn set_view_height(&mut self, height: u16) {
-        self.view_height = (height as i32).max(1);
+    pub(crate) fn set_view_height(&mut self, height: u32) {
+        self.view_height = height.clamp(1, i32::MAX as u32) as i32;
         self.ensure_current_visible();
     }
 

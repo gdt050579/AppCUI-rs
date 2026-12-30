@@ -173,17 +173,37 @@ impl ListItemsCache {
         self.slot(index).is_some_and(|s| self.items[s].status == ItemStatus::Requested)
     }
 
-    pub fn set_available(&mut self, index: usize, height: u8) {
+    pub fn set_available(&mut self, index: usize, height: u8, width: u16) {
         if let Some(s) = self.slot(index) {
             self.items[s].status = ItemStatus::Available;
             self.items[s].height = height.max(1);
+            self.items[s].width = width;
         }
+    }
+
+    // recomputes the size (height, width) of every available item in the cache
+    pub fn update_sizes<F>(&mut self, mut f: F)
+    where
+        F: FnMut(&Item) -> (u8, u16),
+    {
+        for item in self.items.iter_mut().take(self.count_items) {
+            if item.status == ItemStatus::Available {
+                let (height, width) = f(item);
+                item.height = height.max(1);
+                item.width = width;
+            }
+        }
+    }
+
+    pub fn max_width(&self) -> u16 {
+        self.items.iter().take(self.count_items).map(|i| i.width).max().unwrap_or(0)
     }
 
     pub fn set_error(&mut self, index: usize) {
         if let Some(s) = self.slot(index) {
             self.items[s].status = ItemStatus::Error;
             self.items[s].height = 1;
+            self.items[s].width = 0;
         }
     }
 
