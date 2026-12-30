@@ -73,6 +73,8 @@ pub use super::ui::pathfinder::events::PathFinderEvents;
 pub use super::ui::progressbar;
 pub use super::ui::propertygrid;
 pub use super::ui::propertygrid::events::PropertyGridEvents;
+pub use super::ui::virtual_list_box;
+pub use super::ui::virtual_list_box::events::VirtualListBoxEvents;
 pub use super::ui::radiobox;
 pub use super::ui::radiobox::events::RadioBoxEvents;
 pub use super::ui::selector;

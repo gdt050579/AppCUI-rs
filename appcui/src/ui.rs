@@ -142,6 +142,7 @@ pub mod heatmap;
 pub mod vstackedbarchart;
 pub mod hstackedbarchart;
 pub mod propertygrid;
+pub mod virtual_list_box;
 
 // re-export
 pub use common::ControlBase;
@@ -210,3 +211,4 @@ pub use heatmap::HeatMap;
 pub use vstackedbarchart::VStackedBarChart;
 pub use hstackedbarchart::HStackedBarChart;
 pub use propertygrid::PropertyGrid;
+pub use virtual_list_box::VirtualListBox;
