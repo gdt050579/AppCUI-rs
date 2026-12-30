@@ -1,5 +1,6 @@
 mod virtual_list_box;
 mod initialization_flags;
+mod list_items_cache;
 pub mod events;
 #[cfg(test)]
 mod tests;

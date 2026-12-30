@@ -1,0 +1,201 @@
+#![allow(dead_code)]
+
+use std::ops::Range;
+
+use crate::utils::{ArenaIndex, StringArena};
+
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub(crate) enum ItemStatus {
+    Available,
+    Requested,
+    Error,
+}
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+pub(crate) struct Item {
+    pub(crate) index: ArenaIndex,
+    pub(crate) status: ItemStatus,
+    pub(crate) height: u16,
+}
+pub(crate) struct ListItemsCache {
+    items: Vec<Item>,
+    count_items: usize,
+    start_index: usize,
+    total_items: usize,
+    requested: Option<Range<usize>>,
+}
+
+impl ListItemsCache {
+    pub fn new(cache_size: usize, arena: &mut StringArena) -> Self {
+        let mut cache = Self {
+            items: Vec::with_capacity(cache_size),
+            count_items: 0,
+            start_index: 0,
+            total_items: 0,
+            requested: None,
+        };
+        cache.resize(cache_size, arena);
+        cache
+    }
+
+    // the cache only grows; new slots are requested if they fall inside the current window
+    pub fn resize(&mut self, new_size: usize, arena: &mut StringArena) {
+        if new_size <= self.items.len() {
+            return;
+        }
+        while self.items.len() < new_size {
+            self.items.push(Item {
+                index: arena.alloc(),
+                status: ItemStatus::Requested,
+                height: 1,
+            });
+        }
+        let start = self.start_index;
+        self.relocate(start);
+    }
+
+    #[inline(always)]
+    pub fn cache_size(&self) -> usize {
+        self.items.len()
+    }
+
+    #[inline(always)]
+    pub fn total_items(&self) -> usize {
+        self.total_items
+    }
+
+    #[inline(always)]
+    pub fn window(&self) -> Range<usize> {
+        self.start_index..self.start_index + self.count_items
+    }
+
+    pub fn ensure_visible(&mut self, start: usize, count: usize) {
+        if start >= self.total_items || count == 0 {
+            return;
+        }
+        let count = count.min(self.total_items - start).min(self.items.len());
+        if count == 0 || (start >= self.start_index && start + count <= self.start_index + self.count_items) {
+            return;
+        }
+        // compute the new range
+        let len = self.items.len();
+        let padding = (len - count) / 2;
+        let new_start = start.saturating_sub(padding).min(self.total_items.saturating_sub(len));
+        // keep the items that already exists and mark the others for requested
+        self.relocate(new_start);
+    }
+
+    fn relocate(&mut self, new_start: usize) {
+        let len = self.items.len();
+        let new_end = new_start.saturating_add(len).min(self.total_items);
+        let new_count = new_end.saturating_sub(new_start);
+        let old_start = self.start_index;
+        let old_end = old_start + self.count_items;
+        let keep_start = new_start.max(old_start);
+        let keep_end = new_end.min(old_end);
+        if keep_start < keep_end {
+            if new_start >= old_start {
+                self.items.rotate_left(new_start - old_start);
+            } else {
+                self.items.rotate_right(old_start - new_start);
+            }
+        }
+        // after rotation items[i] corresponds to new_start + i
+        self.start_index = new_start;
+        self.count_items = new_count;
+        // a pending request that was not consumed yet is limited to the new window
+        self.requested = self.requested.take().and_then(|r| Self::intersect(r, new_start..new_end));
+        for (i, item) in self.items.iter_mut().take(new_count).enumerate() {
+            let index = new_start + i;
+            if index < keep_start || index >= keep_end {
+                item.status = ItemStatus::Requested;
+                item.height = 1;
+                self.requested = Some(match self.requested.take() {
+                    Some(r) => r.start.min(index)..r.end.max(index + 1),
+                    None => index..index + 1,
+                });
+            }
+        }
+    }
+
+    #[inline(always)]
+    fn intersect(a: Range<usize>, b: Range<usize>) -> Option<Range<usize>> {
+        let r = a.start.max(b.start)..a.end.min(b.end);
+        if r.start < r.end {
+            Some(r)
+        } else {
+            None
+        }
+    }
+
+    pub fn set_total_items(&mut self, total: usize) {
+        if total == self.total_items {
+            return;
+        }
+        self.total_items = total;
+        let new_start = self.start_index.min(total.saturating_sub(self.items.len()));
+        self.relocate(new_start);
+    }
+
+    pub fn invalidate_range(&mut self, range: Range<usize>) {
+        let Some(r) = Self::intersect(range, self.window()) else {
+            return;
+        };
+        for index in r.clone() {
+            let item = &mut self.items[index - self.start_index];
+            item.status = ItemStatus::Requested;
+            item.height = 1;
+        }
+        self.requested = Some(match self.requested.take() {
+            Some(p) => p.start.min(r.start)..p.end.max(r.end),
+            None => r,
+        });
+    }
+
+    #[inline(always)]
+    pub fn invalidate_all(&mut self) {
+        self.invalidate_range(self.window());
+    }
+
+    #[inline(always)]
+    pub fn requested_range(&self) -> Option<Range<usize>> {
+        self.requested.clone()
+    }
+
+    #[inline(always)]
+    pub fn take_requested_range(&mut self) -> Option<Range<usize>> {
+        self.requested.take()
+    }
+
+    #[inline(always)]
+    fn slot(&self, index: usize) -> Option<usize> {
+        if index >= self.start_index && index < self.start_index + self.count_items {
+            Some(index - self.start_index)
+        } else {
+            None
+        }
+    }
+
+    #[inline(always)]
+    pub fn is_needed(&self, index: usize) -> bool {
+        self.slot(index).is_some_and(|s| self.items[s].status == ItemStatus::Requested)
+    }
+
+    pub fn set_available(&mut self, index: usize, height: u16) {
+        if let Some(s) = self.slot(index) {
+            self.items[s].status = ItemStatus::Available;
+            self.items[s].height = height.max(1);
+        }
+    }
+
+    pub fn set_error(&mut self, index: usize) {
+        if let Some(s) = self.slot(index) {
+            self.items[s].status = ItemStatus::Error;
+            self.items[s].height = 1;
+        }
+    }
+
+    #[inline(always)]
+    pub fn item(&self, index: usize) -> Option<Item> {
+        Some(self.items[self.slot(index)?])
+    }
+}
