@@ -5,4 +5,6 @@ pub enum Flags {
     ScrollBars = 0x0001,
     CheckBoxes = 0x0002,
     HighlightSelectedItemWhenInactive = 0x0004,
+    WordWrap = 0x0008,
+    MultiLine = 0x0010,
 }
