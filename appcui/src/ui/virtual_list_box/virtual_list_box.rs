@@ -20,7 +20,7 @@ impl VirtualListBox {
             status_flags |= StatusFlags::IncreaseRightMarginOnFocus;
         }
         let mut arena = StringArena::default();
-        let mut cache = ListItemsCache::new(DEFAULT_CACHE_SIZE, &mut arena);
+        let mut cache = ListItemsCache::new(DEFAULT_CACHE_SIZE, || arena.alloc());
         cache.set_total_items(count);
         Self {
             base: ControlBase::with_status_flags(layout, status_flags),

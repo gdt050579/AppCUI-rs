@@ -2,7 +2,7 @@
 
 use std::ops::Range;
 
-use crate::utils::{ArenaIndex, StringArena};
+use crate::utils::ArenaIndex;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub(crate) enum ItemStatus {
@@ -25,32 +25,23 @@ pub(crate) struct ListItemsCache {
 }
 
 impl ListItemsCache {
-    pub fn new(cache_size: usize, arena: &mut StringArena) -> Self {
-        let mut cache = Self {
-            items: Vec::with_capacity(cache_size),
+    pub fn new<F>(cache_size: usize, mut alloc: F) -> Self
+    where
+        F: FnMut() -> ArenaIndex,
+    {
+        Self {
+            items: (0..cache_size)
+                .map(|_| Item {
+                    index: alloc(),
+                    status: ItemStatus::Requested,
+                    height: 1,
+                })
+                .collect(),
             count_items: 0,
             start_index: 0,
             total_items: 0,
             requested: None,
-        };
-        cache.resize(cache_size, arena);
-        cache
-    }
-
-    // the cache only grows; new slots are requested if they fall inside the current window
-    pub fn resize(&mut self, new_size: usize, arena: &mut StringArena) {
-        if new_size <= self.items.len() {
-            return;
         }
-        while self.items.len() < new_size {
-            self.items.push(Item {
-                index: arena.alloc(),
-                status: ItemStatus::Requested,
-                height: 1,
-            });
-        }
-        let start = self.start_index;
-        self.relocate(start);
     }
 
     #[inline(always)]
