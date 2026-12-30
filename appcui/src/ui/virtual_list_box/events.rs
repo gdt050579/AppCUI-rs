@@ -3,7 +3,7 @@ use crate::{system::Handle, ui::common::traits::EventProcessStatus};
 use std::ops::Range;
 
 pub trait VirtualListBoxEvents {
-    fn on_items_requested(&self, _handle: Handle<VirtualListBox>, interval: Range<usize>) {
+    fn on_items_requested(&self, _handle: Handle<VirtualListBox>, _interval: Range<usize>) {
     }
     fn on_current_item_changed(&mut self, _handle: Handle<VirtualListBox>, _index: usize) -> EventProcessStatus {
         EventProcessStatus::Ignored

@@ -1,4 +1,5 @@
 mod virtual_list_box;
+mod virtual_list_component;
 mod initialization_flags;
 mod list_items_cache;
 pub mod events;
