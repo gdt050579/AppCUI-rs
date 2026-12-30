@@ -1,4 +1,4 @@
-use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 const MAX_CODE: u32 = 0x10FFFF;
@@ -66,7 +66,7 @@ impl CharEditor {
 }
 
 impl PropertyEditor for CharEditor {
-    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) {
         self.code = match ctx.value {
             StoredValue::Char(c) => c as u32,
             _ => 0,
@@ -74,7 +74,7 @@ impl PropertyEditor for CharEditor {
         self.part = Part::Character;
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         let (char_attr, code_attr) = match self.part {
             Part::Character => (theme.text.focused, theme.text.normal),
             Part::Code => (theme.text.normal, theme.text.focused),
@@ -98,7 +98,7 @@ impl PropertyEditor for CharEditor {
         }
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match key.value() {
             key!("Left") => {
                 self.part = Part::Character;
@@ -153,7 +153,7 @@ impl PropertyEditor for CharEditor {
         }
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match event {
             MouseEvent::Pressed(data) | MouseEvent::DoubleClick(data) => {
                 self.part = if data.x < CHAR_X + 2 { Part::Character } else { Part::Code };
@@ -163,7 +163,7 @@ impl PropertyEditor for CharEditor {
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) -> Result<(), String> {
         match char::from_u32(self.code) {
             Some(c) => {
                 ctx.value = StoredValue::Char(c);

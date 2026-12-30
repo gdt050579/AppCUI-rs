@@ -1,4 +1,4 @@
-use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 #[derive(Copy, Clone, Default)]
@@ -24,15 +24,15 @@ impl BoolEditor {
 }
 
 impl PropertyEditor for BoolEditor {
-    fn init(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) {}
+    fn init(&mut self, _ctx: &mut EditorContext, _arena: &mut StringArena) {}
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &StringArena) {
         let mut text = String::new();
         surface.clear(Character::with_attributes(' ', theme.editor.focused));
         ctx.value.paint(ctx.prop, arena, &mut text, surface, theme, Some(theme.editor.focused), true);
     }
 
-    fn on_key_pressed(&mut self, key: Key, _character: char, ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, _character: char, ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match key.value() {
             key!("Space") | key!("Enter") => Self::toggle(ctx),
             key!("Escape") => EditResult::Cancel,
@@ -40,14 +40,14 @@ impl PropertyEditor for BoolEditor {
         }
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match event {
             MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) => Self::toggle(ctx),
             _ => EditResult::Ignored,
         }
     }
 
-    fn commit(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, _ctx: &mut EditorContext, _arena: &mut StringArena) -> Result<(), String> {
         Ok(())
     }
 }

@@ -2,7 +2,7 @@
 use crate::prelude::*;
 
 use super::editors::{ColorEditor, EditorContext, PropertyEditor};
-use super::{Arena, PropertyDescriptor, PropertyFlags, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, StoredValue, ValueRef};
+use super::{StringArena, PropertyDescriptor, PropertyFlags, PropertyId, PropertyKind, PropertyValue, PropertyValueBuilder, StoredValue, ValueRef};
 use super::Flags as GridFlags;
 
 #[test]
@@ -186,7 +186,7 @@ static PLAIN: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "
 static OPTIONAL: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(1), "G", "Optional", PropertyKind::Integer { format: FormatNumber::new(10), min: i64::MIN, max: i64::MAX }, false).optional();
 
 fn built(descriptor: &'static PropertyDescriptor, f: impl FnOnce(PropertyValueBuilder<'_>) -> PropertyValue<'_>) -> StoredValue {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     f(PropertyValueBuilder::new(&mut arena, descriptor)).value
 }
 
@@ -222,7 +222,7 @@ fn check_builder_optional_values() {
 
 #[test]
 fn check_builder_optional_string() {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let value = PropertyValueBuilder::new(&mut arena, &OPTIONAL).optional_string(Some("abc")).value;
     match value {
         StoredValue::String(index) => assert_eq!(arena.string(index), "abc"),
@@ -275,7 +275,7 @@ fn check_rating_max_is_clamped() {
 
 #[test]
 fn check_rating_format() {
-    let arena = Arena::default();
+    let arena = StringArena::default();
     let mut text = String::new();
     StoredValue::Rating(2).format(PropertyKind::Rating(5), &arena, &mut text);
     assert_eq!(text, "★ ★ ☆ ☆ ☆");
@@ -409,7 +409,7 @@ fn check_derive_property_enum_from_index() {
 #[test]
 fn check_derive_property_enum_in_descriptor() {
     static D: PropertyDescriptor = PropertyDescriptor::new(PropertyId::new(0), "G", "Border", PropertyKind::Enum(<DerivedBorder as super::PropertyEnum>::NAMES), false);
-    let arena = Arena::default();
+    let arena = StringArena::default();
     let mut text = String::new();
     StoredValue::Enum(1).format(D.kind, &arena, &mut text);
     assert_eq!(text, "Single line");
@@ -472,7 +472,7 @@ fn check_range_ignores_other_kinds() {
 #[test]
 fn check_default_value_is_inside_range() {
     let format = FormatNumber::new(10);
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     assert_eq!(StoredValue::default_for(PropertyKind::Unsigned { format, min: 5, max: 10 }, &mut arena), StoredValue::Unsigned(5));
     assert_eq!(StoredValue::default_for(PropertyKind::Integer { format, min: -10, max: -3 }, &mut arena), StoredValue::Integer(-3));
     assert_eq!(StoredValue::default_for(PropertyKind::Integer { format, min: -3, max: 3 }, &mut arena), StoredValue::Integer(0));
@@ -596,7 +596,7 @@ impl Derived {
 
 fn derived_get(object: &Derived, id: PropertyId) -> StoredValue {
     let descriptor = object.descriptors().iter().find(|d| d.id == id).unwrap();
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let value = object.get(id, PropertyValueBuilder::new(&mut arena, descriptor)).unwrap().value;
     match value {
         StoredValue::String(_) => {
@@ -609,12 +609,12 @@ fn derived_get(object: &Derived, id: PropertyId) -> StoredValue {
 }
 
 fn derived_set(object: &mut Derived, id: PropertyId, value: StoredValue) -> Result<(), String> {
-    let arena = Arena::default();
+    let arena = StringArena::default();
     object.set(id, PropertyValue { arena: &arena, value })
 }
 
 fn derived_set_text(object: &mut Derived, id: PropertyId, text: &str) -> Result<(), String> {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let descriptor = object.descriptors().iter().find(|d| d.id == id).unwrap();
     let value = PropertyValueBuilder::new(&mut arena, descriptor).string(text).value;
     object.set(id, PropertyValue { arena: &arena, value })
@@ -677,7 +677,7 @@ fn check_derive_properties_get() {
     assert_eq!(derived_get(&object, Derived::NOTE), StoredValue::None);
     assert_eq!(derived_get(&object, Derived::AREA), StoredValue::Unsigned(20));
     assert_eq!(derived_get(&object, Derived::BORDER_KIND), StoredValue::Enum(1));
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     assert!(object.get(PropertyId::new(99), PropertyValueBuilder::new(&mut arena, &object.descriptors()[0])).is_none());
 }
 
@@ -747,7 +747,7 @@ fn check_derive_properties_set_errors() {
 
 #[test]
 fn check_password_is_masked() {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let index = arena.alloc();
     arena.string_mut(index).push_str("pa\u{219}word");
     let mut text = String::new();
@@ -762,7 +762,7 @@ fn check_password_is_masked() {
 
 #[test]
 fn check_password_default_and_kind_match() {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let value = StoredValue::default_for(PropertyKind::Password, &mut arena);
     assert!(matches!(value, StoredValue::String(_)));
     assert!(value.matches(PropertyKind::Password));
@@ -772,7 +772,7 @@ fn check_password_default_and_kind_match() {
 fn check_derived_password_reads_text() {
     let object = Derived::new();
     let descriptor = &object.descriptors()[20];
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let value = object.get(Derived::SECRET, PropertyValueBuilder::new(&mut arena, descriptor)).unwrap();
     assert_eq!(value.as_ref(), super::ValueRef::String("hidden"));
 }
@@ -813,7 +813,7 @@ impl WithCustom {
 }
 
 fn custom_set(object: &mut WithCustom, id: PropertyId, text: &str) -> Result<(), String> {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let descriptor = object.descriptors().iter().find(|d| d.id == id).unwrap();
     let value = PropertyValueBuilder::new(&mut arena, descriptor).string(text).value;
     object.set(id, PropertyValue { arena: &arena, value })
@@ -821,7 +821,7 @@ fn custom_set(object: &mut WithCustom, id: PropertyId, text: &str) -> Result<(),
 
 #[test]
 fn check_custom_kind_value() {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let value = StoredValue::default_for(PropertyKind::Custom, &mut arena);
     assert!(matches!(value, StoredValue::String(_)));
     assert!(value.matches(PropertyKind::Custom));
@@ -843,7 +843,7 @@ fn check_derive_custom() {
     assert_eq!(d[0].kind, PropertyKind::Custom);
     assert_eq!(d[1].kind, PropertyKind::Custom);
     assert_eq!(d[1].name.as_str(), "P");
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let value = object.get(WithCustom::P, PropertyValueBuilder::new(&mut arena, &d[1])).unwrap();
     assert_eq!(value.as_ref(), super::ValueRef::String("1, -2, 3"));
     assert!(custom_set(&mut object, WithCustom::NOTES, "a much longer note").is_ok());
@@ -2511,7 +2511,7 @@ fn every_kind() -> [PropertyKind; 16] {
 
 #[test]
 fn check_default_for_every_kind() {
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     for kind in every_kind() {
         let value = StoredValue::default_for(kind, &mut arena);
         assert!(value.matches(kind), "default of {:?} has a different kind", kind);
@@ -2528,14 +2528,14 @@ fn check_default_for_every_kind() {
 
 #[test]
 fn check_value_ref_of_size_and_point() {
-    let arena = Arena::default();
+    let arena = StringArena::default();
     assert!(matches!(StoredValue::Size(Size::new(3, 4)).as_ref(&arena), ValueRef::Size(s) if s == Size::new(3, 4)));
     assert!(matches!(StoredValue::Point(Point::new(-1, 2)).as_ref(&arena), ValueRef::Point(p) if p == Point::new(-1, 2)));
 }
 
 #[test]
 fn check_edit_text() {
-    let arena = Arena::default();
+    let arena = StringArena::default();
     let mut text = String::new();
     StoredValue::Char('Q').edit_text(PropertyKind::Char, &arena, &mut text);
     assert_eq!(text, "Q");
@@ -2556,7 +2556,7 @@ fn check_input_filters() {
 
 #[test]
 fn check_format_fallbacks() {
-    let arena = Arena::default();
+    let arena = StringArena::default();
     let mut text = String::new();
     StoredValue::Enum(7).format(PropertyKind::Enum(NAMES), &arena, &mut text);
     assert_eq!(text, "?");
@@ -2687,7 +2687,7 @@ fn check_color_editor_paints_rgb_page() {
     if !cfg!(feature = "TRUE_COLORS") {
         return;
     }
-    let mut arena = Arena::default();
+    let mut arena = StringArena::default();
     let mut ctx = EditorContext {
         prop: &RGB_COLOR,
         size: Size::new(25, 1),

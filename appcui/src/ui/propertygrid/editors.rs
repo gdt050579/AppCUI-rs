@@ -10,7 +10,7 @@ mod rating;
 mod rectangle;
 mod text;
 
-use super::{Arena, PropertyDescriptor, PropertyKind, StoredValue};
+use super::{StringArena, PropertyDescriptor, PropertyKind, StoredValue};
 use crate::prelude::*;
 
 pub(super) use self::boolean::BoolEditor;
@@ -49,19 +49,19 @@ pub(super) struct EditorContext {
 }
 
 pub(super) trait PropertyEditor {
-    fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena);
+    fn init(&mut self, ctx: &mut EditorContext, arena: &mut StringArena);
     fn resize(&mut self, _size: Size) {}
-    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena);
-    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
-    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult;
-    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String>;
-    fn cancel(&mut self, _ctx: &mut EditorContext, _arena: &mut Arena) {}
+    fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &StringArena);
+    fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut StringArena) -> EditResult;
+    fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut StringArena) -> EditResult;
+    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) -> Result<(), String>;
+    fn cancel(&mut self, _ctx: &mut EditorContext, _arena: &mut StringArena) {}
     fn set_panel(&mut self, _size: Option<Size>) {}
     fn commit_on_leave(&self) -> bool {
         true
     }
-    fn paint_panel(&self, _surface: &mut Surface, _theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {}
-    fn on_panel_mouse_event(&mut self, _event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn paint_panel(&self, _surface: &mut Surface, _theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {}
+    fn on_panel_mouse_event(&mut self, _event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         EditResult::Ignored
     }
 }
@@ -133,7 +133,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    pub(super) fn init(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         match self {
             Editor::Bool(editor) => editor.init(ctx, arena),
             Editor::Char(editor) => editor.init(ctx, arena),
@@ -165,7 +165,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
+    pub(super) fn paint(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &StringArena) {
         match self {
             Editor::Bool(editor) => editor.paint(surface, theme, ctx, arena),
             Editor::Char(editor) => editor.paint(surface, theme, ctx, arena),
@@ -181,7 +181,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
+    pub(super) fn on_key_pressed(&mut self, key: Key, character: char, ctx: &mut EditorContext, arena: &mut StringArena) -> EditResult {
         match self {
             Editor::Bool(editor) => editor.on_key_pressed(key, character, ctx, arena),
             Editor::Char(editor) => editor.on_key_pressed(key, character, ctx, arena),
@@ -197,7 +197,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
+    pub(super) fn on_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut StringArena) -> EditResult {
         match self {
             Editor::Bool(editor) => editor.on_mouse_event(event, ctx, arena),
             Editor::Char(editor) => editor.on_mouse_event(event, ctx, arena),
@@ -213,7 +213,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
+    pub(super) fn commit(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) -> Result<(), String> {
         match self {
             Editor::Bool(editor) => editor.commit(ctx, arena),
             Editor::Char(editor) => editor.commit(ctx, arena),
@@ -229,7 +229,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    pub(super) fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         match self {
             Editor::Bool(editor) => editor.cancel(ctx, arena),
             Editor::Char(editor) => editor.cancel(ctx, arena),
@@ -261,7 +261,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &Arena) {
+    pub(super) fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, arena: &StringArena) {
         match self {
             Editor::Bool(editor) => editor.paint_panel(surface, theme, ctx, arena),
             Editor::Char(editor) => editor.paint_panel(surface, theme, ctx, arena),
@@ -277,7 +277,7 @@ impl Editor {
         }
     }
 
-    pub(super) fn on_panel_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut Arena) -> EditResult {
+    pub(super) fn on_panel_mouse_event(&mut self, event: &MouseEvent, ctx: &mut EditorContext, arena: &mut StringArena) -> EditResult {
         match self {
             Editor::Bool(editor) => editor.on_panel_mouse_event(event, ctx, arena),
             Editor::Char(editor) => editor.on_panel_mouse_event(event, ctx, arena),

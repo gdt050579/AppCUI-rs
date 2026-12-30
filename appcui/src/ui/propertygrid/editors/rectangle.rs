@@ -1,4 +1,4 @@
-use super::{panel_inner_event, panel_inner_size, paint_panel_frame, Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{panel_inner_event, panel_inner_size, paint_panel_frame, StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 const LABELS: [&str; 4] = ["X", "Y", "Width", "Height"];
@@ -141,7 +141,7 @@ impl RectangleEditor {
 }
 
 impl PropertyEditor for RectangleEditor {
-    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) {
         let rect = match ctx.value {
             StoredValue::Rectangle(rect) => rect,
             _ => Rect::default(),
@@ -165,7 +165,7 @@ impl PropertyEditor for RectangleEditor {
         self.panel = panel_inner_size(size);
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         let attr = theme.editor.focused;
         surface.clear(Character::with_attributes(' ', attr));
         if self.panel.is_some() {
@@ -179,7 +179,7 @@ impl PropertyEditor for RectangleEditor {
         }
     }
 
-    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &Arena) {
+    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &StringArena) {
         let Some(panel) = self.panel else {
             return;
         };
@@ -202,7 +202,7 @@ impl PropertyEditor for RectangleEditor {
         }
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match key.value() {
             key!("Up") => self.select(self.current.saturating_sub(1)),
             key!("Down") => self.select(self.current + 1),
@@ -226,14 +226,14 @@ impl PropertyEditor for RectangleEditor {
         EditResult::Handled
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match event {
             MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) => EditResult::Handled,
             _ => EditResult::Ignored,
         }
     }
 
-    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match &panel_inner_event(event) {
             MouseEvent::Over(point) => {
                 self.hovered = self.field_at(point.x, point.y);
@@ -261,7 +261,7 @@ impl PropertyEditor for RectangleEditor {
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) -> Result<(), String> {
         let [x, y, width, height] = self.fields.map(|field| field.value());
         if width <= 0 || height <= 0 {
             return Err(String::from("Width and height must be greater than 0"));

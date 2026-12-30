@@ -1,4 +1,4 @@
-use super::{panel_inner_event, panel_inner_size, paint_panel_frame, Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, PropertyKind, StoredValue};
+use super::{panel_inner_event, panel_inner_size, paint_panel_frame, StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, PropertyKind, StoredValue};
 use crate::prelude::*;
 
 const MAX_LIST_HEIGHT: usize = 5;
@@ -138,7 +138,7 @@ impl FlagsEditor {
 }
 
 impl PropertyEditor for FlagsEditor {
-    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) {
         self.names = Self::names_of(ctx.prop);
         self.size = ctx.size;
         self.value = match ctx.value {
@@ -161,7 +161,7 @@ impl PropertyEditor for FlagsEditor {
         self.ensure_visible();
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         let width = self.size.width as i32;
         let attr = theme.editor.focused;
         surface.clear(Character::with_attributes(' ', attr));
@@ -177,7 +177,7 @@ impl PropertyEditor for FlagsEditor {
         surface.write_char(width - 1, 0, Character::with_attributes(SpecialChar::TriangleRight, attr));
     }
 
-    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &Arena) {
+    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &StringArena) {
         let Some(panel) = self.panel else {
             return;
         };
@@ -203,7 +203,7 @@ impl PropertyEditor for FlagsEditor {
         }
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         if self.names.is_empty() {
             return EditResult::Ignored;
         }
@@ -249,7 +249,7 @@ impl PropertyEditor for FlagsEditor {
         EditResult::Handled
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         if self.is_list() {
             return match event {
                 MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) => EditResult::Handled,
@@ -273,7 +273,7 @@ impl PropertyEditor for FlagsEditor {
         }
     }
 
-    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match &panel_inner_event(event) {
             MouseEvent::Over(point) => {
                 self.hovered = self.row_at(point.x, point.y);
@@ -314,7 +314,7 @@ impl PropertyEditor for FlagsEditor {
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) -> Result<(), String> {
         ctx.value = StoredValue::Flags(self.value);
         Ok(())
     }

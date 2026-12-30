@@ -1,4 +1,4 @@
-use super::{panel_inner_event, panel_inner_size, paint_panel_frame, Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{panel_inner_event, panel_inner_size, paint_panel_frame, StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 use crate::ui::components::{TextEditComponent, TextEditFlags};
 
@@ -31,7 +31,7 @@ impl CustomEditor {
         }
     }
 
-    fn release_text(&mut self, ctx: &EditorContext, arena: &mut Arena) {
+    fn release_text(&mut self, ctx: &EditorContext, arena: &mut StringArena) {
         let text = self.edit.take_text();
         if let StoredValue::String(index) = ctx.value {
             *arena.string_mut(index) = text;
@@ -60,7 +60,7 @@ impl CustomEditor {
 }
 
 impl PropertyEditor for CustomEditor {
-    fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         let text = match ctx.value {
             StoredValue::String(index) => std::mem::take(arena.string_mut(index)),
             _ => String::new(),
@@ -83,7 +83,7 @@ impl PropertyEditor for CustomEditor {
         self.apply_size();
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         surface.clear(Character::with_attributes(' ', theme.editor.focused));
         if self.panel.is_some() {
             surface.write_string(1, 0, self.edit.text(), theme.editor.focused, false);
@@ -92,7 +92,7 @@ impl PropertyEditor for CustomEditor {
         }
     }
 
-    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &Arena) {
+    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &StringArena) {
         if self.panel.is_none() || !paint_panel_frame(surface, theme, ctx, false, false) {
             return;
         }
@@ -100,14 +100,14 @@ impl PropertyEditor for CustomEditor {
         self.edit.paint(surface, theme.editor.focused, theme.editor.pressed_or_selected, true);
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         if self.panel.is_none() && matches!(key.value(), key!("Up") | key!("Down") | key!("Shift+Up") | key!("Shift+Down")) {
             return EditResult::Ignored;
         }
         Self::to_result(self.edit.on_key_pressed(key, character))
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         if self.panel.is_some() {
             return match event {
                 MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) => EditResult::Handled,
@@ -117,16 +117,16 @@ impl PropertyEditor for CustomEditor {
         Self::to_result(self.edit.on_mouse_event(event))
     }
 
-    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         Self::to_result(self.edit.on_mouse_event(&panel_inner_event(event)))
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) -> Result<(), String> {
         self.release_text(ctx, arena);
         Ok(())
     }
 
-    fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         self.release_text(ctx, arena);
     }
 }

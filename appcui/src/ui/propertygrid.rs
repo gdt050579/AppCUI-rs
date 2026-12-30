@@ -56,7 +56,6 @@
 //! }
 //! ```
 
-mod arena;
 mod value;
 mod editors;
 pub mod events;
@@ -71,5 +70,5 @@ pub use self::properties::{Properties, PropertyDescriptor, PropertyEnum, Propert
 pub use self::propertygrid::PropertyGrid;
 pub use self::value::{ValueRef, PropertyValueBuilder};
 use self::value::StoredValue;
-use self::arena::Arena;
+use crate::utils::StringArena;
 

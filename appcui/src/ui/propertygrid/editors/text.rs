@@ -1,7 +1,7 @@
-use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 use crate::ui::components::{TextEditComponent, TextEditFlags};
-use crate::ui::propertygrid::arena::ArenaIndex;
+use crate::utils::ArenaIndex;
 
 pub(in super::super) struct TextEditor {
     edit: TextEditComponent,
@@ -26,7 +26,7 @@ impl TextEditor {
         }
     }
 
-    fn release_text(&mut self, ctx: &EditorContext, arena: &mut Arena) {
+    fn release_text(&mut self, ctx: &EditorContext, arena: &mut StringArena) {
         let text = self.edit.take_text();
         if let StoredValue::String(index) = ctx.value {
             *arena.string_mut(index) = text;
@@ -38,7 +38,7 @@ impl TextEditor {
 }
 
 impl PropertyEditor for TextEditor {
-    fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         let text = match ctx.value {
             StoredValue::String(index) => std::mem::take(arena.string_mut(index)),
             value => {
@@ -59,26 +59,26 @@ impl PropertyEditor for TextEditor {
         self.edit.set_size(size);
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         surface.clear(Character::with_attributes(' ', theme.editor.focused));
         self.edit.paint(surface, theme.editor.focused, theme.editor.pressed_or_selected, true);
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match self.edit.on_key_pressed(key, character) {
             EventProcessStatus::Processed => EditResult::Handled,
             EventProcessStatus::Ignored => EditResult::Ignored,
         }
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match self.edit.on_mouse_event(event) {
             EventProcessStatus::Processed => EditResult::Handled,
             EventProcessStatus::Ignored => EditResult::Ignored,
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) -> Result<(), String> {
         let value = ctx.value.parse(self.edit.text())?;
         value.check_range(ctx.prop.kind, ctx.prop.name.as_str())?;
         self.release_text(ctx, arena);
@@ -86,7 +86,7 @@ impl PropertyEditor for TextEditor {
         Ok(())
     }
 
-    fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         self.release_text(ctx, arena);
     }
 }

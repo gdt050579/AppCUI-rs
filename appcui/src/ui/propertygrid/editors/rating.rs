@@ -1,4 +1,4 @@
-use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 const STARS_X: i32 = 1;
@@ -35,7 +35,7 @@ impl RatingEditor {
 }
 
 impl PropertyEditor for RatingEditor {
-    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) {
         self.max = ctx.prop.kind.rating_max();
         self.value = match ctx.value {
             StoredValue::Rating(value) => value.min(self.max),
@@ -43,7 +43,7 @@ impl PropertyEditor for RatingEditor {
         };
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         let attr = theme.editor.focused;
         let mut text = String::new();
         StoredValue::write_stars(self.value, self.max, &mut text);
@@ -51,7 +51,7 @@ impl PropertyEditor for RatingEditor {
         surface.write_string(STARS_X, 0, &text, attr, false);
     }
 
-    fn on_key_pressed(&mut self, key: Key, _character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, _character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match key.value() {
             key!("Left") => self.value = self.value.saturating_sub(1),
             key!("Right") => self.value = (self.value + 1).min(self.max),
@@ -64,14 +64,14 @@ impl PropertyEditor for RatingEditor {
         EditResult::Handled
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match event {
             MouseEvent::Pressed(data) | MouseEvent::DoubleClick(data) => self.set_from_mouse(data.x),
             _ => EditResult::Ignored,
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) -> Result<(), String> {
         ctx.value = StoredValue::Rating(self.value);
         Ok(())
     }

@@ -1,4 +1,4 @@
-use super::{panel_inner_event, panel_inner_size, paint_panel_frame, Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{panel_inner_event, panel_inner_size, paint_panel_frame, StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 const RGB_SUPPORTED: bool = cfg!(feature = "TRUE_COLORS");
@@ -425,7 +425,7 @@ impl ColorEditor {
 }
 
 impl PropertyEditor for ColorEditor {
-    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) {
         self.size = ctx.size;
         self.hovered = None;
         self.pressed_transparent = false;
@@ -457,11 +457,11 @@ impl PropertyEditor for ColorEditor {
         self.dragging = None;
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         self.paint_selector(surface, theme);
     }
 
-    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &Arena) {
+    fn paint_panel(&self, surface: &mut Surface, theme: &Theme, ctx: &EditorContext, _arena: &StringArena) {
         if !self.is_panel() || !paint_panel_frame(surface, theme, ctx, false, false) {
             return;
         }
@@ -472,7 +472,7 @@ impl PropertyEditor for ColorEditor {
         self.paint_bottom(surface, theme);
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match key.value() {
             key!("Enter") => return EditResult::Commit,
             key!("Escape") => return EditResult::Cancel,
@@ -497,11 +497,11 @@ impl PropertyEditor for ColorEditor {
         EditResult::Handled
     }
 
-    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_panel_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         self.panel_mouse(&panel_inner_event(event))
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match event {
             MouseEvent::Pressed(data) => {
                 self.step_selector(data.x != 0);
@@ -512,7 +512,7 @@ impl PropertyEditor for ColorEditor {
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, _arena: &mut StringArena) -> Result<(), String> {
         ctx.value = StoredValue::Color(self.color());
         Ok(())
     }
