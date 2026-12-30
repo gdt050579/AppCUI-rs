@@ -14,7 +14,8 @@ pub(crate) enum ItemStatus {
 pub(crate) struct Item {
     pub(crate) index: ArenaIndex,
     pub(crate) status: ItemStatus,
-    pub(crate) height: u16,
+    pub(crate) height: u8,
+    pub(crate) width: u16,
 }
 pub(crate) struct ListItemsCache {
     items: Vec<Item>,
@@ -35,6 +36,7 @@ impl ListItemsCache {
                     index: alloc(),
                     status: ItemStatus::Requested,
                     height: 1,
+                    width: 0,
                 })
                 .collect(),
             count_items: 0,
@@ -171,7 +173,7 @@ impl ListItemsCache {
         self.slot(index).is_some_and(|s| self.items[s].status == ItemStatus::Requested)
     }
 
-    pub fn set_available(&mut self, index: usize, height: u16) {
+    pub fn set_available(&mut self, index: usize, height: u8) {
         if let Some(s) = self.slot(index) {
             self.items[s].status = ItemStatus::Available;
             self.items[s].height = height.max(1);

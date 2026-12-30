@@ -50,7 +50,7 @@ impl VirtualListBox {
         let text = self.arena.string_mut(item.index);
         text.clear();
         text.push_str(value);
-        let height = value.lines().count().clamp(1, u16::MAX as usize) as u16;
+        let height = value.lines().count().clamp(1, u8::MAX as usize) as u8;
         self.cache.set_available(index, height);
     }
 }
