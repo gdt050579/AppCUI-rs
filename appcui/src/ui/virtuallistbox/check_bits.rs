@@ -1,8 +1,13 @@
-// the checked state of every item, kept by index (bit `i` = item `i`)
-// items that are not covered by `words` have the `fill` value (so "check all" is O(1) for any number of items)
+use std::collections::VecDeque;
+
+// the checked state of every item, kept by index
+// only a window of 64-bit words is stored: words[i] holds the items (base_word + i) * 64 .. (base_word + i + 1) * 64
+// items outside of the window have the `fill` value (so "check all" is O(1) for any number of items)
+// the window is trimmed every time its first or last word becomes equal to the fill value
 #[derive(Default)]
 pub(super) struct CheckBits {
-    words: Vec<u64>,
+    words: VecDeque<u64>,
+    base_word: usize,
     fill: bool,
     ones: usize,
     total: usize,
@@ -19,23 +24,68 @@ impl CheckBits {
         }
     }
 
+    // the value of a word outside the window (bits past `total` are always 0)
+    #[inline(always)]
+    fn fill_word(&self, word: usize) -> u64 {
+        if self.fill {
+            Self::word_mask(word * 64, self.total)
+        } else {
+            0
+        }
+    }
+
+    #[inline(always)]
+    fn end_word(&self) -> usize {
+        self.base_word + self.words.len()
+    }
+
+    fn trim(&mut self) {
+        while let Some(&w) = self.words.front() {
+            if w != self.fill_word(self.base_word) {
+                break;
+            }
+            self.words.pop_front();
+            self.ones -= w.count_ones() as usize;
+            self.base_word += 1;
+        }
+        while let Some(&w) = self.words.back() {
+            if w != self.fill_word(self.end_word() - 1) {
+                break;
+            }
+            self.words.pop_back();
+            self.ones -= w.count_ones() as usize;
+        }
+        if self.words.is_empty() {
+            self.base_word = 0;
+        }
+    }
+
     pub(super) fn set_total(&mut self, total: usize) {
         let old_total = self.total;
         self.total = total;
-        if let Some(last) = self.words.len().checked_sub(1) {
-            let base = last * 64;
-            if total > old_total && self.fill && old_total < base + 64 {
-                // the bits between the old and the new end of the last word take the fill value
-                self.words[last] |= Self::word_mask(base, total) & !Self::word_mask(base, old_total);
+        if !self.words.is_empty() {
+            if total > old_total {
+                // the word that contained the old end: its bits up to the new end take the fill value
+                let word = old_total / 64;
+                if self.fill && word >= self.base_word && word < self.end_word() {
+                    let index = word - self.base_word;
+                    self.words[index] |= Self::word_mask(word * 64, total) & !Self::word_mask(word * 64, old_total);
+                }
+            } else if total < old_total {
+                let end_word = total.div_ceil(64);
+                if end_word <= self.base_word {
+                    self.words.clear();
+                } else {
+                    self.words.truncate(end_word - self.base_word);
+                    let last = self.end_word() - 1;
+                    if let Some(w) = self.words.back_mut() {
+                        *w &= Self::word_mask(last * 64, total);
+                    }
+                }
             }
+            self.ones = self.words.iter().map(|w| w.count_ones() as usize).sum();
         }
-        if total < old_total {
-            self.words.truncate(total.div_ceil(64));
-            if let Some(last) = self.words.len().checked_sub(1) {
-                self.words[last] &= Self::word_mask(last * 64, total);
-            }
-        }
-        self.ones = self.words.iter().map(|w| w.count_ones() as usize).sum();
+        self.trim();
     }
 
     #[inline(always)]
@@ -43,10 +93,11 @@ impl CheckBits {
         if index >= self.total {
             return false;
         }
-        match self.words.get(index / 64) {
-            Some(w) => (w & (1u64 << (index % 64))) != 0,
-            None => self.fill,
+        let word = index / 64;
+        if word < self.base_word || word >= self.end_word() {
+            return self.fill;
         }
+        (self.words[word - self.base_word] & (1u64 << (index % 64))) != 0
     }
 
     // returns true if the state of the item has changed
@@ -55,36 +106,53 @@ impl CheckBits {
             return false;
         }
         let word = index / 64;
-        while self.words.len() <= word {
-            let value = if self.fill { Self::word_mask(self.words.len() * 64, self.total) } else { 0 };
-            self.ones += value.count_ones() as usize;
-            self.words.push(value);
+        if self.words.is_empty() {
+            self.base_word = word;
         }
-        self.words[word] ^= 1u64 << (index % 64);
+        while word < self.base_word {
+            self.base_word -= 1;
+            let value = self.fill_word(self.base_word);
+            self.ones += value.count_ones() as usize;
+            self.words.push_front(value);
+        }
+        while word >= self.end_word() {
+            let value = self.fill_word(self.end_word());
+            self.ones += value.count_ones() as usize;
+            self.words.push_back(value);
+        }
+        self.words[word - self.base_word] ^= 1u64 << (index % 64);
         if checked {
             self.ones += 1;
         } else {
             self.ones -= 1;
         }
+        self.trim();
         true
     }
 
     pub(super) fn set_all(&mut self, checked: bool) {
         self.words.clear();
+        self.base_word = 0;
         self.ones = 0;
         self.fill = checked;
     }
 
     #[inline(always)]
     pub(super) fn count(&self) -> usize {
-        let implicit = if self.fill { self.total.saturating_sub(self.words.len() * 64) } else { 0 };
-        self.ones + implicit
+        if !self.fill {
+            return self.ones;
+        }
+        let covered = (self.end_word() * 64).min(self.total) - (self.base_word * 64).min(self.total);
+        self.ones + (self.total - covered)
     }
 
     // indexes of the checked items, in ascending order
     pub(super) fn iter(&self) -> impl Iterator<Item = usize> + '_ {
-        let covered = (self.words.len() * 64).min(self.total);
-        let explicit = self.words.iter().enumerate().flat_map(|(index, &word)| {
+        let start = (self.base_word * 64).min(self.total);
+        let end = (self.end_word() * 64).min(self.total);
+        let (before, after) = if self.fill { (0..start, end..self.total) } else { (0..0, 0..0) };
+        let base_word = self.base_word;
+        let window = self.words.iter().enumerate().flat_map(move |(index, &word)| {
             let mut word = word;
             std::iter::from_fn(move || {
                 if word == 0 {
@@ -92,10 +160,9 @@ impl CheckBits {
                 }
                 let bit = word.trailing_zeros() as usize;
                 word &= word - 1;
-                Some(index * 64 + bit)
+                Some((base_word + index) * 64 + bit)
             })
         });
-        let implicit = if self.fill { covered..self.total } else { 0..0 };
-        explicit.chain(implicit)
+        before.chain(window).chain(after)
     }
 }
