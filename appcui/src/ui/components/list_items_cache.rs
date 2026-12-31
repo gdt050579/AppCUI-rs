@@ -181,11 +181,11 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
     // recomputes the size (height, width) of every available item in the cache
     pub fn update_sizes<F>(&mut self, mut f: F)
     where
-        F: FnMut(&T) -> (u8, u16),
+        F: FnMut(&mut T) -> (u8, u16),
     {
         for item in self.items.iter_mut().take(self.count_items) {
             if item.status == ListItemStatus::Available {
-                let (height, width) = f(&item.data);
+                let (height, width) = f(&mut item.data);
                 item.height = height.max(1);
                 item.width = width;
             }
