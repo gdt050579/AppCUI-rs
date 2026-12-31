@@ -1,5 +1,5 @@
 use super::events::{EventData, VirtualListBoxEventTypes};
-use super::text_layout::{self, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
+use super::string_data::{self, StringData, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
 use super::Flags;
 use crate::ui::components::{ListItemStatus, ListScrollBars, VirtualListComponent};
 use crate::utils::IsWideChar;
@@ -13,7 +13,7 @@ const ERROR_TEXT: &str = "<error>";
 #[CustomControl(overwrite = OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal = true)]
 pub struct VirtualListBox {
     flags: Flags,
-    comp: VirtualListComponent<String>,
+    comp: VirtualListComponent<StringData>,
     scrollbars: ListScrollBars,
     left_view: u32,
     max_item_height: u8,
@@ -75,12 +75,13 @@ impl VirtualListBox {
     }
 
     pub fn update_item(&mut self, index: usize, value: &str) {
-        let Some(text) = self.comp.cache.data_mut(index) else {
+        let multi_line = self.is_multi_line();
+        let wrap_width = self.wrap_width;
+        let max_lines = self.max_item_height;
+        let Some(data) = self.comp.cache.data_mut(index) else {
             return;
         };
-        text.clear();
-        text.push_str(value);
-        let (height, width, _) = text_layout::measure(value, self.is_multi_line(), self.wrap_width, self.max_item_height);
+        let (height, width) = data.set(value, multi_line, wrap_width, max_lines);
         let keep_current_visible = self.comp.is_item_visible(self.comp.current_item);
         self.comp.cache.set_available(index, height, width);
         if keep_current_visible {
@@ -122,10 +123,7 @@ impl VirtualListBox {
         let multi_line = self.is_multi_line();
         let wrap_width = self.wrap_width;
         let max_lines = self.max_item_height;
-        self.comp.cache.update_sizes(|text| {
-            let (height, width, _) = text_layout::measure(text, multi_line, wrap_width, max_lines);
-            (height, width)
-        });
+        self.comp.cache.update_sizes(|data| data.update_lines(multi_line, wrap_width, max_lines));
         let current = self.comp.current_item;
         self.comp.set_current_item(current);
         self.sync_view();
@@ -205,7 +203,7 @@ impl VirtualListBox {
             match ch {
                 '\r' => {}
                 '\t' => {
-                    for _ in 0..text_layout::char_width('\t') {
+                    for _ in 0..string_data::char_width('\t') {
                         surface.write_char(x, y, Character::with_attributes(' ', attr));
                         x += 1;
                     }
@@ -244,32 +242,30 @@ impl VirtualListBox {
                 surface.write_string(0, y, ERROR_TEXT, theme.text.error, false);
             }
             ListItemStatus::Available => {
-                let Some(text) = self.comp.cache.data(index) else {
+                let Some(data) = self.comp.cache.data(index) else {
                     return;
                 };
                 let w = self.text_width() as i32;
                 let x = -(self.left_view as i32);
-                let max_lines = item.height as i32;
-                let mut line_index = 0;
-                let mut truncated = false;
-                let mut last_line: Option<(i32, i32)> = None;
-                text_layout::visit_lines(text, self.is_multi_line(), self.wrap_width, |line, _| {
-                    if line_index == max_lines {
-                        truncated = true;
-                        return false;
-                    }
-                    let line_y = y + line_index;
+                let multi_line = self.is_multi_line();
+                let wrapped = self.wrap_width > 0;
+                let lines_count = data.lines_count();
+                let lines = (item.height as usize).min(lines_count);
+                // the first lines of the item can be above the view (negative offset of the top item)
+                for line_index in ((-y).max(0) as usize)..lines {
+                    let line_y = y + line_index as i32;
                     if line_y >= height {
-                        return false;
+                        break;
                     }
-                    if line_y >= 0 {
-                        last_line = Some((Self::paint_line(surface, x, line_y, line, attr), line_y));
+                    let mut line = data.line(line_index);
+                    if multi_line {
+                        line = line.trim_end_matches(&['\n', '\r'][..]);
                     }
-                    line_index += 1;
-                    true
-                });
-                if let (true, Some((end, line_y))) = (truncated, last_line) {
-                    if line_y == y + max_lines - 1 {
+                    if wrapped && line_index + 1 < lines_count {
+                        line = line.strip_suffix(' ').unwrap_or(line);
+                    }
+                    let end = Self::paint_line(surface, x, line_y, line, attr);
+                    if line_index + 1 == lines && data.is_truncated() {
                         surface.write_char(end.clamp(0, w - 1), line_y, Character::with_attributes('…', attr));
                     }
                 }

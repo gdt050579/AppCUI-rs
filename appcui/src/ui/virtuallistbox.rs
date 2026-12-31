@@ -1,6 +1,6 @@
 mod virtuallistbox;
 mod initialization_flags;
-mod text_layout;
+mod string_data;
 pub mod events;
 #[cfg(test)]
 mod tests;
