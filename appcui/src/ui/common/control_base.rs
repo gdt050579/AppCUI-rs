@@ -9,6 +9,7 @@ use crate::prelude::hstackedbarchart::events::GenericHStackedBarChartEvents;
 use crate::prelude::piechart::events::PieChartEvents;
 use crate::prelude::usagechart::events::UsageChartEvents;
 use crate::prelude::propertygrid::events::PropertyGridEvents;
+use crate::prelude::virtual_list_box::events::VirtualListBoxEvents;
 use crate::system::Theme;
 use crate::system::ThemeMethods;
 use crate::system::Timer;
@@ -710,6 +711,7 @@ impl GenericHStackedBarChartEvents for ControlBase {}
 impl CheckBoxEvents for ControlBase {}
 impl RatingEvents for ControlBase {}
 impl PropertyGridEvents for ControlBase {}
+impl VirtualListBoxEvents for ControlBase {}
 impl WindowEvents for ControlBase {}
 impl ToolBarEvents for ControlBase {}
 impl DesktopEvents for ControlBase {}
