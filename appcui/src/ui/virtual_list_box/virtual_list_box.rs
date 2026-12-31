@@ -342,7 +342,7 @@ impl OnKeyPressed for VirtualListBox {
                 self.left_view = max_left;
                 true
             }
-            _ => self.comp.on_keydown(key, character) == EventProcessStatus::Processed,
+            _ => self.comp.on_key_pressed(key, character) == EventProcessStatus::Processed,
         };
         if handled {
             self.sync_view();

@@ -62,7 +62,7 @@ where
         changed
     }
 
-    pub(crate) fn on_keydown(&mut self, key: Key, _ch: char) -> EventProcessStatus {
+    pub(crate) fn on_key_pressed(&mut self, key: Key, _ch: char) -> EventProcessStatus {
         let count = self.count();
         if count == 0 {
             return EventProcessStatus::Ignored;
