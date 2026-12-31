@@ -4,7 +4,7 @@ use super::text_layout::{self, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
 use super::virtual_list_component::VirtualListComponent;
 use super::Flags;
 use crate::ui::components::ListScrollBars;
-use crate::utils::{IsWideChar, StringArena};
+use crate::utils::IsWideChar;
 use appcui_proc_macro::*;
 
 const DEFAULT_CACHE_SIZE: usize = 256;
@@ -15,8 +15,7 @@ const ERROR_TEXT: &str = "<error>";
 #[CustomControl(overwrite = OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal = true)]
 pub struct VirtualListBox {
     flags: Flags,
-    comp: VirtualListComponent,
-    arena: StringArena,
+    comp: VirtualListComponent<String>,
     scrollbars: ListScrollBars,
     left_view: u32,
     max_item_height: u8,
@@ -30,13 +29,11 @@ impl VirtualListBox {
             status_flags |= StatusFlags::IncreaseBottomMarginOnFocus;
             status_flags |= StatusFlags::IncreaseRightMarginOnFocus;
         }
-        let mut arena = StringArena::default();
-        let comp = VirtualListComponent::new(count, DEFAULT_CACHE_SIZE, || arena.alloc());
+        let comp = VirtualListComponent::new(count, DEFAULT_CACHE_SIZE);
         Self {
             base: ControlBase::with_status_flags(layout, status_flags),
             flags,
             comp,
-            arena,
             scrollbars: ListScrollBars::new(flags.contains(Flags::ScrollBars), false),
             left_view: 0,
             max_item_height: DEFAULT_MAX_ITEM_HEIGHT,
@@ -80,10 +77,9 @@ impl VirtualListBox {
     }
 
     pub fn update_item(&mut self, index: usize, value: &str) {
-        let Some(item) = self.comp.cache.item(index) else {
+        let Some(text) = self.comp.cache.data_mut(index) else {
             return;
         };
-        let text = self.arena.string_mut(item.index);
         text.clear();
         text.push_str(value);
         let (height, width, _) = text_layout::measure(value, self.is_multi_line(), self.wrap_width, self.max_item_height);
@@ -128,9 +124,8 @@ impl VirtualListBox {
         let multi_line = self.is_multi_line();
         let wrap_width = self.wrap_width;
         let max_lines = self.max_item_height;
-        let arena = &self.arena;
-        self.comp.cache.update_sizes(|item| {
-            let (height, width, _) = text_layout::measure(arena.string(item.index), multi_line, wrap_width, max_lines);
+        self.comp.cache.update_sizes(|text| {
+            let (height, width, _) = text_layout::measure(text, multi_line, wrap_width, max_lines);
             (height, width)
         });
         let current = self.comp.current_item;
@@ -251,7 +246,9 @@ impl VirtualListBox {
                 surface.write_string(0, y, ERROR_TEXT, theme.text.error, false);
             }
             ItemStatus::Available => {
-                let text = self.arena.string(item.index);
+                let Some(text) = self.comp.cache.data(index) else {
+                    return;
+                };
                 let w = self.text_width() as i32;
                 let x = -(self.left_view as i32);
                 let max_lines = item.height as i32;

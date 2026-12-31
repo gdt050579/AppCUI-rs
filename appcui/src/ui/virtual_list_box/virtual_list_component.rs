@@ -1,24 +1,23 @@
 use super::list_items_cache::ListItemsCache;
 use crate::input::*;
 use crate::ui::common::traits::EventProcessStatus;
-use crate::utils::ArenaIndex;
 use appcui_proc_macro::*;
 
-pub(crate) struct VirtualListComponent {
-    pub(crate) cache: ListItemsCache,
+pub(crate) struct VirtualListComponent<T: Sized + Default> {
+    pub(crate) cache: ListItemsCache<T>,
     pub(crate) current_item: usize,
     pub(crate) top_item: usize,
     pub(crate) top_item_height_offset: i32,
     view_height: i32,
 }
 
-impl VirtualListComponent {
-    pub(crate) fn new<F>(count: usize, cache_size: usize, alloc: F) -> Self
-    where
-        F: FnMut() -> ArenaIndex,
-    {
+impl<T> VirtualListComponent<T>
+where
+    T: Sized + Default,
+{
+    pub(crate) fn new(count: usize, cache_size: usize) -> Self {
         let mut obj = Self {
-            cache: ListItemsCache::new(cache_size, alloc),
+            cache: ListItemsCache::new(cache_size),
             current_item: 0,
             top_item: 0,
             top_item_height_offset: 0,

@@ -2,41 +2,38 @@
 
 use std::ops::Range;
 
-use crate::utils::ArenaIndex;
-
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 pub(crate) enum ItemStatus {
     Available,
     Requested,
     Error,
 }
-#[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub(crate) struct Item {
-    pub(crate) index: ArenaIndex,
+// the data is moved together with the item when the cache rotates; a move does not
+// reallocate what T owns (String, Vec, ...), so every buffer is reused
+// for a large T, use Box<T> to keep the rotation cheap
+pub(crate) struct Item<T: Sized + Default> {
     pub(crate) status: ItemStatus,
     pub(crate) height: u8,
     pub(crate) width: u16,
+    pub(crate) data: T,
 }
-pub(crate) struct ListItemsCache {
-    items: Vec<Item>,
+pub(crate) struct ListItemsCache<T: Sized + Default> {
+    items: Vec<Item<T>>,
     count_items: usize,
     start_index: usize,
     total_items: usize,
     requested: Option<Range<usize>>,
 }
 
-impl ListItemsCache {
-    pub fn new<F>(cache_size: usize, mut alloc: F) -> Self
-    where
-        F: FnMut() -> ArenaIndex,
-    {
+impl<T> ListItemsCache<T> where T: Sized + Default {
+    pub fn new(cache_size: usize) -> Self {
         Self {
             items: (0..cache_size)
                 .map(|_| Item {
-                    index: alloc(),
                     status: ItemStatus::Requested,
                     height: 1,
                     width: 0,
+                    data: T::default(),
                 })
                 .collect(),
             count_items: 0,
@@ -184,11 +181,11 @@ impl ListItemsCache {
     // recomputes the size (height, width) of every available item in the cache
     pub fn update_sizes<F>(&mut self, mut f: F)
     where
-        F: FnMut(&Item) -> (u8, u16),
+        F: FnMut(&T) -> (u8, u16),
     {
         for item in self.items.iter_mut().take(self.count_items) {
             if item.status == ItemStatus::Available {
-                let (height, width) = f(item);
+                let (height, width) = f(&item.data);
                 item.height = height.max(1);
                 item.width = width;
             }
@@ -208,7 +205,16 @@ impl ListItemsCache {
     }
 
     #[inline(always)]
-    pub fn item(&self, index: usize) -> Option<Item> {
-        Some(self.items[self.slot(index)?])
+    pub fn item(&self, index: usize) -> Option<&Item<T>> {
+        Some(&self.items[self.slot(index)?])
+    }
+    #[inline(always)]
+    pub fn data(&self, index: usize) -> Option<&T> {
+        Some(&self.items[self.slot(index)?].data)
+    }
+    #[inline(always)]
+    pub fn data_mut(&mut self, index: usize) -> Option<&mut T> {
+        let s = self.slot(index)?;
+        Some(&mut self.items[s].data)
     }
 }
