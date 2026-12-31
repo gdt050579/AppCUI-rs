@@ -73,6 +73,7 @@ pub(crate) enum AppCUITrait {
     GenericHStackedBarChartEvents = 64,
     RatingEvents = 65,
     PropertyGridEvents = 66,
+    VirtualListBoxEvents = 67,
 }
 
 #[repr(u8)]
@@ -156,6 +157,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHStackedBarChartEvents => "HStackedBarChartEvents",
             AppCUITrait::RatingEvents => "RatingEvents",
             AppCUITrait::PropertyGridEvents => "PropertyGridEvents",
+            AppCUITrait::VirtualListBoxEvents => "VirtualListBoxEvents",
         }
     }
     pub(crate) fn trait_type(&self) -> TraitType {
@@ -230,6 +232,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHStackedBarChartEvents => TraitType::ControlEvent,
             AppCUITrait::RatingEvents => TraitType::ControlEvent,
             AppCUITrait::PropertyGridEvents => TraitType::ControlEvent,
+            AppCUITrait::VirtualListBoxEvents => TraitType::ControlEvent,
         }
     }
     pub(crate) fn basefallback_implementation(&self) -> &'static str {
@@ -304,6 +307,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHStackedBarChartEvents => "",
             AppCUITrait::RatingEvents => "",
             AppCUITrait::PropertyGridEvents => "",
+            AppCUITrait::VirtualListBoxEvents => "",
         }
     }
     pub(crate) fn default_implementation(&self) -> &'static str {
@@ -378,6 +382,7 @@ impl AppCUITrait {
             AppCUITrait::GenericHStackedBarChartEvents => "impl$(TEMPLATE_TYPE) GenericHStackedBarChartEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::RatingEvents => "impl$(TEMPLATE_TYPE) RatingEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
             AppCUITrait::PropertyGridEvents => "impl$(TEMPLATE_TYPE) PropertyGridEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
+            AppCUITrait::VirtualListBoxEvents => "impl$(TEMPLATE_TYPE) VirtualListBoxEvents for $(STRUCT_NAME)$(TEMPLATE_DEF) {}",
         }
     }
     pub(crate) fn is_generic(&self) -> bool {
@@ -461,6 +466,7 @@ impl AppCUITrait {
             "HStackedBarChartEvents" | "HStackedBarChart" => Some(AppCUITrait::GenericHStackedBarChartEvents),
             "RatingEvents" | "Rating" => Some(AppCUITrait::RatingEvents),
             "PropertyGridEvents" | "PropertyGrid" => Some(AppCUITrait::PropertyGridEvents),
+            "VirtualListBoxEvents" | "VirtualListBox" => Some(AppCUITrait::VirtualListBoxEvents),
             _ => None,
         }
     }
@@ -536,6 +542,7 @@ impl AppCUITrait {
             64 => Some(AppCUITrait::GenericHStackedBarChartEvents),
             65 => Some(AppCUITrait::RatingEvents),
             66 => Some(AppCUITrait::PropertyGridEvents),
+            67 => Some(AppCUITrait::VirtualListBoxEvents),
             _ => None,
         };
         result?;
