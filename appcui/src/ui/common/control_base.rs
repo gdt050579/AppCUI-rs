@@ -9,7 +9,7 @@ use crate::prelude::hstackedbarchart::events::GenericHStackedBarChartEvents;
 use crate::prelude::piechart::events::PieChartEvents;
 use crate::prelude::usagechart::events::UsageChartEvents;
 use crate::prelude::propertygrid::events::PropertyGridEvents;
-use crate::prelude::virtual_list_box::events::VirtualListBoxEvents;
+use crate::prelude::virtuallistbox::events::VirtualListBoxEvents;
 use crate::system::Theme;
 use crate::system::ThemeMethods;
 use crate::system::Timer;

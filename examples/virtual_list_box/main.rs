@@ -35,7 +35,7 @@ impl MyWin {
             VirtualListBox::new(
                 COUNT,
                 layout!("d:f"),
-                virtual_list_box::Flags::ScrollBars | virtual_list_box::Flags::MultiLine,
+                virtuallistbox::Flags::ScrollBars | virtuallistbox::Flags::MultiLine,
             ),
         );
         let mut p = panel!("caption:'Events',d:f,type: TopBar");

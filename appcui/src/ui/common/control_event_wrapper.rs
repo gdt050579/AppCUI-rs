@@ -37,7 +37,7 @@ use crate::ui::{
     hstackedbarchart::events::GenericHStackedBarChartEvents,
     hslider, hslider::events::GenericHSliderEvents, pathfinder, treeview, markdown_composer::events::MarkdownComposerEvents,
     propertygrid, propertygrid::events::PropertyGridEvents,
-    virtual_list_box, virtual_list_box::events::VirtualListBoxEvents,
+    virtuallistbox, virtuallistbox::events::VirtualListBoxEvents,
 };
 
 #[derive(Copy, Clone)]
@@ -87,7 +87,7 @@ pub(crate) enum ControlEventData {
     VStackedBarChart(vstackedbarchart::events::EventData),
     HStackedBarChart(hstackedbarchart::events::EventData),
     PropertyGrid(propertygrid::events::EventData),
-    VirtualListBox(virtual_list_box::events::EventData),
+    VirtualListBox(virtuallistbox::events::EventData),
 }
 
 pub(crate) struct ControlEvent {
@@ -326,14 +326,14 @@ impl ControlEvent {
                 }
             },
             ControlEventData::VirtualListBox(data) => match data.event_type {
-                virtual_list_box::events::VirtualListBoxEventTypes::ItemsRequested => {
+                virtuallistbox::events::VirtualListBoxEventTypes::ItemsRequested => {
                     VirtualListBoxEvents::on_items_requested(receiver, self.emitter.cast(), data.index..data.end);
                     EventProcessStatus::Processed
                 }
-                virtual_list_box::events::VirtualListBoxEventTypes::CurrentItemChanged => {
+                virtuallistbox::events::VirtualListBoxEventTypes::CurrentItemChanged => {
                     VirtualListBoxEvents::on_current_item_changed(receiver, self.emitter.cast(), data.index)
                 }
-                virtual_list_box::events::VirtualListBoxEventTypes::ItemChecked => {
+                virtuallistbox::events::VirtualListBoxEventTypes::ItemChecked => {
                     VirtualListBoxEvents::on_item_checked(receiver, self.emitter.cast(), data.index, data.checked)
                 }
             },

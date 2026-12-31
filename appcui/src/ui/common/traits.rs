@@ -54,7 +54,7 @@ use crate::{
         vstackedbarchart::events::GenericVStackedBarChartEvents,
         hstackedbarchart::events::GenericHStackedBarChartEvents,
         propertygrid::events::PropertyGridEvents,
-        virtual_list_box::events::VirtualListBoxEvents,
+        virtuallistbox::events::VirtualListBoxEvents,
     },
 };
 
