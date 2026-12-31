@@ -1,4 +1,4 @@
-use crate::utils::{IsWideChar, TempVec};
+use crate::{graphics::CharAttribute, utils::{IsWideChar, TempVec}};
 
 const TAB_WIDTH: u32 = 4;
 pub(super) const NEW_LINE_MARKER: char = '↵';
@@ -100,11 +100,15 @@ pub(super) struct StringData {
     lines: LineOffsets,
     truncated: bool,
     clipped: bool,
+    attr: Option<CharAttribute>,
+    icon: [char;2],
 }
 
 impl StringData {
     // stores (at most u16::MAX bytes of) `value` and computes its lines; returns (height, width)
-    pub(super) fn set(&mut self, value: &str, multi_line: bool, wrap_width: u32, max_lines: u8) -> (u8, u16) {
+    pub(super) fn set(&mut self, value: &str, attr: Option<CharAttribute>, icon: [char; 2], multi_line: bool, wrap_width: u32, max_lines: u8) -> (u8, u16) {
+        self.attr = attr;
+        self.icon = icon;
         let mut len = value.len().min(u16::MAX as usize);
         while !value.is_char_boundary(len) {
             len -= 1;
@@ -120,6 +124,16 @@ impl StringData {
         let (height, width, truncated) = layout(&self.text, multi_line, wrap_width, max_lines, &mut self.lines);
         self.truncated = truncated;
         (height, width)
+    }
+
+    #[inline(always)]
+    pub(super) fn attr(&self) -> Option<CharAttribute> {
+        self.attr
+    }
+
+    #[inline(always)]
+    pub(super) fn icon(&self) -> [char; 2] {
+        self.icon
     }
 
     #[inline(always)]

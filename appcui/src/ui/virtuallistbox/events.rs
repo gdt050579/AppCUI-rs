@@ -12,7 +12,6 @@ pub trait VirtualListBoxEvents {
     }
 }
 
-#[allow(dead_code)]
 #[derive(Copy, Clone)]
 pub(crate) enum VirtualListBoxEventTypes {
     ItemsRequested,

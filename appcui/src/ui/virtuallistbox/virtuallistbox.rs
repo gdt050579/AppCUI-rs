@@ -1,3 +1,4 @@
+use super::check_bits::CheckBits;
 use super::events::{EventData, VirtualListBoxEventTypes};
 use super::string_data::{self, StringData, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
 use super::Flags;
@@ -18,6 +19,7 @@ pub struct VirtualListBox {
     left_view: u32,
     max_item_height: u8,
     wrap_width: u32,
+    checks: CheckBits,
 }
 
 impl VirtualListBox {
@@ -28,6 +30,8 @@ impl VirtualListBox {
             status_flags |= StatusFlags::IncreaseRightMarginOnFocus;
         }
         let comp = VirtualListComponent::new(count, DEFAULT_CACHE_SIZE);
+        let mut checks = CheckBits::default();
+        checks.set_total(count);
         Self {
             base: ControlBase::with_status_flags(layout, status_flags),
             flags,
@@ -36,6 +40,7 @@ impl VirtualListBox {
             left_view: 0,
             max_item_height: DEFAULT_MAX_ITEM_HEIGHT,
             wrap_width: 0,
+            checks,
         }
     }
 
@@ -51,6 +56,7 @@ impl VirtualListBox {
 
     pub fn set_count(&mut self, count: usize) {
         self.comp.set_count(count);
+        self.checks.set_total(count);
         self.sync_view();
     }
 
@@ -75,13 +81,18 @@ impl VirtualListBox {
     }
 
     pub fn update_item(&mut self, index: usize, value: &str) {
+        self.update_item_with(index, value, None, ['\0'; 2]);
+    }
+
+    // `attr` replaces the normal text color of the item; `icon` is shown if SmallIcons or LargeIcons flags are set
+    pub fn update_item_with(&mut self, index: usize, value: &str, attr: Option<CharAttribute>, icon: [char; 2]) {
         let multi_line = self.is_multi_line();
         let wrap_width = self.wrap_width;
         let max_lines = self.max_item_height;
         let Some(data) = self.comp.cache.data_mut(index) else {
             return;
         };
-        let (height, width) = data.set(value, multi_line, wrap_width, max_lines);
+        let (height, width) = data.set(value, attr, icon, multi_line, wrap_width, max_lines);
         let keep_current_visible = self.comp.is_item_visible(self.comp.current_item);
         self.comp.cache.set_available(index, height, width);
         if keep_current_visible {
@@ -109,6 +120,75 @@ impl VirtualListBox {
     }
 
     #[inline(always)]
+    pub fn is_checked(&self, index: usize) -> bool {
+        self.checks.is_checked(index)
+    }
+
+    pub fn set_checked(&mut self, index: usize, checked: bool) {
+        self.checks.set(index, checked);
+    }
+
+    pub fn check_all(&mut self) {
+        self.checks.set_all(true);
+    }
+
+    pub fn uncheck_all(&mut self) {
+        self.checks.set_all(false);
+    }
+
+    #[inline(always)]
+    pub fn count_checked(&self) -> usize {
+        self.checks.count()
+    }
+
+    // indexes of the checked items, in ascending order
+    pub fn checked_items(&self) -> impl Iterator<Item = usize> + '_ {
+        self.checks.iter()
+    }
+
+    fn toggle_check(&mut self, index: usize) {
+        let checked = !self.checks.is_checked(index);
+        if self.checks.set(index, checked) {
+            self.raise_event(ControlEvent {
+                emitter: self.handle,
+                receiver: self.event_processor,
+                data: ControlEventData::VirtualListBox(EventData {
+                    event_type: VirtualListBoxEventTypes::ItemChecked,
+                    index,
+                    end: 0,
+                    checked,
+                }),
+            });
+        }
+    }
+
+    #[inline(always)]
+    fn checkbox_width(&self) -> i32 {
+        if self.flags.contains(Flags::CheckBoxes) {
+            2
+        } else {
+            0
+        }
+    }
+
+    #[inline(always)]
+    fn icon_width(&self) -> i32 {
+        if self.flags.contains(Flags::LargeIcons) {
+            3
+        } else if self.flags.contains(Flags::SmallIcons) {
+            2
+        } else {
+            0
+        }
+    }
+
+    // the columns (check box + icon) in front of the text; they are not scrolled horizontally
+    #[inline(always)]
+    fn prefix_width(&self) -> i32 {
+        self.checkbox_width() + self.icon_width()
+    }
+
+    #[inline(always)]
     fn is_multi_line(&self) -> bool {
         self.flags.contains(Flags::MultiLine)
     }
@@ -116,7 +196,7 @@ impl VirtualListBox {
     #[inline(always)]
     fn text_width(&self) -> u32 {
         let extra = if self.flags.contains(Flags::ScrollBars) { 1 } else { 0 };
-        (self.size().width as u32).saturating_sub(extra).max(1)
+        (self.size().width as u32).saturating_sub(extra + self.prefix_width() as u32).max(1)
     }
 
     fn remeasure_items(&mut self) {
@@ -234,19 +314,25 @@ impl VirtualListBox {
         let Some(item) = self.comp.cache.item(index) else {
             return;
         };
+        let prefix = self.prefix_width();
+        let data = self.comp.cache.data(index);
+        let text_attr = match data {
+            Some(d) if item.status == ListItemStatus::Available && self.is_active() => d.attr().unwrap_or(attr),
+            _ => attr,
+        };
         match item.status {
             ListItemStatus::Requested => {
-                surface.write_string(0, y, LOADING_TEXT, theme.text.inactive, false);
+                surface.write_string(prefix, y, LOADING_TEXT, theme.text.inactive, false);
             }
             ListItemStatus::Error => {
-                surface.write_string(0, y, ERROR_TEXT, theme.text.error, false);
+                surface.write_string(prefix, y, ERROR_TEXT, theme.text.error, false);
             }
             ListItemStatus::Available => {
-                let Some(data) = self.comp.cache.data(index) else {
+                let Some(data) = data else {
                     return;
                 };
                 let w = self.text_width() as i32;
-                let x = -(self.left_view as i32);
+                let x = prefix - (self.left_view as i32);
                 let multi_line = self.is_multi_line();
                 let wrapped = self.wrap_width > 0;
                 let lines_count = data.lines_count();
@@ -264,15 +350,56 @@ impl VirtualListBox {
                     if wrapped && line_index + 1 < lines_count {
                         line = line.strip_suffix(' ').unwrap_or(line);
                     }
-                    let end = Self::paint_line(surface, x, line_y, line, attr);
+                    let end = Self::paint_line(surface, x, line_y, line, text_attr);
                     if line_index + 1 == lines && data.is_truncated() {
-                        surface.write_char(end.clamp(0, w - 1), line_y, Character::with_attributes('…', attr));
+                        surface.write_char(end.clamp(prefix, prefix + w - 1), line_y, Character::with_attributes('…', text_attr));
                     }
+                }
+            }
+        }
+        if prefix == 0 {
+            return;
+        }
+        // the text scrolled to the left is covered by the check box / icon columns
+        let item_height = item.height.max(1) as i32;
+        for row in y.max(0)..(y + item_height).min(height) {
+            surface.fill_horizontal_line_with_size(0, row, prefix as u32, Character::with_attributes(' ', text_attr));
+        }
+        if y < 0 || y >= height {
+            return;
+        }
+        if self.flags.contains(Flags::CheckBoxes) {
+            let has_focus = self.has_focus();
+            let ch = if self.checks.is_checked(index) {
+                let a = match () {
+                    _ if !self.is_active() => theme.text.inactive,
+                    _ if has_focus => theme.symbol.checked,
+                    _ => theme.text.normal,
+                };
+                Character::with_attributes(SpecialChar::CheckMark, a)
+            } else {
+                let a = match () {
+                    _ if !self.is_active() => theme.text.inactive,
+                    _ if has_focus => theme.symbol.unchecked,
+                    _ => theme.text.normal,
+                };
+                Character::with_attributes('x', a)
+            };
+            surface.write_char(0, y, ch);
+        }
+        if self.icon_width() > 0 && item.status == ListItemStatus::Available {
+            if let Some(data) = self.comp.cache.data(index) {
+                let icon = data.icon().map(|c| if c == '\0' { ' ' } else { c });
+                let x = self.checkbox_width();
+                surface.write_char(x, y, Character::with_attributes(icon[0], text_attr));
+                if self.flags.contains(Flags::LargeIcons) && !icon[0].is_wide_char() {
+                    surface.write_char(x + 1, y, Character::with_attributes(icon[1], text_attr));
                 }
             }
         }
     }
 }
+
 
 impl OnPaint for VirtualListBox {
     fn on_paint(&self, surface: &mut Surface, theme: &Theme) {
@@ -320,6 +447,10 @@ impl OnKeyPressed for VirtualListBox {
         let previous = self.comp.current_item;
         let max_left = self.max_left_view();
         let handled = match key.value() {
+            key!("Space") if self.flags.contains(Flags::CheckBoxes) && self.comp.count() > 0 => {
+                self.toggle_check(self.comp.current_item);
+                true
+            }
             key!("Left") => {
                 self.left_view = self.left_view.saturating_sub(1);
                 true
@@ -358,6 +489,11 @@ impl OnMouseEvent for VirtualListBox {
         let previous = self.comp.current_item;
         let response = self.comp.on_mouse_event(*event);
         if response == EventProcessStatus::Processed {
+            if let MouseEvent::Pressed(d) | MouseEvent::DoubleClick(d) = event {
+                if d.x < self.checkbox_width() && self.comp.index_from_y(d.y) == Some(self.comp.current_item) {
+                    self.toggle_check(self.comp.current_item);
+                }
+            }
             self.sync_view();
             self.raise_current_item_changed(previous);
         }

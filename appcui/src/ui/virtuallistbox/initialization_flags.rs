@@ -7,4 +7,6 @@ pub enum Flags {
     HighlightSelectedItemWhenInactive = 0x0004,
     WordWrap = 0x0008,
     MultiLine = 0x0010,
+    SmallIcons = 0x0020,
+    LargeIcons = 0x0040,
 }
