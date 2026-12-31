@@ -3,7 +3,7 @@
 use std::ops::Range;
 
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
-pub(crate) enum ItemStatus {
+pub(crate) enum ListItemStatus {
     Available,
     Requested,
     Error,
@@ -12,7 +12,7 @@ pub(crate) enum ItemStatus {
 // reallocate what T owns (String, Vec, ...), so every buffer is reused
 // for a large T, use Box<T> to keep the rotation cheap
 pub(crate) struct Item<T: Sized + Default> {
-    pub(crate) status: ItemStatus,
+    pub(crate) status: ListItemStatus,
     pub(crate) height: u8,
     pub(crate) width: u16,
     pub(crate) data: T,
@@ -30,7 +30,7 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
         Self {
             items: (0..cache_size)
                 .map(|_| Item {
-                    status: ItemStatus::Requested,
+                    status: ListItemStatus::Requested,
                     height: 1,
                     width: 0,
                     data: T::default(),
@@ -97,7 +97,7 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
         for (i, item) in self.items.iter_mut().take(new_count).enumerate() {
             let index = new_start + i;
             if index < keep_start || index >= keep_end {
-                item.status = ItemStatus::Requested;
+                item.status = ListItemStatus::Requested;
                 item.height = 1;
                 self.requested = Some(match self.requested.take() {
                     Some(r) => r.start.min(index)..r.end.max(index + 1),
@@ -132,7 +132,7 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
         };
         for index in r.clone() {
             let item = &mut self.items[index - self.start_index];
-            item.status = ItemStatus::Requested;
+            item.status = ListItemStatus::Requested;
             item.height = 1;
         }
         self.requested = Some(match self.requested.take() {
@@ -167,12 +167,12 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
 
     #[inline(always)]
     pub fn is_needed(&self, index: usize) -> bool {
-        self.slot(index).is_some_and(|s| self.items[s].status == ItemStatus::Requested)
+        self.slot(index).is_some_and(|s| self.items[s].status == ListItemStatus::Requested)
     }
 
     pub fn set_available(&mut self, index: usize, height: u8, width: u16) {
         if let Some(s) = self.slot(index) {
-            self.items[s].status = ItemStatus::Available;
+            self.items[s].status = ListItemStatus::Available;
             self.items[s].height = height.max(1);
             self.items[s].width = width;
         }
@@ -184,7 +184,7 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
         F: FnMut(&T) -> (u8, u16),
     {
         for item in self.items.iter_mut().take(self.count_items) {
-            if item.status == ItemStatus::Available {
+            if item.status == ListItemStatus::Available {
                 let (height, width) = f(&item.data);
                 item.height = height.max(1);
                 item.width = width;
@@ -198,7 +198,7 @@ impl<T> ListItemsCache<T> where T: Sized + Default {
 
     pub fn set_error(&mut self, index: usize) {
         if let Some(s) = self.slot(index) {
-            self.items[s].status = ItemStatus::Error;
+            self.items[s].status = ListItemStatus::Error;
             self.items[s].height = 1;
             self.items[s].width = 0;
         }

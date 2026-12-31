@@ -1,9 +1,7 @@
 use super::events::{EventData, VirtualListBoxEventTypes};
-use super::list_items_cache::ItemStatus;
 use super::text_layout::{self, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
-use super::virtual_list_component::VirtualListComponent;
 use super::Flags;
-use crate::ui::components::ListScrollBars;
+use crate::ui::components::{ListItemStatus, ListScrollBars, VirtualListComponent};
 use crate::utils::IsWideChar;
 use appcui_proc_macro::*;
 
@@ -239,13 +237,13 @@ impl VirtualListBox {
             return;
         };
         match item.status {
-            ItemStatus::Requested => {
+            ListItemStatus::Requested => {
                 surface.write_string(0, y, LOADING_TEXT, theme.text.inactive, false);
             }
-            ItemStatus::Error => {
+            ListItemStatus::Error => {
                 surface.write_string(0, y, ERROR_TEXT, theme.text.error, false);
             }
-            ItemStatus::Available => {
+            ListItemStatus::Available => {
                 let Some(text) = self.comp.cache.data(index) else {
                     return;
                 };
