@@ -20,6 +20,12 @@ impl<T: Copy + Default, const N: usize> TempVec<T, N> {
         Self { inner: InnerTempVec::StackVec(StackVec { buffer: [T::default(); N], len: 0 }) }
     }
 }
+impl<T: Copy + Default, const N: usize> Default for TempVec<T, N> {
+    #[inline(always)]
+    fn default() -> Self {
+        Self::new()
+    }
+}
 impl<T: Copy, const N: usize> TempVec<T, N> {
     pub(crate) fn push(&mut self, value: T) {
         match &mut self.inner {
