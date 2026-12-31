@@ -1,9 +1,8 @@
-use super::check_bits::CheckBits;
 use super::events::{EventData, VirtualListBoxEventTypes};
 use super::string_data::{self, StringData, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
 use super::Flags;
 use crate::ui::components::{ListItemStatus, ListScrollBars, VirtualListComponent};
-use crate::utils::IsWideChar;
+use crate::utils::{CheckBits, IsWideChar};
 use appcui_proc_macro::*;
 
 const DEFAULT_CACHE_SIZE: usize = 256;

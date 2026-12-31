@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 // items outside of the window have the `fill` value (so "check all" is O(1) for any number of items)
 // the window is trimmed every time its first or last word becomes equal to the fill value
 #[derive(Default)]
-pub(super) struct CheckBits {
+pub(crate) struct CheckBits {
     words: VecDeque<u64>,
     base_word: usize,
     fill: bool,
@@ -60,7 +60,7 @@ impl CheckBits {
         }
     }
 
-    pub(super) fn set_total(&mut self, total: usize) {
+    pub(crate) fn set_total(&mut self, total: usize) {
         let old_total = self.total;
         self.total = total;
         if !self.words.is_empty() {
@@ -89,7 +89,7 @@ impl CheckBits {
     }
 
     #[inline(always)]
-    pub(super) fn is_checked(&self, index: usize) -> bool {
+    pub(crate) fn is_checked(&self, index: usize) -> bool {
         if index >= self.total {
             return false;
         }
@@ -101,7 +101,7 @@ impl CheckBits {
     }
 
     // returns true if the state of the item has changed
-    pub(super) fn set(&mut self, index: usize, checked: bool) -> bool {
+    pub(crate) fn set(&mut self, index: usize, checked: bool) -> bool {
         if index >= self.total || self.is_checked(index) == checked {
             return false;
         }
@@ -130,7 +130,26 @@ impl CheckBits {
         true
     }
 
-    pub(super) fn set_all(&mut self, checked: bool) {
+    #[cfg(test)]
+    pub(crate) fn window_len(&self) -> usize {
+        self.words.len()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn window_start(&self) -> usize {
+        self.base_word * 64
+    }
+
+    // true if neither the first nor the last word of the window are equal to the fill value
+    #[cfg(test)]
+    pub(crate) fn is_trimmed(&self) -> bool {
+        match (self.words.front(), self.words.back()) {
+            (Some(&first), Some(&last)) => first != self.fill_word(self.base_word) && last != self.fill_word(self.end_word() - 1),
+            _ => self.base_word == 0,
+        }
+    }
+
+    pub(crate) fn set_all(&mut self, checked: bool) {
         self.words.clear();
         self.base_word = 0;
         self.ones = 0;
@@ -138,7 +157,7 @@ impl CheckBits {
     }
 
     #[inline(always)]
-    pub(super) fn count(&self) -> usize {
+    pub(crate) fn count(&self) -> usize {
         if !self.fill {
             return self.ones;
         }
@@ -147,7 +166,7 @@ impl CheckBits {
     }
 
     // indexes of the checked items, in ascending order
-    pub(super) fn iter(&self) -> impl Iterator<Item = usize> + '_ {
+    pub(crate) fn iter(&self) -> impl Iterator<Item = usize> + '_ {
         let start = (self.base_word * 64).min(self.total);
         let end = (self.end_word() * 64).min(self.total);
         let (before, after) = if self.fill { (0..start, end..self.total) } else { (0..0, 0..0) };

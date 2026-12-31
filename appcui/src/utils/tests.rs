@@ -1,6 +1,7 @@
 use appcui_proc_macro::numericformat;
 
 use super::Caption;
+use super::CheckBits;
 use super::ExtractHotKeyMethod;
 use super::FormatNumber;
 use super::FormatRatings;
@@ -2104,4 +2105,144 @@ fn check_format_number_float_grouping_and_padding() {
     assert_eq!(R.write_float(12.34, &mut buf), Some("00012.3"));
     const P: FormatNumber = FormatNumber::new(10).fill(10, b' ').decimals(2);
     assert_eq!(P.write_float(3.5, &mut buf), Some("      3.50"));
+}
+
+fn check_bits_to_vec(c: &CheckBits, total: usize) -> Vec<usize> {
+    (0..total).filter(|&i| c.is_checked(i)).collect()
+}
+
+#[test]
+fn check_check_bits_set_and_count() {
+    let mut c = CheckBits::default();
+    c.set_total(200);
+    assert_eq!(c.count(), 0);
+    assert!(!c.is_checked(5));
+    assert!(c.set(5, true));
+    assert!(!c.set(5, true));
+    assert!(c.set(130, true));
+    assert_eq!(c.count(), 2);
+    assert_eq!(c.iter().collect::<Vec<_>>(), vec![5, 130]);
+    // outside the list
+    assert!(!c.set(200, true));
+    assert!(!c.is_checked(200));
+    assert!(c.set(5, false));
+    assert_eq!(c.iter().collect::<Vec<_>>(), vec![130]);
+}
+
+#[test]
+fn check_check_bits_set_all() {
+    let mut c = CheckBits::default();
+    c.set_total(200);
+    c.set_all(true);
+    assert_eq!(c.count(), 200);
+    assert_eq!(c.window_len(), 0);
+    assert!(c.set(70, false));
+    assert_eq!(c.count(), 199);
+    assert!(c.is_checked(69));
+    assert!(!c.is_checked(70));
+    assert!(c.is_checked(199));
+    assert_eq!(c.iter().collect::<Vec<_>>(), check_bits_to_vec(&c, 200));
+    c.set_all(false);
+    assert_eq!(c.count(), 0);
+    assert_eq!(c.iter().count(), 0);
+}
+
+#[test]
+fn check_check_bits_set_total() {
+    let mut c = CheckBits::default();
+    c.set_total(200);
+    c.set_all(true);
+    c.set(70, false);
+    // new items take the fill value
+    c.set_total(1000);
+    assert_eq!(c.count(), 999);
+    assert!(c.is_checked(500));
+    assert!(!c.is_checked(70));
+    assert_eq!(c.iter().collect::<Vec<_>>(), check_bits_to_vec(&c, 1000));
+    c.set_total(100);
+    assert_eq!(c.count(), 99);
+    assert_eq!(c.iter().collect::<Vec<_>>(), check_bits_to_vec(&c, 100));
+    c.set_total(10);
+    assert_eq!(c.count(), 10);
+    assert_eq!(c.iter().collect::<Vec<_>>(), (0..10).collect::<Vec<_>>());
+    // the rest of the last word is filled again
+    c.set_total(150);
+    assert_eq!(c.count(), 150);
+    assert_eq!(c.iter().collect::<Vec<_>>(), check_bits_to_vec(&c, 150));
+}
+
+#[test]
+fn check_check_bits_memory_follows_span() {
+    let mut c = CheckBits::default();
+    c.set_total(10_000_000);
+    c.set(9_999_999, true);
+    assert_eq!(c.window_len(), 1);
+    assert_eq!(c.iter().collect::<Vec<_>>(), vec![9_999_999]);
+    for i in 100..200 {
+        c.set(i, true);
+    }
+    c.set(9_999_999, false);
+    assert_eq!(c.window_len(), 3);
+    assert_eq!(c.window_start(), 64);
+    assert_eq!(c.count(), 100);
+    for i in 100..200 {
+        c.set(i, false);
+    }
+    assert_eq!(c.window_len(), 0);
+    assert_eq!(c.count(), 0);
+    c.set_all(true);
+    c.set(9_000_000, false);
+    assert_eq!(c.window_len(), 1);
+    assert_eq!(c.count(), 9_999_999);
+    c.set(9_000_000, true);
+    assert_eq!(c.window_len(), 0);
+    assert_eq!(c.count(), 10_000_000);
+}
+
+#[test]
+fn check_check_bits_random_operations() {
+    // compares CheckBits with a Vec<bool> model after every operation
+    let mut seed: u64 = 0x2545F4914F6CDD1D;
+    let mut rnd = |n: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % n as u64) as usize
+    };
+    for _ in 0..200 {
+        let mut total = rnd(700) + 1;
+        let mut c = CheckBits::default();
+        c.set_total(total);
+        let mut model = vec![false; total];
+        let mut fill = false;
+        for _ in 0..300 {
+            match rnd(20) {
+                0 => {
+                    fill = rnd(2) == 1;
+                    c.set_all(fill);
+                    model.iter_mut().for_each(|m| *m = fill);
+                }
+                1 => {
+                    total = rnd(900);
+                    model.resize(total, fill);
+                    c.set_total(total);
+                }
+                _ => {
+                    if total > 0 {
+                        let index = rnd(total);
+                        let value = rnd(2) == 1;
+                        assert_eq!(c.set(index, value), model[index] != value);
+                        model[index] = value;
+                    }
+                }
+            }
+            let expected: Vec<usize> = (0..total).filter(|&i| model[i]).collect();
+            assert_eq!(c.iter().collect::<Vec<_>>(), expected);
+            assert_eq!(c.count(), expected.len());
+            for (index, &value) in model.iter().enumerate() {
+                assert_eq!(c.is_checked(index), value);
+            }
+            assert!(c.is_trimmed());
+        }
+    }
 }
