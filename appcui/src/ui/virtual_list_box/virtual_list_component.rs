@@ -181,7 +181,12 @@ impl VirtualListComponent {
         self.top_item_height_offset = self.top_item_height_offset.clamp(1 - h, 0);
     }
 
-    fn ensure_current_visible(&mut self) {
+    #[inline(always)]
+    pub(crate) fn is_item_visible(&self, index: usize) -> bool {
+        index >= self.top_item && index < self.top_item + self.visible_items()
+    }
+
+    pub(crate) fn ensure_current_visible(&mut self) {
         let count = self.count();
         if count == 0 {
             self.top_item = 0;

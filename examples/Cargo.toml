@@ -266,6 +266,10 @@ name = "listbox"
 path = "listbox/main.rs"
 
 [[example]]
+name = "virtual_list_box"
+path = "virtual_list_box/main.rs"
+
+[[example]]
 name = "listview"
 path = "listview/main.rs"
 

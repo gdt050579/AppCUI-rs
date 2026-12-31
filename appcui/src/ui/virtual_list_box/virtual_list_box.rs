@@ -1,3 +1,4 @@
+use super::events::{EventData, VirtualListBoxEventTypes};
 use super::list_items_cache::ItemStatus;
 use super::text_layout::{self, CONTROL_CHAR_MARKER, NEW_LINE_MARKER};
 use super::virtual_list_component::VirtualListComponent;
@@ -55,7 +56,7 @@ impl VirtualListBox {
 
     pub fn set_count(&mut self, count: usize) {
         self.comp.set_count(count);
-        self.update_scrollbars();
+        self.sync_view();
     }
 
     #[inline(always)]
@@ -65,7 +66,7 @@ impl VirtualListBox {
 
     pub fn set_current_item(&mut self, index: usize) {
         self.comp.set_current_item(index);
-        self.update_scrollbars();
+        self.sync_view();
     }
 
     #[inline(always)]
@@ -86,23 +87,30 @@ impl VirtualListBox {
         text.clear();
         text.push_str(value);
         let (height, width, _) = text_layout::measure(value, self.is_multi_line(), self.wrap_width, self.max_item_height);
+        let keep_current_visible = self.comp.is_item_visible(self.comp.current_item);
         self.comp.cache.set_available(index, height, width);
-        self.comp.refresh();
-        self.update_scrollbars();
+        if keep_current_visible {
+            self.comp.ensure_current_visible();
+        } else {
+            self.comp.refresh();
+        }
+        self.sync_view();
     }
 
     pub fn set_item_error(&mut self, index: usize) {
         self.comp.cache.set_error(index);
         self.comp.refresh();
-        self.update_scrollbars();
+        self.sync_view();
     }
 
     pub fn invalidate_items(&mut self, start: usize, end: usize) {
         self.comp.cache.invalidate_range(start..end);
+        self.sync_view();
     }
 
     pub fn invalidate_all(&mut self) {
         self.comp.cache.invalidate_all();
+        self.sync_view();
     }
 
     #[inline(always)]
@@ -127,7 +135,7 @@ impl VirtualListBox {
         });
         let current = self.comp.current_item;
         self.comp.set_current_item(current);
-        self.update_scrollbars();
+        self.sync_view();
     }
 
     fn max_left_view(&self) -> u32 {
@@ -136,6 +144,45 @@ impl VirtualListBox {
         } else {
             (self.comp.cache.max_width() as u32).saturating_sub(self.text_width())
         }
+    }
+
+    fn sync_view(&mut self) {
+        self.update_scrollbars();
+        self.raise_items_requested();
+    }
+
+    fn raise_items_requested(&mut self) {
+        if self.handle.is_none() {
+            return;
+        }
+        if let Some(range) = self.comp.cache.take_requested_range() {
+            self.raise_event(ControlEvent {
+                emitter: self.handle,
+                receiver: self.event_processor,
+                data: ControlEventData::VirtualListBox(EventData {
+                    event_type: VirtualListBoxEventTypes::ItemsRequested,
+                    index: range.start,
+                    end: range.end,
+                    checked: false,
+                }),
+            });
+        }
+    }
+
+    fn raise_current_item_changed(&self, previous: usize) {
+        if self.comp.current_item == previous || self.comp.count() == 0 {
+            return;
+        }
+        self.raise_event(ControlEvent {
+            emitter: self.handle,
+            receiver: self.event_processor,
+            data: ControlEventData::VirtualListBox(EventData {
+                event_type: VirtualListBoxEventTypes::CurrentItemChanged,
+                index: self.comp.current_item,
+                end: 0,
+                checked: false,
+            }),
+        });
     }
 
     fn update_scrollbars(&mut self) {
@@ -279,6 +326,7 @@ impl OnPaint for VirtualListBox {
 
 impl OnKeyPressed for VirtualListBox {
     fn on_key_pressed(&mut self, key: Key, character: char) -> EventProcessStatus {
+        let previous = self.comp.current_item;
         let max_left = self.max_left_view();
         let handled = match key.value() {
             key!("Left") => {
@@ -300,7 +348,8 @@ impl OnKeyPressed for VirtualListBox {
             _ => self.comp.on_keydown(key, character) == EventProcessStatus::Processed,
         };
         if handled {
-            self.update_scrollbars();
+            self.sync_view();
+            self.raise_current_item_changed(previous);
             EventProcessStatus::Processed
         } else {
             EventProcessStatus::Ignored
@@ -312,11 +361,14 @@ impl OnMouseEvent for VirtualListBox {
     fn on_mouse_event(&mut self, event: &MouseEvent) -> EventProcessStatus {
         if self.scrollbars.process_mouse_event(event) {
             self.update_scroll_pos_from_scrollbars();
+            self.sync_view();
             return EventProcessStatus::Processed;
         }
+        let previous = self.comp.current_item;
         let response = self.comp.on_mouse_event(*event);
         if response == EventProcessStatus::Processed {
-            self.update_scrollbars();
+            self.sync_view();
+            self.raise_current_item_changed(previous);
         }
         if self.scrollbars.should_repaint() {
             EventProcessStatus::Processed
@@ -340,6 +392,6 @@ impl OnResize for VirtualListBox {
             self.comp.cache.max_width() as u64
         };
         self.scrollbars.resize(horizontal, self.comp.count() as u64, &self.base, new_size);
-        self.update_scrollbars();
+        self.sync_view();
     }
 }
