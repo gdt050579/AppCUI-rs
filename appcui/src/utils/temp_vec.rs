@@ -46,7 +46,6 @@ impl<T: Copy, const N: usize> TempVec<T, N> {
         }
     }
     #[inline(always)]
-    #[cfg(test)]
     pub(crate) fn clear(&mut self) {
         match &mut self.inner {
             InnerTempVec::StackVec(vec) => {
