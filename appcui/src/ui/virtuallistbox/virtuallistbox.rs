@@ -31,7 +31,10 @@ impl VirtualListBox {
             status_flags |= StatusFlags::IncreaseBottomMarginOnFocus;
             status_flags |= StatusFlags::IncreaseRightMarginOnFocus;
         }
-        let comp = VirtualListComponent::new(count, DEFAULT_CACHE_SIZE);
+        let mut comp = VirtualListComponent::new(count, DEFAULT_CACHE_SIZE);
+        if flags.contains(Flags::AutoScroll) && count > 0 {
+            comp.set_current_item(count - 1);
+        }
         let mut checks = CheckBits::default();
         checks.set_total(count);
         Self {
@@ -59,9 +62,14 @@ impl VirtualListBox {
         self.comp.count()
     }
 
+    // with the AutoScroll flag, the last item becomes the current item when the count grows
     pub fn set_count(&mut self, count: usize) {
+        let old_count = self.comp.count();
         self.comp.set_count(count);
         self.checks.set_total(count);
+        if self.flags.contains(Flags::AutoScroll) && count > old_count {
+            self.comp.set_current_item(count - 1);
+        }
         self.sync_view();
     }
 

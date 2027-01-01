@@ -9,4 +9,5 @@ pub enum Flags {
     MultiLine = 0x0010,
     SmallIcons = 0x0020,
     LargeIcons = 0x0040,
+    AutoScroll = 0x0080,
 }

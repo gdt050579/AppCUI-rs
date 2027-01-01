@@ -713,6 +713,71 @@ fn check_shift_and_insert_without_checkboxes() {
 }
 
 #[test]
+fn check_auto_scroll() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('AutoScroll - the list starts with the last item (4) selected')
+        Screen.Assert(0x1ECED920C681A687)
+        Keyboard.Press(Alt+G)
+        Screen.Paint('15 items - the last item (14) is selected')
+        Screen.Assert(0xC362EF15EB001C66)
+        Mouse.Click(5,2,left)
+        Keyboard.Press(Alt+G)
+        Screen.Paint('item 9 was selected with the mouse, 25 items - the last item (24) is selected')
+        Screen.Assert(0xB69A0B8D7A07960)
+        Keyboard.Press(Alt+S)
+        Screen.Paint('back to 5 items - the last item (4) is selected')
+        Screen.Assert(0xB21221946148806C)
+    ";
+    let list = flags_list(5, virtuallistbox::Flags::AutoScroll);
+    run(Size::new(60, 12), script, list, simple_rows, true, true);
+}
+
+fn three_line_rows(index: usize, _version: u32) -> Row {
+    Row::Text(format!("Item {index}\n  second line\n  third line"))
+}
+
+#[test]
+fn check_auto_scroll_multi_line() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('items with 3 lines - the last item (4) is fully visible')
+        Screen.Assert(0xD30B4047CEF01751)
+        Keyboard.Press(Alt+G)
+        Screen.Paint('15 items - the last item (14) is fully visible')
+        Screen.Assert(0xC5273AADFD900501)
+    ";
+    let list = flags_list(5, virtuallistbox::Flags::AutoScroll | virtuallistbox::Flags::MultiLine);
+    run(Size::new(60, 14), script, list, three_line_rows, true, true);
+}
+
+#[test]
+fn check_auto_scroll_api() {
+    let mut list = flags_list(100, virtuallistbox::Flags::AutoScroll);
+    assert_eq!(list.current_item(), 99);
+    list.set_count(150);
+    assert_eq!(list.current_item(), 149);
+    // the same count or a smaller one does not move the current item (except to keep it in the list)
+    list.set_current_item(10);
+    list.set_count(150);
+    assert_eq!(list.current_item(), 10);
+    list.set_count(50);
+    assert_eq!(list.current_item(), 10);
+    list.set_count(5);
+    assert_eq!(list.current_item(), 4);
+    // an empty list with AutoScroll
+    let mut list = flags_list(0, virtuallistbox::Flags::AutoScroll);
+    assert_eq!(list.current_item(), 0);
+    list.set_count(3);
+    assert_eq!(list.current_item(), 2);
+    // without AutoScroll the current item does not move
+    let mut list = flags_list(100, virtuallistbox::Flags::None);
+    assert_eq!(list.current_item(), 0);
+    list.set_count(150);
+    assert_eq!(list.current_item(), 0);
+}
+
+#[test]
 fn check_checkboxes_api() {
     let script = "
         { screen.visible = false }
