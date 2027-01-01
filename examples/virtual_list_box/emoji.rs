@@ -1,4 +1,4 @@
-//! A `VirtualListBox` that shows the 244 emoji between U+1F90C and U+1F9FF.
+//! The 244 emoji between U+1F90C and U+1F9FF.
 //!
 //! The window keeps its own list (symbol, name, category and color for each emoji) and
 //! serves it to the list box through `on_items_requested`. Each item has a check box,
@@ -346,14 +346,14 @@ fn build_entries() -> Vec<Entry> {
 }
 
 #[Window(events = VirtualListBoxEvents)]
-struct MyWin {
+pub(crate) struct Win {
     entries: Vec<Entry>,
     list: Handle<VirtualListBox>,
     log: Handle<ListBox>,
 }
 
-impl MyWin {
-    fn new() -> Self {
+impl Win {
+    pub(crate) fn new() -> Self {
         let entries = build_entries();
         let mut list = VirtualListBox::new(
             entries.len(),
@@ -362,7 +362,7 @@ impl MyWin {
         );
         list.set_max_item_height(3);
         let mut w = Self {
-            base: window!("Title:'Emoji (U+1F90C - U+1F9FF)',a:c,w:100,h:30,flags:Sizeable"),
+            base: window!("Title:'Emoji (U+1F90C - U+1F9FF)',a:c,w:90%,h:90%,flags:Sizeable"),
             entries,
             list: Handle::None,
             log: Handle::None,
@@ -386,7 +386,7 @@ impl MyWin {
     }
 }
 
-impl VirtualListBoxEvents for MyWin {
+impl VirtualListBoxEvents for Win {
     fn on_items_requested(&mut self, handle: Handle<VirtualListBox>, interval: Range<usize>) {
         // `control_mut` borrows the whole window, so move the entries out while they are sent
         let entries = std::mem::take(&mut self.entries);
@@ -414,8 +414,4 @@ impl VirtualListBoxEvents for MyWin {
         self.log(format!("{} - {} (U+{:X})", emoji.name, emoji.category.name(), emoji.symbol as u32));
         EventProcessStatus::Processed
     }
-}
-
-fn main() -> Result<(), appcui::system::Error> {
-    App::new().window(MyWin::new).run()
 }

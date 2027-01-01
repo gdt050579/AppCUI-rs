@@ -268,7 +268,7 @@ impl VirtualListBox {
     #[inline(always)]
     fn text_width(&self) -> u32 {
         let extra = if self.flags.contains(Flags::ScrollBars) { 1 } else { 0 };
-        (self.size().width as u32).saturating_sub(extra + self.prefix_width() as u32).max(1)
+        self.size().width.saturating_sub(extra + self.prefix_width() as u32).max(1)
     }
 
     fn remeasure_items(&mut self) {

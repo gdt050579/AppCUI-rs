@@ -1,80 +1,147 @@
+//! Examples for the `VirtualListBox` control.
+//!
+//! Use the `Example` menu to open them:
+//! * `1.000.000 items` - a large list of strings served through `on_items_requested`
+//! * `Emoji` - check boxes, large icons, colors and descriptions with 1 to 3 lines
+//! * `Slow source` - the items come from a background task that needs 300 ms for every request
+
 use appcui::prelude::*;
-use std::ops::Range;
+use appcui::ui::appbar::*;
 
-const COUNT: usize = 1_000_000;
+mod emoji;
+mod million;
+mod slow_source;
 
-#[Window(events = VirtualListBoxEvents)]
-struct MyWin {
-    data: Vec<String>,
-    list: Handle<VirtualListBox>,
-    log: Handle<ListBox>,
-    requests: usize,
+#[Desktop(events    = [MenuEvents,DesktopEvents,AppBarEvents],
+          overwrite = OnPaint,
+          commands  = [ShowMillion, ShowEmoji, ShowSlowSource,
+                       Exit, About,
+                       NoArrange, Cascade, Vertical, Horizontal, Grid])]
+struct MyDesktop {
+    arrange_method: Option<desktop::ArrangeWindowsMethod>,
+    menu_arrange: Handle<MenuButton>,
+    menu_example: Handle<MenuButton>,
+    menu_help: Handle<MenuButton>,
 }
-
-impl MyWin {
+impl MyDesktop {
     fn new() -> Self {
-        let data = (0..COUNT)
-            .map(|i| {
-                if i % 10 == 9 {
-                    format!("Item #{i}\n    a second line for item {i}")
-                } else {
-                    format!("Item #{i}: the quick brown fox jumps over the lazy dog")
-                }
-            })
-            .collect();
-        let mut w = Self {
-            base: window!("Title:'Virtual list box (1.000.000 items)',a:c,w:100,h:25,flags:Sizeable"),
-            data,
-            list: Handle::None,
-            log: Handle::None,
-            requests: 0,
-        };
-        let mut vs = vsplitter!("65%,d:f");
-        w.list = vs.add(
-            vsplitter::Panel::Left,
-            VirtualListBox::new(
-                COUNT,
-                layout!("d:f"),
-                virtuallistbox::Flags::ScrollBars | virtuallistbox::Flags::MultiLine,
-            ),
-        );
-        let mut p = panel!("caption:'Events',d:f,type: TopBar");
-        w.log = p.add(listbox!("d:f,flags: ScrollBars+AutoScroll"));
-        vs.add(vsplitter::Panel::Right, p);
-        w.add(vs);
-        w
+        Self {
+            base: Desktop::new(),
+            arrange_method: None,
+            menu_arrange: Handle::None,
+            menu_example: Handle::None,
+            menu_help: Handle::None,
+        }
     }
-
-    fn log(&mut self, text: String) {
-        let h = self.log;
-        if let Some(log) = self.control_mut(h) {
-            log.add(&text);
+    fn update_arrange_windows_method(&mut self, method: Option<desktop::ArrangeWindowsMethod>) {
+        self.arrange_method = method;
+        if let Some(method) = method {
+            self.arrange_windows(method);
         }
     }
 }
-
-impl VirtualListBoxEvents for MyWin {
-    fn on_items_requested(&mut self, handle: Handle<VirtualListBox>, interval: Range<usize>) {
-        self.requests += 1;
-        self.log(format!("#{} request {}..{} ({} items)", self.requests, interval.start, interval.end, interval.len()));
-        // `control_mut` borrows the whole window, so move the data out while the items are copied
-        let data = std::mem::take(&mut self.data);
-        if let Some(list) = self.control_mut(handle) {
-            for index in interval {
-                if let Some(text) = data.get(index) {
-                    list.update_item(index, text);
-                }
-            }
+impl OnPaint for MyDesktop {
+    fn on_paint(&self, surface: &mut Surface, theme: &Theme) {
+        let attr = CharAttribute::with_color(theme.desktop.character.foreground, theme.desktop.character.background);
+        surface.clear(Character::with_attributes(' ', attr));
+        let size = surface.size();
+        let text = "Open an example from the 'Example' menu";
+        let x = (size.width as i32 - text.len() as i32) / 2;
+        surface.write_string(x, size.height as i32 / 2, text, attr, false);
+    }
+}
+impl DesktopEvents for MyDesktop {
+    fn on_update_window_count(&mut self, _count: usize) {
+        let m = self.arrange_method;
+        if let Some(method) = m {
+            self.arrange_windows(method);
         }
-        self.data = data;
     }
 
-    fn on_current_item_changed(&mut self, _handle: Handle<VirtualListBox>, index: usize) -> EventProcessStatus {
-        self.log(format!("current item: {index}"));
-        EventProcessStatus::Processed
+    fn on_start(&mut self) {
+        self.menu_arrange = self.appbar().add(MenuButton::new(
+            "&Windows",
+            menu!(
+                "
+            class: MyDesktop, items:[
+                {'&No arrangament',cmd: NoArrange, select: true},
+                {&Cascade,cmd: Cascade, select: false},
+                {&Vertical,cmd: Vertical, select: false},
+                {&Horizontal,cmd: Horizontal, select: false},
+                {&Grid,cmd: Grid, select: false},
+            ]
+        "
+            ),
+            0,
+            Side::Left,
+        ));
+        self.menu_example = self.appbar().add(MenuButton::new(
+            "&Example",
+            menu!(
+                "
+            class: MyDesktop, items:[
+                {'&1.000.000 items',cmd: ShowMillion},
+                {&Emoji,cmd: ShowEmoji},
+                {'&Slow source',cmd: ShowSlowSource},
+            ]
+        "
+            ),
+            0,
+            Side::Left,
+        ));
+        self.menu_help = self.appbar().add(MenuButton::new(
+            "&Help",
+            menu!(
+                "
+            class: MyDesktop, items:[
+                {&About,cmd: About},
+                {E&xit,cmd: Exit},
+            ]
+        "
+            ),
+            0,
+            Side::Left,
+        ));
+    }
+}
+impl MenuEvents for MyDesktop {
+    fn on_select(&mut self, _menu: Handle<Menu>, _item: Handle<menu::SingleChoice>, command: mydesktop::Commands) {
+        match command {
+            mydesktop::Commands::NoArrange => self.update_arrange_windows_method(None),
+            mydesktop::Commands::Cascade => self.update_arrange_windows_method(Some(desktop::ArrangeWindowsMethod::Cascade)),
+            mydesktop::Commands::Vertical => self.update_arrange_windows_method(Some(desktop::ArrangeWindowsMethod::Vertical)),
+            mydesktop::Commands::Horizontal => self.update_arrange_windows_method(Some(desktop::ArrangeWindowsMethod::Horizontal)),
+            mydesktop::Commands::Grid => self.update_arrange_windows_method(Some(desktop::ArrangeWindowsMethod::Grid)),
+            _ => {}
+        }
+    }
+    fn on_command(&mut self, _menu: Handle<Menu>, _item: Handle<menu::Command>, command: mydesktop::Commands) {
+        match command {
+            mydesktop::Commands::ShowMillion => {
+                self.add_window(million::Win::new());
+            }
+            mydesktop::Commands::ShowEmoji => {
+                self.add_window(emoji::Win::new());
+            }
+            mydesktop::Commands::ShowSlowSource => {
+                self.add_window(slow_source::Win::new());
+            }
+            mydesktop::Commands::Exit => self.close(),
+            mydesktop::Commands::About => {
+                dialogs::message("Virtual List Box Example", "Examples of the VirtualListBox control in AppCUI");
+            }
+            _ => {}
+        }
+    }
+}
+impl AppBarEvents for MyDesktop {
+    fn on_update(&self, appbar: &mut AppBar) {
+        appbar.show(self.menu_example);
+        appbar.show(self.menu_arrange);
+        appbar.show(self.menu_help);
     }
 }
 
 fn main() -> Result<(), appcui::system::Error> {
-    App::new().window(MyWin::new).run()
+    App::new().desktop(MyDesktop::new()).app_bar().run()
 }
