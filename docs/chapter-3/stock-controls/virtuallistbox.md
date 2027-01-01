@@ -15,15 +15,15 @@ let l4 = virtuallistbox!("c: 100, x:1, y:1, w:40, h:10, lt: '... loading', et: '
 
 A virtual list box supports all common parameters (as they are described in [Instantiate via Macros](../instantiate_via_macros.md) section). Besides them, the following **named parameters** are also accepted:
 
-| Parameter name              | Type    | Positional parameter | Purpose                                                                                                                  |
-| --------------------------- | ------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `count` or `c`              | Numeric | **No**               | The number of items. If not provided the default value is 0. It can be changed later with `set_count(...)`.              |
-| `flags`                     | String  | **No**               | Virtual list box initialization flags                                                                                    |
-| `index` or `selected_index` | Numeric | **No**               | The index of the current item (it should be a value between 0 and the number of items - 1)                               |
-| `mih` or `max-item-height`  | Numeric | **No**               | The maximum number of lines an item can have (between 1 and 255, default 32). Only used with `MultiLine` or `WordWrap`.  |
-| `em` or `empty-message`     | String  | **No**               | A message that will be displayed (centered) when the list has no items.                                                  |
-| `lt` or `loading-text`      | String  | **No**               | The text shown for items that were requested but not provided yet. If not provided, `Loading ...` is used.               |
-| `et` or `error-text`        | String  | **No**               | The text shown for items marked as failed (with `set_item_error(...)`). If not provided, `<error>` is used.               |
+| Parameter name              | Type    | Positional parameter | Purpose                                                                                                                 |
+| --------------------------- | ------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `count` or `c`              | Numeric | **No**               | The number of items. If not provided the default value is 0. It can be changed later with `set_count(...)`.             |
+| `flags`                     | String  | **No**               | Virtual list box initialization flags                                                                                   |
+| `index` or `selected_index` | Numeric | **No**               | The index of the current item (it should be a value between 0 and the number of items - 1)                              |
+| `mih` or `max-item-height`  | Numeric | **No**               | The maximum number of lines an item can have (between 1 and 255, default 32). Only used with `MultiLine` or `WordWrap`. |
+| `em` or `empty-message`     | String  | **No**               | A message that will be displayed (centered) when the list has no items.                                                 |
+| `lt` or `loading-text`      | String  | **No**               | The text shown for items that were requested but not provided yet. If not provided, `Loading ...` is used.              |
+| `et` or `error-text`        | String  | **No**               | The text shown for items marked as failed (with `set_item_error(...)`). If not provided, `<error>` is used.             |
 
 A virtual list box supports the following initialization flags:
 * `virtuallistbox::Flags::ScrollBars` or `ScrollBars` (for macro initialization) - this enables a set of scrollbars that can be used to navigate through the list of items. The scrollbars are visible only when the control has focus
@@ -56,8 +56,6 @@ The text of an item follows these rules:
 
 With `update_item_with(index, text, attr, icon)` an item can also have its own color (`attr`) and an icon. As in the case of a `ListView`, the color of the item (and the icon color from the theme) are used only while the list has the focus. The icon is shown only if the `SmallIcons` flag (only `icon[0]` is used) or the `LargeIcons` flag (both characters, or one wide character) was set. Use `'\0'` for no icon.
 
-<img src="img/virtuallistbox-multiline.png" width=300/>
-
 ## Check boxes
 
 If the `CheckBoxes` flag is set, the check state of every item is kept by the control (one bit per item, and only for the part of the list that was checked, so a list with 100 million items that has all of its items checked or unchecked uses almost no memory). Because of this, the check state is not lost when items are dropped from memory or invalidated.
@@ -86,66 +84,66 @@ pub trait VirtualListBoxEvents {
 }
 ```
 
-| Event                     | Raised when                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `on_items_requested`      | The list needs the items from `interval` (start inclusive, end exclusive). Answer with `update_item(...)`.         |
-| `on_current_item_changed` | The current item was changed by the user (keyboard or mouse).                                                      |
+| Event                     | Raised when                                                                                                            |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `on_items_requested`      | The list needs the items from `interval` (start inclusive, end exclusive). Answer with `update_item(...)`.             |
+| `on_current_item_changed` | The current item was changed by the user (keyboard or mouse).                                                          |
 | `on_item_checked`         | The user checked or unchecked one item (`Space`, `Insert`, `Shift`+`Up` / `Shift`+`Down` or a click on its check box). |
-| `on_all_items_checked`    | The user checked or unchecked all the items at once (`Ctrl`+`A`).                                                  |
-| `on_item_action`          | The user pressed `Enter` or double clicked on the current item.                                                    |
+| `on_all_items_checked`    | The user checked or unchecked all the items at once (`Ctrl`+`A`).                                                      |
+| `on_item_action`          | The user pressed `Enter` or double clicked on the current item.                                                        |
 
 ## Methods
 
 Besides the [Common methods for all Controls](../common_methods.md) a virtual list box also has the following additional methods:
 
-| Method                       | Purpose                                                                                                                                                     |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `flags()`                    | Returns the flags the list was created with                                                                                                                 |
-| `count()`                    | Returns the number of items                                                                                                                                 |
-| `set_count(...)`             | Changes the number of items. With the `AutoScroll` flag, the last item becomes the current item when the number of items grows                              |
-| `current_item()`             | Returns the index of the current item                                                                                                                       |
-| `set_current_item(...)`      | Makes an item the current one and scrolls it into view (no event is raised)                                                                                 |
-| `update_item(...)`           | Sets the text of an item (usually as an answer to `on_items_requested`)                                                                                     |
-| `update_item_with(...)`      | Sets the text, the color and the icon of an item                                                                                                            |
-| `set_item_error(...)`        | Marks an item as failed. It will be shown with the error text                                                                                               |
-| `is_item_requested(...)`     | Returns `true` if the list still waits for an item (it was requested and was not dropped). Useful for slow sources                                          |
-| `invalidate_items(...)`      | Requests a range of items again (for example after the data changed). Check boxes are not changed                                                           |
-| `invalidate_all()`           | Requests all the items that the list keeps again                                                                                                            |
-| `is_checked(...)`            | Returns `true` if an item is checked                                                                                                                        |
-| `set_checked(...)`           | Checks or unchecks an item (no event is raised)                                                                                                             |
-| `check_all()`                | Checks all the items (no event is raised). Items added later with `set_count(...)` are checked as well                                                      |
-| `uncheck_all()`              | Unchecks all the items (no event is raised)                                                                                                                 |
-| `count_checked()`            | Returns the number of checked items                                                                                                                         |
-| `checked_items()`            | Returns an iterator over the indexes of the checked items (in ascending order)                                                                              |
-| `empty_message()`            | Returns the message displayed when the list has no items                                                                                                    |
-| `set_empty_message(...)`     | Sets the message displayed when the list has no items                                                                                                       |
-| `loading_text()`             | Returns the text shown for items that were not provided yet                                                                                                 |
-| `set_loading_text(...)`      | Sets the text shown for items that were not provided yet                                                                                                    |
-| `error_text()`               | Returns the text shown for items marked as failed                                                                                                           |
-| `set_error_text(...)`        | Sets the text shown for items marked as failed                                                                                                              |
-| `max_item_height()`          | Returns the maximum number of lines an item can have                                                                                                        |
-| `set_max_item_height(...)`   | Sets the maximum number of lines an item can have (at least 1). Only used with the `MultiLine` or `WordWrap` flags                                          |
+| Method                     | Purpose                                                                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `flags()`                  | Returns the flags the list was created with                                                                                    |
+| `count()`                  | Returns the number of items                                                                                                    |
+| `set_count(...)`           | Changes the number of items. With the `AutoScroll` flag, the last item becomes the current item when the number of items grows |
+| `current_item()`           | Returns the index of the current item                                                                                          |
+| `set_current_item(...)`    | Makes an item the current one and scrolls it into view (no event is raised)                                                    |
+| `update_item(...)`         | Sets the text of an item (usually as an answer to `on_items_requested`)                                                        |
+| `update_item_with(...)`    | Sets the text, the color and the icon of an item                                                                               |
+| `set_item_error(...)`      | Marks an item as failed. It will be shown with the error text                                                                  |
+| `is_item_requested(...)`   | Returns `true` if the list still waits for an item (it was requested and was not dropped). Useful for slow sources             |
+| `invalidate_items(...)`    | Requests a range of items again (for example after the data changed). Check boxes are not changed                              |
+| `invalidate_all()`         | Requests all the items that the list keeps again                                                                               |
+| `is_checked(...)`          | Returns `true` if an item is checked                                                                                           |
+| `set_checked(...)`         | Checks or unchecks an item (no event is raised)                                                                                |
+| `check_all()`              | Checks all the items (no event is raised). Items added later with `set_count(...)` are checked as well                         |
+| `uncheck_all()`            | Unchecks all the items (no event is raised)                                                                                    |
+| `count_checked()`          | Returns the number of checked items                                                                                            |
+| `checked_items()`          | Returns an iterator over the indexes of the checked items (in ascending order)                                                 |
+| `empty_message()`          | Returns the message displayed when the list has no items                                                                       |
+| `set_empty_message(...)`   | Sets the message displayed when the list has no items                                                                          |
+| `loading_text()`           | Returns the text shown for items that were not provided yet                                                                    |
+| `set_loading_text(...)`    | Sets the text shown for items that were not provided yet                                                                       |
+| `error_text()`             | Returns the text shown for items marked as failed                                                                              |
+| `set_error_text(...)`      | Sets the text shown for items marked as failed                                                                                 |
+| `max_item_height()`        | Returns the maximum number of lines an item can have                                                                           |
+| `set_max_item_height(...)` | Sets the maximum number of lines an item can have (at least 1). Only used with the `MultiLine` or `WordWrap` flags             |
 
 ## Key association
 
 The following keys are processed by a `VirtualListBox` control if it has focus:
 
-| Key                          | Purpose                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `Up`, `Down`                 | Changes the current item                                                                                                      |
-| `Home`                       | Moves to the first item                                                                                                       |
-| `End`                        | Moves to the last item                                                                                                        |
-| `PageUp`, `PageDown`         | Navigates through the list of items page by page                                                                              |
-| `Left`, `Right`              | Scrolls the view to the left or to the right                                                                                  |
-| `Ctrl`+`Alt`+`Left`          | Scrolls the view to the left-most position                                                                                    |
-| `Ctrl`+`Alt`+`Right`         | Scrolls the view to the right-most position                                                                                   |
-| `Ctrl`+`Alt`+`Up`            | Scrolls the view up by one line (without changing the current item)                                                           |
-| `Ctrl`+`Alt`+`Down`          | Scrolls the view down by one line (without changing the current item)                                                         |
-| `Space`                      | Checks or unchecks the current item. If the `CheckBoxes` flag was not set, this key will have no effect                       |
-| `Insert` or `Shift`+`Down`   | Checks or unchecks the current item and moves to the next one. If the `CheckBoxes` flag was not set, this key will have no effect |
-| `Shift`+`Up`                 | Checks or unchecks the current item and moves to the previous one. If the `CheckBoxes` flag was not set, this key will have no effect |
-| `Ctrl`+`A`                   | Checks all the items, or unchecks all of them if all of them are already checked. If the `CheckBoxes` flag was not set, this key will have no effect |
-| `Enter`                      | Raises the `on_item_action` event for the current item                                                                        |
+| Key                        | Purpose                                                                                                                                              |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Up`, `Down`               | Changes the current item                                                                                                                             |
+| `Home`                     | Moves to the first item                                                                                                                              |
+| `End`                      | Moves to the last item                                                                                                                               |
+| `PageUp`, `PageDown`       | Navigates through the list of items page by page                                                                                                     |
+| `Left`, `Right`            | Scrolls the view to the left or to the right                                                                                                         |
+| `Ctrl`+`Alt`+`Left`        | Scrolls the view to the left-most position                                                                                                           |
+| `Ctrl`+`Alt`+`Right`       | Scrolls the view to the right-most position                                                                                                          |
+| `Ctrl`+`Alt`+`Up`          | Scrolls the view up by one line (without changing the current item)                                                                                  |
+| `Ctrl`+`Alt`+`Down`        | Scrolls the view down by one line (without changing the current item)                                                                                |
+| `Space`                    | Checks or unchecks the current item. If the `CheckBoxes` flag was not set, this key will have no effect                                              |
+| `Insert` or `Shift`+`Down` | Checks or unchecks the current item and moves to the next one. If the `CheckBoxes` flag was not set, this key will have no effect                    |
+| `Shift`+`Up`               | Checks or unchecks the current item and moves to the previous one. If the `CheckBoxes` flag was not set, this key will have no effect                |
+| `Ctrl`+`A`                 | Checks all the items, or unchecks all of them if all of them are already checked. If the `CheckBoxes` flag was not set, this key will have no effect |
+| `Enter`                    | Raises the `on_item_action` event for the current item                                                                                               |
 
 The mouse can be used to select an item (click), to check or uncheck an item (click on its check box), to raise the `on_item_action` event (double click), and to scroll the list (mouse wheel or the scrollbars).
 
