@@ -209,6 +209,19 @@ impl VirtualListBox {
         }
     }
 
+    fn raise_item_action(&self, index: usize) {
+        self.raise_event(ControlEvent {
+            emitter: self.handle,
+            receiver: self.event_processor,
+            data: ControlEventData::VirtualListBox(EventData {
+                event_type: VirtualListBoxEventTypes::ItemAction,
+                index,
+                end: 0,
+                checked: false,
+            }),
+        });
+    }
+
     #[inline(always)]
     fn checkbox_width(&self) -> i32 {
         if self.flags.contains(Flags::CheckBoxes) {
@@ -513,6 +526,10 @@ impl OnKeyPressed for VirtualListBox {
                 self.toggle_check(self.comp.current_item);
                 true
             }
+            key!("Enter") if self.comp.count() > 0 => {
+                self.raise_item_action(self.comp.current_item);
+                true
+            }
             key!("Left") => {
                 self.left_view = self.left_view.saturating_sub(1);
                 true
@@ -552,8 +569,12 @@ impl OnMouseEvent for VirtualListBox {
         let response = self.comp.on_mouse_event(*event);
         if response == EventProcessStatus::Processed {
             if let MouseEvent::Pressed(d) | MouseEvent::DoubleClick(d) = event {
-                if d.x < self.checkbox_width() && self.comp.index_from_y(d.y) == Some(self.comp.current_item) {
-                    self.toggle_check(self.comp.current_item);
+                if self.comp.index_from_y(d.y) == Some(self.comp.current_item) {
+                    if d.x < self.checkbox_width() {
+                        self.toggle_check(self.comp.current_item);
+                    } else if matches!(event, MouseEvent::DoubleClick(_)) {
+                        self.raise_item_action(self.comp.current_item);
+                    }
                 }
             }
             self.sync_view();

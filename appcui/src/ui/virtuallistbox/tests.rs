@@ -103,6 +103,10 @@ impl VirtualListBoxEvents for TestWin {
         self.log(format!("chk {index} {checked}"));
         EventProcessStatus::Processed
     }
+    fn on_item_action(&mut self, _handle: Handle<VirtualListBox>, index: usize) -> EventProcessStatus {
+        self.log(format!("act {index}"));
+        EventProcessStatus::Processed
+    }
 }
 
 impl ButtonEvents for TestWin {
@@ -231,7 +235,7 @@ fn check_mouse_selection() {
         Screen.Assert(0x76A1A95C8D068BB8)
         Mouse.DoubleClick(5,2,left)
         Screen.Paint('item 1 selected with a double click')
-        Screen.Assert(0x904F63AC0BDC5BE6)
+        Screen.Assert(0x74FA799C633402CE)
     ";
     run(Size::new(50, 10), script, flags_list(1000, virtuallistbox::Flags::ScrollBars), simple_rows, true, false);
 }
@@ -600,6 +604,43 @@ fn check_checkboxes() {
     ";
     let list = flags_list(20, virtuallistbox::Flags::CheckBoxes | virtuallistbox::Flags::ScrollBars);
     run(Size::new(60, 16), script, list, simple_rows, true, true);
+}
+
+#[test]
+fn check_item_action() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(10,1,left)
+        Keyboard.Press(Enter)
+        Screen.Paint('Enter on item 0 - action event')
+        Screen.Assert(0x347CEA06ABE3F693)
+        Keyboard.Press(Down)
+        Keyboard.Press(Enter)
+        Screen.Paint('Enter on item 1 - action event')
+        Screen.Assert(0x786C7A76C78DC401)
+        Mouse.DoubleClick(10,5,left)
+        Screen.Paint('double click on the text of item 4 - it is selected and an action event is sent')
+        Screen.Assert(0x3C391D27804E8403)
+        Mouse.DoubleClick(1,7,left)
+        Screen.Paint('double click on the check box of item 6 - no action event')
+        Screen.Assert(0xA3148947533A45AE)
+    ";
+    let list = flags_list(20, virtuallistbox::Flags::CheckBoxes);
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
+}
+
+#[test]
+fn check_item_action_on_empty_list() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(10,3,left)
+        Keyboard.Press(Enter)
+        Screen.Paint('Enter on an empty list - no action event')
+        Screen.Assert(0x5B26641473F615C9)
+    ";
+    let mut list = flags_list(0, virtuallistbox::Flags::None);
+    list.set_empty_message("empty");
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
 }
 
 #[test]

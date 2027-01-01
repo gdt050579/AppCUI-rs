@@ -336,6 +336,9 @@ impl ControlEvent {
                 virtuallistbox::events::VirtualListBoxEventTypes::ItemChecked => {
                     VirtualListBoxEvents::on_item_checked(receiver, self.emitter.cast(), data.index, data.checked)
                 }
+                virtuallistbox::events::VirtualListBoxEventTypes::ItemAction => {
+                    VirtualListBoxEvents::on_item_action(receiver, self.emitter.cast(), data.index)
+                }
             },
         }
     }

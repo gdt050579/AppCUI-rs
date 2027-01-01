@@ -10,6 +10,9 @@ pub trait VirtualListBoxEvents {
     fn on_item_checked(&mut self, _handle: Handle<VirtualListBox>, _index: usize, _checked: bool) -> EventProcessStatus {
         EventProcessStatus::Ignored
     }
+    fn on_item_action(&mut self, _handle: Handle<VirtualListBox>, _index: usize) -> EventProcessStatus {
+        EventProcessStatus::Ignored
+    }
 }
 
 #[derive(Copy, Clone)]
@@ -17,6 +20,7 @@ pub(crate) enum VirtualListBoxEventTypes {
     ItemsRequested,
     CurrentItemChanged,
     ItemChecked,
+    ItemAction,
 }
 
 #[derive(Copy, Clone)]
