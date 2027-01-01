@@ -65,6 +65,15 @@ fn layout(text: &str, multi_line: bool, wrap_width: u32, max_lines: u8, offsets:
         }
         let cw = char_width(ch);
         if wrap_width > 0 && width + cw > wrap_width && width > 0 {
+            if ch == ' ' {
+                // the word before this space fits - the line ends here
+                if !b.new_line(width, pos + 1) {
+                    break;
+                }
+                width = 0;
+                last_space = None;
+                continue;
+            }
             if let Some((space_pos, space_width)) = last_space.take() {
                 if !b.new_line(space_width, space_pos + 1) {
                     break;
