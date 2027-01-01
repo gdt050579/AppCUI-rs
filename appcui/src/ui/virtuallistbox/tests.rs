@@ -1178,3 +1178,61 @@ fn check_component_empty() {
     assert!(!c.set_current_item(5));
     assert_eq!(c.index_from_y(0), None);
 }
+
+#[test]
+fn check_macro_create() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('same as check_create - built with virtuallistbox!')
+        Screen.Assert(0x7D36B6C72F44AF6C)
+        Mouse.Click(5,3,left)
+        Screen.Paint('focused - scroll bars are visible, item 2 is selected')
+        Screen.Assert(0x8451DF9277C64E10)
+    ";
+    let list = virtuallistbox!("count: 1000, l:0,t:0,r:1,b:1, flags: ScrollBars");
+    run(Size::new(50, 10), script, list, simple_rows, true, false);
+}
+
+#[test]
+fn check_macro_index() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('index: 5 - item 5 is the current item (shown at the top)')
+        Screen.Assert(0x74889BEBD390D5A5)
+    ";
+    let list = virtuallistbox!("c: 20, l:0,t:0,r:1,b:1, flags: ScrollBars+CheckBoxes, index: 5");
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
+}
+
+#[test]
+fn check_macro_max_item_height() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('mih: 2 - items have at most 2 lines')
+        Screen.Assert(0xF4DFCBA81C0960D3)
+    ";
+    let list = virtuallistbox!("c: 50, l:0,t:0,r:1,b:1, flags: MultiLine, max-item-height: 2");
+    run(Size::new(60, 20), script, list, multi_line_rows, true, true);
+}
+
+#[test]
+fn check_macro_placeholders() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('lt and et - custom texts for loading items and for items with errors')
+        Screen.Assert(0xC4BFFE3884A7EF4B)
+    ";
+    let list = virtuallistbox!("c: 100, l:0,t:0,r:1,b:1, flags: CheckBoxes, lt: 'please wait', et: 'could not read this item'");
+    run(Size::new(40, 10), script, list, partial_rows, false, false);
+}
+
+#[test]
+fn check_macro_empty_message() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('same as check_empty_message - built with virtuallistbox!')
+        Screen.Assert(0xEDE979EA1187C3A4)
+    ";
+    let list = virtuallistbox!("l:0,t:0,r:1,b:1, flags: ScrollBars, em: 'There are no items in this list - press Grow to add some'");
+    run(Size::new(60, 12), script, list, simple_rows, false, true);
+}

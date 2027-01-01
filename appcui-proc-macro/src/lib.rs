@@ -2273,6 +2273,53 @@ pub fn listbox(input: TokenStream) -> TokenStream {
     crate::controls::listbox::create(input)
 }
 
+/// Creates a new virtual list box control. The format is `virtuallistbox!("attributes")` where the attributes are pairs of key-value, separated by comma, in the format `key=value` or `key:value`.
+/// If the `value` is a string, use single quotes to delimit the value.
+/// A virtual list box does not own its items: it only knows how many there are, and asks for the visible ones
+/// through the `on_items_requested` event (see `VirtualListBoxEvents`).
+/// The following attributes are supported:
+/// * `count` or `c` - The number of items (default: 0). It can be changed later with `set_count`
+/// * `flags` - The flags of the virtual list box. The following values are supported:
+///   - **ScrollBars** - Adds scrollbars to the list
+///   - **CheckBoxes** - Adds a check box in front of every item
+///   - **HighlightSelectedItemWhenInactive** - Highlights the current item even when the list does not have the focus
+///   - **MultiLine** - An item can have more than one line (lines are separated by new line characters)
+///   - **WordWrap** - Long lines are wrapped to the width of the list
+///   - **SmallIcons** - Adds a one character icon in front of every item
+///   - **LargeIcons** - Adds a two characters icon in front of every item
+///   - **AutoScroll** - The last item becomes the current item when new items are added
+/// * `index` or `selected_index` - The index of the initially selected item (0-based)
+/// * `mih` or `max-item-height` - The maximum height of an item, in lines (1 to 255, default: 32)
+/// * `em` or `empty-message` - Message to display when the list has no items
+/// * `lt` or `loading-text` - Text shown for an item that was requested but not provided yet (default: `Loading ...`)
+/// * `et` or `error-text` - Text shown for an item marked with `set_item_error` (default: `<error>`)
+/// * Position and size:
+///   - `x`, `y` - Position coordinates
+///   - `width`/`w`, `height`/`h` - Control dimensions
+/// * Layout:
+///   - `align`/`a` - Alignment: Left, Right, Top, Bottom, Center, TopLeft, TopRight, BottomLeft, BottomRight
+///   - `dock`/`d` - Docking: Left, Right, Top, Bottom, Center, TopLeft, TopRight, BottomLeft, BottomRight
+/// * Margins: `left`/`l`, `right`/`r`, `top`/`t`, `bottom`/`b`
+/// * State: `enabled`, `visible`
+///
+/// # Examples
+/// ```rust,compile_fail
+/// use appcui::prelude::*;
+///
+/// // a list with 1.000.000 items and scrollbars
+/// let vlb = virtuallistbox!("count: 1000000, d:f, flags: ScrollBars");
+///
+/// // multi-line items with check boxes and large icons, at most 3 lines per item
+/// let vlb = virtuallistbox!("c: 244, d:f, flags: ScrollBars+CheckBoxes+LargeIcons+MultiLine, mih: 3");
+///
+/// // custom texts for items that are still loading or failed to load
+/// let vlb = virtuallistbox!("c: 100, x:1, y:1, w:40, h:10, lt: '... loading', et: '<failed to load>', em: 'No records'");
+/// ```
+#[proc_macro]
+pub fn virtuallistbox(input: TokenStream) -> TokenStream {
+    crate::controls::virtuallistbox::create(input)
+}
+
 /// Creates a new numeric selector control for selecting numeric values.
 /// The format is `numericselector!("attributes")` where the attributes are pairs of key-value, separated by comma.
 ///
