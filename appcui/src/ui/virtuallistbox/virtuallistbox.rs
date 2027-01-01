@@ -7,8 +7,8 @@ use appcui_proc_macro::*;
 
 const DEFAULT_CACHE_SIZE: usize = 256;
 const DEFAULT_MAX_ITEM_HEIGHT: u8 = 32;
-const LOADING_TEXT: &str = "Loading ...";
-const ERROR_TEXT: &str = "<error>";
+const DEFAULT_LOADING_TEXT: &str = "Loading ...";
+const DEFAULT_ERROR_TEXT: &str = "<error>";
 
 #[CustomControl(overwrite = OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal = true)]
 pub struct VirtualListBox {
@@ -20,6 +20,8 @@ pub struct VirtualListBox {
     wrap_width: u32,
     checks: CheckBits,
     empty_message: String,
+    loading_text: Option<String>,
+    error_text: Option<String>,
 }
 
 impl VirtualListBox {
@@ -42,6 +44,8 @@ impl VirtualListBox {
             wrap_width: 0,
             checks,
             empty_message: String::new(),
+            loading_text: None,
+            error_text: None,
         }
     }
 
@@ -80,6 +84,37 @@ impl VirtualListBox {
     pub fn set_empty_message(&mut self, message: &str) {
         self.empty_message.clear();
         self.empty_message.push_str(message);
+    }
+
+    #[inline(always)]
+    pub fn loading_text(&self) -> &str {
+        self.loading_text.as_deref().unwrap_or(DEFAULT_LOADING_TEXT)
+    }
+
+    // the text shown for an item that was requested but not provided yet
+    pub fn set_loading_text(&mut self, text: &str) {
+        Self::set_optional_text(&mut self.loading_text, text);
+    }
+
+    #[inline(always)]
+    pub fn error_text(&self) -> &str {
+        self.error_text.as_deref().unwrap_or(DEFAULT_ERROR_TEXT)
+    }
+
+    // the text shown for an item marked with set_item_error
+    pub fn set_error_text(&mut self, text: &str) {
+        Self::set_optional_text(&mut self.error_text, text);
+    }
+
+    // the string is only allocated the first time a text is set (and reused afterwards)
+    fn set_optional_text(field: &mut Option<String>, text: &str) {
+        match field {
+            Some(s) => {
+                s.clear();
+                s.push_str(text);
+            }
+            None => *field = Some(String::from(text)),
+        }
     }
 
     #[inline(always)]
@@ -334,10 +369,10 @@ impl VirtualListBox {
         };
         match item.status {
             ListItemStatus::Requested => {
-                surface.write_string(prefix, y, LOADING_TEXT, theme.text.inactive, false);
+                Self::paint_line(surface, prefix, y, self.loading_text(), theme.text.inactive);
             }
             ListItemStatus::Error => {
-                surface.write_string(prefix, y, ERROR_TEXT, theme.text.error, false);
+                Self::paint_line(surface, prefix, y, self.error_text(), theme.text.error);
             }
             ListItemStatus::Available => {
                 let Some(data) = data else {

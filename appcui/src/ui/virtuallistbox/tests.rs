@@ -427,6 +427,32 @@ fn check_loading_and_error_items() {
 }
 
 #[test]
+fn check_custom_placeholders() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('custom texts for items that are loading and for items with errors')
+        Screen.Assert(0x46FC09633030F487)
+    ";
+    let mut list = flags_list(100, virtuallistbox::Flags::CheckBoxes);
+    list.set_loading_text("please wait\t(日本)");
+    list.set_error_text("could not read this item");
+    run(Size::new(40, 10), script, list, partial_rows, false, false);
+}
+
+#[test]
+fn check_empty_placeholders() {
+    let script = "
+        { screen.visible = false }
+        Screen.Paint('empty texts - nothing is shown for items that are loading or have errors')
+        Screen.Assert(0xCAFF0107D722AD1A)
+    ";
+    let mut list = flags_list(100, virtuallistbox::Flags::None);
+    list.set_loading_text("");
+    list.set_error_text("");
+    run(Size::new(40, 10), script, list, partial_rows, false, false);
+}
+
+#[test]
 fn check_no_data_provider() {
     let script = "
         { screen.visible = false }
@@ -740,6 +766,14 @@ fn check_api() {
     list.set_max_item_height(0);
     assert_eq!(list.max_item_height(), 1);
     list.set_max_item_height(32);
+    assert_eq!(list.loading_text(), "Loading ...");
+    assert_eq!(list.error_text(), "<error>");
+    list.set_loading_text("wait");
+    list.set_error_text("failed");
+    assert_eq!(list.loading_text(), "wait");
+    assert_eq!(list.error_text(), "failed");
+    list.set_loading_text("Loading ...");
+    list.set_error_text("<error>");
     assert_eq!(list.empty_message(), "");
     list.set_empty_message("empty");
     assert_eq!(list.empty_message(), "empty");
