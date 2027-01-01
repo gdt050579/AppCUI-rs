@@ -75,15 +75,11 @@ grid.set_object(&shape);
 
 An **optional** property (for example an `Option<Color>` field) can have no value. It shows `None` and a small toggle (`○` / `●`) on the right side of the row: clicking the toggle switches between `None` and a value. A **read-only** property is shown with a different color and can not be edited.
 
-<img src="img/propertygrid_optional.png" width=500/>
-
 ## Editing
 
 Editing starts with `Enter` or `Space`, with a click on the value, or with a double click on the name. Booleans are toggled directly, without an editor. Editors that need more room (enumerations, flags, colors, rectangles and custom properties) open a panel below the row. If there is no room below, the panel opens above the row, and if there is no room above either, over it. If even that is not possible, the editor works on the row alone.
 
 In every editor `Enter` stores the new value and `Escape` cancels the edit. Moving the focus away, scrolling the row out of view or clicking another row also ends the edit and stores the value (except for the rectangle editor, where it cancels the edit).
-
-<img src="img/propertygrid_editors.png" width=500/>
 
 | Property type                                 | Editor                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
