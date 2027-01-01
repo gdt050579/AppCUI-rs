@@ -409,6 +409,13 @@ impl VirtualListBoxEvents for Win {
         EventProcessStatus::Processed
     }
 
+    fn on_all_items_checked(&mut self, _handle: Handle<VirtualListBox>, checked: bool) -> EventProcessStatus {
+        let state = if checked { "all checked" } else { "all unchecked" };
+        let total = self.count_checked();
+        self.log(format!("{} ({} checked)", state, total));
+        EventProcessStatus::Processed
+    }
+
     fn on_item_action(&mut self, _handle: Handle<VirtualListBox>, index: usize) -> EventProcessStatus {
         let emoji = &EMOJIS[index];
         self.log(format!("{} - {} (U+{:X})", emoji.name, emoji.category.name(), emoji.symbol as u32));

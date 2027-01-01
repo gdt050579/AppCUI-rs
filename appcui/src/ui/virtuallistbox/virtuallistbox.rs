@@ -205,6 +205,21 @@ impl VirtualListBox {
         self.checks.iter()
     }
 
+    fn toggle_check_all(&mut self) {
+        let checked = self.checks.count() < self.comp.count();
+        self.checks.set_all(checked);
+        self.raise_event(ControlEvent {
+            emitter: self.handle,
+            receiver: self.event_processor,
+            data: ControlEventData::VirtualListBox(EventData {
+                event_type: VirtualListBoxEventTypes::AllItemsChecked,
+                index: 0,
+                end: 0,
+                checked,
+            }),
+        });
+    }
+
     fn toggle_check(&mut self, index: usize) {
         let checked = !self.checks.is_checked(index);
         if self.checks.set(index, checked) {
@@ -552,6 +567,11 @@ impl OnKeyPressed for VirtualListBox {
                 let current = self.comp.current_item;
                 self.toggle_check(current);
                 self.comp.set_current_item(current.saturating_sub(1));
+                true
+            }
+            // same as ListView: check all the items, or uncheck them if all of them are already checked
+            key!("Ctrl+A") if self.flags.contains(Flags::CheckBoxes) && self.comp.count() > 0 => {
+                self.toggle_check_all();
                 true
             }
             key!("Enter") if self.comp.count() > 0 => {

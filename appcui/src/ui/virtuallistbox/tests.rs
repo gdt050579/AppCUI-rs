@@ -103,6 +103,10 @@ impl VirtualListBoxEvents for TestWin {
         self.log(format!("chk {index} {checked}"));
         EventProcessStatus::Processed
     }
+    fn on_all_items_checked(&mut self, _handle: Handle<VirtualListBox>, checked: bool) -> EventProcessStatus {
+        self.log(format!("all {checked}"));
+        EventProcessStatus::Processed
+    }
     fn on_item_action(&mut self, _handle: Handle<VirtualListBox>, index: usize) -> EventProcessStatus {
         self.log(format!("act {index}"));
         EventProcessStatus::Processed
@@ -695,6 +699,46 @@ fn check_checkboxes_with_shift_and_insert() {
         Screen.Assert(0x3B2B2A22393B3408)
     ";
     let list = flags_list(20, virtuallistbox::Flags::CheckBoxes);
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
+}
+
+#[test]
+fn check_ctrl_a() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(10,1,left)
+        Keyboard.Press(Down,2)
+        Keyboard.Press(Space)
+        Screen.Paint('item 2 is checked')
+        Screen.Assert(0x91DE7B6EAF4D7949)
+        Keyboard.Press(Ctrl+A)
+        Screen.Paint('Ctrl+A - not all items are checked, so all of them are checked (event: all true)')
+        Screen.Assert(0xF40879BD3A349676)
+        Keyboard.Press(Ctrl+A)
+        Screen.Paint('Ctrl+A again - all items were checked, so all of them are unchecked (event: all false)')
+        Screen.Assert(0xF9CE4CCB5DDA3EA5)
+        Keyboard.Press(Ctrl+A)
+        Keyboard.Press(Space)
+        Screen.Paint('Ctrl+A checks all items, then Space unchecks item 2')
+        Screen.Assert(0xAB2BAF287F4CB1DA)
+        Keyboard.Press(Ctrl+A)
+        Screen.Paint('not all items are checked - Ctrl+A checks all of them again')
+        Screen.Assert(0x5CEA3E9A7EFB6471)
+    ";
+    let list = flags_list(20, virtuallistbox::Flags::CheckBoxes);
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
+}
+
+#[test]
+fn check_ctrl_a_without_checkboxes() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(10,1,left)
+        Keyboard.Press(Ctrl+A)
+        Screen.Paint('no check boxes - Ctrl+A does nothing (no event)')
+        Screen.Assert(0xE92949D0802851BA)
+    ";
+    let list = flags_list(20, virtuallistbox::Flags::None);
     run(Size::new(60, 12), script, list, simple_rows, true, false);
 }
 
