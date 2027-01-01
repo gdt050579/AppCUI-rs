@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
-## [Unreleased]
+## [0.5.19] - 2027-01-01
 
 ### Added
 - **VirtualListBox** control: a list box for very large lists (millions of text items) that does not own
@@ -743,6 +743,7 @@ background tasks, dialogs, themes, the layout builder and the gallery. The
 [0.4.0 release notes](https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.4.0) list every pull
 request and its author.
 
+[0.5.19]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.19
 [0.5.18]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.18
 [0.5.17]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.17
 [0.5.16]: https://github.com/gdt050579/AppCUI-rs/releases/tag/v0.5.16
