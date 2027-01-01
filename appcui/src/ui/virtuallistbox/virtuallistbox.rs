@@ -10,6 +10,18 @@ const DEFAULT_MAX_ITEM_HEIGHT: u8 = 32;
 const DEFAULT_LOADING_TEXT: &str = "Loading ...";
 const DEFAULT_ERROR_TEXT: &str = "<error>";
 
+/// A list box that does not own its items, for very large lists.
+///
+/// The list only knows the number of items ([`count`](Self::count)). When items become visible it
+/// raises `on_items_requested` (see [`VirtualListBoxEvents`](super::events::VirtualListBoxEvents))
+/// with the range it needs, and the application answers with [`update_item`](Self::update_item) or
+/// [`update_item_with`](Self::update_item_with), right away or later (for example from a background task).
+/// Items that were not provided yet are shown with the [loading text](Self::set_loading_text).
+///
+/// Items can have several lines (`MultiLine`, `WordWrap`), a color and an icon. Check boxes
+/// (`CheckBoxes`) are kept by the list itself, for every item.
+///
+/// See the [module documentation](super) for a complete example.
 #[CustomControl(overwrite = OnPaint+OnKeyPressed+OnMouseEvent+OnResize, internal = true)]
 pub struct VirtualListBox {
     flags: Flags,
@@ -25,6 +37,24 @@ pub struct VirtualListBox {
 }
 
 impl VirtualListBox {
+    /// Creates a new virtual list box with `count` items, the specified layout and flags.
+    /// The flags can be a combination of the following values:
+    /// - `Flags::ScrollBars` - adds scroll bars (visible when the list has the focus)
+    /// - `Flags::CheckBoxes` - adds a check box in front of every item
+    /// - `Flags::HighlightSelectedItemWhenInactive` - highlights the current item even when the list is not focused
+    /// - `Flags::MultiLine` - new line characters split an item into several lines
+    /// - `Flags::WordWrap` - long lines are wrapped to the width of the list
+    /// - `Flags::SmallIcons` / `Flags::LargeIcons` - a one / two character icon in front of every item
+    /// - `Flags::AutoScroll` - the last item is the current one (at start and when the count grows)
+    ///
+    /// # Example
+    /// ```rust,no_run
+    /// use appcui::prelude::*;
+    ///
+    /// let list = VirtualListBox::new(1_000_000,
+    ///                                layout!("d:f"),
+    ///                                virtuallistbox::Flags::ScrollBars | virtuallistbox::Flags::CheckBoxes);
+    /// ```
     pub fn new(count: usize, layout: Layout, flags: Flags) -> Self {
         let mut status_flags = StatusFlags::Enabled | StatusFlags::Visible | StatusFlags::AcceptInput;
         if flags.contains(Flags::ScrollBars) {
@@ -52,17 +82,22 @@ impl VirtualListBox {
         }
     }
 
+    /// Returns the flags the list was created with
     #[inline(always)]
     pub fn flags(&self) -> Flags {
         self.flags
     }
 
+    /// Returns the number of items
     #[inline(always)]
     pub fn count(&self) -> usize {
         self.comp.count()
     }
 
-    // with the AutoScroll flag, the last item becomes the current item when the count grows
+    /// Changes the number of items. New items that become visible are requested with
+    /// `on_items_requested`. New items start unchecked, or checked after a `check_all`
+    /// (or `Ctrl+A`) that was not followed by an uncheck-all; removed items lose their check state.
+    /// With the `AutoScroll` flag, the last item becomes the current item when the count grows.
     pub fn set_count(&mut self, count: usize) {
         let old_count = self.comp.count();
         self.comp.set_count(count);
@@ -73,43 +108,49 @@ impl VirtualListBox {
         self.sync_view();
     }
 
+    /// Returns the index of the current item (0 if the list is empty)
     #[inline(always)]
     pub fn current_item(&self) -> usize {
         self.comp.current_item
     }
 
+    /// Makes `index` the current item (clamped to the last item) and scrolls it into view.
+    /// It does not raise `on_current_item_changed`.
     pub fn set_current_item(&mut self, index: usize) {
         self.comp.set_current_item(index);
         self.sync_view();
     }
 
+    /// Returns the message shown when the list has no items
     #[inline(always)]
     pub fn empty_message(&self) -> &str {
         &self.empty_message
     }
 
-    // the message shown (centered) when the list has no items
+    /// Sets the message shown (centered, word wrapped) when the list has no items
     pub fn set_empty_message(&mut self, message: &str) {
         self.empty_message.clear();
         self.empty_message.push_str(message);
     }
 
+    /// Returns the text shown for items that were requested but not provided yet (default: `Loading ...`)
     #[inline(always)]
     pub fn loading_text(&self) -> &str {
         self.loading_text.as_deref().unwrap_or(DEFAULT_LOADING_TEXT)
     }
 
-    // the text shown for an item that was requested but not provided yet
+    /// Sets the text shown for items that were requested but not provided yet
     pub fn set_loading_text(&mut self, text: &str) {
         Self::set_optional_text(&mut self.loading_text, text);
     }
 
+    /// Returns the text shown for items marked with [`set_item_error`](Self::set_item_error) (default: `<error>`)
     #[inline(always)]
     pub fn error_text(&self) -> &str {
         self.error_text.as_deref().unwrap_or(DEFAULT_ERROR_TEXT)
     }
 
-    // the text shown for an item marked with set_item_error
+    /// Sets the text shown for items marked with [`set_item_error`](Self::set_item_error)
     pub fn set_error_text(&mut self, text: &str) {
         Self::set_optional_text(&mut self.error_text, text);
     }
@@ -125,21 +166,31 @@ impl VirtualListBox {
         }
     }
 
+    /// Returns the maximum number of lines an item can have (default: 32)
     #[inline(always)]
     pub fn max_item_height(&self) -> u8 {
         self.max_item_height
     }
 
+    /// Sets the maximum number of lines an item can have (at least 1). Longer items are cut, and
+    /// their last line ends with `…`. Only used with the `MultiLine` or `WordWrap` flags.
     pub fn set_max_item_height(&mut self, height: u8) {
         self.max_item_height = height.max(1);
         self.remeasure_items();
     }
 
+    /// Sets the text of the item `index`, usually as an answer to `on_items_requested`.
+    /// The call is ignored if the item is not kept by the list any more (it was scrolled far away);
+    /// it will be requested again when it becomes visible.
+    /// Texts longer than 64 KB are cut. Tabs take 4 columns and other control characters are shown as `·`.
     pub fn update_item(&mut self, index: usize, value: &str) {
         self.update_item_with(index, value, None, ['\0'; 2]);
     }
 
-    // `attr` replaces the normal text color of the item; `icon` is shown if SmallIcons or LargeIcons flags are set
+    /// Same as [`update_item`](Self::update_item), with a color and an icon.
+    /// `attr` replaces the normal text color of the item (used only while the list has the focus, like `ListView`).
+    /// `icon` is shown when the `SmallIcons` (only `icon[0]`) or `LargeIcons` (both characters, or one wide
+    /// character such as an emoji) flags are set; use `'\0'` for no icon.
     pub fn update_item_with(&mut self, index: usize, value: &str, attr: Option<CharAttribute>, icon: [char; 2]) {
         let multi_line = self.is_multi_line();
         let wrap_width = self.wrap_width;
@@ -157,50 +208,62 @@ impl VirtualListBox {
         }
         self.sync_view();
     }
+    /// Returns `true` if the list still waits for the item `index` (it was requested and is still kept).
+    /// A slow data source can use it to skip items the user has scrolled away from.
     #[inline(always)]
     pub fn is_item_requested(&self, index: usize) -> bool {
         self.comp.cache.is_needed(index)
     }
 
+    /// Marks the item `index` as failed; it is shown with the [error text](Self::set_error_text).
     pub fn set_item_error(&mut self, index: usize) {
         self.comp.cache.set_error(index);
         self.comp.refresh();
         self.sync_view();
     }
 
+    /// Requests the items from `start..end` again (for example after the data changed).
+    /// Only the items the list keeps are affected; they are shown with the loading text until they are
+    /// provided again. Check boxes are not changed.
     pub fn invalidate_items(&mut self, start: usize, end: usize) {
         self.comp.cache.invalidate_range(start..end);
         self.sync_view();
     }
 
+    /// Requests all the items the list keeps again. Check boxes, the count and the current item are not changed.
     pub fn invalidate_all(&mut self) {
         self.comp.cache.invalidate_all();
         self.sync_view();
     }
 
+    /// Returns `true` if the item `index` is checked
     #[inline(always)]
     pub fn is_checked(&self, index: usize) -> bool {
         self.checks.is_checked(index)
     }
 
+    /// Checks or unchecks the item `index` (no event is raised). Indexes outside the list are ignored.
     pub fn set_checked(&mut self, index: usize, checked: bool) {
         self.checks.set(index, checked);
     }
 
+    /// Checks all the items (no event is raised)
     pub fn check_all(&mut self) {
         self.checks.set_all(true);
     }
 
+    /// Unchecks all the items (no event is raised)
     pub fn uncheck_all(&mut self) {
         self.checks.set_all(false);
     }
 
+    /// Returns the number of checked items
     #[inline(always)]
     pub fn count_checked(&self) -> usize {
         self.checks.count()
     }
 
-    // indexes of the checked items, in ascending order
+    /// Returns the indexes of the checked items, in ascending order
     pub fn checked_items(&self) -> impl Iterator<Item = usize> + '_ {
         self.checks.iter()
     }

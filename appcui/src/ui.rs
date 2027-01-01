@@ -44,6 +44,7 @@
 //! - [`TreeView`]: Hierarchical data presentation
 //! - [`ListBox`]: Simple list of selectable items
 //! - [`ListView`]: Multi-column list with headers
+//! - [`VirtualListBox`]: List of text items (up to millions) that are provided on demand
 //! - [`PathFinder`]: File system navigation control
 //! - [`PropertyGrid`]: Grouped list of an object's properties that the user can edit
 //!

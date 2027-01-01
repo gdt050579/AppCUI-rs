@@ -5,6 +5,45 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 [Semantic Versioning](https://semver.org/). Each version links to its GitHub release, which has
 screenshots and the full notes.
 
+## [Unreleased]
+
+### Added
+- **VirtualListBox** control: a list box for very large lists (millions of text items) that does not own
+  its items (#315). It only knows the number of items and asks for the visible ones with the
+  `on_items_requested` event; the application answers with `update_item` / `update_item_with`, right away
+  or later (for example from a background task). Only the items around the visible ones are kept in
+  memory (256 by default). Supports:
+  - items with several lines (`MultiLine`) and word wrapping (`WordWrap`, re-wrapped when the list is
+    resized), with a maximum item height (32 lines by default, `…` when an item is cut);
+  - a color and a small (`SmallIcons`) or large (`LargeIcons`, also emoji) icon for every item, used like
+    in `ListView` (only while the list has the focus);
+  - check boxes (`CheckBoxes`) kept by the control for the whole list, one bit per item and only for the
+    part that was changed, so they survive scrolling and invalidation. `Space`, `Insert`, `Shift+Up` /
+    `Shift+Down`, `Ctrl+A` (check all / uncheck all) and a click on the check box change them;
+  - placeholders for items that are still loading (`Loading ...`) or failed (`<error>`), both
+    configurable, and a message for an empty list;
+  - `is_item_requested`, so a slow source can skip the items the user has scrolled away from, and
+    `invalidate_items` / `invalidate_all` / `set_count` when the data changes;
+  - the `ScrollBars`, `AutoScroll` and `HighlightSelectedItemWhenInactive` flags;
+  - the `VirtualListBoxEvents` event trait: `on_items_requested`, `on_current_item_changed`,
+    `on_item_checked`, `on_all_items_checked` and `on_item_action` (`Enter` or double click).
+  Created with `VirtualListBox::new` or `virtuallistbox!`.
+- `virtual_list_box` example with three windows, opened from a menu: one million items, the emoji between
+  U+1F90C and U+1F9FF (colors, icons, check boxes and descriptions of 1 to 3 lines), and a slow source
+  that provides the items from a background task.
+
+### Fixed
+- Events raised while the layout is computed (for example from `on_resize`) are now handled and painted
+  in the same step, instead of waiting for the next key or mouse event. On the Windows console, a newly
+  shown control could stay unpainted (for example, items shown as `Loading ...`) until the first input.
+
+### Documentation
+- new VirtualListBox chapter, rustdoc for every public item of `ui::virtuallistbox`, and the
+  `virtuallistbox!` macro.
+- README and the stock controls list include the VirtualListBox.
+- the list of event traits in the Event Loop chapter includes `GenericHStackedBarChartEvents`,
+  `PropertyGridEvents` and `VirtualListBoxEvents`.
+
 ## [0.5.18] - 2026-12-29
 
 ### Added

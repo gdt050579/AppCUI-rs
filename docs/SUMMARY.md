@@ -119,6 +119,7 @@
         - [TreeView](chapter-3/stock-controls/treeview.md)
         - [UsageChart](chapter-3/stock-controls/usagechart.md)
         - [VBarChart](chapter-3/stock-controls/vbarchart.md)
+        - [VirtualListBox](chapter-3/stock-controls/virtuallistbox.md)
         - [VLine](chapter-3/stock-controls/vline.md)
         - [VSplitter](chapter-3/stock-controls/vsplitter.md)
         - [VStackedBarChart](chapter-3/stock-controls/vstackedbarchart.md)
