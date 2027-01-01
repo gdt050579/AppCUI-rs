@@ -19,6 +19,7 @@ pub struct VirtualListBox {
     max_item_height: u8,
     wrap_width: u32,
     checks: CheckBits,
+    empty_message: String,
 }
 
 impl VirtualListBox {
@@ -40,6 +41,7 @@ impl VirtualListBox {
             max_item_height: DEFAULT_MAX_ITEM_HEIGHT,
             wrap_width: 0,
             checks,
+            empty_message: String::new(),
         }
     }
 
@@ -67,6 +69,17 @@ impl VirtualListBox {
     pub fn set_current_item(&mut self, index: usize) {
         self.comp.set_current_item(index);
         self.sync_view();
+    }
+
+    #[inline(always)]
+    pub fn empty_message(&self) -> &str {
+        &self.empty_message
+    }
+
+    // the message shown (centered) when the list has no items
+    pub fn set_empty_message(&mut self, message: &str) {
+        self.empty_message.clear();
+        self.empty_message.push_str(message);
     }
 
     #[inline(always)]
@@ -416,6 +429,21 @@ impl OnPaint for VirtualListBox {
         let h = size.height as i32;
         let w = size.width as i32;
         let count = self.comp.count();
+        if count == 0 && !self.empty_message.is_empty() {
+            let empty_attr = match () {
+                _ if !self.is_active() => theme.text.inactive,
+                _ if has_focus => theme.text.highlighted,
+                _ => theme.text.inactive,
+            };
+            let format = TextFormatBuilder::new()
+                .position(w / 2, h / 2)
+                .attribute(empty_attr)
+                .align(TextAlignment::Center)
+                .wrap_type(WrapType::WordWrap(w as u16))
+                .build();
+            surface.write_text(&self.empty_message, &format);
+            return;
+        }
         let mut index = self.comp.top_item;
         let mut y = self.comp.top_item_height_offset;
         while y < h && index < count {
