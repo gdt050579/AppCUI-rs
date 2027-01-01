@@ -644,6 +644,33 @@ fn check_item_action_on_empty_list() {
 }
 
 #[test]
+fn check_is_item_requested() {
+    let mut list = flags_list(1000, virtuallistbox::Flags::None);
+    // the first items are requested as soon as the list is created
+    assert!(list.is_item_requested(0));
+    assert!(list.is_item_requested(100));
+    // items that are not in the cache are not requested
+    assert!(!list.is_item_requested(900));
+    assert!(!list.is_item_requested(1000));
+    // provided items and items with errors are not requested anymore
+    list.update_item(0, "zero");
+    assert!(!list.is_item_requested(0));
+    list.set_item_error(1);
+    assert!(!list.is_item_requested(1));
+    // a jump to the end: the first items are not needed anymore, the last ones are
+    list.set_current_item(999);
+    assert!(!list.is_item_requested(2));
+    assert!(list.is_item_requested(999));
+    list.update_item(999, "last");
+    assert!(!list.is_item_requested(999));
+    // invalidated items are requested again
+    list.invalidate_items(990, 1000);
+    assert!(list.is_item_requested(999));
+    list.invalidate_all();
+    assert!(list.is_item_requested(998));
+}
+
+#[test]
 fn check_checkboxes_api() {
     let script = "
         { screen.visible = false }

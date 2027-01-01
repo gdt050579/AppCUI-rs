@@ -149,6 +149,10 @@ impl VirtualListBox {
         }
         self.sync_view();
     }
+    #[inline(always)]
+    pub fn is_item_requested(&self, index: usize) -> bool {
+        self.comp.cache.is_needed(index)
+    }
 
     pub fn set_item_error(&mut self, index: usize) {
         self.comp.cache.set_error(index);
