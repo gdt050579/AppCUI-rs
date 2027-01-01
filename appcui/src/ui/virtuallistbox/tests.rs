@@ -727,14 +727,14 @@ fn styled_rows(index: usize, _version: u32) -> Row {
 fn check_large_icons_and_attributes() {
     let script = "
         { screen.visible = false }
-        Screen.Paint('large icons, colors and check boxes')
-        Screen.Assert(0x21ECFDCD5855DD3E)
+        Screen.Paint('large icons and check boxes - not focused: no item colors, icons have the normal color')
+        Screen.Assert(0xC530E49D63421D36)
         Mouse.Click(10,1,left)
-        Screen.Paint('focused - the current item is highlighted')
-        Screen.Assert(0x36573B5392E69A55)
+        Screen.Paint('focused - item colors, icon color from the theme, the current item is highlighted')
+        Screen.Assert(0xB0028ACA75B776FB)
         Keyboard.Press(Right,6)
         Screen.Paint('scrolled right - the check box and icon columns do not move')
-        Screen.Assert(0x6364C5981AE04CD)
+        Screen.Assert(0x814F01BD19968F6B)
     ";
     let list = flags_list(50, virtuallistbox::Flags::LargeIcons | virtuallistbox::Flags::CheckBoxes | virtuallistbox::Flags::MultiLine);
     run(Size::new(45, 10), script, list, styled_rows, false, false);
@@ -744,8 +744,11 @@ fn check_large_icons_and_attributes() {
 fn check_small_icons() {
     let script = "
         { screen.visible = false }
-        Screen.Paint('small icons (only the first character)')
-        Screen.Assert(0x72627A8821F7378C)
+        Screen.Paint('small icons (only the first character) - not focused')
+        Screen.Assert(0x85E29679806093AD)
+        Mouse.Click(10,1,left)
+        Screen.Paint('small icons - focused: item colors and icon color')
+        Screen.Assert(0x4D8C9B79D34B6224)
     ";
     let list = flags_list(50, virtuallistbox::Flags::SmallIcons);
     run(Size::new(45, 10), script, list, styled_rows, false, false);
@@ -755,8 +758,11 @@ fn check_small_icons() {
 fn check_icons_are_not_shown_without_flags() {
     let script = "
         { screen.visible = false }
-        Screen.Paint('no icons, but the colors are used')
-        Screen.Assert(0x9A9828F9DDA8297F)
+        Screen.Paint('no icons - not focused, so no item colors')
+        Screen.Assert(0x3A3FFDFB928F7BA7)
+        Mouse.Click(10,1,left)
+        Screen.Paint('no icons - focused: item colors are used')
+        Screen.Assert(0x3FEF39DB6D4956DB)
     ";
     let list = flags_list(50, virtuallistbox::Flags::None);
     run(Size::new(45, 10), script, list, styled_rows, false, false);

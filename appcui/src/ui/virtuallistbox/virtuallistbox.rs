@@ -380,10 +380,13 @@ impl VirtualListBox {
         };
         let prefix = self.prefix_width();
         let data = self.comp.cache.data(index);
+        // same rules as ListView: the colors of the items and the icon color are only used when the list has the focus
+        let focused = self.is_active() && self.has_focus();
         let text_attr = match data {
-            Some(d) if item.status == ListItemStatus::Available && self.is_active() => d.attr().unwrap_or(attr),
+            Some(d) if item.status == ListItemStatus::Available && focused => d.attr().unwrap_or(attr),
             _ => attr,
         };
+        let icon_attr = if focused { theme.list_current_item.icon } else { attr };
         match item.status {
             ListItemStatus::Requested => {
                 Self::paint_line(surface, prefix, y, self.loading_text(), theme.text.inactive);
@@ -455,9 +458,9 @@ impl VirtualListBox {
             if let Some(data) = self.comp.cache.data(index) {
                 let icon = data.icon().map(|c| if c == '\0' { ' ' } else { c });
                 let x = self.checkbox_width();
-                surface.write_char(x, y, Character::with_attributes(icon[0], text_attr));
+                surface.write_char(x, y, Character::with_attributes(icon[0], icon_attr));
                 if self.flags.contains(Flags::LargeIcons) && !icon[0].is_wide_char() {
-                    surface.write_char(x + 1, y, Character::with_attributes(icon[1], text_attr));
+                    surface.write_char(x + 1, y, Character::with_attributes(icon[1], icon_attr));
                 }
             }
         }
