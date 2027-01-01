@@ -628,6 +628,18 @@ impl RuntimeManager {
 
         if self.recompute_layout {
             self.recompute_layouts();
+            // a new layout must be painted (the flag is cleared here to see if the handlers below ask for another one)
+            self.recompute_layout = false;
+            self.repaint = true;
+            // events raised while the layout was computed (e.g. from on_resize) are handled now,
+            // so they are painted without waiting for the next system event (a key, the mouse, ...)
+            if !self.events.is_empty() {
+                self.process_events_queue();
+                // the handlers may have changed the layout: compute it once more (only once - no loop)
+                if self.recompute_layout {
+                    self.recompute_layouts();
+                }
+            }
         }
         if self.update_command_and_app_bars {
             self.update_command_and_app_bars();
