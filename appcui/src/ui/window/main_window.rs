@@ -141,6 +141,7 @@ impl MarkdownEvents for MainWindow {}
 impl AccordionEvents for MainWindow {}
 impl TabEvents for MainWindow {}
 impl PropertyGridEvents for MainWindow {}
+impl VirtualListBoxEvents for MainWindow {}
 
 // events routed to base window
 impl OnFocus for MainWindow {

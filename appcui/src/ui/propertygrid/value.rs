@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use super::arena::{Arena, ArenaIndex};
+use crate::utils::{StringArena, ArenaIndex};
 use super::{PropertyDescriptor, PropertyKind, PropertyValue};
 use crate::prelude::*;
 
@@ -104,7 +104,7 @@ impl StoredValue {
         }
     }
 
-    pub(super) fn default_for(kind: PropertyKind, arena: &mut Arena) -> Self {
+    pub(super) fn default_for(kind: PropertyKind, arena: &mut StringArena) -> Self {
         match kind {
             PropertyKind::Bool => StoredValue::Bool(false),
             PropertyKind::Integer { min, max, .. } => StoredValue::Integer(0.clamp(min, max.max(min))),
@@ -145,20 +145,20 @@ impl StoredValue {
         )
     }
 
-    pub(super) fn duplicate(&self, arena: &mut Arena) -> StoredValue {
+    pub(super) fn duplicate(&self, arena: &mut StringArena) -> StoredValue {
         match self {
             StoredValue::String(index) => StoredValue::String(arena.duplicate(*index)),
             other => *other,
         }
     }
 
-    pub(super) fn release(&self, arena: &mut Arena) {
+    pub(super) fn release(&self, arena: &mut StringArena) {
         if let StoredValue::String(index) = self {
             arena.free(*index);
         }
     }
 
-    pub(super) fn as_ref<'a>(&self, arena: &'a Arena) -> ValueRef<'a> {
+    pub(super) fn as_ref<'a>(&self, arena: &'a StringArena) -> ValueRef<'a> {
         match *self {
             StoredValue::Bool(v) => ValueRef::Bool(v),
             StoredValue::Integer(v) => ValueRef::Integer(v),
@@ -178,7 +178,7 @@ impl StoredValue {
         }
     }
 
-    pub(super) fn edit_text(&self, kind: PropertyKind, arena: &Arena, output: &mut String) {
+    pub(super) fn edit_text(&self, kind: PropertyKind, arena: &StringArena, output: &mut String) {
         output.clear();
         match self {
             StoredValue::Char(c) => output.push(*c),
@@ -315,7 +315,7 @@ impl StoredValue {
         }
     }
 
-    pub(super) fn format(&self, kind: PropertyKind, arena: &Arena, output: &mut String) {
+    pub(super) fn format(&self, kind: PropertyKind, arena: &StringArena, output: &mut String) {
         output.clear();
         match self {
             StoredValue::Bool(v) => output.push_str(if *v { "Yes" } else { "No" }),
@@ -406,7 +406,7 @@ impl StoredValue {
     pub(super) fn paint(
         &self,
         prop: &PropertyDescriptor,
-        arena: &Arena,
+        arena: &StringArena,
         text: &mut String,
         surface: &mut Surface,
         theme: &Theme,
@@ -480,12 +480,12 @@ impl<'a> PropertyValue<'a> {
 /// }
 /// ```
 pub struct PropertyValueBuilder<'a> {
-    arena: &'a mut Arena,
+    arena: &'a mut StringArena,
     descriptor: &'static PropertyDescriptor,
 }
 
 impl<'a> PropertyValueBuilder<'a> {
-    pub(super) fn new(arena: &'a mut Arena, descriptor: &'static PropertyDescriptor) -> Self {
+    pub(super) fn new(arena: &'a mut StringArena, descriptor: &'static PropertyDescriptor) -> Self {
         Self { arena, descriptor }
     }
 

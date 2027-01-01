@@ -5,7 +5,7 @@ use flat_string::FlatString;
 
 use super::editors::{EditResult, Editor, EditorContext};
 use super::events::{EventData, PropertyGridEventTypes};
-use super::{Arena, Flags, Properties, PropertyDescriptor, PropertyId, PropertyText, PropertyValue, PropertyValueBuilder, StoredValue};
+use super::{StringArena, Flags, Properties, PropertyDescriptor, PropertyId, PropertyText, PropertyValue, PropertyValueBuilder, StoredValue};
 use crate::prelude::*;
 use crate::utils::GlyphParser;
 use components::ListScrollBars;
@@ -88,7 +88,7 @@ pub struct PropertyGrid {
     resize_mode: bool,
     mouse_capture: bool,
     hovered_fold_button: Option<usize>,
-    arena: Arena,
+    arena: StringArena,
     edit: Option<EditSession>,
     pressed_started_edit: Option<Point>,
     pressed_toggled_none: Option<Point>,
@@ -132,7 +132,7 @@ impl PropertyGrid {
             resize_mode: false,
             mouse_capture: false,
             hovered_fold_button: None,
-            arena: Arena::default(),
+            arena: StringArena::default(),
             edit: None,
             pressed_started_edit: None,
             pressed_toggled_none: None,
@@ -370,7 +370,7 @@ impl PropertyGrid {
         }
     }
 
-    fn read_value(object: &dyn Properties, descriptor: &'static PropertyDescriptor, arena: &mut Arena) -> StoredValue {
+    fn read_value(object: &dyn Properties, descriptor: &'static PropertyDescriptor, arena: &mut StringArena) -> StoredValue {
         let value = object.get(descriptor.id, PropertyValueBuilder::new(arena, descriptor)).map(|v| v.value);
         match value {
             None | Some(StoredValue::None) if descriptor.optional => StoredValue::None,
@@ -844,7 +844,7 @@ impl PropertyGrid {
         })
     }
 
-    fn with_session<R>(&mut self, f: impl FnOnce(&mut EditSession, &mut Arena) -> R) -> Option<R> {
+    fn with_session<R>(&mut self, f: impl FnOnce(&mut EditSession, &mut StringArena) -> R) -> Option<R> {
         let mut session = self.edit.take()?;
         if let Some(placement) = self.editor_placement(&session) {
             if let Some(rect) = placement.header {

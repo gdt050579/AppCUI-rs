@@ -1,5 +1,5 @@
 use flat_string::FlatString;
-use super::{Arena, StoredValue, PropertyValueBuilder};
+use super::{StringArena, StoredValue, PropertyValueBuilder};
 use crate::utils::FormatNumber;
 /// The text used for the name and the group of a property: at most 22 bytes, stored inline.
 ///
@@ -265,7 +265,7 @@ impl PropertyDescriptor {
 /// [`Properties::get`] creates it with a [`PropertyValueBuilder`], and [`Properties::set`]
 /// receives it and reads it with [`as_ref`](Self::as_ref).
 pub struct PropertyValue<'a> {
-    pub(super) arena: &'a Arena,
+    pub(super) arena: &'a StringArena,
     pub(super) value: StoredValue,
 }
 

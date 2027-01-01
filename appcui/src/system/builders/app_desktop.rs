@@ -101,6 +101,7 @@ macro_rules! impl_app_desktop_methods {
             GenericHStackedBarChartEvents,
             RatingEvents,
             PropertyGridEvents,
+            VirtualListBoxEvents,
         );
     };
     (@empty $wrapper:ident < $($param:ident),+ > where { $($bounds:tt)* }; $($trait_name:path),* $(,)?) => {

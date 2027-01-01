@@ -37,6 +37,7 @@ use crate::ui::{
     hstackedbarchart::events::GenericHStackedBarChartEvents,
     hslider, hslider::events::GenericHSliderEvents, pathfinder, treeview, markdown_composer::events::MarkdownComposerEvents,
     propertygrid, propertygrid::events::PropertyGridEvents,
+    virtuallistbox, virtuallistbox::events::VirtualListBoxEvents,
 };
 
 #[derive(Copy, Clone)]
@@ -86,6 +87,7 @@ pub(crate) enum ControlEventData {
     VStackedBarChart(vstackedbarchart::events::EventData),
     HStackedBarChart(hstackedbarchart::events::EventData),
     PropertyGrid(propertygrid::events::EventData),
+    VirtualListBox(virtuallistbox::events::EventData),
 }
 
 pub(crate) struct ControlEvent {
@@ -321,6 +323,24 @@ impl ControlEvent {
                     } else {
                         EventProcessStatus::Ignored
                     }
+                }
+            },
+            ControlEventData::VirtualListBox(data) => match data.event_type {
+                virtuallistbox::events::VirtualListBoxEventTypes::ItemsRequested => {
+                    VirtualListBoxEvents::on_items_requested(receiver, self.emitter.cast(), data.index..data.end);
+                    EventProcessStatus::Processed
+                }
+                virtuallistbox::events::VirtualListBoxEventTypes::CurrentItemChanged => {
+                    VirtualListBoxEvents::on_current_item_changed(receiver, self.emitter.cast(), data.index)
+                }
+                virtuallistbox::events::VirtualListBoxEventTypes::ItemChecked => {
+                    VirtualListBoxEvents::on_item_checked(receiver, self.emitter.cast(), data.index, data.checked)
+                }
+                virtuallistbox::events::VirtualListBoxEventTypes::AllItemsChecked => {
+                    VirtualListBoxEvents::on_all_items_checked(receiver, self.emitter.cast(), data.checked)
+                }
+                virtuallistbox::events::VirtualListBoxEventTypes::ItemAction => {
+                    VirtualListBoxEvents::on_item_action(receiver, self.emitter.cast(), data.index)
                 }
             },
         }

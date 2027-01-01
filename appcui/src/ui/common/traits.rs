@@ -54,6 +54,7 @@ use crate::{
         vstackedbarchart::events::GenericVStackedBarChartEvents,
         hstackedbarchart::events::GenericHStackedBarChartEvents,
         propertygrid::events::PropertyGridEvents,
+        virtuallistbox::events::VirtualListBoxEvents,
     },
 };
 
@@ -281,6 +282,7 @@ pub trait Control:
     + GenericVStackedBarChartEvents
     + GenericHStackedBarChartEvents
     + PropertyGridEvents
+    + VirtualListBoxEvents
 {
 }
 

@@ -181,8 +181,6 @@ impl Path {
 }
 ```
 
-<img src="../stock-controls/img/propertygrid_custom.png" width=500/>
-
 ### Property ids
 
 For every property, the derive macro adds a constant with its `PropertyId` to the structure. The name of the constant is the name of the field in upper case (`start_key` becomes `START_KEY`). For a computed property, it is made from its name (`Area` becomes `AREA`). These ids are used with `PropertyGrid::update_property(...)` and in the property grid events:

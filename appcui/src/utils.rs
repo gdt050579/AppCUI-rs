@@ -12,6 +12,8 @@ pub (crate) mod fs;
 pub (crate) mod temp_buffer;
 pub (crate) mod temp_vec;
 pub (crate) mod string_comparison;
+pub (crate) mod string_arena;
+pub (crate) mod check_bits;
 #[cfg(test)]
 mod tests;
 
@@ -36,5 +38,8 @@ pub (crate) use self::char_traits::IsWideChar;
 pub (crate) use self::temp_buffer::TempBuffer;
 pub (crate) use self::temp_buffer::TempString;
 pub (crate) use self::temp_vec::TempVec;
+pub (crate) use self::string_arena::StringArena;
+pub (crate) use self::string_arena::ArenaIndex;
+pub (crate) use self::check_bits::CheckBits;
 
 

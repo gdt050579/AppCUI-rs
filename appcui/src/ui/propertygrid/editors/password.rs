@@ -1,4 +1,4 @@
-use super::{Arena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
+use super::{StringArena, EditResult, EditorContext, EditorLayout, PropertyDescriptor, PropertyEditor, StoredValue};
 use crate::prelude::*;
 
 const TEXT_X: i32 = 1;
@@ -19,7 +19,7 @@ impl PasswordEditor {
         }
     }
 
-    fn release_text(&mut self, ctx: &EditorContext, arena: &mut Arena) {
+    fn release_text(&mut self, ctx: &EditorContext, arena: &mut StringArena) {
         if let StoredValue::String(index) = ctx.value {
             *arena.string_mut(index) = std::mem::take(&mut self.text);
         }
@@ -28,7 +28,7 @@ impl PasswordEditor {
 }
 
 impl PropertyEditor for PasswordEditor {
-    fn init(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    fn init(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         self.text = match ctx.value {
             StoredValue::String(index) => std::mem::take(arena.string_mut(index)),
             _ => String::new(),
@@ -41,7 +41,7 @@ impl PropertyEditor for PasswordEditor {
         self.size = size;
     }
 
-    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &Arena) {
+    fn paint(&self, surface: &mut Surface, theme: &Theme, _ctx: &EditorContext, _arena: &StringArena) {
         let attr = theme.editor.focused;
         surface.clear(Character::with_attributes(' ', attr));
         let room = (self.size.width as i32 - TEXT_X - 1).max(0) as usize;
@@ -50,7 +50,7 @@ impl PropertyEditor for PasswordEditor {
         surface.set_cursor(TEXT_X + visible as i32, 0);
     }
 
-    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_key_pressed(&mut self, key: Key, character: char, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match key.value() {
             key!("Enter") => return EditResult::Commit,
             key!("Escape") => return EditResult::Cancel,
@@ -71,19 +71,19 @@ impl PropertyEditor for PasswordEditor {
         EditResult::Ignored
     }
 
-    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut Arena) -> EditResult {
+    fn on_mouse_event(&mut self, event: &MouseEvent, _ctx: &mut EditorContext, _arena: &mut StringArena) -> EditResult {
         match event {
             MouseEvent::Pressed(_) | MouseEvent::DoubleClick(_) => EditResult::Handled,
             _ => EditResult::Ignored,
         }
     }
 
-    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut Arena) -> Result<(), String> {
+    fn commit(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) -> Result<(), String> {
         self.release_text(ctx, arena);
         Ok(())
     }
 
-    fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut Arena) {
+    fn cancel(&mut self, ctx: &mut EditorContext, arena: &mut StringArena) {
         self.release_text(ctx, arena);
     }
 }

@@ -53,4 +53,5 @@ pub(crate) mod vbarchart;
 pub(crate) mod vstackedbarchart;
 pub(crate) mod vline;
 pub(crate) mod vsplitter;
+pub(crate) mod virtuallistbox;
 pub(crate) mod window;
