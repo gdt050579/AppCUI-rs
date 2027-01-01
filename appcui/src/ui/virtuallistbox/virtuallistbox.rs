@@ -533,6 +533,19 @@ impl OnKeyPressed for VirtualListBox {
                 self.toggle_check(self.comp.current_item);
                 true
             }
+            // same as ListView: toggle the current item, then move to the next / previous one
+            key!("Insert") | key!("Shift+Down") if self.flags.contains(Flags::CheckBoxes) && self.comp.count() > 0 => {
+                let current = self.comp.current_item;
+                self.toggle_check(current);
+                self.comp.set_current_item(current.saturating_add(1));
+                true
+            }
+            key!("Shift+Up") if self.flags.contains(Flags::CheckBoxes) && self.comp.count() > 0 => {
+                let current = self.comp.current_item;
+                self.toggle_check(current);
+                self.comp.set_current_item(current.saturating_sub(1));
+                true
+            }
             key!("Enter") if self.comp.count() > 0 => {
                 self.raise_item_action(self.comp.current_item);
                 true

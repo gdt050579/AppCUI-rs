@@ -671,6 +671,48 @@ fn check_is_item_requested() {
 }
 
 #[test]
+fn check_checkboxes_with_shift_and_insert() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(10,1,left)
+        Keyboard.Press(Insert,3)
+        Screen.Paint('Insert 3 times - items 0, 1 and 2 are checked, item 3 is the current item')
+        Screen.Assert(0x4CA268561CC4AD96)
+        Keyboard.Press(Shift+Down,2)
+        Screen.Paint('Shift+Down 2 times - items 3 and 4 are checked, item 5 is the current item')
+        Screen.Assert(0x16355185A36BD79F)
+        Keyboard.Press(Shift+Up,2)
+        Screen.Paint('Shift+Up 2 times - item 5 is checked, item 4 is unchecked, item 3 is the current item')
+        Screen.Assert(0x70144CB853660895)
+        Keyboard.Press(End)
+        Keyboard.Press(Insert)
+        Keyboard.Press(Insert)
+        Screen.Paint('Insert 2 times on the last item - checked and unchecked, it stays the current item')
+        Screen.Assert(0xD0DD246CF9BA87DE)
+        Keyboard.Press(Home)
+        Keyboard.Press(Shift+Up)
+        Screen.Paint('Shift+Up on the first item - item 0 is unchecked and stays the current item')
+        Screen.Assert(0x3B2B2A22393B3408)
+    ";
+    let list = flags_list(20, virtuallistbox::Flags::CheckBoxes);
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
+}
+
+#[test]
+fn check_shift_and_insert_without_checkboxes() {
+    let script = "
+        { screen.visible = false }
+        Mouse.Click(10,1,left)
+        Keyboard.Press(Insert)
+        Keyboard.Press(Shift+Down)
+        Screen.Paint('no check boxes - Insert and Shift+Down do not check items')
+        Screen.Assert(0xE92949D0802851BA)
+    ";
+    let list = flags_list(20, virtuallistbox::Flags::None);
+    run(Size::new(60, 12), script, list, simple_rows, true, false);
+}
+
+#[test]
 fn check_checkboxes_api() {
     let script = "
         { screen.visible = false }
